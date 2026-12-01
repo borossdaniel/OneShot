@@ -146,7 +146,7 @@ h2 { margin: 0 0 14px; font-family: var(--font-display); font-stretch: 112%; fon
 .oneline mark { background: none; color: var(--signal); }
 
 /* before / after */
-.ab { display: grid; grid-template-columns: 1fr; gap: 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 24px; padding: clamp(18px, 3vw, 32px); }
+.ab { display: grid; grid-template-columns: 1fr; align-content: start; gap: 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 24px; padding: clamp(18px, 3vw, 32px); }
 .abswitch { display: inline-flex; padding: 5px; gap: 4px; background: var(--black); border: 1px solid var(--line); border-radius: 999px; width: fit-content; }
 .abswitch button { font: 600 15px/1 var(--font-body); color: var(--muted); background: none; border: 0; border-radius: 999px; padding: 12px 18px; cursor: pointer; }
 .abswitch button[aria-pressed="true"] { background: var(--fg); color: var(--black); }
@@ -210,14 +210,18 @@ ul.whylist b { color: var(--fg); font-weight: 600; }
 .boardnote b { color: var(--signal); font-weight: 600; }
 @media (max-width: 860px) { .whygrid { grid-template-columns: 1fr; } }
 
-.picks { display: grid; gap: 8px; margin-top: 6px; }
-.pick { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: var(--raise); }
-.pick svg, .pick .mono { width: 22px; height: 22px; fill: var(--fg); }
-.pick .mono { border: 1.5px solid var(--fg); border-radius: 6px; display: grid; place-items: center; font: 600 11px var(--font-mono); }
-.pick .v { font: 14px var(--font-mono); }
-.pick .v s { color: var(--signal); text-decoration-thickness: 2px; }
-.pick .v span { color: var(--muted); }
-.pick .n { font: 500 12.5px var(--font-mono); color: var(--muted); white-space: nowrap; }
+.limits .lsub { margin: -4px 0 16px; color: var(--muted); font-size: 14.5px; }
+.picks { display: grid; gap: 10px; }
+.pick { display: grid; gap: 8px; padding: 14px 16px; border-radius: 14px; background: var(--raise); }
+.pick .top { display: flex; justify-content: space-between; gap: 12px; font: 500 12px/1.2 var(--font-mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.pick .top b { color: var(--fg); font-weight: 500; text-transform: none; letter-spacing: 0; }
+.pick .v { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font: 15px/1.3 var(--font-mono); }
+.pick .v s { color: var(--muted); text-decoration-color: var(--signal); text-decoration-thickness: 2px; }
+.pick .v .arrow { color: var(--signal); }
+.pick .v .new { color: var(--fg); font-weight: 600; }
+.pick .bar { height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.pick .bar i { display: block; height: 100%; width: var(--w, 0%); background: var(--signal); border-radius: 4px; }
+@media (prefers-reduced-motion: no-preference) { .pick .bar i { width: 0; transition: width .9s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); } .limits.play .pick .bar i { width: var(--w, 0%); } .pick { opacity: 0; transform: translateY(8px); transition: opacity .5s ease, transform .5s ease; transition-delay: var(--d, 0ms); } .limits.play .pick { opacity: 1; transform: none; } }
 .picknote { margin: 14px 0 0; color: var(--muted); font-size: 14.5px; }
 /* compact layout */
 .heroinstall { margin-top: 4px; max-width: 560px; }
@@ -558,7 +562,8 @@ footer .inner { display: flex; flex-wrap: wrap; justify-content: space-between; 
         <p class="abnote" id="abNote"></p>
       </div>
       <div class="limits">
-        <h3>What agents wrote from memory</h3>
+        <h3>What the agent wrote vs. what's current</h3>
+        <p class="lsub">The most common outdated values in our runs, when the agent was just asked.</p>
         <div class="picks" id="picks"></div>
         <p class="picknote" id="picknote"></p>
         <div class="costs">
@@ -818,24 +823,20 @@ function renderPicks() {
     if (!m.tasks.has(e.task)) { m.tasks.add(e.task); m.runs += runsOf(e.task); }
     merged.set(e.wrote, m);
   }
-  const nowFor = (w) => (/^claude-/.test(w) ? 'claude-opus-5-5' : /^gpt-/.test(w) ? 'gpt-6.2' : /checkout/.test(w) ? 'checkout@v7' : /^node:/.test(w) ? 'node:26' : /^python:/.test(w) ? 'python:3.15' : 'newer');
-  for (const e of [...merged.values()].sort((a, b) => b.count - a.count).slice(0, 3)) {
-    const row = el('div', 'pick');
-    row.append(el('span', 'mono', e.task[0]));
-    const v = el('div', 'v');
-    v.append(el('s', null, e.wrote), el('span', null, '  now ' + nowFor(e.wrote)));
-    row.append(v, el('span', 'n', e.count + ' of ' + e.runs + ' runs'));
-    box.append(row);
-  }
+  const nowFor = (w) => (/^claude-/.test(w) ? 'claude-opus-5-5' : /^gpt-/.test(w) ? 'gpt-6.2' : /checkout/.test(w) ? 'actions/checkout@v7' : /^node:/.test(w) ? 'node:26' : /^python:/.test(w) ? 'python:3.15' : 'newer');
+  const kindFor = (w) => (/^claude-/.test(w) ? 'Claude model' : /^gpt-/.test(w) ? 'OpenAI model' : /checkout/.test(w) ? 'GitHub Action' : /^node:/.test(w) ? 'Node.js image' : /^python:/.test(w) ? 'Python image' : 'Value');
+  // One row: what it is · how often · old value → today's value · a bar for how often.
+  const addRow = (kind, wrote, now, count, runs, i) => {
+    const row = el('div', 'pick'); row.style.setProperty('--d', `${i * 90}ms`);
+    const top = el('div', 'top'); top.append(el('span', null, kind), el('b', null, `${count} of ${runs} runs`));
+    const v = el('div', 'v'); v.append(el('s', null, wrote), el('span', 'arrow', '→'), el('span', 'new', now));
+    const bar = el('div', 'bar'); const fill = el('i'); fill.style.setProperty('--w', `${Math.round(100 * count / Math.max(1, runs))}%`); fill.style.setProperty('--d', `${200 + i * 90}ms`); bar.append(fill);
+    row.append(top, v, bar); box.append(row);
+  };
+  let i = 0;
+  for (const e of [...merged.values()].sort((a, b) => b.count - a.count).slice(0, 3)) addRow(kindFor(e.wrote), e.wrote, nowFor(e.wrote), e.count, e.runs, i++);
   const worst = DATA.rows.filter((r) => r.old).sort((a, b) => b.old / b.runs - a.old / a.runs || b.old - a.old).slice(0, 3);
-  for (const r of worst) {
-    const row = el('div', 'pick');
-    row.append(iconEl(r));
-    const v = el('div', 'v');
-    v.append(document.createTextNode(r.name.split(' (')[0] + ' '), el('s', null, 'v' + String(r.oldVersions[0]).split('.')[0]), el('span', null, '  now v' + r.currentMajor));
-    row.append(v, el('span', 'n', r.old + ' of ' + r.runs + ' runs'));
-    box.append(row);
-  }
+  for (const r of worst) { const name = r.name.split(' (')[0]; const pkg = (r.pkg || r.package || name).toLowerCase(); addRow(`npm · ${name}`, `${pkg}@${String(r.oldVersions[0]).split('.')[0]}`, `${pkg}@${r.currentMajor}`, r.old, r.runs, i++); }
   document.getElementById('picknote').textContent = 'For npm packages alone, one line in CLAUDE.md is enough: 0 of 30 outdated in our test. Model names, CI and Docker versions are where agents need live facts.';
 }
 
@@ -1018,17 +1019,24 @@ function renderAB(animate) {
     const sq = el('div', 'sq');
     for (let i = 0; i < side.runs; i++) {
       const ok = i < side.correct;
-      const cell = el('i', (ok ? '' : 'old') + (animate ? ' flip' : ''), ok ? '✓' : 'old');
+      const cell = el('i', (ok ? 'ok' : 'old') + (animate ? ' flip' : ''), ok ? '✓' : '');
+      cell.title = ok ? "today's value" : 'outdated value from memory';
       cell.style.setProperty('--d', `${(ti * 10 + i) * 12}ms`);
       sq.append(cell);
     }
     grid.append(sq);
   });
   const side = L[abMode];
-  document.getElementById('ab-right').textContent = side.correct;
-  document.getElementById('ab-wrong').textContent = side.runs - side.correct;
-  document.getElementById('ab-time').textContent = Math.round(side.medianSec) + ' s';
-  document.getElementById('ab-cost').textContent = '$' + side.medianCost.toFixed(2);
+  // Numbers count to their new value when you switch or scroll in.
+  const tween = (id, to, fmt) => {
+    const n = document.getElementById(id); const from = Number(n.dataset.v || 0); n.dataset.v = to;
+    if (!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { n.textContent = fmt(to); return; }
+    const t0 = performance.now(); const step = (t) => { const k = Math.min(1, (t - t0) / 600); const e = 1 - Math.pow(1 - k, 3); n.textContent = fmt(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
+  };
+  tween('ab-right', side.correct, (x) => String(Math.round(x)));
+  tween('ab-wrong', side.runs - side.correct, (x) => String(Math.round(x)));
+  tween('ab-time', side.medianSec, (x) => Math.round(x) + ' s');
+  tween('ab-cost', side.medianCost, (x) => '$' + x.toFixed(2));
   const notes = {
     none: 'Left alone, the agent writes what it remembers: last year\'s AI model, last year\'s CI actions, older Node and Python images.',
     line: `Told to use the newest, it goes searching: right ${L.line.correct} of ${L.line.runs}, but slow. OneShot does the same job ${Math.round(100 * (1 - L.oneshot.medianSec / L.line.medianSec))}% faster and ${Math.round(100 * (1 - L.oneshot.medianCost / L.line.medianCost))}% cheaper, and this way was still wrong ${L.line.runs - L.line.correct} times.`,
@@ -1182,6 +1190,11 @@ if ('IntersectionObserver' in window) {
   });
   const termIo = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { playTerm(); termIo.disconnect(); } }, { threshold: 0.5 });
   termIo.observe(document.getElementById('term'));
+  // Proof: the grid flips in and the numbers count up the first time it's on screen; the memory list slides in.
+  const pio = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { renderAB(true); pio.disconnect(); } }, { threshold: 0.35 });
+  pio.observe(document.getElementById('abgrid'));
+  const lio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('play'); lio.unobserve(e.target); } }), { threshold: 0.3 });
+  document.querySelectorAll('.limits').forEach((n) => lio.observe(n));
   const tio = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('grow'); tio.disconnect(); } }), { threshold: 0.15 });
   tio.observe(document.querySelector('.table'));
 }
