@@ -144,7 +144,8 @@ for (const f of ['events.js', 'data.js', '_db.js', '_stats.js']) copyFileSync(jo
 copyFileSync(join(here, '..', 'data', 'field.json'), join(out, 'field.json'));
 cpSync(join(here, '..', 'src'), join(out, 'api', '_lib', 'src'), { recursive: true });
 cpSync(join(here, '..', 'data'), join(out, 'api', '_lib', 'data'), { recursive: true });
-writeFileSync(join(out, 'package.json'), JSON.stringify({ private: true, type: 'module' }, null, 2) + '\n');
+// The only dependency, for the website's functions (not the npm package): the Neon driver.
+writeFileSync(join(out, 'package.json'), JSON.stringify({ private: true, type: 'module', dependencies: { '@neondatabase/serverless': '1.2.1' } }, null, 2) + '\n');
 writeFileSync(join(out, 'vercel.json'), JSON.stringify({
   cleanUrls: true,
   rewrites: [

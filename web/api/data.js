@@ -27,7 +27,14 @@ export default async function handler(req, res) {
   }
   try {
     const since = format ? '2026-01-01' : new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
-    const rows = await selectEvents(since);
+    const all = await selectEvents(since);
+    // Smoke tests use agent "test" (real clients never send it): stored, but never public.
+    if (url.searchParams.get('smoke') === '1') {
+      res.setHeader('content-type', 'application/json; charset=utf-8');
+      res.setHeader('cache-control', 'no-store');
+      return res.status(200).send(JSON.stringify({ smokeRows: all.filter((r) => r.agent === 'test').length }));
+    }
+    const rows = all.filter((r) => r.agent !== 'test');
     if (format === 'csv' || format === 'json') {
       const salt = process.env.DATASET_SALT || 'oneshot-public';
       const pub = rows.map((r) => ({ ...r, install: createHash('sha256').update(salt + r.install).digest('hex').slice(0, 10) }));
