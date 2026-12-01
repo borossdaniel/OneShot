@@ -249,7 +249,10 @@ function newerFor(m, id) {
   const fam = id.match(/^claude-(opus|sonnet|haiku|fable|mythos)/)?.[1];
   if (fam) return list.find((x) => x.includes(`-${fam}-`)) || list[0];
   const line = id.match(/^gpt-[\d.]+-([a-z]+)/)?.[1]; // gpt-6.1-sol -> sol
-  return (line && list.find((x) => x.endsWith(`-${line}`))) || list[0];
+  // Only name a "newest" model from the same line (sol → sol). Speech, image, realtime and other
+  // lines (luna, terra) keep the provider's own replacement, so we never suggest the wrong kind of model.
+  if (!line) return /^claude-/.test(id) ? list[0] : null;
+  return list.find((x) => x.endsWith(`-${line}`)) || null;
 }
 
 /** Find outdated model names, GitHub Action versions and runtime images in a project. */
@@ -280,7 +283,8 @@ export async function scanProjectFacts(dir) {
         if (st) {
           problems.push({ kind: st.state === 'retired' ? 'model-retired' : 'model-retiring', level: st.level, file: rel, line: i + 1, found: id, fix: st.replacement, message: st.message, retires: st.retires });
         } else if (!allCurrent.has(id) && oldModel.test(id)) {
-          const better = newerFor(m, id);
+          // An outdated chat model with no same-line successor (gpt-4o, gpt-5.2): point to the provider's newest.
+          const better = newerFor(m, id) || (/^claude-/.test(id) ? m.providers?.anthropic : m.providers?.openai)?.newest?.[0];
           problems.push({ kind: 'model', level: 'warning', file: rel, line: i + 1, found: id, fix: better, message: `${id} is an older model. Newer: ${better}.` });
         }
       }
