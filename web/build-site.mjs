@@ -140,8 +140,7 @@ for (const f of ['models.json', 'retirements.json']) copyFileSync(join(here, '..
 copyFileSync(join(here, 'api', 'scan.js'), join(out, 'api', 'scan.js'));
 copyFileSync(join(here, 'api', 'badge.js'), join(out, 'api', 'badge.js'));
 // Shared corrections (opt-in): intake, public numbers, open dataset.
-for (const f of ['events.js', 'data.js', '_db.js', '_stats.js']) copyFileSync(join(here, 'api', f), join(out, 'api', f));
-copyFileSync(join(here, '..', 'data', 'field.json'), join(out, 'field.json'));
+for (const f of ['events.js', 'data.js', 'field.js', '_db.js', '_stats.js']) copyFileSync(join(here, 'api', f), join(out, 'api', f));
 cpSync(join(here, '..', 'src'), join(out, 'api', '_lib', 'src'), { recursive: true });
 cpSync(join(here, '..', 'data'), join(out, 'api', '_lib', 'data'), { recursive: true });
 // The only dependency, for the website's functions (not the npm package): the Neon driver.
@@ -151,6 +150,7 @@ writeFileSync(join(out, 'vercel.json'), JSON.stringify({
   rewrites: [
     { source: '/facts.json', destination: '/api/facts' },
     { source: '/badge/:owner/:file', destination: '/api/badge?repo=:owner/:file' },
+    { source: '/field.json', destination: '/api/field' },
     { source: '/dataset.csv', destination: '/api/data?format=csv' },
     { source: '/dataset.json', destination: '/api/data?format=json' },
   ],
@@ -159,6 +159,7 @@ writeFileSync(join(out, 'vercel.json'), JSON.stringify({
     'api/badge.js': { maxDuration: 60, includeFiles: 'api/_lib/**' },
     'api/events.js': { maxDuration: 15, includeFiles: 'api/_lib/src/**' },
     'api/data.js': { maxDuration: 30, includeFiles: 'api/_lib/data/coverage.json' },
+    'api/field.js': { maxDuration: 10, includeFiles: 'api/_lib/data/field.json' },
   },
   headers: [
     { source: '/data.json', headers: [{ key: 'Cache-Control', value: 'public, max-age=300' }] },

@@ -1172,6 +1172,8 @@ function loadWild() {
   fetch('/api/data').then((r) => (r.ok ? r.json() : null)).then((j) => { wildLive = j || {}; renderWild(); }).catch(() => { wildLive = {}; });
 }
 renderWild();
+// The weekly scan may be newer than the copy built into the page.
+fetch('/field.json').then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.repos && j.scannedAt > (FIELD?.scannedAt || '')) { FIELD = j; renderWild(); } }).catch(() => {});
 
 let covLoading = null;
 function loadCoverage() {
