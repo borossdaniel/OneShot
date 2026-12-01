@@ -64,6 +64,20 @@ Problems show up as annotations on the exact lines in the pull request. It fails
 
 **Any agent with MCP:** `npx -y oneshot-agent mcp` · **CLI only:** `npx oneshot-agent facts` / `npx oneshot-agent check`
 
+## What OneShot fixed, and open data
+
+```bash
+npx oneshot-agent stats          # what OneShot found and what your agent fixed, on this machine
+npx oneshot-agent share on       # opt in: add anonymous corrections to the public dataset
+npx oneshot-agent share preview  # exactly what would be sent
+```
+
+OneShot keeps a small local log (`~/.oneshot/events.jsonl`) so `stats` can show, for example, "3 outdated values fixed after OneShot flagged them (1 retired AI model)". Nothing leaves your machine unless you turn sharing on.
+
+With sharing on, each note says what kind of value it was (package, model, GitHub Action or runtime), its public name, the version written, the current one, whether it was found or fixed, which OneShot tool and which agent saw it, OneShot's version and the day. It never includes code, file paths, repo or project names, private package names or team rules, and names that don't match a public pattern are dropped before sending. Turn it off with `share off` or `ONESHOT_SHARE=0`. In the GitHub Action it is off unless you add `share: true`.
+
+Everything shared is public at [oneshotagent.dev/data](https://www.oneshotagent.dev/data) (CC BY 4.0), next to a field study of public repos with a CLAUDE.md (`scripts/field-scan.mjs`): on 1 Dec 2026, 66% of 199 such repos had an outdated model name, GitHub Action or runtime, and 14% called a retired AI model. Mistakes that 3 or more machines report go back into `check_package`, so every agent is warned about them.
+
 ## Team rules
 
 Put a `.oneshot.json` in your repo (or point `ONESHOT_RULES_URL` at one shared file for the whole company). Every agent gets your rules with its facts, and `check` / the GitHub Action enforce them:
@@ -100,7 +114,7 @@ Claude Code only:
 claude mcp add oneshot -- npx -y oneshot-agent mcp
 ```
 
-No account and no tracking. Sources: npm, PyPI, deps.dev, endoflife.date, GitHub releases, and a curated model list in `data/models.json`.
+No account, nothing shared unless you opt in (see [What OneShot fixed, and open data](#what-oneshot-fixed-and-open-data)). Sources: npm, PyPI, deps.dev, endoflife.date, GitHub releases, and a curated model list in `data/models.json`.
 
 ### Package versions: a one-line fix is enough
 
@@ -227,7 +241,7 @@ MIT licensed.
 ## FAQ
 
 **Does it track me or send my code anywhere?**
-No. OneShot only downloads public facts: package versions (npm, PyPI, deps.dev), runtime dates (endoflife.date), Action versions (GitHub) and model lists (Anthropic and OpenAI SDKs), plus our hosted copy of those at `oneshotagent.dev/facts.json`. Your code never leaves your machine. No account, no telemetry. Set `ONESHOT_FACTS_URL=off` to skip the hosted copy. The repo check on the website downloads a public repo to a temporary folder, checks it and deletes it.
+Your code never leaves your machine, and nothing is shared by default. OneShot downloads public facts: package versions (npm, PyPI, deps.dev), runtime dates (endoflife.date), Action versions (GitHub) and model lists (Anthropic and OpenAI SDKs), plus our hosted copy of those at `oneshotagent.dev/facts.json` (set `ONESHOT_FACTS_URL=off` to skip it). It keeps a local log for `oneshot-agent stats` (`ONESHOT_LOG=off` turns it off). Sharing anonymous corrections is opt-in: `oneshot-agent share on`. No account. The repo check on the website downloads a public repo to a temporary folder, checks it and deletes it.
 
 **Does it only work with Claude?**
 No. The MCP tools work in Cursor, Windsurf, Codex, Claude Desktop and any other MCP app. The check before "done" (Stop hook) is Claude Code only. The CLI and the GitHub Action work with any agent, or none. The benchmark numbers are from Claude Code with Sonnet.

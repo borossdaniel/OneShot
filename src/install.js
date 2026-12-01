@@ -66,6 +66,9 @@ export async function stopHook(stdinText) {
   if (input.stop_hook_active) return { code: 0, message: '' }; // already blocked once this turn: don't loop
   try {
     const rep = await checkProject(input.cwd || process.cwd());
+    const { recordCheck, flush } = await import('./usage.js');
+    recordCheck(input.cwd || process.cwd(), rep, { tool: 'hook' });
+    await flush({ timeoutMs: 2000 }).catch(() => {});
     if (!rep.found || (!rep.outdated.length && !(rep.facts || []).length)) return { code: 0, message: '' };
     return { code: 2, message: `OneShot: ${formatProjectReport(rep)}` };
   } catch {

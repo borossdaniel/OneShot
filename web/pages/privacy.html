@@ -1,12 +1,12 @@
 <!-- {"title": "Privacy", "desc": "OneShot sets no cookies and has no tracking and no accounts. What the website, the repo check and the tools do with data."} -->
 <h1>Privacy</h1>
-<p class="lead">Last updated 28 November 2026.</p>
+<p class="lead">Last updated 2 December 2026.</p>
 
 <div class="short">
   <strong>Short version</strong>
   <ul>
     <li>No cookies, no analytics, no tracking, no accounts, no ads.</li>
-    <li>The tools (CLI, MCP server, plugin, GitHub Action) send no telemetry and never send your code.</li>
+    <li>The tools (CLI, MCP server, plugin, GitHub Action) never send your code. They share nothing unless you opt in to sharing anonymous corrections.</li>
     <li>The repo check downloads a <em>public</em> repo, checks it and deletes it straight away.</li>
     <li>Our host keeps short-lived server logs, like every website.</li>
   </ul>
@@ -34,6 +34,13 @@
   <li><a href="https://deps.dev">deps.dev</a> (run by Google), when you ask about a package. Only the package name is sent.</li>
 </ul>
 <p>You can turn off the request to our site with <code>ONESHOT_FACTS_URL=off</code>.</p>
+
+<h2>Opt-in sharing of corrections</h2>
+<p>The tools keep a local log on your machine (<code>~/.oneshot/events.jsonl</code>) for <code>oneshot-agent stats</code>. It isn't sent anywhere unless you turn sharing on with <code>oneshot-agent share on</code>, answer yes in <code>oneshot-agent init</code>, or set <code>ONESHOT_SHARE=1</code> (legal basis: your consent, GDPR Art. 6(1)(a); you can withdraw it any time with <code>oneshot-agent share off</code>).</p>
+<p>With sharing on, each note contains: the kind of value (package, model, GitHub Action or runtime), its public name, the version written, the current version, whether it was found or fixed, which OneShot tool and agent saw it, OneShot's version, the day, and a random ID for your machine that is created on your machine and hashed before sending. It never contains code, file paths, repo or project names, private package names, team rules or your IP address; the IP address of the request is used only to limit request rates and isn't stored. Shared notes are stored in a database in the EU (Supabase) and published on <a href="/data">/data</a> as open data (CC BY 4.0), with the machine ID replaced by another hash. Because the notes can't be linked to you, we usually can't find "your" notes to delete them; if you can show us your machine ID (in <code>~/.oneshot/config.json</code>), we will.</p>
+
+<h2>Field study of public repos</h2>
+<p>We scan public GitHub repositories that contain agent instruction files (such as CLAUDE.md) with the same check. Each repo is cloned, scanned and deleted; we keep only counts, never repo names or code.</p>
 
 <h2>Your rights</h2>
 <p>Under the GDPR you can ask for access to, correction of or deletion of personal data about you, and you can object to its use. Apart from the host's short-lived logs, we hold no personal data. Write to <a href="mailto:hello@artixles.com">hello@artixles.com</a>. You can also complain to the Dutch data protection authority (<a href="https://autoriteitpersoonsgegevens.nl">Autoriteit Persoonsgegevens</a>) or the one in your own country.</p>

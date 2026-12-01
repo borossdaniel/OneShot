@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawn } from 'node:child_process';
 import { startMockServer } from '../src/check-helpers.js';
+process.env.ONESHOT_HOME ||= mkdtempSync(join(tmpdir(), 'oneshot-home-'));
 import { declaredMajor, checkProject, adviseOne } from '../src/advisor.js';
 import { init, stopHook } from '../src/install.js';
 

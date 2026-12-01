@@ -49,6 +49,15 @@ function shareTags({ title, desc, path, noindex }) {
   ].join('\n');
 }
 
+// The field study (data/field.json) is small: bake it into the page.
+const fieldJson = (() => {
+  try {
+    return readFileSync(join(here, '..', 'data', 'field.json'), 'utf8').trim().replace(/</g, '\\u003c');
+  } catch {
+    return '{}';
+  }
+})();
+
 const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -58,7 +67,7 @@ ${shareTags({ title, desc, path: '/' })}
 <style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
-${body}
+${body.replace('<script type="application/json" id="field">{}</script>', () => `<script type="application/json" id="field">${fieldJson}</script>`)}
 </body>
 </html>
 `;
@@ -130,13 +139,26 @@ for (const f of ['models.json', 'retirements.json']) copyFileSync(join(here, '..
 // Repo check on the website (/api/scan): the same checker the CLI runs.
 copyFileSync(join(here, 'api', 'scan.js'), join(out, 'api', 'scan.js'));
 copyFileSync(join(here, 'api', 'badge.js'), join(out, 'api', 'badge.js'));
+// Shared corrections (opt-in): intake, public numbers, open dataset.
+for (const f of ['events.js', 'data.js', '_db.js', '_stats.js']) copyFileSync(join(here, 'api', f), join(out, 'api', f));
+copyFileSync(join(here, '..', 'data', 'field.json'), join(out, 'field.json'));
 cpSync(join(here, '..', 'src'), join(out, 'api', '_lib', 'src'), { recursive: true });
 cpSync(join(here, '..', 'data'), join(out, 'api', '_lib', 'data'), { recursive: true });
 writeFileSync(join(out, 'package.json'), JSON.stringify({ private: true, type: 'module' }, null, 2) + '\n');
 writeFileSync(join(out, 'vercel.json'), JSON.stringify({
   cleanUrls: true,
-  rewrites: [{ source: '/facts.json', destination: '/api/facts' }, { source: '/badge/:owner/:file', destination: '/api/badge?repo=:owner/:file' }],
-  functions: { 'api/scan.js': { maxDuration: 60, includeFiles: 'api/_lib/**' }, 'api/badge.js': { maxDuration: 60, includeFiles: 'api/_lib/**' } },
+  rewrites: [
+    { source: '/facts.json', destination: '/api/facts' },
+    { source: '/badge/:owner/:file', destination: '/api/badge?repo=:owner/:file' },
+    { source: '/dataset.csv', destination: '/api/data?format=csv' },
+    { source: '/dataset.json', destination: '/api/data?format=json' },
+  ],
+  functions: {
+    'api/scan.js': { maxDuration: 60, includeFiles: 'api/_lib/**' },
+    'api/badge.js': { maxDuration: 60, includeFiles: 'api/_lib/**' },
+    'api/events.js': { maxDuration: 15, includeFiles: 'api/_lib/src/**' },
+    'api/data.js': { maxDuration: 30, includeFiles: 'api/_lib/data/coverage.json' },
+  },
   headers: [
     { source: '/data.json', headers: [{ key: 'Cache-Control', value: 'public, max-age=300' }] },
     { source: '/(.*)', headers: [{ key: 'X-Content-Type-Options', value: 'nosniff' }, { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' }] },
