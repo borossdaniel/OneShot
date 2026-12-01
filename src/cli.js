@@ -9,6 +9,7 @@ import { startMcpServer } from './mcp.js';
 import { currentFacts, formatFacts } from './livefacts.js';
 import { writeReport } from './report.js';
 import { AgentUnavailableError, loadTasks, runAll, runTrial, VERSION } from './runner.js';
+import { config, detectAgent, flush, formatStats, installHash, pendingShared, record, recordCheck, saveConfig, shareState, stats } from './usage.js';
 
 const HELP = `oneshot-agent ${VERSION}: your AI agent, current on the first try
 
@@ -22,6 +23,9 @@ Usage (for your project):
   oneshot-agent facts [models|github-actions|runtimes]
                                                       Today's AI model names, GitHub Actions versions,
                                                       Node/Python LTS and Docker images
+  oneshot-agent stats [--days=30|--all] [--json]   What OneShot fixed on this machine (local log only)
+  oneshot-agent share on|off|status|preview         Opt in to share anonymous corrections with the public
+                                                      dataset at oneshotagent.dev/data (off by default)
   oneshot-agent mcp                                 Run the MCP server (stdio)
   oneshot-agent hook                                Claude Code Stop hook (reads hook JSON on stdin)
 
@@ -77,8 +81,17 @@ export async function main(argv) {
     }
     const done = init(process.cwd(), { local: rest.includes('--local') });
     console.log(`OneShot added:\n${done.map((d) => `  - ${d}`).join('\n')}\nRestart your agent so it picks up the new tools.`);
+    if (shareState() === null && process.stdin.isTTY && process.stdout.isTTY && !rest.includes('--no-ask')) await askShare();
     return 0;
   }
+  if (cmd === 'stats') {
+    const all = rest.includes('--all');
+    const d = Number(rest.find((a) => a.startsWith('--days='))?.slice(7)) || 7;
+    const st = stats({ days: all ? 0 : d });
+    console.log(rest.includes('--json') ? JSON.stringify(st, null, 2) : formatStats(st));
+    return 0;
+  }
+  if (cmd === 'share') return cmdShare(rest[0] || 'status');
   if (cmd === 'mcp') {
     startMcpServer();
     return new Promise(() => {}); // keep running until stdin closes
@@ -104,6 +117,9 @@ async function cmdCheck(args) {
   if (!names.length) {
     const dir = args.find((a) => a.startsWith('--path='))?.slice(7) || process.cwd();
     const rep = await checkProject(dir);
+    const github = args.includes('--format=github');
+    const { fixed } = recordCheck(dir, rep, { tool: github ? 'action' : 'cli', agent: detectAgent() });
+    await flush({ timeoutMs: 2500 }).catch(() => {});
     const facts = rep.facts || [];
     const errors = facts.filter((f) => f.level === 'error').length;
     const warnings = facts.length - errors + rep.outdated.length;
@@ -134,12 +150,17 @@ async function cmdCheck(args) {
         const { appendFileSync } = await import('node:fs');
         appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## OneShot\n\n\`\`\`\n${formatProjectReport(rep)}\n\`\`\`\n`);
       }
-    } else console.log(formatProjectReport(rep));
+    } else {
+      console.log(formatProjectReport(rep));
+      if (fixed.length) console.log(`\n${fixed.length} outdated value${fixed.length === 1 ? '' : 's'} from your last check ${fixed.length === 1 ? 'is' : 'are'} fixed now. See: oneshot-agent stats`);
+      shareHint();
+    }
     // Errors (retired or soon-retired models, end-of-life runtimes) fail the run; --strict also fails on warnings.
     return errors || (args.includes('--strict') && warnings) ? 1 : 0;
   }
   const system = args.includes('--pypi') || args.includes('--python') ? 'pypi' : 'npm';
   const out = await Promise.all(names.map((n) => adviseOne(...parseTarget(n, system).reverse())));
+  for (const o of out) if (o.exists) record('lookup', { kind: 'package', system: o.system || 'npm', name: o.package, current: String(o.latestMajor ?? ''), tool: 'cli', agent: detectAgent() });
   if (json) console.log(JSON.stringify(out, null, 2));
   else console.log(out.map((o) => o.advice).join('\n\n'));
   return out.every((o) => o.exists) ? 0 : 1;
@@ -240,4 +261,64 @@ async function cmdVerify(args) {
   rmSync(outDir, { recursive: true, force: true });
   console.log(`\n${total - bad}/${total} reference checks behaved as expected.`);
   return bad ? 1 : 0;
+}
+
+// ---------- sharing ----------
+
+const SHARE_TEXT = `Share anonymous corrections to build the public data on which versions AI agents get wrong?
+Sent: the package, model, GitHub Action or runtime, the version written, the current one, whether it
+was fixed, which agent, OneShot's version and the day. Never code, file paths, repo or project names,
+private packages or team rules. All shared data is public at oneshotagent.dev/data.`;
+
+async function askShare() {
+  const { createInterface } = await import('node:readline/promises');
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  try {
+    const a = (await rl.question(`\n${SHARE_TEXT}\nShare? [y/N] `)).trim().toLowerCase();
+    const on = a === 'y' || a === 'yes';
+    saveConfig({ share: on, askedAt: new Date().toISOString() });
+    console.log(on ? 'Thank you. Sharing is on. Turn it off any time: oneshot-agent share off' : 'Sharing stays off. Turn it on any time: oneshot-agent share on');
+  } finally {
+    rl.close();
+  }
+}
+
+/** Once per machine, after a normal check in a terminal: say that sharing exists. */
+function shareHint() {
+  if (!process.stdout.isTTY || shareState() !== null || config().hintedAt) return;
+  try {
+    saveConfig({ hintedAt: new Date().toISOString() });
+  } catch {
+    return;
+  }
+  console.log('\nTip: oneshot-agent stats shows what OneShot fixed for you. To add anonymous corrections to the public data on what agents get wrong: oneshot-agent share on');
+}
+
+async function cmdShare(sub) {
+  if (sub === 'on' || sub === 'off') {
+    saveConfig({ share: sub === 'on', askedAt: new Date().toISOString() });
+    if (sub === 'on') {
+      console.log('Sharing is on. Thank you. Anonymous corrections are sent at most every 10 minutes, when OneShot runs.');
+      const r = await flush({ force: true });
+      if (r.sent) console.log(`Sent ${r.sent} from earlier checks.`);
+    } else console.log('Sharing is off. Nothing more is sent. Your local log (oneshot-agent stats) keeps working.');
+    if (process.env.ONESHOT_SHARE) console.log(`Note: ONESHOT_SHARE=${process.env.ONESHOT_SHARE} is set and overrides this.`);
+    return 0;
+  }
+  if (sub === 'preview') {
+    const { events } = pendingShared();
+    console.log(JSON.stringify({ v: 1, install: installHash(), client: VERSION, events: events.slice(0, 200) }, null, 2));
+    console.log(`\n${events.length} event${events.length === 1 ? '' : 's'} waiting. This is exactly what would be sent${shareState() === true ? '' : ' if you turn sharing on'}.`);
+    return 0;
+  }
+  if (sub === 'status') {
+    const s = shareState();
+    console.log(`Sharing: ${s === true ? 'on' : 'off'}${s === null ? ' (never chosen)' : ''}${process.env.ONESHOT_SHARE ? ` (set by ONESHOT_SHARE=${process.env.ONESHOT_SHARE})` : ''}`);
+    console.log(`Shared so far: ${config().sentTotal || 0}. Waiting: ${pendingShared().events.length}.`);
+    console.log(SHARE_TEXT.split('\n').slice(1).join('\n'));
+    console.log('Commands: oneshot-agent share on | off | preview');
+    return 0;
+  }
+  console.error('Use: oneshot-agent share on | off | status | preview');
+  return 2;
 }

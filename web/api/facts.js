@@ -20,6 +20,18 @@ const ACTIONS = [
   'pnpm/action-setup',
 ];
 const today = () => new Date().toISOString().slice(0, 10);
+
+// The flywheel: package majors that OneShot users' agents keep getting wrong (opt-in shared data,
+// only values seen on 3+ machines) go back into every agent's check_package answer.
+async function sharedMistakes() {
+  const { configured, selectEvents } = await import('./_db.js');
+  if (!configured()) return {};
+  const { aggregate } = await import('./_stats.js');
+  const rows = await selectEvents(new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10));
+  const out = {};
+  for (const it of aggregate(rows).items) if (it.kind === 'package') out[`${it.system}:${it.name}`] = { wrote: it.wroteMost, current: it.current, machines: it.machines };
+  return out;
+}
 const T = (ms) => AbortSignal.timeout(ms);
 
 async function json(url) {
@@ -107,7 +119,8 @@ export default async function handler(req, res) {
     }
   }
   models.checkedAt = today();
-  const body = { generatedAt: new Date().toISOString(), runtimes: rt, actions: acts, models, retirements: retire, errors };
+  const agentMistakes = await sharedMistakes().catch((e) => (errors.push(`shared: ${e.message}`), {}));
+  const body = { generatedAt: new Date().toISOString(), runtimes: rt, actions: acts, models, retirements: retire, agentMistakes, errors };
   res.setHeader('content-type', 'application/json; charset=utf-8');
   res.setHeader('access-control-allow-origin', '*');
   res.setHeader('cache-control', 'public, s-maxage=21600, stale-while-revalidate=86400');

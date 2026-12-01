@@ -1,0 +1,172 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { mkdtempSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+
+process.env.ONESHOT_HOME = mkdtempSync(join(tmpdir(), 'oneshot-home-'));
+process.env.ONESHOT_FACTS_URL = 'off';
+process.env.ONESHOT_TODAY = '2026-11-26';
+delete process.env.ONESHOT_SHARE;
+const U = await import('../src/usage.js');
+const { checkProject } = await import('../src/advisor.js');
+
+function project() {
+  const dir = mkdtempSync(join(tmpdir(), 'oneshot-proj-'));
+  mkdirSync(join(dir, '.github', 'workflows'), { recursive: true });
+  writeFileSync(join(dir, 'ai.mjs'), 'export const m = "claude-3-5-sonnet-20241022";\n');
+  writeFileSync(join(dir, '.github', 'workflows', 'ci.yml'), 'on: push\njobs:\n  t:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v3\n');
+  return dir;
+}
+
+test('a check logs each finding once, and a later check logs what got fixed', async () => {
+  const dir = project();
+  const first = U.recordCheck(dir, await checkProject(dir), { tool: 'hook', agent: 'claude-code' });
+  assert.ok(first.found.some((f) => f.kind === 'model' && f.name === 'claude-3-5-sonnet-20241022'));
+  assert.ok(first.found.some((f) => f.kind === 'action' && f.name === 'actions/checkout' && f.found === 'v3'));
+  assert.equal(first.fixed.length, 0);
+  const again = U.recordCheck(dir, await checkProject(dir), { tool: 'hook', agent: 'claude-code' });
+  assert.equal(again.fixed.length, 0);
+  writeFileSync(join(dir, 'ai.mjs'), 'export const m = "claude-sonnet-5-5";\n');
+  const after = U.recordCheck(dir, await checkProject(dir), { tool: 'hook', agent: 'claude-code' });
+  assert.deepEqual(after.fixed.map((f) => f.name), ['claude-3-5-sonnet-20241022']);
+  const log = U.readLog();
+  assert.equal(log.filter((e) => e.type === 'found' && e.name === 'actions/checkout').length, 1, 'logged once, not per check');
+  const s = U.stats({ days: 7 });
+  assert.equal(s.fixed, 1);
+  assert.equal(s.retiredModels, 1);
+  assert.match(U.formatStats(s), /1 outdated value fixed/);
+});
+
+test('only whitelisted public facts can leave the machine', () => {
+  const base = { t: '2026-12-01T10:00:00Z', type: 'found', tool: 'cli', agent: 'cursor' };
+  const ok = U.toShared({ ...base, kind: 'package', system: 'npm', name: '@supabase/supabase-js', found: '1', current: '2', project: 'abc', file: 'src/x.js' });
+  assert.deepEqual(Object.keys(ok).sort(), ['agent', 'current', 'day', 'found', 'kind', 'name', 'system', 'tool', 'type']);
+  assert.equal(ok.day, '2026-12-01');
+  for (const bad of [
+    { ...base, kind: 'team-rule', name: 'gpt-4o' },
+    { ...base, kind: 'model', name: 'ft:gpt-4o:acme-corp:custom:abc', found: 'ft:gpt-4o:acme-corp:custom:abc' },
+    { ...base, kind: 'model', name: 'my-company-llm' },
+    { ...base, kind: 'package', system: 'npm', name: '../../etc/passwd', found: '1' },
+    { ...base, kind: 'package', system: 'maven', name: 'x', found: '1' },
+    { ...base, kind: 'action', name: 'acme/private-action/sub/dir', found: 'v1' },
+    { ...base, kind: 'runtime', name: 'ruby', found: '2' },
+    { ...base, kind: 'package', system: 'npm', name: 'zod', found: '3 /Users/dan/secret' },
+    { ...base, type: 'check', kind: 'package', system: 'npm', name: 'zod' },
+    { ...base, agent: 'Claude Code <dan@example.com>', kind: 'package', system: 'npm', name: 'zod', found: '3' },
+  ]) assert.equal(U.toShared(bad), null, JSON.stringify(bad));
+});
+
+test('sharing: nothing is sent while off; when on, exactly the preview is sent, once', async () => {
+  const got = [];
+  const srv = createServer((req, res) => {
+    let b = '';
+    req.on('data', (c) => (b += c));
+    req.on('end', () => {
+      got.push(JSON.parse(b));
+      res.writeHead(200, { 'content-type': 'application/json' }).end('{"ok":true}');
+    });
+  });
+  await new Promise((r) => srv.listen(0, r));
+  process.env.ONESHOT_EVENTS_URL = `http://127.0.0.1:${srv.address().port}/api/events`;
+  try {
+    U.saveConfig({ share: false });
+    assert.equal((await U.flush({ force: true })).sent, 0);
+    assert.equal(got.length, 0);
+    const preview = U.pendingShared().events;
+    assert.ok(preview.length >= 3);
+    U.saveConfig({ share: true });
+    const r = await U.flush({ force: true });
+    assert.equal(r.sent, preview.length);
+    assert.equal(got.length, 1);
+    assert.deepEqual(got[0].events, preview);
+    assert.match(got[0].install, /^[a-f0-9]{24}$/);
+    const text = JSON.stringify(got[0]);
+    for (const leak of ['project', 'file', 'ai.mjs', 'oneshot-proj', tmpdir()]) assert.ok(!text.includes(leak), `payload must not contain ${leak}`);
+    assert.equal((await U.flush({ force: true })).sent, 0, 'already sent');
+    process.env.ONESHOT_SHARE = '0';
+    assert.equal(U.shareState(), false, 'the env var wins');
+  } finally {
+    delete process.env.ONESHOT_SHARE;
+    delete process.env.ONESHOT_EVENTS_URL;
+    srv.close();
+  }
+});
+
+test('CLI: share status / preview / off, and stats', () => {
+  const bin = new URL('../bin/oneshot.js', import.meta.url).pathname;
+  const run = (...a) => spawnSync(process.execPath, [bin, ...a], { encoding: 'utf8', env: process.env });
+  assert.match(run('share', 'off').stdout, /Sharing is off/);
+  assert.match(run('share', 'status').stdout, /Sharing: off/);
+  const p = run('share', 'preview').stdout;
+  assert.match(p, /"v": 1/);
+  assert.match(p, /exactly what would be sent if you turn sharing on/);
+  assert.match(run('stats', '--all').stdout, /outdated value/);
+  assert.equal(JSON.parse(run('stats', '--json').stdout).share, false);
+});
+
+test('server: intake validates, de-duplicates, and the public numbers need 3 machines', async () => {
+  const site = spawnSync(process.execPath, [new URL('../web/build-site.mjs', import.meta.url).pathname], { encoding: 'utf8' });
+  assert.equal(site.status, 0, site.stderr);
+  const out = new URL('../deploy/oneshot/api/', import.meta.url).pathname;
+  process.env.ONESHOT_EVENTS_FILE = join(mkdtempSync(join(tmpdir(), 'oneshot-db-')), 'events.jsonl');
+  const { default: events } = await import(join(out, 'events.js'));
+  const { default: data } = await import(join(out, 'data.js'));
+  const call = async (h, method, body, url = '/api/x') => {
+    let status = 0;
+    let sent = '';
+    const res = { setHeader() {}, status(s) { status = s; return this; }, send(b) { sent = b; return this; } };
+    await h({ method, url, body, headers: { 'x-forwarded-for': `10.0.0.${Math.floor(Math.random() * 200)}` } }, res);
+    return { status, json: (() => { try { return JSON.parse(sent); } catch { return sent; } })() };
+  };
+  const day = new Date().toISOString().slice(0, 10);
+  const ev = (o) => ({ day, type: 'found', kind: 'package', system: 'npm', name: 'zod', found: '3', current: '4', tool: 'mcp', agent: 'cursor', ...o });
+  const post = (install, list) => call(events, 'POST', { v: 1, install, client: '0.5.0', events: list });
+  assert.equal((await call(events, 'GET')).status, 405);
+  assert.equal((await post('nothex!', [ev()])).status, 400);
+  const r1 = await post('a'.repeat(24), [ev(), ev(), ev({ name: '../x' }), ev({ kind: 'team-rule' }), ev({ type: 'fixed' })]);
+  assert.equal(r1.status, 200);
+  assert.equal(r1.json.dropped, 2);
+  const rows = readFileSync(process.env.ONESHOT_EVENTS_FILE, 'utf8').trim().split('\n');
+  assert.equal(rows.length, 2, 'the duplicate found counts once');
+  assert.ok(!rows.join('').includes('10.0.0.'), 'no IP stored');
+  let s = await call(data, 'GET', null, '/api/data');
+  assert.equal(s.json.totals.machines, 1);
+  assert.equal(s.json.items.length, 0, 'one machine is not enough to be listed');
+  await post('b'.repeat(24), [ev()]);
+  await post('c'.repeat(24), [ev({ found: '2' })]);
+  s = await call(data, 'GET', null, '/api/data');
+  assert.equal(s.json.items[0].name, 'zod');
+  assert.equal(s.json.items[0].machines, 3);
+  assert.equal(s.json.items[0].fixedOn, 1);
+  assert.equal(s.json.items[0].wroteMost, '3');
+  const csv = await call(data, 'GET', null, '/api/data?format=csv');
+  assert.match(String(csv.json), /^# OneShot shared events\. License: CC BY 4\.0/);
+  assert.ok(!String(csv.json).includes('a'.repeat(24)), 'machine ids are re-hashed in the dataset');
+  delete process.env.ONESHOT_EVENTS_FILE;
+});
+
+test('flywheel: mistakes shared by 3+ machines come back in every agent\'s package advice', async () => {
+  const srv = createServer((req, res) => res.end(JSON.stringify({ generatedAt: new Date().toISOString(), models: { providers: {} }, agentMistakes: { 'npm:zod': { wrote: '3', current: '4', machines: 12 } } })));
+  await new Promise((r) => srv.listen(0, r));
+  const reg = createServer((req, res) => res.end(JSON.stringify({ 'dist-tags': { latest: '4.6.7' }, versions: { '4.6.7': {} } })));
+  await new Promise((r) => reg.listen(0, r));
+  const env = { ...process.env };
+  process.env.ONESHOT_FACTS_URL = `http://127.0.0.1:${srv.address().port}/facts.json`;
+  process.env.ONESHOT_FACTS_CACHE = join(mkdtempSync(join(tmpdir(), 'oneshot-cache-')), 'c.json');
+  process.env.ONESHOT_REGISTRY = `http://127.0.0.1:${reg.address().port}`;
+  process.env.ONESHOT_DEPSDEV = `http://127.0.0.1:${reg.address().port}`;
+  try {
+    const { adviseOne } = await import('../src/advisor.js?flywheel');
+    const o = await adviseOne('zod', 'npm');
+    assert.match(o.advice, /Agents of OneShot users wrote zod major 3 on 12 machines \(current major: 4\)/);
+  } finally {
+    Object.assign(process.env, { ONESHOT_FACTS_URL: env.ONESHOT_FACTS_URL });
+    delete process.env.ONESHOT_REGISTRY;
+    delete process.env.ONESHOT_DEPSDEV;
+    srv.close();
+    reg.close();
+  }
+});

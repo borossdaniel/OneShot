@@ -1,0 +1,112 @@
+<!-- {"title": "What coding agents get wrong", "desc": "Open data on the outdated model names, GitHub Actions, runtimes and package versions that AI coding agents write. Public repos, opt-in OneShot users and our benchmark. CC BY 4.0."} -->
+<style>
+main { max-width: 860px; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 20px 0; }
+.stats div { border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; background: #111; }
+.stats b { display: block; font: 800 34px/1 "Archivo", system-ui, sans-serif; letter-spacing: -0.02em; }
+.stats div:first-child b { color: var(--signal); }
+.stats span { display: block; margin-top: 8px; color: var(--muted); font-size: 14px; line-height: 1.4; }
+.src { display: inline-block; font: 600 11px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--signal); border: 1px solid var(--line); border-radius: 999px; padding: 4px 9px; margin-bottom: 6px; }
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; margin: 14px 0; }
+table { width: 100%; border-collapse: collapse; min-width: 560px; font-size: 14.5px; }
+th, td { text-align: left; padding: 10px 14px; border-top: 1px solid var(--line); vertical-align: top; }
+th { border-top: 0; color: var(--muted); font-weight: 500; font-size: 13px; }
+td code { white-space: nowrap; }
+.bar { display: flex; align-items: center; gap: 8px; }
+.bar i { display: block; height: 7px; border-radius: 9px; background: var(--signal); }
+.bar span { font: 13px "IBM Plex Mono", monospace; color: var(--muted); white-space: nowrap; }
+.tag { font: 600 10.5px "IBM Plex Mono", monospace; padding: 2px 6px; border-radius: 5px; margin-left: 6px; background: var(--signal); color: #0a0a0a; }
+.empty { border: 1px dashed var(--line); border-radius: 14px; padding: 16px 18px; color: var(--muted); }
+.dl { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+.dl a { border: 1px solid var(--line); border-radius: 999px; padding: 9px 14px; text-decoration: none; color: var(--fg); font: 500 14px "IBM Plex Mono", monospace; }
+.dl a:hover { border-color: var(--signal); }
+@media (max-width: 620px) { .stats { grid-template-columns: 1fr; } }
+</style>
+
+<h1>What coding agents get wrong</h1>
+<p class="lead">Open data on the outdated values AI coding agents write: model names, GitHub Actions, runtimes and package versions. It comes from three sources, each labelled, and it's free to use (CC BY 4.0).</p>
+
+<h2><span class="src">Source 1 · public repos</span><br>In code written with agents</h2>
+<p id="fieldIntro">Loading…</p>
+<div class="stats" id="fieldStats"></div>
+<div class="tbl"><table><thead><tr><th>What's written</th><th>Current</th><th>Repos</th></tr></thead><tbody id="fieldRows"></tbody></table></div>
+<p class="lead" id="fieldNote"></p>
+
+<h2><span class="src">Source 2 · OneShot users, opt-in</span><br>What OneShot catches and fixes</h2>
+<p>When people turn on sharing (<code>npx oneshot-agent share on</code>), OneShot sends an anonymous note each time it finds an outdated value in their project, and again when the agent fixes it. A value is listed here once it has been seen on at least <span id="minM">3</span> different machines, so no single machine can put anything on this page.</p>
+<div id="liveBox"><div class="empty">Loading live numbers…</div></div>
+
+<h2><span class="src">Source 3 · our benchmark</span><br>The same agent, with and without OneShot</h2>
+<p>Claude Code (Sonnet), 6 everyday tasks, 10 runs each, every run checked by a real test. With no help it wrote current values in <b>17 of 60</b> runs. With "always use the newest versions" in CLAUDE.md, <b>54 of 60</b>. With OneShot, <b>60 of 60</b>, 31% faster and 33% cheaper than looking things up. <a href="/#proof">See the runs</a> · <a href="https://github.com/borossdaniel/OneShot/tree/main/results/live-v2">all 180 transcripts</a>.</p>
+
+<h2>Download</h2>
+<div class="dl">
+  <a href="/dataset.csv">dataset.csv</a>
+  <a href="/dataset.json">dataset.json</a>
+  <a href="/field.json">field.json (public repos)</a>
+  <a href="/api/data">live summary (JSON)</a>
+</div>
+<p>License: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Please credit "OneShot, oneshotagent.dev". Library and SDK teams: if you want to know how agents use your package, the dataset is yours to use, or <a href="https://github.com/borossdaniel/OneShot/issues">ask us</a>.</p>
+
+<h2>What exactly is shared</h2>
+<p>Only if you turn sharing on. Each note has: the kind of value (package, model, GitHub Action or runtime), its public name, the version that was written, the current version, whether it was found or fixed, which OneShot tool saw it (CLI, MCP, Claude Code hook, GitHub Action), which agent ran it (for example claude-code or cursor), OneShot's version, the day, and a random ID for the machine that can't be traced back to you.</p>
+<p><b>Never</b>: code, file paths, repo or project names, private package names, team rules, or IP addresses. Names that don't match a public pattern are dropped on your machine before anything is sent, and the server checks again.</p>
+<ul>
+  <li><code>npx oneshot-agent share preview</code> prints exactly what would be sent.</li>
+  <li><code>npx oneshot-agent share on</code> / <code>off</code>, or the environment variable <code>ONESHOT_SHARE=1</code> / <code>0</code>.</li>
+  <li><code>npx oneshot-agent stats</code> shows what OneShot fixed on your machine, sharing or not.</li>
+</ul>
+<p>Details are in the <a href="/privacy">privacy notice</a>.</p>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const short = (v) => String(v).replace(/^node-version:?\s*/, 'Node ');
+function stat(box, b, t) { const d = el('div'); d.append(el('b', null, b), el('span', null, t)); box.append(d); }
+function barCell(n, pct, max, label) { const td = el('td'); const w = el('div', 'bar'); const i = el('i'); i.style.width = `${Math.max(4, (110 * pct) / (max || 1))}px`; w.append(i, el('span', null, label)); td.append(w); return td; }
+
+fetch('/field.json').then((r) => r.json()).then((F) => {
+  $('fieldIntro').textContent = `We scanned ${F.repos} public GitHub repos that have a CLAUDE.md file (instructions for Claude Code) on ${F.scannedAt}, with the same check OneShot runs in your project.`;
+  const s = $('fieldStats');
+  stat(s, `${Math.round(F.withAnything.pct)}%`, 'have at least one outdated model name, GitHub Action or runtime');
+  stat(s, `${Math.round(F.retiredModel.pct)}%`, `call an AI model that is already retired (${F.retiredModel.repos} repos): those requests fail`);
+  stat(s, `${Math.round(F.oldAction.pct)}%`, 'use a GitHub Action at least one major version behind');
+  const max = Math.max(...F.top.map((t) => t.pct));
+  for (const t of F.top.slice(0, 25)) {
+    const tr = el('tr');
+    const a = el('td'); a.append(el('code', null, short(t.found))); if (t.retired) a.append(el('span', 'tag', 'retired')); else if (t.retiring) a.append(el('span', 'tag', 'retiring'));
+    const b = el('td'); b.append(el('code', null, short(t.current)));
+    tr.append(a, b, barCell(t.repos, t.pct, max, `${t.repos} · ${t.pct}%`));
+    $('fieldRows').append(tr);
+  }
+  $('fieldNote').textContent = `${F.note} Not every line was written by an agent, but these are repos where people work with one. Method and script: scripts/field-scan.mjs in the repo.`;
+}).catch(() => { $('fieldIntro').textContent = 'The field study could not be loaded.'; });
+
+fetch('/api/data').then((r) => r.json()).then((L) => {
+  const box = $('liveBox'); box.textContent = '';
+  $('minM').textContent = L.minMachines || 3;
+  if (!L.live || !L.totals.machines) {
+    box.append(el('div', 'empty', 'Sharing has just opened, so there are no shared numbers yet. They appear here as soon as enough machines report the same value.'));
+    return;
+  }
+  const s = el('div', 'stats'); box.append(s);
+  stat(s, L.totals.fixed.toLocaleString('en'), `outdated values fixed by agents after OneShot flagged them (${L.totals.fixedThisWeek.toLocaleString('en')} this week)`);
+  stat(s, L.totals.found.toLocaleString('en'), `outdated values found, ${L.totals.retiredCaught.toLocaleString('en')} of them retired or retiring AI models`);
+  stat(s, L.totals.machines.toLocaleString('en'), 'machines sharing');
+  if (!L.items.length) { box.append(el('div', 'empty', `No value has been seen on ${L.minMachines} machines yet.`)); return; }
+  const wrap = el('div', 'tbl'); const t = el('table');
+  t.innerHTML = '<thead><tr><th>Value</th><th>Agents wrote</th><th>Current</th><th>Machines</th><th>Fixed on</th></tr></thead>';
+  const tb = el('tbody'); const max = Math.max(...L.items.map((i) => i.machines));
+  for (const it of L.items.slice(0, 40)) {
+    const tr = el('tr');
+    const n = el('td'); n.append(el('code', null, it.name)); if (it.retired) n.append(el('span', 'tag', 'retired'));
+    const w = el('td'); w.append(el('code', null, it.kind === 'model' ? it.wroteMost : `${it.wroteMost}`));
+    const c = el('td'); c.append(el('code', null, it.current || ''));
+    if (it.daysSinceCurrent != null) c.append(el('div', null, `new for ${it.daysSinceCurrent} days`));
+    tr.append(n, w, c, barCell(it.machines, it.machines, max, String(it.machines)), el('td', null, String(it.fixedOn)));
+    tb.append(tr);
+  }
+  t.append(tb); wrap.append(t); box.append(wrap);
+  if (L.agents.length) box.append(el('p', null, 'By agent: ' + L.agents.map((a) => `${a.agent} (${a.machines} machines, ${a.fixed} fixed)`).join(' · ')));
+}).catch(() => { $('liveBox').textContent = 'Live numbers are unavailable right now.'; });
+</script>

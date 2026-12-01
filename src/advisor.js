@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describeFacts, packageFacts } from './facts.js';
-import { scanProjectFacts } from './livefacts.js';
+import { loadHosted, scanProjectFacts } from './livefacts.js';
 import { loadRules, packageProblems } from './rules.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -99,6 +99,17 @@ async function safeFacts(name, system) {
   }
 }
 
+/** What OneShot users' agents got wrong with this package (shared, opt-in, at least 3 machines). */
+async function fieldLine(system, name) {
+  try {
+    const m = (await loadHosted())?.agentMistakes?.[`${system}:${name}`];
+    if (!m?.machines || !m.wrote) return null;
+    return `Agents of OneShot users wrote ${name} ${system === 'pypi' ? '' : 'major '}${m.wrote} on ${m.machines} machines${m.current ? ` (current major: ${m.current})` : ''}. Don't repeat it: use the current major.`;
+  } catch {
+    return null;
+  }
+}
+
 /** What OneShot knows about one package: latest version, install command, agent notes, board stats. */
 export async function adviseOne(name, system = 'npm') {
   if (system === 'pypi') {
@@ -107,6 +118,8 @@ export async function adviseOne(name, system = 'npm') {
     const facts = await safeFacts(name, 'pypi');
     const lines = [`Current version: ${name}==${latest} (major ${majorOf(latest)}). Install with: pip install --upgrade "${name}"  (or: uv add ${name})`];
     lines.push(...(describeFacts(facts) || []));
+    const field = await fieldLine('pypi', name);
+    if (field) lines.push(field);
     return { package: name, system, exists: true, latest, latestMajor: majorOf(latest), install: `pip install --upgrade "${name}"`, facts, notes: [], advice: lines.join('\n') };
   }
   const [latest, facts] = await Promise.all([latestVersion(name), safeFacts(name, 'npm')]);
@@ -121,6 +134,8 @@ export async function adviseOne(name, system = 'npm') {
     lines.push(`On the OneShot board, ${board.old} of ${board.runs} agent runs installed an outdated major (${board.oldVersions.join(', ')}). Do not write a version from memory.`);
   }
   lines.push(...notes);
+  const field = await fieldLine('npm', name);
+  if (field) lines.push(field);
   return { package: name, system: 'npm', exists: true, latest, latestMajor: majorOf(latest), install: `npm install ${name}@latest`, facts, notes, board, advice: lines.join('\n') };
 }
 

@@ -11,6 +11,9 @@ inputs:
   strict:
     description: Also fail on warnings (outdated but not breaking), not only on errors
     default: "false"
+  share:
+    description: Share anonymous corrections (outdated values found and fixed, no code or repo names) with the public dataset at oneshotagent.dev/data
+    default: "false"
   version:
     description: Version of oneshot-agent to run
     default: "0"
@@ -24,6 +27,7 @@ runs:
         ONESHOT_PATH: ${{ inputs.path }}
         ONESHOT_STRICT: ${{ inputs.strict }}
         ONESHOT_VERSION: ${{ inputs.version }}
+        ONESHOT_SHARE: ${{ inputs.share }}
       run: |
         FLAGS="--format=github --path=$ONESHOT_PATH"
         if [ "$ONESHOT_STRICT" = "true" ]; then FLAGS="$FLAGS --strict"; fi
