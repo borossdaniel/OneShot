@@ -284,3 +284,16 @@ test('.oneshot.json ignore: listed folders and files are not reported', async ()
   const files = [...new Set((await checkProject(dir)).facts.map((f) => f.file))];
   assert.deepEqual(files, ['src/ai.mjs']);
 });
+
+test('o-series model names only count on a line about a model (no false alarms on test IDs like "o1")', async () => {
+  const { scanProjectFacts } = await import('../src/livefacts.js');
+  const dir = mkdtempSync(join(tmpdir(), 'oneshot-o1-'));
+  writeFileSync(join(dir, 'real.py'), 'client.chat.completions.create(model="o1", messages=[])\n');
+  writeFileSync(join(dir, 'real.ts'), 'const cfg = { "model": "o3-mini" };\n');
+  writeFileSync(join(dir, 'ids.test.ts'), 'expect(order.id).toBe("o1");\nconst ids = ["o1", "o2"];\n');
+  writeFileSync(join(dir, 'grid.rs'), 'let cell = "o1";\n');
+  const facts = await scanProjectFacts(dir);
+  const files = [...new Set(facts.filter((f) => f.found === 'o1' || f.found === 'o3-mini').map((f) => f.file))].sort();
+  assert.ok(files.includes('real.py'), 'model="o1" is flagged');
+  assert.ok(!files.includes('ids.test.ts') && !files.includes('grid.rs'), 'plain "o1" strings are not');
+});
