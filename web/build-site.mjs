@@ -49,6 +49,15 @@ function shareTags({ title, desc, path, noindex }) {
   ].join('\n');
 }
 
+// The field study (data/field.json) is small: bake it into the page.
+const fieldJson = (() => {
+  try {
+    return readFileSync(join(here, '..', 'data', 'field.json'), 'utf8').trim().replace(/</g, '\\u003c');
+  } catch {
+    return '{}';
+  }
+})();
+
 const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -58,7 +67,7 @@ ${shareTags({ title, desc, path: '/' })}
 <style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
-${body}
+${body.replace('<script type="application/json" id="field">{}</script>', () => `<script type="application/json" id="field">${fieldJson}</script>`)}
 </body>
 </html>
 `;
@@ -130,6 +139,7 @@ for (const f of ['models.json', 'retirements.json']) copyFileSync(join(here, '..
 // Repo check on the website (/api/scan): the same checker the CLI runs.
 copyFileSync(join(here, 'api', 'scan.js'), join(out, 'api', 'scan.js'));
 copyFileSync(join(here, 'api', 'badge.js'), join(out, 'api', 'badge.js'));
+copyFileSync(join(here, '..', 'data', 'field.json'), join(out, 'field.json'));
 cpSync(join(here, '..', 'src'), join(out, 'api', '_lib', 'src'), { recursive: true });
 cpSync(join(here, '..', 'data'), join(out, 'api', '_lib', 'data'), { recursive: true });
 writeFileSync(join(out, 'package.json'), JSON.stringify({ private: true, type: 'module' }, null, 2) + '\n');
