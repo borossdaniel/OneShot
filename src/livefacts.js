@@ -269,10 +269,12 @@ export async function scanProjectFacts(dir) {
   const codeFile = (p) => (/\.(m?[jt]sx?|cjs|py|json|ya?ml|toml|go|rb|java|kt|cs|php|rs|swift)$/.test(p) || /(^|\/)\.env(\.[\w-]+)?$/.test(p)) && !/(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|\.oneshot\.json)$/.test(p);
   const MODEL = /(?<![\w./@-])((?:claude-[a-z0-9.-]*[a-z0-9])|(?:gpt-[0-9](?:[a-z0-9.-]*[a-z0-9])?)|chatgpt-4o-latest|text-davinci-00\d|(?:babbage|davinci)-002)(?![\w.-])/g;
   const OMODEL = /['"`](o[1-4](?:-[a-z0-9-]+)?)['"`]/g;
+  // "o1" alone is too short to trust (test IDs, enum values): only count o-series names on a line about a model.
+  const MODEL_CONTEXT = /\bmodel(?:[_-]?(?:name|id))?\b['"`]?\s*[:=]|\bmodel\s*\(|\bengine\s*[:=]/i;
   for (const f of listFiles(dir, codeFile)) {
     const rel = relOf(f);
     readFileSync(f, 'utf8').split('\n').forEach((text, i) => {
-      const ids = new Set([...text.matchAll(MODEL)].map((x) => x[1]).concat([...text.matchAll(OMODEL)].map((x) => x[1])));
+      const ids = new Set([...text.matchAll(MODEL)].map((x) => x[1]).concat(MODEL_CONTEXT.test(text) ? [...text.matchAll(OMODEL)].map((x) => x[1]) : []));
       for (const id of ids) {
         const team = modelRule(rules, id);
         if (team && !team.ok) {

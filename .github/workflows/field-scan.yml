@@ -1,0 +1,43 @@
+name: Field scan (weekly)
+# Scans public GitHub repos with a CLAUDE.md with OneShot's project check and publishes counts
+# (no repo names) to the field-data branch. The website reads data/field.json from that branch,
+# so "In the wild" updates itself without a deploy.
+# GitHub's code search needs a personal access token: add one (public read access is enough) as
+# the repository secret FIELD_SCAN_TOKEN.
+on:
+  schedule:
+    - cron: "41 4 * * 1"
+  workflow_dispatch:
+    inputs:
+      repos:
+        description: How many repos to scan
+        default: "200"
+permissions:
+  contents: write
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - name: Find repos
+        env:
+          GH_TOKEN: ${{ secrets.FIELD_SCAN_TOKEN }}
+        run: node scripts/field-scan.mjs search CLAUDE.md "${{ inputs.repos || '200' }}" > /tmp/repos.txt && wc -l /tmp/repos.txt
+      - name: Scan (clone, check, delete)
+        run: node scripts/field-scan.mjs scan /tmp/repos.txt /tmp/results.jsonl
+      - name: Publish counts to the field-data branch
+        run: |
+          DAY=$(date -u +%F)
+          node scripts/field-scan.mjs aggregate /tmp/results.jsonl CLAUDE.md "$DAY" > /tmp/field.json
+          git config user.name "oneshot-field-scan"
+          git config user.email "field-scan@users.noreply.github.com"
+          if git fetch -q origin field-data; then git checkout -q -B field-data origin/field-data; else git checkout -q --orphan field-data && git rm -rq --cached . && rm -rf -- * .github; fi
+          mkdir -p data/field-history
+          cp /tmp/field.json data/field.json
+          cp /tmp/field.json "data/field-history/$DAY.json"
+          git add data/field.json data/field-history
+          git commit -q -m "Field scan $DAY" && git push -q origin field-data

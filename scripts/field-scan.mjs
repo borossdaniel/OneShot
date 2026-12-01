@@ -33,7 +33,10 @@ if (mode === 'search') {
     const rec = { repo };
     try {
       execFileSync('git', ['clone', '-q', '--depth', '1', '--single-branch', '--filter=blob:limit=1m', `https://github.com/${repo}.git`, dir], { timeout: 90_000, stdio: 'ignore', env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } });
-      const probs = (await scanProjectFacts(dir)).filter((p) => !/(^|\/)(node_modules|vendor|dist|build|\.next)\//.test(p.file));
+      // Conservative: skip build output, test fixtures and data dumps (chat histories, exports), which
+      // mention old versions without running them.
+      const SKIP = /(^|\/)(node_modules|vendor|dist|build|\.next|fixtures?|__fixtures__|testdata|snapshots?|__snapshots__)\/|(history|transcript|conversation|export|dump)[^/]*\.jsonl?$/i;
+      const probs = (await scanProjectFacts(dir)).filter((p) => !SKIP.test(p.file));
       rec.problems = probs.map((p) => ({ kind: p.kind, level: p.level, found: p.found, fix: p.fix }));
     } catch (e) {
       rec.error = String(e.message || e).slice(0, 120);

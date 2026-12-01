@@ -76,7 +76,7 @@ OneShot keeps a small local log (`~/.oneshot/events.jsonl`) so `stats` can show,
 
 With sharing on, each note says what kind of value it was (package, model, GitHub Action or runtime), its public name, the version written, the current one, whether it was found or fixed, which OneShot tool and which agent saw it, OneShot's version and the day. It never includes code, file paths, repo or project names, private package names or team rules, and names that don't match a public pattern are dropped before sending. Turn it off with `share off` or `ONESHOT_SHARE=0`. In the GitHub Action it is off unless you add `share: true`.
 
-Everything shared is public at [oneshotagent.dev/data](https://www.oneshotagent.dev/data) (CC BY 4.0), next to a field study of public repos with a CLAUDE.md (`scripts/field-scan.mjs`): on 1 Dec 2026, 66% of 199 such repos had an outdated model name, GitHub Action or runtime, and 14% called a retired AI model. Mistakes that 3 or more machines report go back into `check_package`, so every agent is warned about them.
+Everything shared is public at [oneshotagent.dev/data](https://www.oneshotagent.dev/data) (CC BY 4.0), next to a field study of public repos with a CLAUDE.md (`scripts/field-scan.mjs`): on 1 Dec 2026, 65% of 199 such repos had an outdated model name, GitHub Action or runtime, and 11% called a retired AI model. Mistakes that 3 or more machines report go back into `check_package`, so every agent is warned about them.
 
 ## Team rules
 

@@ -4,16 +4,16 @@
   "repos": 199,
   "note": "Counts only. Repos were shallow-cloned, scanned and deleted. A repo counts once per value.",
   "withAnything": {
-    "repos": 131,
-    "pct": 65.8
+    "repos": 130,
+    "pct": 65.3
   },
   "retiredModel": {
-    "repos": 27,
-    "pct": 13.6
+    "repos": 21,
+    "pct": 10.6
   },
   "retiringModel": {
-    "repos": 11,
-    "pct": 5.5
+    "repos": 7,
+    "pct": 3.5
   },
   "oldAction": {
     "repos": 101,
@@ -70,15 +70,15 @@
       "kind": "model",
       "found": "gpt-4o-mini",
       "current": "gpt-6.2-astra",
-      "repos": 15,
-      "pct": 7.5
+      "repos": 14,
+      "pct": 7
     },
     {
       "kind": "model",
       "found": "claude-haiku-4-5",
       "current": "claude-haiku-5-5",
-      "repos": 15,
-      "pct": 7.5
+      "repos": 14,
+      "pct": 7
     },
     {
       "kind": "action",
@@ -91,8 +91,8 @@
       "kind": "model",
       "found": "gpt-4o",
       "current": "gpt-6.2-astra",
-      "repos": 12,
-      "pct": 6
+      "repos": 11,
+      "pct": 5.5
     },
     {
       "kind": "runtime",
@@ -116,13 +116,6 @@
       "pct": 5
     },
     {
-      "kind": "model",
-      "found": "claude-opus-5",
-      "current": "claude-opus-5-5",
-      "repos": 9,
-      "pct": 4.5
-    },
-    {
       "kind": "action",
       "found": "docker/build-push-action@v6",
       "current": "docker/build-push-action@v7",
@@ -130,24 +123,16 @@
       "pct": 4.5
     },
     {
+      "kind": "model",
+      "found": "claude-opus-5",
+      "current": "claude-opus-5-5",
+      "repos": 8,
+      "pct": 4
+    },
+    {
       "kind": "action",
       "found": "actions/cache@v4",
       "current": "actions/cache@v6",
-      "repos": 8,
-      "pct": 4
-    },
-    {
-      "kind": "model",
-      "found": "claude-sonnet-4-5",
-      "current": "claude-sonnet-5-5",
-      "retired": true,
-      "repos": 8,
-      "pct": 4
-    },
-    {
-      "kind": "model",
-      "found": "claude-sonnet-5",
-      "current": "claude-sonnet-5-5",
       "repos": 8,
       "pct": 4
     },
@@ -167,8 +152,16 @@
     },
     {
       "kind": "model",
-      "found": "claude-opus-4-8",
-      "current": "claude-opus-5-5",
+      "found": "claude-sonnet-4-5",
+      "current": "claude-sonnet-5-5",
+      "retired": true,
+      "repos": 7,
+      "pct": 3.5
+    },
+    {
+      "kind": "model",
+      "found": "claude-sonnet-5",
+      "current": "claude-sonnet-5-5",
       "repos": 7,
       "pct": 3.5
     },
@@ -183,21 +176,6 @@
       "kind": "action",
       "found": "actions/checkout@v6",
       "current": "actions/checkout@v7",
-      "repos": 7,
-      "pct": 3.5
-    },
-    {
-      "kind": "model",
-      "found": "o1",
-      "current": "gpt-6.2-sol",
-      "retired": true,
-      "repos": 7,
-      "pct": 3.5
-    },
-    {
-      "kind": "model",
-      "found": "claude-sonnet-4-6",
-      "current": "claude-sonnet-5-5",
       "repos": 7,
       "pct": 3.5
     },
@@ -218,15 +196,15 @@
     },
     {
       "kind": "model",
-      "found": "claude-haiku-4-5-20251001",
-      "current": "claude-haiku-5-5",
+      "found": "claude-opus-4-8",
+      "current": "claude-opus-5-5",
       "repos": 6,
       "pct": 3
     },
     {
       "kind": "model",
-      "found": "gpt-5.4-mini",
-      "current": "gpt-6.2-astra",
+      "found": "claude-sonnet-4-6",
+      "current": "claude-sonnet-5-5",
       "repos": 6,
       "pct": 3
     },
@@ -246,7 +224,14 @@
     },
     {
       "kind": "model",
-      "found": "gpt-4.1",
+      "found": "claude-haiku-4-5-20251001",
+      "current": "claude-haiku-5-5",
+      "repos": 5,
+      "pct": 2.5
+    },
+    {
+      "kind": "model",
+      "found": "gpt-5.4-mini",
       "current": "gpt-6.2-astra",
       "repos": 5,
       "pct": 2.5
@@ -290,14 +275,6 @@
     },
     {
       "kind": "model",
-      "found": "gpt-5",
-      "current": "gpt-6.1-sol (newest: gpt-6.2-sol)",
-      "retiring": true,
-      "repos": 5,
-      "pct": 2.5
-    },
-    {
-      "kind": "model",
       "found": "gpt-3.5-turbo",
       "current": "gpt-6.2-sol",
       "retired": true,
@@ -305,9 +282,30 @@
       "pct": 2
     },
     {
+      "kind": "model",
+      "found": "gpt-4.1",
+      "current": "gpt-6.2-astra",
+      "repos": 4,
+      "pct": 2
+    },
+    {
       "kind": "runtime",
       "found": "node:22-alpine",
       "current": "node:26-alpine",
+      "repos": 4,
+      "pct": 2
+    },
+    {
+      "kind": "action",
+      "found": "actions/setup-node@v6",
+      "current": "actions/setup-node@v7",
+      "repos": 4,
+      "pct": 2
+    },
+    {
+      "kind": "model",
+      "found": "gpt-5.6-luna",
+      "current": "gpt-6.2-astra",
       "repos": 4,
       "pct": 2
     }

@@ -1,5 +1,5 @@
--- OneShot shared events (opt-in, anonymous). Run once in the Supabase SQL editor.
--- Only the service role (used by the Vercel functions) can read or write: RLS on, no policies.
+-- OneShot shared events (opt-in, anonymous). The website's functions create this table on
+-- first use (web/api/_db.js); this file is the same definition for reference or manual setup.
 create table if not exists oneshot_events (
   id bigserial primary key,
   received_at timestamptz not null default now(),
@@ -21,4 +21,3 @@ create table if not exists oneshot_events (
   constraint oneshot_events_once unique (install, day, type, kind, system, name, found)
 );
 create index if not exists oneshot_events_day on oneshot_events (day);
-alter table oneshot_events enable row level security;

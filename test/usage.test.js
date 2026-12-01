@@ -170,3 +170,21 @@ test('flywheel: mistakes shared by 3+ machines come back in every agent\'s packa
     reg.close();
   }
 });
+
+test('learning per agent: followed advice, tool calls and tool errors are logged and shareable (only our own tool names)', async () => {
+  const { mkdirSync: mk } = await import('node:fs');
+  const dir = mkdtempSync(join(tmpdir(), 'oneshot-follow-'));
+  mk(join(dir, 'x'), { recursive: true });
+  U.record('lookup', { kind: 'package', system: 'npm', name: 'zod', current: '4', tool: 'mcp', agent: 'codex' });
+  const rep = { facts: [], outdated: [], checked: [{ name: 'zod', system: 'npm', declaredMajor: 4, latestMajor: 4, latest: '4.6.7' }] };
+  U.recordCheck(dir, rep, { tool: 'mcp', agent: 'codex' });
+  U.recordCheck(dir, rep, { tool: 'mcp', agent: 'codex' });
+  const followed = U.readLog().filter((e) => e.type === 'followed' && e.name === 'zod');
+  assert.equal(followed.length, 1, 'counted once per project');
+  assert.equal(U.stats({ days: 7 }).followed >= 1, true);
+  const base = { t: '2026-12-01T10:00:00Z', tool: 'mcp', agent: 'codex' };
+  assert.deepEqual(U.toShared({ ...base, type: 'call', kind: 'tool', name: 'current_facts' }), { day: '2026-12-01', type: 'call', kind: 'tool', name: 'current_facts', tool: 'mcp', agent: 'codex' });
+  assert.ok(U.toShared({ ...base, type: 'error', kind: 'tool', name: 'check_project' }));
+  assert.equal(U.toShared({ ...base, type: 'call', kind: 'tool', name: 'some_other_tool' }), null);
+  assert.ok(U.toShared({ ...followed[0] }));
+});
