@@ -274,6 +274,7 @@ footer a { color: inherit; text-decoration: underline; text-underline-offset: 3p
 .wbar i { display: block; height: 8px; border-radius: 99px; background: var(--signal); }
 .wbar span { font: 500 13px var(--font-mono); color: var(--muted); white-space: nowrap; }
 .tag { font: 500 11px var(--font-mono); padding: 3px 7px; border-radius: 5px; margin-left: 8px; background: var(--signal); color: var(--signal-ink); }
+.lib small.fieldtag { display: block; margin-top: 2px; color: var(--signal); }
 .livestrip { margin-top: 18px; padding: 14px 18px; border: 1px dashed var(--line); border-radius: 14px; color: var(--muted); font-size: 15px; }
 .livestrip b { color: var(--fg); font-weight: 600; }
 .livestrip code { font: 13px var(--font-mono); background: var(--raise); padding: 2px 6px; border-radius: 5px; color: var(--fg); }
@@ -900,7 +901,11 @@ function renderBoard() {
     const txt = document.createElement('div');
     const b = document.createElement('b'); b.textContent = r.name;
     const sm = document.createElement('small'); sm.textContent = `${r.package}${r.currentMajor != null ? ` · current v${r.currentMajor}` : ''}`;
-    txt.append(b, sm); lib.append(txt); libTd.append(lib); tr.append(libTd);
+    txt.append(b, sm);
+    // Source 2 (opt-in shared data): how often agents of OneShot users wrote an old major of this library.
+    const fieldIt = (wildLive?.items || []).find((i) => i.kind === 'package' && i.system === 'npm' && i.name === r.package);
+    if (fieldIt) txt.append(el('small', 'fieldtag', `In the field: v${fieldIt.wroteMost} written on ${fieldIt.machines} machines, fixed on ${fieldIt.fixedOn}`));
+    lib.append(txt); libTd.append(lib); tr.append(libTd);
 
     const runsTd = document.createElement('td');
     if (!r.runs) {
@@ -1134,7 +1139,7 @@ let covK = 'high', covPy = false, covLimit = 25;
 const RISK_TEXT = { high: 'High', medium: 'Medium', low: 'Low', deprecated: 'Deprecated' };
 // In the wild: public repos with a CLAUDE.md (field study, baked in) + opt-in shared corrections (live).
 let FIELD = null; try { FIELD = JSON.parse(document.getElementById('field').textContent); } catch { FIELD = null; }
-let wildLive = null;
+var wildLive = null; // var: the leaderboard may read it before this line runs
 function renderWild() {
   if (!FIELD?.repos) return;
   const F = FIELD;
@@ -1169,8 +1174,13 @@ function renderWild() {
 function loadWild() {
   if (wildLive) return;
   wildLive = { loading: true };
-  fetch('/api/data').then((r) => (r.ok ? r.json() : null)).then((j) => { wildLive = j || {}; renderWild(); }).catch(() => { wildLive = {}; });
+  fetch('/api/data').then((r) => (r.ok ? r.json() : null)).then((j) => {
+    wildLive = j || {};
+    renderWild();
+    if (wildLive.items?.some((i) => i.kind === 'package')) renderBoard();
+  }).catch(() => { wildLive = {}; });
 }
+loadWild(); // small and cached for 10 minutes; feeds the live line and the leaderboard's field notes
 renderWild();
 // The weekly scan may be newer than the copy built into the page.
 fetch('/field.json').then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.repos && j.scannedAt > (FIELD?.scannedAt || '')) { FIELD = j; renderWild(); } }).catch(() => {});
