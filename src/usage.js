@@ -157,9 +157,21 @@ export function recordCheck(dir, rep, { tool = 'cli', agent = detectAgent() } = 
   const seen = new Set(recent ? (before.items || []).map(keyOf) : []);
   for (const x of uniq) if (!seen.has(keyOf(x))) record('found', { ...x, tool, agent, project: pk });
   for (const x of fixed) record('fixed', { ...x, tool, agent, project: pk });
+  // Did the agent follow OneShot's advice? A package it looked up in the last 2 days is now on the current major.
+  const since = Date.now() - 2 * 864e5;
+  const asked = new Set(readLog().filter((e) => e.type === 'lookup' && Date.parse(e.t) >= since).map((e) => `${e.system}|${e.name}`));
+  const already = new Set((before?.followed || []));
+  const followed = [];
+  for (const c of rep.checked || []) {
+    const k = `${c.system || 'npm'}|${c.name}`;
+    if (asked.has(k) && !already.has(k) && c.declaredMajor != null && c.declaredMajor === c.latestMajor) {
+      followed.push(k);
+      record('followed', { kind: 'package', system: c.system || 'npm', name: c.name, found: String(c.declaredMajor), current: String(c.latestMajor), tool, agent, project: pk });
+    }
+  }
   record('check', { tool, agent, project: pk, found: uniq.length, fixed: fixed.length });
   try {
-    projects[pk] = { at: new Date().toISOString(), items: uniq };
+    projects[pk] = { at: new Date().toISOString(), items: uniq, followed: [...already, ...followed] };
     const keys = Object.keys(projects);
     if (keys.length > 500) for (const k of keys.sort((a, b) => projects[a].at.localeCompare(projects[b].at)).slice(0, keys.length - 500)) delete projects[k];
     writeJson(PROJ(), projects);
@@ -177,11 +189,16 @@ const SAFE_VER = /^[\w.+-]{0,40}$/;
 // No ':' allowed: fine-tuned model IDs (ft:gpt-4o:acme:...) contain an organisation name.
 const MODEL = /^(claude|gpt|o\d|chatgpt|gemini|text-embedding|dall-e|whisper|tts|davinci|babbage|mistral|llama)[\w.-]{0,80}$/i;
 
+const TOOL_NAMES = ['current_facts', 'check_package', 'check_project', 'stop_hook', 'cli_check'];
+
 /** The exact shape that leaves the machine. Anything that doesn't fit the whitelist is dropped. */
 export function toShared(e) {
-  if (!['found', 'fixed', 'lookup'].includes(e.type)) return null;
+  if (!['found', 'fixed', 'lookup', 'followed', 'call', 'error'].includes(e.type)) return null;
   const out = { day: String(e.t || '').slice(0, 10), type: e.type, kind: e.kind, name: e.name, tool: e.tool, agent: e.agent };
-  if (e.kind === 'package') {
+  if (e.type === 'call' || e.type === 'error') {
+    // Which OneShot tools each agent uses, and which fail: only our own tool names.
+    if (e.kind !== 'tool' || !TOOL_NAMES.includes(e.name)) return null;
+  } else if (e.kind === 'package') {
     if (!SAFE_NAME.test(e.name || '') || !['npm', 'pypi'].includes(e.system)) return null;
     out.system = e.system;
   } else if (e.kind === 'model') {
@@ -258,6 +275,7 @@ export function stats({ days = 7 } = {}) {
     days,
     checks: count('check').length,
     lookups: count('lookup').length,
+    followed: count('followed').length,
     found: found.length,
     fixed: fixed.length,
     retiredModels: fixed.filter((e) => e.retired || e.retiring).length,
@@ -276,7 +294,7 @@ export function formatStats(s) {
   L.push(`OneShot on this machine, ${span}:`);
   L.push(`  ${s.fixed} outdated value${s.fixed === 1 ? '' : 's'} fixed after OneShot flagged them${s.retiredModels ? ` (${s.retiredModels} retired or retiring AI model${s.retiredModels === 1 ? '' : 's'})` : ''}`);
   L.push(`  ${s.found} outdated value${s.found === 1 ? '' : 's'} found in ${s.projects} project${s.projects === 1 ? '' : 's'}, over ${s.checks} check${s.checks === 1 ? '' : 's'}`);
-  L.push(`  ${s.lookups} lookup${s.lookups === 1 ? '' : 's'} of current versions before writing code`);
+  L.push(`  ${s.lookups} lookup${s.lookups === 1 ? '' : 's'} of current versions before writing code${s.followed ? `; ${s.followed} package${s.followed === 1 ? '' : 's'} then written on the current major` : ''}`);
   if (s.topFixed.length) L.push('', 'Fixed most often:', ...s.topFixed.map(([k, n]) => `  ${k}${n > 1 ? ` (${n}×)` : ''}`));
   if (s.byAgent.length) L.push('', `Checks by agent: ${s.byAgent.map(([a, n]) => `${a} ${n}`).join(', ')}`);
   L.push('', 'In our benchmark, getting it right the first time took 31% less time and 33% less cost than an agent looking things up on the web.');

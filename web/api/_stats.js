@@ -40,12 +40,17 @@ export function aggregate(rows, { now = Date.now(), coverage = null } = {}) {
     })
     .sort((a, b) => b.machines - a.machines || a.name.localeCompare(b.name));
 
+  // Per agent: does it use OneShot's tools, follow the advice, hit errors? (cross-agent testing we can't run ourselves)
   const agents = {};
   for (const r of rows) {
-    const a = (agents[r.agent] ||= { machines: new Set(), found: 0, fixed: 0 });
+    const a = (agents[r.agent] ||= { machines: new Set(), found: 0, fixed: 0, followed: 0, lookups: 0, errors: 0, calls: {} });
     a.machines.add(r.install);
     if (r.type === 'found') a.found += 1;
     if (r.type === 'fixed') a.fixed += 1;
+    if (r.type === 'followed') a.followed += 1;
+    if (r.type === 'lookup') a.lookups += 1;
+    if (r.type === 'error') a.errors += 1;
+    if (r.type === 'call') a.calls[r.name] = (a.calls[r.name] || 0) + 1;
   }
   const lookedUp = {};
   for (const r of lookups) lookedUp[r.name] = (lookedUp[r.name] || 0) + 1;
@@ -59,13 +64,14 @@ export function aggregate(rows, { now = Date.now(), coverage = null } = {}) {
       fixed: fixed.length,
       retiredCaught: found.filter((r) => r.retired || r.retiring).length,
       lookups: lookups.length,
+      followed: rows.filter((r) => r.type === 'followed').length,
       foundThisWeek: week(found),
       fixedThisWeek: week(fixed),
     },
     items: list.slice(0, 200),
     agents: Object.entries(agents)
       .filter(([, a]) => a.machines.size >= min)
-      .map(([agent, a]) => ({ agent, machines: a.machines.size, found: a.found, fixed: a.fixed }))
+      .map(([agent, a]) => ({ agent, machines: a.machines.size, found: a.found, fixed: a.fixed, followed: a.followed, lookups: a.lookups, followedRate: a.lookups ? Math.round((100 * a.followed) / a.lookups) : undefined, errors: a.errors, toolDays: a.calls }))
       .sort((a, b) => b.machines - a.machines),
     lookedUp: Object.entries(lookedUp).sort((a, b) => b[1] - a[1]).slice(0, 25),
   };

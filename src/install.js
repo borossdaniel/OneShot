@@ -72,6 +72,11 @@ export async function stopHook(stdinText) {
     if (!rep.found || (!rep.outdated.length && !(rep.facts || []).length)) return { code: 0, message: '' };
     return { code: 2, message: `OneShot: ${formatProjectReport(rep)}` };
   } catch {
+    try {
+      (await import('./usage.js')).record('error', { kind: 'tool', name: 'stop_hook', tool: 'hook', agent: 'claude-code' });
+    } catch {
+      /* fine */
+    }
     return { code: 0, message: '' }; // never block the agent because OneShot itself failed
   }
 }

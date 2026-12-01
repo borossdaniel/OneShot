@@ -107,6 +107,19 @@ fetch('/api/data').then((r) => r.json()).then((L) => {
     tb.append(tr);
   }
   t.append(tb); wrap.append(t); box.append(wrap);
-  if (L.agents.length) box.append(el('p', null, 'By agent: ' + L.agents.map((a) => `${a.agent} (${a.machines} machines, ${a.fixed} fixed)`).join(' · ')));
+  if (L.agents.length) {
+    box.append(el('h3', null, 'How well it works per agent'));
+    const w2 = el('div', 'tbl'); const t2 = el('table');
+    t2.innerHTML = '<thead><tr><th>Agent</th><th>Machines</th><th>Fixed after a flag</th><th>Followed version advice</th><th>Tools it uses</th><th>Tool errors</th></tr></thead>';
+    const b2 = el('tbody');
+    for (const a of L.agents) {
+      const tr = el('tr');
+      tr.append(el('td', null, a.agent), el('td', null, String(a.machines)), el('td', null, String(a.fixed)),
+        el('td', null, a.followedRate != null ? `${a.followedRate}% of ${a.lookups} lookups` : '–'),
+        el('td', null, Object.keys(a.toolDays || {}).join(', ') || '–'), el('td', null, String(a.errors)));
+      b2.append(tr);
+    }
+    t2.append(b2); w2.append(t2); box.append(w2);
+  }
 }).catch(() => { $('liveBox').textContent = 'Live numbers are unavailable right now.'; });
 </script>

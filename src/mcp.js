@@ -83,9 +83,12 @@ export function startMcpServer({ input = process.stdin, output = process.stdout 
       if (method === 'tools/list') return send({ jsonrpc: '2.0', id, result: { tools: TOOLS } });
       if (method === 'tools/call') {
         let r;
+        const agent = AGENT || detectAgent();
+        record('call', { kind: 'tool', name: params?.name, tool: 'mcp', agent });
         try {
           r = await callTool(params?.name, params?.arguments);
         } catch (err) {
+          record('error', { kind: 'tool', name: params?.name, tool: 'mcp', agent });
           r = { isError: true, text: `OneShot could not check this right now: ${err.message}` };
         }
         return send({ jsonrpc: '2.0', id, result: { content: [{ type: 'text', text: r.text }], isError: !!r.isError } });
