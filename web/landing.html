@@ -230,9 +230,8 @@ ul.whylist b { color: var(--fg); font-weight: 600; }
 .picknote { margin: 14px 0 0; color: var(--muted); font-size: 14.5px; }
 /* compact layout */
 .heroinstall { margin-top: 4px; max-width: 560px; display: grid; gap: 12px; }
-.heroinstall .tabs { padding: 0; border: 0; gap: 2px; }
-.heroinstall .tabs button { padding: 9px 12px; font-size: 13.5px; }
-@media (min-width: 561px) { .heroinstall .tabs { flex-wrap: wrap; overflow: visible; } }
+.heroinstall .tabs { padding: 0; border: 0; gap: 2px; flex-wrap: nowrap; }
+.heroinstall .tabs button { flex: none; padding: 8px 11px; font-size: 13.5px; }
 .panel { display: grid; gap: 12px; }
 .win { background: #0b0b0b; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; min-width: 0; }
 .win .bar { display: flex; align-items: center; gap: 7px; padding: 9px 12px; background: #151515; border-bottom: 1px solid var(--line); font: 500 12px/1 var(--font-mono); color: var(--muted); }
@@ -543,8 +542,8 @@ footer .inner { display: flex; flex-wrap: wrap; justify-content: space-between; 
             <button role="tab" id="tab-terminal" aria-selected="true" data-k="terminal">Terminal</button>
             <button role="tab" id="tab-claude" aria-selected="false" data-k="claude">Claude Code</button>
             <button role="tab" id="tab-codex" aria-selected="false" data-k="codex">Codex</button>
-            <button role="tab" id="tab-mcp" aria-selected="false" data-k="mcp">Cursor &amp; MCP</button>
-            <button role="tab" id="tab-ci" aria-selected="false" data-k="ci">GitHub Action</button>
+            <button role="tab" id="tab-mcp" aria-selected="false" data-k="mcp">Cursor / MCP</button>
+            <button role="tab" id="tab-ci" aria-selected="false" data-k="ci">Action</button>
             <button role="tab" id="tab-cli" aria-selected="false" data-k="cli">CLI</button>
           </div>
           <div class="panel" id="panel" role="tabpanel"></div>
