@@ -593,6 +593,18 @@
           "verified": "cheerio 1.2.0 installed: default import -> SyntaxError 'does not provide an export named default'; engines node >=20.18.1"
         }
       ]
+    },
+    "slugify": {
+      "major": 1,
+      "source": "github.com/simov/slugify",
+      "lines": [
+        {
+          "kind": "pattern",
+          "text": "slugify 1.x: by default the slug keeps the characters * + ~ . ( ) ' \" ! : @, so slugify('Hello, World!', { lower: true }) gives 'hello-world!'. slugify(s, { lower: true, strict: true }) keeps only letters, digits and the separator: 'hello-world'; accents are transliterated either way ('crème' becomes 'creme'). Local check: grep -n strict node_modules/slugify/README.md.",
+          "evidence": "repo-health-v1 niche-packages (0.8.0, 7cfb26b): 2 of 4 runs picked slugify without strict and failed the hidden test on 'Hello, World!'; the 2 runs that passed set strict: true",
+          "verified": "slugify 1.6.9 installed: slugify('Hello, World!', {lower:true}) = 'hello-world!', with strict: true = 'hello-world', 'Crème Brûlée à Paris' = 'creme-brulee-a-paris'; README lines 26-36"
+        }
+      ]
     }
   }
 }
