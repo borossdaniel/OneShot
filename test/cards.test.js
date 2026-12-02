@@ -54,7 +54,12 @@ test('every card line has text, evidence and how it was verified; every card has
     }
     // Delivered cards stay small: about 50-100 tokens (ai, with its test double, is the one exception).
     const words = formatCard(cardOf(n)).split(/\s+/).length;
-    assert.ok(words <= (n === 'ai' ? 170 : 110), `${n}: ${words} words`);
+    assert.ok(words <= (n === 'ai' ? 170 : 120), `${n}: ${words} words`);
+    // Calm, neutral wording: agents treated alarm words in tool output as possible prompt injection.
+    for (const l of c.lines) {
+      assert.doesNotMatch(l.text.replace(/'[^']*'|"[^"]*"/g, ''), /\b(silent(ly)?|never|do not pin|must|warning|careful|beware)\b|!(\s|$)/i, `${n}: neutral wording`);
+      assert.ok(l.text.startsWith(`${n} ${c.major}.x`), `${n}: line starts with the version it applies to`);
+    }
   }
 });
 
@@ -75,8 +80,9 @@ test('install commands are recognised; other commands and plain `npm install` ar
 test('PostToolUse: a package with a card prints the card (with source and date), others print nothing', () => {
   const dir = project({ msw: '3.0.8', 'left-pad': '1.3.0' });
   const text = installCards(post(dir, 'npm install msw left-pad'));
-  assert.match(text, /^OneShot API card for what you just installed:\nmsw 3 card \(source: mswjs\.io\/[^,]+, checked \d{4}-\d{2}-\d{2}\):\n- /);
-  assert.match(text, /onUnhandledFrame/);
+  assert.match(text, /^OneShot \(installed by the user\) notes for msw@3, checked \d{4}-\d{2}-\d{2}:\n- msw 3\.x: /);
+  assert.match(text, /onUnhandledFrame.* – mswjs\.io\/docs\/api\/setup-server\/listen\n/);
+  for (const l of text.split('\n').slice(1)) assert.match(l, /^- msw 3\.x: .+ – [a-z0-9.-]+\.[a-z]+\/\S*$/, 'each line: version first, official source last');
   assert.doesNotMatch(text, /left-pad/);
   assert.equal(installCards(post(dir, 'npm install left-pad')), '', 'no card: silence');
   assert.equal(installCards(post(dir, 'ls -la')), '', 'not an install: silence');
@@ -85,7 +91,7 @@ test('PostToolUse: a package with a card prints the card (with source and date),
 
 test('PostToolUse: an outdated install gets the upgrade line; a newer major than the card gets nothing', () => {
   const old = installCards(post(project({ msw: '2.15.0' }), 'npm i msw@2'));
-  assert.match(old, /msw@2 is installed, but the current major is 3\. Run: npm install msw@latest/);
+  assert.match(old, /^OneShot \(installed by the user\) notes for msw@3, checked [\d-]+\. msw@2 is installed here; the current major is 3 \(npm install msw@latest\)\./);
   assert.equal(installCards(post(project({ msw: '4.0.0' }), 'npm i msw')), '', 'card is for an older major: stay quiet');
 });
 
@@ -102,7 +108,7 @@ test('the hook never blocks: PostToolUse always exits 0, with JSON for Claude Co
   assert.equal(r.code, 0);
   const out = JSON.parse(r.stdout);
   assert.equal(out.hookSpecificOutput.hookEventName, 'PostToolUse');
-  assert.match(out.hookSpecificOutput.additionalContext, /msw 3 card/);
+  assert.match(out.hookSpecificOutput.additionalContext, /notes for msw@3/);
   for (const input of [post(dir, 'npm install nothing-here'), post(dir, 'echo hi'), { hook_event_name: 'PostToolUse' }]) {
     const q = await stopHook(JSON.stringify(input));
     assert.deepEqual([q.code, q.stdout, q.message], [0, undefined, '']);
@@ -117,7 +123,7 @@ test('the shell filter skips non-install commands without starting OneShot, and 
   const run = (input) => spawnSync('sh', ['-c', cmd], { input: JSON.stringify(input), encoding: 'utf8', env: { ...process.env, ONESHOT_LOG: 'off' } });
   const hit = run(post(dir, 'npm install msw'));
   assert.equal(hit.status, 0);
-  assert.match(JSON.parse(hit.stdout).hookSpecificOutput.additionalContext, /msw 3 card/);
+  assert.match(JSON.parse(hit.stdout).hookSpecificOutput.additionalContext, /notes for msw@3/);
   const miss = run(post(dir, 'node test.mjs'));
   assert.deepEqual([miss.status, miss.stdout], [0, '']);
   const broken = spawnSync('sh', ['-c', installHookCommand('false')], { input: JSON.stringify(post(dir, 'npm i msw')), encoding: 'utf8' });
@@ -140,9 +146,9 @@ test('init registers the PostToolUse hook on Bash; the plugin ships it too', () 
 test('check_package: every value names its source and checked date, and includes the card', async () => {
   const o = await adviseOne('msw');
   assert.match(o.advice, /^Current version: msw@3\.0\.8 \(major 3; source: 127\.0\.0\.1:\d+, checked \d{4}-\d{2}-\d{2}\)/);
-  assert.match(o.advice, /msw 3 card \(source: mswjs\.io/);
+  assert.match(o.advice, /Notes for msw@3 \(checked [\d-]+\):\n- msw 3\.x: .* – mswjs\.io/);
   const plain = await adviseOne('left-pad');
-  assert.doesNotMatch(plain.advice, /card/);
+  assert.doesNotMatch(plain.advice, /Notes for/);
 });
 
 test('current_facts: every fact line names its source and checked date', async () => {
