@@ -4,15 +4,23 @@
 
 **Your AI coding agent writes last year's versions from memory. OneShot gives it today's, so it gets it right in one shot.**
 
+**Install in Claude Code** (paste in your terminal):
+```bash
+claude plugin marketplace add borossdaniel/OneShot && claude plugin install oneshot@oneshot && npx -y oneshot-agent@latest share ask
+```
+**GitHub Action:** add `- uses: borossdaniel/OneShot@v1` after `actions/checkout` ([full workflow](#on-every-pull-request-github-action)). Codex, Cursor and other agents: [Install](#install).
+
 Agents write model names, GitHub Actions versions, Docker images and runtime versions from memory, and those go stale fast. We measured it with Claude Code (Sonnet) on 6 everyday tasks (newest Claude and OpenAI model, Node and Python CI, Node and Python Dockerfiles), 10 runs per task per setup, each run checked by a real test:
 
-| Setup | Wrote current values | Median time per run | Median cost per run |
+| Setup | Wrote current values | Median time per run | Median agent cost per run (Claude Code's own usage) |
 |---|---|---|---|
 | Nothing | 17 of 60 | 61 s | $0.33 |
 | "Always use the newest versions" in CLAUDE.md | 54 of 60 | 68 s | $0.44 |
 | **OneShot** | **60 of 60** | **47 s** | **$0.29** |
 
-Without help, agents wrote `claude-opus-4-8` (10 of 10 runs), `actions/checkout@v4` (20 of 20), `node:24-alpine` and `python:3.13-slim`. Told to "use the newest", they searched the web: right 54 of 60 times, but the Claude model was still wrong 4 of 10 times. With OneShot they asked once and were right every time, **31% faster and 33% cheaper than telling the agent to look things up**, and no slower or more expensive than giving it no help at all. All 180 runs and transcripts are in `results/live-v2/`.
+Cost is what the coding agent itself spent on the run. OneShot is free.
+
+Without help, agents wrote `claude-opus-4-8` (10 of 10 runs), `actions/checkout@v4` (20 of 20), `node:24-alpine` and `python:3.13-slim`. Told to "use the newest", they searched the web: right 54 of 60 times, but the Claude model was still wrong 4 of 10 times. With OneShot they asked once and were right every time, **31% faster and at 33% lower agent cost than telling the agent to look things up**, and no slower or more expensive than giving it no help at all. All 180 runs and transcripts are in `results/live-v2/`.
 
 **Try it without installing anything:** paste a public GitHub repo at [oneshotagent.dev](https://oneshotagent.dev/#check), or see the Action on a [demo repo](https://github.com/borossdaniel/oneshot-demo).
 
@@ -21,13 +29,13 @@ Without help, agents wrote `claude-opus-4-8` (10 of 10 runs), `actions/checkout@
 AI providers retire models on a schedule. After the date, every request to that model fails (the Claude API returns `404 not_found_error`). Agents keep writing those names into code. OneShot reads the official schedules from Anthropic and OpenAI and checks your code, `.env` files and config:
 
 ```
-$ npx oneshot-agent check
+$ npx oneshot-agent check        # output on 2 Dec 2026
 3 problems to fix (these break your app or your team's rules):
-  ✗ src/chat.ts:2: claude-sonnet-4-5 retires on 2026-11-30 (in 4 days). After that, requests fail. Use claude-sonnet-5-5.
-  ✗ .env.example:1: gpt-5 retires on 2026-12-11 (in 15 days). After that, requests fail. Use gpt-6.1-sol (newest: gpt-6.2-sol).
+  ✗ .env.example:1: gpt-5 retires on 2026-12-11 (in 9 days). After that, requests fail. Use gpt-6.2-sol.
+  ✗ src/chat.ts:2: claude-sonnet-4-5 was retired on 2026-11-30. Requests to it fail. Use claude-sonnet-5-5.
   ✗ Dockerfile:1: node:20-alpine is end-of-life: no more security fixes. Use node:26-alpine.
 1 outdated value:
-  ! .github/workflows/ci.yml:6: actions/checkout@v4 is outdated; current is v7.
+  ! .github/workflows/ci.yml:7: actions/checkout@v4 is outdated; current is v7.
 ```
 
 ### On every pull request (GitHub Action)
@@ -51,13 +59,13 @@ Problems show up as annotations on the exact lines in the pull request. It fails
 
 ## Install
 
-**Claude Code plugin** (tools + the "check before done" hook + instructions). Paste this one line in your terminal:
+**Terminal** (installs the Claude Code plugin: tools, the check before "done", and instructions). Paste this one line:
 ```bash
 claude plugin marketplace add borossdaniel/OneShot && claude plugin install oneshot@oneshot && npx -y oneshot-agent@latest share ask
 ```
 The last part asks once whether to share anonymous corrections (default: no; without a terminal it doesn't ask and stays off).
 
-Inside Claude Code instead? Paste **one line at a time** and press Enter after each (both lines at once won't work):
+**Inside Claude Code:** paste **one line at a time** and press Enter after each (both lines at once won't work):
 ```
 /plugin marketplace add borossdaniel/OneShot
 ```
@@ -65,12 +73,27 @@ Inside Claude Code instead? Paste **one line at a time** and press Enter after e
 /plugin install oneshot@oneshot
 ```
 
-**Cursor:** [Add OneShot to Cursor](https://cursor.com/en/install-mcp?name=oneshot&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIm9uZXNob3QtYWdlbnRAMCIsIm1jcCJdfQ==) (one click), or add to your MCP settings:
+**Codex:** add the tools:
+```bash
+codex mcp add oneshot -- npx -y oneshot-agent@0 mcp
+```
+Or add this to `~/.codex/config.toml`:
+```toml
+[mcp_servers.oneshot]
+command = "npx"
+args = ["-y", "oneshot-agent@0", "mcp"]
+```
+Optional: `npx oneshot-agent init` in your project adds the instruction line to `AGENTS.md`, which Codex reads (it also adds the Claude Code files). Codex gets the tools and the instructions; the check before "done" is Claude Code only, and the test numbers above are from Claude Code.
+
+**Cursor and other MCP apps:** [Add OneShot to Cursor](https://cursor.com/en/install-mcp?name=oneshot&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIm9uZXNob3QtYWdlbnRAMCIsIm1jcCJdfQ==) (one click), or add to your MCP settings:
 ```json
 { "mcpServers": { "oneshot": { "command": "npx", "args": ["-y", "oneshot-agent@0", "mcp"] } } }
 ```
+VS Code (Copilot agent mode) reads the same JSON from `.mcp.json` at the project root. Any other agent with MCP: `npx -y oneshot-agent mcp`.
 
-**Any agent with MCP:** `npx -y oneshot-agent mcp` · **CLI only:** `npx oneshot-agent facts` / `npx oneshot-agent check`
+**GitHub Action:** `- uses: borossdaniel/OneShot@v1` after `actions/checkout` ([full workflow](#on-every-pull-request-github-action)).
+
+**CLI only:** `npx oneshot-agent facts` (today's values) or `npx oneshot-agent check` (scan this project).
 
 **Optional: help improve it.** `npx oneshot-agent share on` adds anonymous corrections to the [open data](https://oneshotagent.dev/data) on what agents get wrong. Off unless you turn it on.
 
@@ -86,7 +109,7 @@ OneShot keeps a small local log (`~/.oneshot/events.jsonl`) so `stats` can show,
 
 With sharing on, each note says what kind of value it was (package, model, GitHub Action or runtime), its public name, the version written, the current one, whether it was found or fixed, which OneShot tool and which agent saw it, OneShot's version and the day. It never includes code, file paths, repo or project names, private package names or team rules, and names that don't match a public pattern are dropped before sending. Turn it off with `share off` or `ONESHOT_SHARE=0`. In the GitHub Action it is off unless you add `share: true`.
 
-Everything shared is public at [oneshotagent.dev/data](https://www.oneshotagent.dev/data) (CC BY 4.0), next to a field study of public repos with a CLAUDE.md (`scripts/field-scan.mjs`): on 1 Dec 2026, 65% of 199 such repos had an outdated model name, GitHub Action or runtime, and 11% called a retired AI model. Mistakes that 3 or more machines report go back into `check_package`, so every agent is warned about them.
+Everything shared is public at [oneshotagent.dev/data](https://www.oneshotagent.dev/data) (CC BY 4.0), next to a field study of public repos with a CLAUDE.md (`scripts/field-scan.mjs`): in the scan of 1 Dec 2026, 66% of 200 such repos had an outdated model name, GitHub Action or runtime, and 21 of them (10.5%) called a retired AI model. The scan reruns every week; the latest numbers are on that page. Mistakes that 3 or more machines report go back into `check_package`, so every agent is warned about them.
 
 ## Team rules
 
@@ -109,8 +132,6 @@ Put a `.oneshot.json` in your repo (or point `ONESHOT_RULES_URL` at one shared f
 npx oneshot-agent init        # MCP tools + a Claude Code Stop hook + one line in CLAUDE.md
 ```
 
-Not on npm yet? Run it from GitHub: `npx github:borossdaniel/OneShot facts`
-
 | Command | What it does |
 |---|---|
 | `oneshot-agent facts` | Today's newest AI model names, GitHub Actions versions, Node.js/Python LTS and matching Docker images |
@@ -130,6 +151,40 @@ No account, nothing shared unless you opt in (see [What OneShot fixed, and open 
 
 For npm packages, `@latest` already knows the answer, so one line in CLAUDE.md fixes it. Across 31 libraries, agents installed an outdated major in about 1 in 5 runs; with an "install the latest" line it was 0 of 30 (`results/ab-oneline/`). OneShot still checks packages, but the live facts above are where it matters.
 
+## FAQ
+
+**Does it track me or send my code anywhere?**
+Your code never leaves your machine, and nothing is shared by default. OneShot downloads public facts: package versions (npm, PyPI, deps.dev), runtime dates (endoflife.date), Action versions (GitHub) and model lists (Anthropic and OpenAI SDKs), plus our hosted copy of those at `oneshotagent.dev/facts.json` (set `ONESHOT_FACTS_URL=off` to skip it). It keeps a local log for `oneshot-agent stats` (`ONESHOT_LOG=off` turns it off). Sharing anonymous corrections is opt-in: `oneshot-agent share on`. No account. The repo check on the website downloads a public repo to a temporary folder, checks it and deletes it.
+
+**Does it only work with Claude?**
+No. The MCP tools work in Cursor, Windsurf, Codex, Claude Desktop and any other MCP app. The check before "done" (Stop hook) is Claude Code only. The CLI and the GitHub Action work with any agent, or none. The benchmark numbers are from Claude Code with Sonnet.
+
+**Why not just tell my agent to use the newest versions?**
+It helps, but the agent then has to look everything up itself: in our runs it was right 54 of 60 times. OneShot answers in one call: 60 of 60 right, 31% faster and at 33% lower agent cost per run.
+
+**Will it change my code?**
+No. It tells your agent what is current; the agent writes the code. The Action only annotates pull requests. It fails when something will break (a retired model, an end-of-life runtime); `strict: true` also fails on older versions.
+
+**How fresh are the facts?**
+Refreshed every 6 hours from the official sources. Retirement dates come from the providers' deprecation pages. Wrong or missing? Open an issue.
+
+## Limits
+
+- It checks versions and known traps. It does not review your logic or find bugs.
+- It needs internet to ask npm and PyPI for the latest version. Offline, it stays quiet and never blocks your agent.
+- Hand-written notes exist for the libraries on the board. Other packages get the current version plus release-date and deprecation warnings.
+- 0.x packages and calendar-versioned packages (certifi 2026.x) are not flagged as outdated.
+- If you pin an old major on purpose, the check only warns.
+- The package board uses one agent (Claude Code with Sonnet), 5 runs per library; the live-facts test 10 runs per task. Small samples, published in full.
+
+## Status
+
+- **Version:** 0.5. Live facts, retirement guard, GitHub Action, Claude Code plugin, MCP server, team rules, opt-in open data.
+- **Agents:** the benchmark runs Claude Code (Sonnet). The MCP tools work in any MCP app; Codex and Gemini benchmark runs are next.
+- **Tasks:** 37 (31 libraries, 6 live facts).
+
+MIT licensed.
+
 ## The benchmark: can an agent use your library on the first try?
 
 More and more developers never read your quickstart. They type "add Zod validation" or "set up the AI SDK" into Claude Code, Codex or Gemini CLI and accept what comes back. When the agent installs last year's major version, invents an API, or gives up, the developer doesn't file a bug. They pick a different library.
@@ -139,7 +194,7 @@ OneShot measures that moment:
 1. It creates an **empty folder** and gives a real agent the prompt a developer would type.
 2. The agent works **unattended**. Nobody answers questions and nothing hangs on a permission prompt.
 3. A **hidden test** then runs the code. An AI never grades the work.
-4. You get a score ("4/5 first tries"), the failure type, time and cost, the full transcript, the files the agent wrote, and a README badge.
+4. You get a score ("4/5 first tries"), the failure type, time and agent cost, the full transcript, the files the agent wrote, and a README badge.
 
 ```
 ▶ ai-sdk · claude/sonnet · trial 1
@@ -156,7 +211,7 @@ OneShot measures that moment:
 
 - **21 of 23 worked.** That includes libraries whose current major version came out after the model's training data: OpenAI SDK 7, Anthropic SDK 1.x, Stripe 23, Commander 15, ESLint 10 and Tailwind 4.
 - **Both failures were the same quiet mistake.** The agent wrote an old version into `package.json` from memory: `"ai": "^5.0.0"` when v7 is current, and `"vitest": "^2.1.9"` when v5 is current. It then tested against that old version and reported success, without mentioning the version.
-- **Some libraries cost much more agent effort.** Vercel AI SDK runs had a median of 126 seconds and about $1.05 a run (one took 51 turns). Most libraries were around 40 seconds and $0.30.
+- **Some libraries cost much more agent effort.** Vercel AI SDK runs had a median of 126 seconds and about $1.05 of agent cost a run (one took 51 turns). Most libraries were around 40 seconds and $0.30.
 
 These are small samples, so read them as hints, not rankings.
 
@@ -239,37 +294,3 @@ Then run `npx oneshot-agent run ./my-lib --agent claude --trials 5` and add the 
 - **Limits:** each run has a time limit (`timeoutSec`) and, for Claude, a spending cap (`--max-budget-usd`, default $2).
 - **Auditable:** everything is published (prompt, transcript, the agent's files, the check), so anyone can rerun and dispute a score.
 - **No grading by AI:** the score comes from a test that executes the code.
-
-## Status
-
-- **Version:** 0.4. Live facts, retirement guard, GitHub Action, Claude Code plugin, MCP server, team rules.
-- **Agents:** the benchmark runs Claude Code (Sonnet). The MCP tools work in any MCP app; Codex and Gemini benchmark runs are next.
-- **Tasks:** 37 (31 libraries, 6 live facts).
-
-MIT licensed.
-
-## FAQ
-
-**Does it track me or send my code anywhere?**
-Your code never leaves your machine, and nothing is shared by default. OneShot downloads public facts: package versions (npm, PyPI, deps.dev), runtime dates (endoflife.date), Action versions (GitHub) and model lists (Anthropic and OpenAI SDKs), plus our hosted copy of those at `oneshotagent.dev/facts.json` (set `ONESHOT_FACTS_URL=off` to skip it). It keeps a local log for `oneshot-agent stats` (`ONESHOT_LOG=off` turns it off). Sharing anonymous corrections is opt-in: `oneshot-agent share on`. No account. The repo check on the website downloads a public repo to a temporary folder, checks it and deletes it.
-
-**Does it only work with Claude?**
-No. The MCP tools work in Cursor, Windsurf, Codex, Claude Desktop and any other MCP app. The check before "done" (Stop hook) is Claude Code only. The CLI and the GitHub Action work with any agent, or none. The benchmark numbers are from Claude Code with Sonnet.
-
-**Why not just tell my agent to use the newest versions?**
-It helps, but the agent then has to look everything up itself: in our runs it was right 54 of 60 times. OneShot answers in one call: 60 of 60 right, 31% faster and 33% cheaper per run.
-
-**Will it change my code?**
-No. It tells your agent what is current; the agent writes the code. The Action only annotates pull requests. It fails when something will break (a retired model, an end-of-life runtime); `strict: true` also fails on older versions.
-
-**How fresh are the facts?**
-Refreshed every 6 hours from the official sources. Retirement dates come from the providers' deprecation pages. Wrong or missing? Open an issue.
-
-## Limits
-
-- It checks versions and known traps. It does not review your logic or find bugs.
-- It needs internet to ask npm and PyPI for the latest version. Offline, it stays quiet and never blocks your agent.
-- Hand-written notes exist for the libraries on the board. Other packages get the current version plus release-date and deprecation warnings.
-- 0.x packages and calendar-versioned packages (certifi 2026.x) are not flagged as outdated.
-- If you pin an old major on purpose, the check only warns.
-- The package board uses one agent (Claude Code with Sonnet), 5 runs per library; the live-facts test 10 runs per task. Small samples, published in full.
