@@ -18,7 +18,7 @@ function readJson(p, fallback) {
     return fallback;
   }
 }
-const NOTES = readJson(join(here, '..', 'data', 'notes.json'), {});
+const NOTES = /^(off|0|false|no)$/i.test(process.env.ONESHOT_NOTES || '') ? {} : readJson(join(here, '..', 'data', 'notes.json'), {});
 const BOARD = readJson(join(here, '..', 'data', 'board.json'), {});
 
 const cache = new Map();

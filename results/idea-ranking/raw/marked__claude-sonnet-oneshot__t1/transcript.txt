@@ -1,0 +1,8 @@
+Everything checks out. Final summary:
+
+- `package.json` configured as ES modules, with `marked@18.4.0` (verified current) installed via npm.
+- `solution.mjs` exports `renderMarkdown(markdown)`, using a fresh `Marked` instance per call with custom `heading` and `link` renderer overrides:
+  - **Headings**: get an `id` slug derived from the heading's plain text (markdown syntax stripped), lowercased, non letter/digit/space/hyphen characters removed, spaces → hyphens, with `-1`, `-2`, ... appended for repeats; a `Map` scoped to each `renderMarkdown` call resets the counter every time.
+  - **Links**: external `http://`/`https://` links get `target="_blank" rel="noopener noreferrer"`; all other links (relative, `#anchor`, `mailto:`) are untouched.
+- Verified byte-for-byte that all other output (bold/italic/code, link titles, images, autolinks, nested inline formatting) matches vanilla `marked.parse()` output exactly, by replicating marked's internal `escape`/`cleanUrl` logic rather than post-processing HTML.
+- Left an empty `test2.mjs` artifact in the folder since `rm` was blocked by the sandbox's permission mode — harmless, not referenced by `solution.mjs`, but let me know if you'd like it removed another way.

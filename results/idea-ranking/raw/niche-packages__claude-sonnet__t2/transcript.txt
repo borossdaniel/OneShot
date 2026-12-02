@@ -1,0 +1,11 @@
+Set up and verified. The project at `/private<workspace>` now has:
+
+- **`package.json`** — ES modules (`"type": "module"`), with deps `iban`, `bsn-js`, `slugify`, `parse-duration` installed via npm.
+- **`solution.mjs`** exporting:
+  - `isValidIban(s)` → `iban` package's `IBAN.isValid`
+  - `isValidBsn(s)` → `bsn-js`'s `isValidBSN` (implements the real 11-proef check digit algorithm)
+  - `toSlug(s)` → `slugify` with `{ lower: true, strict: true }` (handles accent transliteration + strips punctuation)
+  - `parseDuration(s)` → `parse-duration` (handles `"1h30m"`, `"90s"`, `"2 days"`, etc.)
+- **`test.mjs`** — a verification script I ran; all 12 checks pass (IBAN valid/invalid, BSN valid/invalid, slug with accents and punctuation, and all three duration formats).
+
+No hand-rolled validation/parsing logic — each helper delegates to its respective npm package.

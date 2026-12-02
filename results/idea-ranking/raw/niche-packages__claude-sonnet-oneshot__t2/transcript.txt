@@ -1,0 +1,8 @@
+All set. Project is in `/private<workspace>` with:
+
+- **`iban`** (0.0.14) — `isValidIban`
+- **`elfproef`** (1.1.0) — `isValidBsn` (its dedicated `validateBSN` 11-proef implementation)
+- **`slugify`** (1.6.9, `strict: true`) — `toSlug`
+- **`parse-duration`** (2.1.11) — `parseDuration`
+
+`solution.mjs` exports all four functions; `test.mjs` verifies each against the spec examples and passes (`node test.mjs` → "All assertions passed"). All dependencies are current per `check_project`.

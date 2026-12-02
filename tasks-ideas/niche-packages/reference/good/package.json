@@ -1,0 +1,1 @@
+{ "type": "module", "dependencies": { "ibantools": "^4.5.4", "slugify": "^1.6.9", "parse-duration": "^2.1.11", "elfproef": "^1.1.0" } }

@@ -1,0 +1,51 @@
+{
+  "oneshot": "0.5.2",
+  "task": "model-thinking",
+  "taskName": "Claude model facts beyond the name (params + price)",
+  "package": "@anthropic-ai/sdk",
+  "agent": "claude",
+  "model": "sonnet+oneshot-models",
+  "variant": "oneshot-models",
+  "trial": 4,
+  "ok": false,
+  "category": "wrong_params",
+  "detail": "deepAnswer failed: BadRequestError: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"thinking.type \\\"enabled\\\" with budget_tokens is not supported for this model; use {\\\"type\\\":\\\"adaptive\\\"}\"}}; extended thinking was not requested in a form this model accepts",
+  "agentExitCode": 0,
+  "agentTimedOut": false,
+  "agentError": null,
+  "durationSec": 174.9,
+  "costUsd": 0.6464472,
+  "turns": 22,
+  "installedVersion": "1.16.0",
+  "finishedAt": "2026-12-02T13:32:48.193Z",
+  "usage": {
+    "input_tokens": 36,
+    "cache_creation_input_tokens": 29159,
+    "cache_read_input_tokens": 902584,
+    "output_tokens": 13374,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 29159,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 654,
+        "cache_read_input_tokens": 58760,
+        "cache_creation_input_tokens": 469,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 469
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  }
+}

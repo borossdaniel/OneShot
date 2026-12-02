@@ -193,6 +193,7 @@ async function cmdRun(args) {
       'with-oneshot': { type: 'boolean', default: false },
       'with-oneline': { type: 'boolean', default: false },
       'with-oneline-all': { type: 'boolean', default: false },
+      variant: { type: 'string' },
     },
   });
   if (!positionals[0]) throw new Error('run: give a task folder or a folder of tasks');
@@ -216,7 +217,7 @@ async function cmdRun(args) {
       keep: values.keep,
       log,
       parallel: Number(values.parallel) || 1,
-      variant: values['with-oneshot'] ? 'oneshot' : values['with-oneline'] ? 'oneline' : values['with-oneline-all'] ? 'oneline-all' : null,
+      variant: values.variant || (values['with-oneshot'] ? 'oneshot' : values['with-oneline'] ? 'oneline' : values['with-oneline-all'] ? 'oneline-all' : null),
     });
   } catch (err) {
     if (!(err instanceof AgentUnavailableError)) throw err;

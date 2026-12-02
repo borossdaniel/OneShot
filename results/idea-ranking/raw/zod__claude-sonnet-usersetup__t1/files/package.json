@@ -1,0 +1,13 @@
+{
+  "name": "zod-user-validation",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "solution.mjs",
+  "scripts": {
+    "test": "node test.mjs"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

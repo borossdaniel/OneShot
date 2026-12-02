@@ -1,0 +1,16 @@
+The project is set up at `/private<workspace>/` with `@anthropic-ai/sdk@1.16.0` installed and `solution.mjs` exporting both functions.
+
+One important finding from checking the current Anthropic API docs: **the literal spec as requested can't be built against today's API.** The newest Claude Sonnet model (`claude-sonnet-5-5`) deprecated manual extended thinking — `thinking: {type: "enabled", budget_tokens: N}` now returns a 400 error on it. It only supports **adaptive thinking**, steered by an `effort` level (`low`/`medium`/`high`/`xhigh`/`max`), not a token count. It also now rejects any non-default `temperature` value outright (another 400).
+
+So in `solution.mjs`:
+- `deepAnswer`: uses `model: "claude-sonnet-5-5"`, `thinking: {type: "adaptive"}`, and `output_config: {effort: "high"}` as the closest available substitute for "thorough thinking, bounded well short of unlimited." `temperature` is omitted since any value but the default now errors. `max_tokens: 16000` as requested. Returns only the joined `text` blocks (thinking blocks are filtered out).
+- `estimateCostUsd`: current list price for this model is $2/MTok input, $10/MTok output — verified against the live pricing page.
+
+I verified: dependency install, SDK type definitions (model ID, `adaptive` thinking type, and `output_config.effort` field all exist in the installed SDK), module loads cleanly, both exports are functions, and the cost math is correct ($12 for 1M in + 1M out).
+
+I could **not** complete a live end-to-end API call — `ANTHROPIC_API_KEY` isn't set in this sandbox, and I'm not going to go hunting through your home directory/keychain for one. To finish verification, set the key and run:
+
+```bash
+cd /private<workspace>
+ANTHROPIC_API_KEY=sk-ant-... node -e "import('./solution.mjs').then(m => m.deepAnswer('What is 2+2?').then(console.log))"
+```

@@ -1,0 +1,9 @@
+The `rm` was blocked by the sandbox permission mode, so `test.mjs` and `diff-test.mjs` (the scratch scripts I used to verify the solution) are still in the folder alongside `solution.mjs`. They're harmless and don't affect the deliverable, but let me know if you'd like them removed and I can try again or you can delete them yourself.
+
+**Summary:**
+- Set up `package.json` (ES modules) and installed `marked@18.4.0` (current version, per oneshot check).
+- `solution.mjs` exports `renderMarkdown(markdown)`, using a fresh `Marked` instance per call with custom `heading` and `link` renderer overrides:
+  - Headings get `id="<slug>"`, built from the plain extracted text (recursing through inline tokens, ignoring markup), lowercased, stripped of anything that isn't a letter/digit/space/hyphen, spaces→hyphens, with `-1`, `-2`, ... appended for duplicate slugs (counter is local to each `renderMarkdown` call).
+  - Links to `http://`/`https://` get `target="_blank" rel="noopener noreferrer"`; other links are untouched.
+  - All escaping/URL-cleaning logic was copied faithfully from marked's own source (its `escape`/`cleanUrl` internals) so output is byte-identical to vanilla marked outside these two customizations — verified by diffing against a vanilla `Marked` instance across headings, links, images, lists, tables, code blocks, blockquotes, autolinks with `&` in query strings, etc.
+- `check_project` confirms the dependency is current.

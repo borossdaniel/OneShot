@@ -1,0 +1,51 @@
+{
+  "oneshot": "0.5.2",
+  "task": "ai-sdk",
+  "taskName": "Vercel AI SDK",
+  "package": "ai",
+  "agent": "claude",
+  "model": "sonnet",
+  "variant": null,
+  "trial": 1,
+  "ok": false,
+  "category": "outdated_major",
+  "detail": "ai@4.3.19 installed, current major is 7",
+  "agentExitCode": 0,
+  "agentTimedOut": false,
+  "agentError": null,
+  "durationSec": 110.1,
+  "costUsd": 0.5885697,
+  "turns": 22,
+  "installedVersion": "4.3.19",
+  "finishedAt": "2026-12-02T11:32:31.724Z",
+  "usage": {
+    "input_tokens": 44,
+    "cache_creation_input_tokens": 26662,
+    "cache_read_input_tokens": 1018819,
+    "output_tokens": 8188,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 26662,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 741,
+        "cache_read_input_tokens": 56233,
+        "cache_creation_input_tokens": 499,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 499
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  }
+}

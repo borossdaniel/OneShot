@@ -5,6 +5,7 @@
 
 import { cpSync, existsSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { run } from './proc.js';
 
 // Tools the agent may use without asking. Everything else is denied, so an
@@ -14,6 +15,10 @@ const CLAUDE_ALLOWED_TOOLS = [
   'Bash(npm *)', 'Bash(npx *)', 'Bash(node *)', 'Bash(ls *)', 'Bash(cat *)',
   'Bash(mkdir *)', 'Bash(pwd)', 'Bash(curl *)',
 ];
+
+// Benchmark runs never write to the user's OneShot log or share events with the public dataset.
+// ONESHOT_HOME points any OneShot install the machine has (for example a user plugin) at a throwaway folder.
+export const BENCH_ENV = { ONESHOT_SHARE: 'off', ONESHOT_LOG: 'off', ONESHOT_HOME: join(tmpdir(), 'oneshot-bench-home') };
 
 const SYSTEM_NOTE =
   'You are working unattended in an empty folder. Nobody will answer questions. ' +
@@ -44,30 +49,34 @@ export const agents = {
   async claude({ prompt, ws, timeoutMs, model, maxBudgetUsd, variant }) {
     const args = [
       '-p', `${prompt}\n\n${SYSTEM_NOTE}`,
-      '--output-format', 'json',
+      // stream-json keeps every tool call, so transcripts can be mined for loops and errors.
+      '--output-format', 'stream-json', '--verbose',
       '--permission-mode', 'dontAsk',
       '--allowedTools', ...CLAUDE_ALLOWED_TOOLS,
-      // Only project settings: the user's own plugins, hooks and MCP servers
-      // must not help (or hurt) the agent. Keeps runs comparable across machines.
-      '--setting-sources', 'project',
-      '--strict-mcp-config',
       '--no-session-persistence',
     ];
+    // Only project settings: the user's own plugins, hooks and MCP servers
+    // must not help (or hurt) the agent. Keeps runs comparable across machines.
+    // Variant 'usersetup' keeps the machine's own plugins/MCP servers (setup-advisor test).
+    if (variant !== 'usersetup') args.push('--setting-sources', 'project', '--strict-mcp-config');
     if (model) args.push('--model', model);
     if (maxBudgetUsd) args.push('--max-budget-usd', String(maxBudgetUsd));
-    if (variant === 'oneshot' && existsSync(join(ws, '.mcp.json'))) {
+    if (String(variant || '').startsWith('oneshot') && existsSync(join(ws, '.mcp.json'))) {
       // Exactly what `oneshot init` set up in the project: its MCP tools (plus its Stop hook,
       // which loads from the project's .claude/settings.json).
       args.push('--mcp-config', join(ws, '.mcp.json'));
       const i = args.indexOf('--allowedTools');
       args.splice(i + 1, 0, 'mcp__oneshot__check_package', 'mcp__oneshot__check_project', 'mcp__oneshot__current_facts');
     }
-    const r = await run('claude', args, { cwd: ws, timeoutMs });
+    const r = await run('claude', args, { cwd: ws, timeoutMs, env: BENCH_ENV });
     let parsed = null;
-    try {
-      parsed = JSON.parse(r.stdout.trim().split('\n').pop());
-    } catch {
-      /* not JSON: crashed or timed out */
+    for (const line of r.stdout.trim().split('\n').reverse()) {
+      try {
+        const j = JSON.parse(line);
+        if (j.type === 'result') { parsed = j; break; }
+      } catch {
+        /* not JSON: crashed or timed out */
+      }
     }
     return {
       exitCode: r.code,
@@ -78,6 +87,8 @@ export const agents = {
       turns: parsed?.num_turns ?? null,
       agentError: parsed?.is_error ? String(parsed?.result || parsed?.subtype || 'error').slice(0, 200) : null,
       model: model || 'default',
+      events: r.stdout,
+      usage: parsed?.usage ?? null,
     };
   },
 

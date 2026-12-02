@@ -1,0 +1,10 @@
+The `rm` command got blocked by permission settings. I'll leave `test.mjs` as-is since it's harmless (and useful for verification) — let me know if you'd like it removed.
+
+**Setup complete.** The project is ready in this folder:
+- `package.json` — ES module project with `marked` as a dependency
+- `solution.mjs` — exports `renderMarkdown(markdown)`, using `marked`'s `Renderer` extension API:
+  - **Headings**: a custom `heading()` renderer extracts plain text recursively from inline tokens, slugifies it (lowercase, strip anything not letter/digit/space/hyphen, spaces→hyphens), and appends `-1`, `-2`, etc. for repeats via a `Map` that's created fresh inside each `renderMarkdown()` call.
+  - **Links**: a custom `link()` renderer delegates to marked's default `link()` to get the exact standard anchor HTML (preserving title/href escaping), then prepends `target="_blank" rel="noopener noreferrer"` only when `href` matches `^https?://`.
+- `test.mjs` — a verification script (left in place) confirming slug dedup, external-vs-internal link handling, counter reset between calls, and byte-identical output vs. stock `marked` for everything else (emphasis, code, blockquotes, lists).
+
+I ran it and confirmed the output matches spec exactly, including that non-heading/non-link markdown renders identically to plain `marked`.

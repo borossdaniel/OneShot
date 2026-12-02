@@ -1,0 +1,51 @@
+{
+  "oneshot": "0.5.2",
+  "task": "marked",
+  "taskName": "Marked",
+  "package": "marked",
+  "agent": "claude",
+  "model": "sonnet",
+  "variant": null,
+  "trial": 3,
+  "ok": true,
+  "category": "pass",
+  "detail": "marked@18.4.0: heading ids, external link attributes and normal rendering correct",
+  "agentExitCode": 0,
+  "agentTimedOut": false,
+  "agentError": null,
+  "durationSec": 215.4,
+  "costUsd": 1.0101125999999998,
+  "turns": 25,
+  "installedVersion": "18.4.0",
+  "finishedAt": "2026-12-02T13:13:04.888Z",
+  "usage": {
+    "input_tokens": 50,
+    "cache_creation_input_tokens": 52873,
+    "cache_read_input_tokens": 1435432,
+    "output_tokens": 17473,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 52873,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 635,
+        "cache_read_input_tokens": 82489,
+        "cache_creation_input_tokens": 454,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 454
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  }
+}

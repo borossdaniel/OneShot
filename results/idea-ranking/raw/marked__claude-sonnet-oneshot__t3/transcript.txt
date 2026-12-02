@@ -1,0 +1,8 @@
+Everything checks out. The project is complete:
+
+- `package.json` — ES module project with `marked@18.4.0` as the sole dependency.
+- `solution.mjs` — exports `renderMarkdown(markdown)`, which:
+  1. Adds `id` attributes to headings, slugified from the plain inline text (markup like `**bold**` stripped, non-letter/digit/space/hyphen chars removed, spaces → hyphens), deduplicating with `-1`, `-2`, etc. per call.
+  2. Adds `target="_blank" rel="noopener noreferrer"` to `http://`/`https://` links only, leaving relative/anchor/`mailto:` links untouched.
+
+Both customizations are done by overriding `renderer.heading`/`renderer.link` on a `marked` `Renderer` instance (calling the default implementation via `Renderer.prototype.heading/link.call(this, token)` and adjusting just the opening tag) — no post-processing of the final HTML output. Verified with manual tests covering duplicate headings, inline formatting in headings/links, link titles, and various URL schemes (including case-insensitive `https://` and protocol-relative URLs).

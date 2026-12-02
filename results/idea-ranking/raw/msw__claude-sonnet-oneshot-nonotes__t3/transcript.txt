@@ -1,0 +1,7 @@
+Dependencies check out. Setup is complete and verified:
+
+- **`package.json`** — ES module project (`"type": "module"`), with `msw@3.0.8` installed.
+- **`solution.mjs`** — exports `startMocking()`, which builds an MSW node server with handlers for the four endpoints and returns it without auto-starting on import. `onUnhandledRequest: 'error'` ensures any unmocked route throws instead of hitting the real network (confirmed by test: unmatched route → `TypeError: fetch failed`, with MSW's interception warning proving it never left the mock layer).
+- **`verify.mjs`** / **`verify_unhandled.mjs`** — left in the folder as working examples; running `node verify.mjs` prints `ALL CHECKS PASSED`, exercising every endpoint (200/404 products, search, order creation with incrementing `ord_n` ids, 400 on bad quantity, network-error health check, and the unhandled-route guard).
+
+To use it in your own tests: `import { startMocking } from './solution.mjs'; const server = startMocking(); /* ... */ server.close();`

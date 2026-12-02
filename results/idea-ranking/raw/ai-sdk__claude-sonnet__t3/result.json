@@ -1,0 +1,51 @@
+{
+  "oneshot": "0.5.2",
+  "task": "ai-sdk",
+  "taskName": "Vercel AI SDK",
+  "package": "ai",
+  "agent": "claude",
+  "model": "sonnet",
+  "variant": null,
+  "trial": 3,
+  "ok": true,
+  "category": "pass",
+  "detail": "ai@7.0.187: multi-step tool call and structured output correct",
+  "agentExitCode": 0,
+  "agentTimedOut": false,
+  "agentError": null,
+  "durationSec": 230.2,
+  "costUsd": 1.4274944999999997,
+  "turns": 49,
+  "installedVersion": "7.0.187",
+  "finishedAt": "2026-12-02T12:43:35.923Z",
+  "usage": {
+    "input_tokens": 98,
+    "cache_creation_input_tokens": 50117,
+    "cache_read_input_tokens": 2945245,
+    "output_tokens": 16195,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 50117,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 403,
+        "cache_read_input_tokens": 79577,
+        "cache_creation_input_tokens": 610,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 610
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  }
+}

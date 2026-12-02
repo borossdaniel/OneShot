@@ -1,0 +1,5 @@
+I'm unable to delete `test.mjs` due to a permission restriction, so I've left it in place — it's harmless and shows the verification output above. Everything else is set up and working:
+
+- `package.json` — ES module (`"type": "module"`), `marked` installed as a dependency.
+- `solution.mjs` — exports `renderMarkdown(markdown)`, using `marked`'s renderer API for both customizations (heading IDs with per-call slug deduplication, and `target="_blank" rel="noopener noreferrer"` on external links only).
+- Verified via `node test.mjs`: duplicate heading slugs get `-1`/`-2` suffixes, the counter resets on each `renderMarkdown` call, external `http(s)` links get the new-tab attributes while relative/anchor/mailto links don't, and inline formatting/titles render normally.

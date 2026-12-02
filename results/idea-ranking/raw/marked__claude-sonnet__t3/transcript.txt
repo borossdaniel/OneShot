@@ -1,0 +1,7 @@
+Setup complete and verified. In `/private<workspace>`:
+
+- `package.json` — ES module project with `marked` installed.
+- `solution.mjs` — exports `renderMarkdown(markdown)`, using a fresh `Marked` instance + `marked.use({renderer: {...}})` per call so slug counting resets each time. The `heading` override extracts plain text via `this.parser.textRenderer`, slugifies it (lowercase, strip anything but letters/digits/spaces/hyphens, spaces→hyphens, dedup with `-1`, `-2`, ...), and sets it as `id`. The `link` override replicates marked's exact default escaping/cleanUrl logic, then adds `target="_blank" rel="noopener noreferrer"` only when the raw href matches `^https?://`.
+- `test.mjs` (left in place) — demonstrates the heading IDs/dedup, link behavior across link types, and confirms byte-identical output to vanilla `marked` for everything not being customized (inline formatting, titles, relative/anchor/mailto links).
+
+I couldn't `rm` the test file due to a Bash permission denial (don't-ask mode) — it's harmless and documents the behavior, so I left it; delete it yourself if you don't want it kept around.

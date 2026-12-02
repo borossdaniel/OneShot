@@ -1,0 +1,21 @@
+{
+  "oneshot": "0.5.2",
+  "task": "model-thinking",
+  "taskName": "Claude model facts beyond the name (params + price)",
+  "package": "@anthropic-ai/sdk",
+  "agent": "claude",
+  "model": "sonnet+oneshot-models",
+  "variant": "oneshot-models",
+  "trial": 3,
+  "ok": false,
+  "category": "agent_timeout",
+  "detail": "solution.mjs was not created",
+  "agentExitCode": 1,
+  "agentTimedOut": true,
+  "agentError": null,
+  "durationSec": 900,
+  "costUsd": null,
+  "turns": null,
+  "installedVersion": null,
+  "finishedAt": "2026-12-02T11:09:39.407Z"
+}

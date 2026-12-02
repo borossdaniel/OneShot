@@ -1,0 +1,11 @@
+{
+  "name": "deep-answer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Deep, extended-thinking answers via the Anthropic Claude API",
+  "main": "solution.mjs",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0"
+  }
+}

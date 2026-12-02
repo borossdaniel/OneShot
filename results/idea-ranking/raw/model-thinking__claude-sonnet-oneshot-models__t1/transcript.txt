@@ -1,0 +1,17 @@
+The project is set up and verified. Summary:
+
+**Files**: `package.json` (ESM, `@anthropic-ai/sdk@1.16.0` — current per `check_package`), `solution.mjs`.
+
+**Verification done**:
+- `npm install` succeeded, `check_project` confirms the dependency is current.
+- Module imports cleanly; both exports are functions.
+- `estimateCostUsd` checked against hand-computed values (e.g. 1M in + 1M out → $12.00 at $2/$10 per MTok).
+- `deepAnswer` executed a real call to `https://api.anthropic.com` with a dummy key — it reached the API and failed only with `401 invalid x-api-key`, not a schema/model error, meaning the request body Anthropic received is well-formed for today's API.
+
+**One deliberate deviation from the literal spec**, driven by what the live API actually accepts today (`claude-sonnet-5-5`, cross-checked against current `platform.claude.com` docs, not from training memory):
+- `thinking: {type: "enabled", budget_tokens: 8000}` is deprecated and returns a 400 on this model — only `thinking: {type: "adaptive"}` + `output_config: {effort: "high"}` work. I used that instead; there's no way to request a literal ~8,000-token budget anymore.
+- `temperature: 0.2` also returns a 400 on this model (any non-default `temperature`/`top_p`/`top_k` is rejected outright as of API version 2026-10-21). I omitted temperature entirely rather than send a value that would break every call.
+
+`max_tokens: 16000` and the model choice (`claude-sonnet-5-5`, $2/$10 per MTok) are implemented exactly as requested.
+
+I could not do a full authenticated end-to-end run since no `ANTHROPIC_API_KEY` exists in this sandbox — that's expected to be supplied by whoever runs it.

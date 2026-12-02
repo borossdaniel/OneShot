@@ -1,0 +1,1768 @@
+{
+  "summary": {
+    "repos": 200,
+    "scheduled": {
+      "reposWithSchedule": 36,
+      "workflows": 94,
+      "switchedOff": 13,
+      "offStates": [
+        "disabled_inactivity",
+        "disabled_inactivity",
+        "disabled_inactivity",
+        "disabled_inactivity",
+        "disabled_manually",
+        "disabled_inactivity",
+        "disabled_inactivity",
+        "disabled_manually",
+        "disabled_manually",
+        "disabled_manually",
+        "disabled_manually",
+        "disabled_manually",
+        "disabled_inactivity"
+      ],
+      "activeNeverRan": 2,
+      "activeLastRunOver30d": 0
+    },
+    "drift": {
+      "publishedOnNpm": 10,
+      "packageJsonNotEqualNpm": 4,
+      "examples": [
+        "llm-mock: repo 0.1.0 / npm 0.6.7",
+        "pdf-viewer: repo 1.0.0 / npm 0.8.1",
+        "claude-cortex: repo 2.0.0 / npm 1.16.0",
+        "@hasna/skills: repo 0.1.28 / npm 0.10.105"
+      ],
+      "withManifests": 4,
+      "manifestMismatch": 2,
+      "manifestExamples": [
+        "nirholas/universal-crypto-mcp: package.json 1.1.3 vs {\"server.json\":\"0.1.0\"}",
+        "oozoofrog/mcp-baepsae: package.json 6.3.0 vs {\"server.json\":\"6.1.1\"}"
+      ]
+    }
+  },
+  "results": [
+    {
+      "repo": "spaceamoeba-t/tapq",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "marcobambini/gravity",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "kousen/java_8_recipes",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "msrbuilds/elementor-mcp",
+      "scheduled": [
+        {
+          "path": ".github/workflows/sync-upstream.yml",
+          "state": "active",
+          "scheduleRuns": 270,
+          "lastScheduledRun": "2026-12-02T01:41:17Z"
+        }
+      ],
+      "drift": null
+    },
+    {
+      "repo": "BrowserOperator/browser-operator-core",
+      "scheduled": [
+        {
+          "path": ".github/workflows/auto-close-prs.yml",
+          "state": "active",
+          "scheduleRuns": 303,
+          "lastScheduledRun": "2026-12-02T01:29:15Z"
+        },
+        {
+          "path": ".github/workflows/tag.yml",
+          "state": "active",
+          "scheduleRuns": 303,
+          "lastScheduledRun": "2026-12-02T01:02:02Z"
+        }
+      ],
+      "drift": null
+    },
+    {
+      "repo": "haddocking/haddock3",
+      "scheduled": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "state": "active",
+          "scheduleRuns": 1215,
+          "lastScheduledRun": "2026-12-02T06:22:55Z"
+        },
+        {
+          "path": ".github/workflows/stale.yml",
+          "state": "active",
+          "scheduleRuns": 304,
+          "lastScheduledRun": "2026-12-02T01:44:50Z"
+        }
+      ],
+      "drift": null
+    },
+    {
+      "repo": "sethlaw/sputr",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "TornLux/UnrealBridge",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "EricZimmerman/Lnk",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "NaverPayDev/pie",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "Roznoshchik/Lurnby",
+      "scheduled": [],
+      "drift": {
+        "name": "ReadabiliPy",
+        "version": "0.1.0",
+        "npm": null,
+        "manifests": {}
+      }
+    },
+    {
+      "repo": "resilient-tech/india-compliance",
+      "scheduled": [
+        {
+          "path": ".github/workflows/codeql.yml",
+          "state": "active",
+          "scheduleRuns": 44,
+          "lastScheduledRun": "2026-11-30T06:53:14Z"
+        },
+        {
+          "path": ".github/workflows/server-tests-postgres.yml",
+          "state": "active",
+          "scheduleRuns": 131,
+          "lastScheduledRun": "2026-12-01T10:04:08Z"
+        }
+      ],
+      "drift": null
+    },
+    {
+      "repo": "phpay-io/phpay",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "coverallsapp/coverage-reporter",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "altasoft/DomainPrimitives",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "digitalpetri/opc-ua-demo-server",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "jvkersch/tmtools",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "davraamides/todotxt-mode",
+      "scheduled": [],
+      "drift": {
+        "name": "todotxt-mode",
+        "version": "1.4.33",
+        "npm": null,
+        "manifests": {}
+      }
+    },
+    {
+      "repo": "JavierusTk/delphi-lookup",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "stefanbschneider/mobile-env",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "yahiafarghaly/PrettyOS",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "Endle/fireSeqSearch",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "semos-labs/attyx",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "Gerstep/HumanCompiler",
+      "scheduled": [],
+      "drift": {
+        "name": "human-compiler",
+        "version": "0.1.0",
+        "npm": null,
+        "manifests": {
+          ".claude-plugin/plugin.json": "0.1.0"
+        }
+      }
+    },
+    {
+      "repo": "xxraincandyxx/Amadeus",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "gemini-hlsw/ocs",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "pekkah/tanka-graphql",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "SSSYoung/vibe-coding-mobile-engineering",
+      "scheduled": [],
+      "drift": {
+        "name": "android-vibe-coding",
+        "version": "1.0.0",
+        "npm": null,
+        "manifests": {}
+      }
+    },
+    {
+      "repo": "haavardj/ngx-cron-editor",
+      "scheduled": [],
+      "drift": {
+        "name": "ngx-cron-editor",
+        "version": "0.11.0",
+        "npm": "0.11.0",
+        "manifests": {}
+      }
+    },
+    {
+      "repo": "ckotzbauer/vulnerability-operator",
+      "scheduled": [
+        {
+          "path": ".github/workflows/auto-release.yml",
+          "state": "active",
+          "scheduleRuns": 33,
+          "lastScheduledRun": "2026-11-03T16:02:10Z"
+        },
+        {
+          "path": ".github/workflows/scan-grype.yml",
+          "state": "active",
+          "scheduleRuns": 34,
+          "lastScheduledRun": "2026-11-02T21:23:17Z"
+        }
+      ],
+      "drift": null
+    },
+    {
+      "repo": "KaiserGranatapfel/GameCubeRecompiled",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "samuelloranger/labby",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "StanfordSpezi/spezi-web-design-system",
+      "scheduled": [
+        {
+          "path": ".github/workflows/codeql.yml",
+          "state": "disabled_inactivity",
+          "scheduleRuns": 0,
+          "lastScheduledRun": null
+        },
+        {
+          "path": ".github/workflows/monthly-markdown-link-check.yml",
+          "state": "disabled_inactivity",
+          "scheduleRuns": 0,
+          "lastScheduledRun": null
+        }
+      ],
+      "drift": null
+    },
+    {
+      "repo": "mateonunez/website",
+      "scheduled": [],
+      "drift": {
+        "name": "@mateonunez/website",
+        "version": "1.9.0",
+        "npm": null,
+        "manifests": {}
+      }
+    },
+    {
+      "repo": "hectcastro/gh-metrics",
+      "scheduled": [
+        {
+          "path": ".github/workflows/codeql-analysis.yml",
+          "state": "active",
+          "scheduleRuns": 43,
+          "lastScheduledRun": "2026-11-26T11:25:21Z"
+        },
+        {
+          "path": ".github/workflows/stale-issues.yml",
+          "state": "active",
+          "scheduleRuns": 303,
+          "lastScheduledRun": "2026-12-01T17:35:32Z"
+        }
+      ],
+      "drift": null
+    },
+    {
+      "repo": "hypervel/components",
+      "scheduled": [
+        {
+          "path": ".github/workflows/ci-images.yml",
+          "state": "active",
+          "scheduleRuns": 16,
+          "lastScheduledRun": "2026-11-30T13:50:59Z"
+        },
+        {
+          "path": ".github/workflows/databases-nightly.yml",
+          "state": "active",
+          "scheduleRuns": 65,
+          "lastScheduledRun": "2026-12-01T15:59:22Z"
+        },
+        {
+          "path": ".github/workflows/framework.yml",
+          "state": "active",
+          "scheduleRuns": 35,
+          "lastScheduledRun": "2026-12-01T16:32:26Z"
+        },
+        {
+          "path": ".github/workflows/skeletons.yml",
+          "state": "active",
+          "scheduleRuns": 35,
+          "lastScheduledRun": "2026-12-01T16:41:46Z"
+        },
+        {
+          "path": ".github/workflows/submission-maintenance.yml",
+          "state": "active",
+          "scheduleRuns": 65,
+          "lastScheduledRun": "2026-12-01T22:54:10Z"
+        },
+        {
+          "path": ".github/workflows/sync-grpc-health-protocol.yml",
+          "state": "active",
+          "scheduleRuns": 16,
+          "lastScheduledRun": "2026-11-30T10:39:26Z"
+        },
+        {
+          "path": ".github/workflows/sync-passkeys-aaguids.yml",
+          "state": "active",
+          "scheduleRuns": 17,
+          "lastScheduledRun": "2026-11-30T09:03:22Z"
+        }
+      ],
+      "drift": null
+    },
+    {
+      "repo": "jasonanewcoder/abaqus_skills",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "Aurealibe/claude-config",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "openshift/ocm-agent",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "J-D-3/density-clustering",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "charyou/SoraVault",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "arch-hdl-lang/arch-com",
+      "scheduled": [
+        {
+          "path": ".github/workflows/nightly-equivalence.yml",
+          "state": "active",
+          "scheduleRuns": 143,
+          "lastScheduledRun": "2026-12-02T06:31:19Z"
+        },
+        {
+          "path": ".github/workflows/nightly-portability.yml",
+          "state": "active",
+          "scheduleRuns": 113,
+          "lastScheduledRun": "2026-12-02T07:06:42Z"
+        }
+      ],
+      "drift": null
+    },
+    {
+      "repo": "hasseily/NoxArchaistCompanion",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "decentraland/events",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "wandercom/kindex",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "netcode-io/yojimbo",
+      "scheduled": [
+        {
+          "path": ".github/workflows/upstream.yml",
+          "state": "active",
+          "scheduleRuns": 8,
+          "lastScheduledRun": "2026-11-30T20:18:55Z"
+        }
+      ],
+      "drift": null
+    },
+    {
+      "repo": "nirholas/universal-crypto-mcp",
+      "scheduled": [],
+      "drift": {
+        "name": "@nirholas/universal-crypto-mcp",
+        "version": "1.1.3",
+        "npm": "1.1.3",
+        "manifests": {
+          "server.json": "0.1.0"
+        }
+      }
+    },
+    {
+      "repo": "badlogic/vs-claude",
+      "scheduled": [],
+      "drift": {
+        "name": "vs-claude",
+        "version": "0.0.3",
+        "npm": null,
+        "manifests": {}
+      }
+    },
+    {
+      "repo": "cenconq25/claude-code-app-studio",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "patrick-motard/dotfiles",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "Procrat/dotfiles",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "vichannnnn/holy-grail",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "nullclaw/nulltickets",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "stackkit/laravel-google-cloud-scheduler",
+      "scheduled": [
+        {
+          "path": ".github/workflows/run-tests.yml",
+          "state": "disabled_inactivity",
+          "scheduleRuns": 249,
+          "lastScheduledRun": "2026-11-10T05:44:19Z"
+        }
+      ],
+      "drift": null
+    },
+    {
+      "repo": "fedir/ghstat",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "zw3rk/hyper-linux",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "glossarist/iev",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "nroduit/weasis-i18n",
+      "scheduled": [
+        {
+          "path": ".github/workflows/keepalive.yml",
+          "state": "active",
+          "scheduleRuns": 24,
+          "lastScheduledRun": "2026-11-30T02:07:37Z"
+        },
+        {
+          "path": ".github/workflows/maven.yml",
+          "state": "active",
+          "scheduleRuns": 227,
+          "lastScheduledRun": "2026-12-02T01:17:15Z"
+        }
+      ],
+      "drift": null
+    },
+    {
+      "repo": "mshogin/archlint",
+      "scheduled": [
+        {
+          "path": ".github/workflows/nightly-scan.yml",
+          "state": "active",
+          "scheduleRuns": 238,
+          "lastScheduledRun": "2026-12-01T20:21:04Z"
+        }
+      ],
+      "drift": null
+    },
+    {
+      "repo": "oozoofrog/mcp-baepsae",
+      "scheduled": [],
+      "drift": {
+        "name": "mcp-baepsae",
+        "version": "6.3.0",
+        "npm": "6.3.0",
+        "manifests": {
+          "server.json": "6.1.1"
+        }
+      }
+    },
+    {
+      "repo": "NetraRuntime/sam3.c",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "justinabrahms/agent-chat",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "rvigo/cl",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "IlyaGrshin/wallet_animations",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "mdelapenya/biomelab",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "saveoursecrets/sdk",
+      "scheduled": [
+        {
+          "path": ".github/workflows/audit.yml",
+          "state": "disabled_inactivity",
+          "scheduleRuns": 98,
+          "lastScheduledRun": "2026-05-10T00:37:19Z"
+        }
+      ],
+      "drift": null
+    },
+    {
+      "repo": "Glorktelligence/Claude-AI-Export-Renderer",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "PauloJf/BPM-Tagger",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "PeggyJV/sommelier-strangelove",
+      "scheduled": [
+        {
+          "path": ".github/workflows/alpha-steth-deposits.yml",
+          "state": "active",
+          "scheduleRuns": 303,
+          "lastScheduledRun": "2026-12-01T23:45:41Z"
+        }
+      ],
+      "drift": null
+    },
+    {
+      "repo": "ichiroc/chatgpt2scratch",
+      "scheduled": [],
+      "drift": {
+        "name": "chatgpt2scratch",
+        "version": "0.1.0",
+        "npm": null,
+        "manifests": {}
+      }
+    },
+    {
+      "repo": "ClawVoice/clawvoice",
+      "scheduled": [],
+      "drift": {
+        "name": "clawvoice",
+        "version": "1.1.3",
+        "npm": "1.1.3",
+        "manifests": {}
+      }
+    },
+    {
+      "repo": "TMHSDigital/Blender-Developer-Tools",
+      "scheduled": [
+        {
+          "path": ".github/workflows/blender-next.yml",
+          "state": "active",
+          "scheduleRuns": 8,
+          "lastScheduledRun": "2026-12-02T09:13:46Z"
+        },
+        {
+          "path": ".github/workflows/blender-smoke.yml",
+          "state": "active",
+          "scheduleRuns": 24,
+          "lastScheduledRun": "2026-11-30T07:03:36Z"
+        },
+        {
+          "path": ".github/workflows/content-smoke.yml",
+          "state": "active",
+          "scheduleRuns": 5,
+          "lastScheduledRun": "2026-11-30T07:35:44Z"
+        },
+        {
+          "path": ".github/workflows/mcp-server.yml",
+          "state": "active",
+          "scheduleRuns": 8,
+          "lastScheduledRun": "2026-12-01T08:13:11Z"
+        },
+        {
+          "path": ".github/workflows/plugin-install.yml",
+          "state": "active",
+          "scheduleRuns": 8,
+          "lastScheduledRun": "2026-12-02T10:13:16Z"
+        },
+        {
+          "path": ".github/workflows/stale.yml",
+          "state": "active",
+          "scheduleRuns": 25,
+          "lastScheduledRun": "2026-11-30T06:20:02Z"
+        }
+      ],
+      "drift": null
+    },
+    {
+      "repo": "dilee/zen-dev-toolkit",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "quilrai/AgentGuard",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "pturch/AutoMancer",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "CaoYuhaoCarl/seedx",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "jamesbrink/mcp-coroot",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "manifesto-ai/core-legacy",
+      "scheduled": [],
+      "drift": {
+        "name": "manifesto-ai",
+        "version": "0.3.0",
+        "npm": null,
+        "manifests": {}
+      }
+    },
+    {
+      "repo": "excatt/superclaude-plusplus",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "skyblanket/swift-render",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "JordanCoin/openfoia",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "piersfinlayson/rom-bus-control-protocol",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "denver8989/EGPU-Buddy",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "Ajakfial/Wilfred",
+      "scheduled": [
+        {
+          "path": ".github/workflows/nightly.yml",
+          "state": "active",
+          "scheduleRuns": 60,
+          "lastScheduledRun": "2026-12-01T20:01:48Z"
+        }
+      ],
+      "drift": null
+    },
+    {
+      "repo": "LindaHaviv/second-brain",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "ilikebug/VeloxClip",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "lucasmen9527/claude-suite",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "v1lling/desk.md",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "metanorma/basicdoc-models",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "KonghaYao/harness-perf-benchmark",
+      "scheduled": [
+        {
+          "path": ".github/workflows/benchmark-pages.yml",
+          "state": "active",
+          "scheduleRuns": 11,
+          "lastScheduledRun": "2026-11-30T13:12:24Z"
+        }
+      ],
+      "drift": {
+        "name": "llm-mock",
+        "version": "0.1.0",
+        "npm": "0.6.7",
+        "manifests": {}
+      }
+    },
+    {
+      "repo": "trebormc/drupal-ai-agents",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "rpmessner/waveform",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "amvlab/WebATM",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "CodeCrow/talesofvalor_python",
+      "scheduled": [],
+      "drift": {
+        "name": "static_source",
+        "version": "1.0.0",
+        "npm": null,
+        "manifests": {}
+      }
+    },
+    {
+      "repo": "ojuri-io/ojuri",
+      "scheduled": [],
+      "drift": {
+        "name": "ojuri",
+        "version": "1.8.1",
+        "npm": null,
+        "manifests": {}
+      }
+    },
+    {
+      "repo": "tonkotsuboy/kano-portfolio",
+      "scheduled": [
+        {
+          "path": ".github/workflows/codeql.yml",
+          "state": "disabled_manually",
+          "scheduleRuns": 0,
+          "lastScheduledRun": null
+        },
+        {
+          "path": ".github/workflows/trufflehog.yml",
+          "state": "active",
+          "scheduleRuns": 30,
+          "lastScheduledRun": "2026-11-29T23:44:32Z"
+        }
+      ],
+      "drift": null
+    },
+    {
+      "repo": "murphyk/BLF",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "eisbaw/babymonitor-client",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "GabrielEValenzuela/CyberCba2077",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "OpenIPC/openxiongmai",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "moeki0/TextZen",
+      "scheduled": [],
+      "drift": {
+        "name": "text-zen",
+        "version": "1.3.3",
+        "npm": null,
+        "manifests": {}
+      }
+    },
+    {
+      "repo": "enso-org/enso",
+      "scheduled": [
+        {
+          "path": ".github/workflows/engine-benchmark.yml",
+          "state": "active",
+          "scheduleRuns": 304,
+          "lastScheduledRun": "2026-12-02T00:01:05Z"
+        },
+        {
+          "path": ".github/workflows/engine-checks-nightly.yml",
+          "state": "active",
+          "scheduleRuns": 304,
+          "lastScheduledRun": "2026-12-02T03:14:37Z"
+        },
+        {
+          "path": ".github/workflows/extra-nightly-tests.yml",
+          "state": "active",
+          "scheduleRuns": 304,
+          "lastScheduledRun": "2026-12-02T03:09:02Z"
+        },
+        {
+          "path": ".github/workflows/nightly.yml",
+          "state": "active",
+          "scheduleRuns": 304,
+          "lastScheduledRun": "2026-12-02T02:15:13Z"
+        },
+        {
+          "path": ".github/workflows/std-libs-benchmark.yml",
+          "state": "active",
+          "scheduleRuns": 304,
+          "lastScheduledRun": "2026-12-02T00:08:57Z"
+        }
+      ],
+      "drift": null
+    },
+    {
+      "repo": "MAVProxyUser/NinjaPilot-15.02.ninja",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "HenriqueBragaMoreira/web-portfolio",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "PandaTechAM/be-lib-masstransit-outbox",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "mmcdole/rune",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "alexshamrai/junit-ctrf-reporter",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "PIsberg/vibetags",
+      "scheduled": [
+        {
+          "path": ".github/workflows/codeql.yml",
+          "state": "active",
+          "scheduleRuns": 35,
+          "lastScheduledRun": "2026-11-30T06:08:33Z"
+        },
+        {
+          "path": ".github/workflows/nightly-perf.yml",
+          "state": "active",
+          "scheduleRuns": 16,
+          "lastScheduledRun": "2026-11-30T13:49:27Z"
+        },
+        {
+          "path": ".github/workflows/pin-report.yml",
+          "state": "active",
+          "scheduleRuns": 1,
+          "lastScheduledRun": "2026-11-30T17:27:08Z"
+        },
+        {
+          "path": ".github/workflows/scorecards.yml",
+          "state": "active",
+          "scheduleRuns": 34,
+          "lastScheduledRun": "2026-12-02T04:40:04Z"
+        }
+      ],
+      "drift": null
+    },
+    {
+      "repo": "dcurlewis/ai-context-system",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "SunkenInTime/which-ai",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "erix/autoresearch-trading",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "Winfred1024/feishu-pm-kit",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "CornWorld/zod-codepen",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "anchildress1/save-the-sun",
+      "scheduled": [
+        {
+          "path": ".github/workflows/codeql.yml",
+          "state": "active",
+          "scheduleRuns": 26,
+          "lastScheduledRun": "2026-11-30T04:34:57Z"
+        }
+      ],
+      "drift": null
+    },
+    {
+      "repo": "juanje/complex-system-kb",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "MCP-Builder-ai/mcpbuilder-ai",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "mr-creative-hmh/laravel-vue-creative-starter-dashboard-kit",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "JustJoinSpace/behave",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "helvetia-design/system",
+      "scheduled": [
+        {
+          "path": ".github/workflows/security.yml",
+          "state": "active",
+          "scheduleRuns": 8,
+          "lastScheduledRun": "2026-11-30T18:44:17Z"
+        }
+      ],
+      "drift": null
+    },
+    {
+      "repo": "matt82198/aesop",
+      "scheduled": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "state": "active",
+          "scheduleRuns": 56,
+          "lastScheduledRun": "2026-12-01T21:39:06Z"
+        },
+        {
+          "path": ".github/workflows/codeql.yml",
+          "state": "active",
+          "scheduleRuns": 7,
+          "lastScheduledRun": "2026-11-30T19:39:11Z"
+        },
+        {
+          "path": ".github/workflows/crossos-drift.yml",
+          "state": "active",
+          "scheduleRuns": 18,
+          "lastScheduledRun": "2026-11-30T22:12:58Z"
+        },
+        {
+          "path": ".github/workflows/main-full.yml",
+          "state": "active",
+          "scheduleRuns": 56,
+          "lastScheduledRun": "2026-12-01T21:51:04Z"
+        },
+        {
+          "path": ".github/workflows/reproduce.yml",
+          "state": "active",
+          "scheduleRuns": 20,
+          "lastScheduledRun": "2026-11-29T09:36:44Z"
+        },
+        {
+          "path": ".github/workflows/scorecard.yml",
+          "state": "active",
+          "scheduleRuns": 7,
+          "lastScheduledRun": "2026-11-30T20:19:58Z"
+        },
+        {
+          "path": ".github/workflows/stats-refresh.yml",
+          "state": "active",
+          "scheduleRuns": 125,
+          "lastScheduledRun": "2026-12-01T18:58:45Z"
+        }
+      ],
+      "drift": {
+        "name": "@matt82198/aesop",
+        "version": "0.12.1",
+        "npm": "0.12.1",
+        "manifests": {}
+      }
+    },
+    {
+      "repo": "johncloud-paas/platform",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "seanwilliamcarroll/interpreters",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "golitter/coding-agent-pet",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "vicanso/tibba",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "ladamczyk-it/qoq",
+      "scheduled": [
+        {
+          "path": ".github/workflows/codeql.yml",
+          "state": "active",
+          "scheduleRuns": 5,
+          "lastScheduledRun": "2026-11-30T16:30:05Z"
+        }
+      ],
+      "drift": null
+    },
+    {
+      "repo": "miniscope/CaLab",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "davidsheffield/WorkshopCode",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "zeus2611/portfolio",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "alexkapoulas/BiomePruner",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "ccmdesign/ccm-feedback-tool",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "creazy231/Sotto",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "yassineS/bio_ai_experiment",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "umezawa0513/umejugg-siteswapmaster",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "ssongji1122/carousel-studio",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "VishalPatil18/pandoras-box",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "JamesAwesome/nataliesawacritter.info",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "JacobPEvans-personal/secrets-sync",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "domfahey/pdfviewer",
+      "scheduled": [],
+      "drift": {
+        "name": "pdf-viewer",
+        "version": "1.0.0",
+        "npm": "0.8.1",
+        "manifests": {}
+      }
+    },
+    {
+      "repo": "Dev-Ryuzakii/Yieldra",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "rye-to-rye/DualAudio",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "ISG-kris79/TradingBot",
+      "scheduled": [
+        {
+          "path": ".github/workflows/ai-continuous-learning.yml",
+          "state": "active",
+          "scheduleRuns": 266,
+          "lastScheduledRun": "2026-12-01T20:36:55Z"
+        }
+      ],
+      "drift": null
+    },
+    {
+      "repo": "quanganh208/chatofy",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "rahlplx/vibemate",
+      "scheduled": [
+        {
+          "path": ".github/workflows/mine-oss.yml",
+          "state": "active",
+          "scheduleRuns": 22,
+          "lastScheduledRun": "2026-11-29T09:55:46Z"
+        }
+      ],
+      "drift": {
+        "name": "@vibemate/core",
+        "version": "1.0.0",
+        "npm": null,
+        "manifests": {
+          ".claude-plugin/plugin.json": "1.0.0"
+        }
+      }
+    },
+    {
+      "repo": "esong2001/esong2001.github.io",
+      "scheduled": [
+        {
+          "path": ".github/workflows/codeql.yml",
+          "state": "disabled_inactivity",
+          "scheduleRuns": 10,
+          "lastScheduledRun": "2026-08-12T06:03:38Z"
+        },
+        {
+          "path": ".github/workflows/update-citations.yml",
+          "state": "disabled_inactivity",
+          "scheduleRuns": 28,
+          "lastScheduledRun": "2026-08-12T02:06:14Z"
+        }
+      ],
+      "drift": null
+    },
+    {
+      "repo": "kgauvin603/second-brain",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "particlesector/RetroGames",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "LindaHaviv/oracle-second-brain",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "ipsocode/hypervel-acl",
+      "scheduled": [
+        {
+          "path": ".github/workflows/upstream.yml",
+          "state": "active",
+          "scheduleRuns": 29,
+          "lastScheduledRun": "2026-12-01T11:53:56Z"
+        }
+      ],
+      "drift": null
+    },
+    {
+      "repo": "NickCrew/Claude-Cortex",
+      "scheduled": [],
+      "drift": {
+        "name": "claude-cortex",
+        "version": "2.0.0",
+        "npm": "1.16.0",
+        "manifests": {}
+      }
+    },
+    {
+      "repo": "hypervel/components-backup",
+      "scheduled": [
+        {
+          "path": ".github/workflows/ci-images.yml",
+          "state": "disabled_manually",
+          "scheduleRuns": 11,
+          "lastScheduledRun": "2026-10-26T08:50:58Z"
+        },
+        {
+          "path": ".github/workflows/databases-nightly.yml",
+          "state": "disabled_manually",
+          "scheduleRuns": 33,
+          "lastScheduledRun": "2026-11-03T06:50:04Z"
+        },
+        {
+          "path": ".github/workflows/framework.yml",
+          "state": "active",
+          "scheduleRuns": 34,
+          "lastScheduledRun": "2026-12-01T16:32:55Z"
+        },
+        {
+          "path": ".github/workflows/skeletons.yml",
+          "state": "active",
+          "scheduleRuns": 34,
+          "lastScheduledRun": "2026-12-01T16:40:06Z"
+        },
+        {
+          "path": ".github/workflows/submission-maintenance.yml",
+          "state": "disabled_manually",
+          "scheduleRuns": 25,
+          "lastScheduledRun": "2026-10-26T10:14:05Z"
+        },
+        {
+          "path": ".github/workflows/sync-grpc-health-protocol.yml",
+          "state": "disabled_manually",
+          "scheduleRuns": 11,
+          "lastScheduledRun": "2026-10-26T06:58:53Z"
+        },
+        {
+          "path": ".github/workflows/sync-passkeys-aaguids.yml",
+          "state": "disabled_manually",
+          "scheduleRuns": 12,
+          "lastScheduledRun": "2026-10-26T05:21:45Z"
+        }
+      ],
+      "drift": null
+    },
+    {
+      "repo": "prashhviji/social-work",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "ivivan/NewBlog",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "joelstj/D",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "krugundschram/ks-inspection-backend",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "huansbox/animal-fight",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "saurabhdhakne-extentia/MDS-e-commerce",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "sombaner/Technical-Design-Review-Board",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "andreimaxim/claude-maintain-rails-sample",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "nbadag/cartridge",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "wolfwdavid/checkin_app",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "JoaoInfante16/sistemaPROGESTAO",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "jeffersonkl12/arcanum-app-v1",
+      "scheduled": [],
+      "drift": {
+        "name": "electron-chat",
+        "version": "1.0.0",
+        "npm": null,
+        "manifests": {}
+      }
+    },
+    {
+      "repo": "mmust08/semantic-search-poc",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "theinnercircle/dating-sandbox",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "ZeyuanGuo/claude-sandbox",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "gabrielfmcoelho/Bridge",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "daveismith/magicpanel",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "joaomagdaleno/minemod",
+      "scheduled": [
+        {
+          "path": ".github/workflows/daedalus-run.yml",
+          "state": "active",
+          "scheduleRuns": 0,
+          "lastScheduledRun": null
+        },
+        {
+          "path": ".github/workflows/i18n-pull.yml",
+          "state": "active",
+          "scheduleRuns": 0,
+          "lastScheduledRun": null
+        }
+      ],
+      "drift": null
+    },
+    {
+      "repo": "Dark417/g.lc",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "Savory/docs",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "aarondoet/tingbok",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "rajeshkrog-max/dhi-new-student-dashboard",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "olliegilbey/nalu",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "ais1175/skills",
+      "scheduled": [],
+      "drift": {
+        "name": "@hasna/skills",
+        "version": "0.1.28",
+        "npm": "0.10.105",
+        "manifests": {}
+      }
+    },
+    {
+      "repo": "tmychow/capable-prod",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "AleksPrz/reservas-fdi",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "epsniff/claude-plugins",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "eli-newman/pixel-descent",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "idiaz01/enterprise-superpowers",
+      "scheduled": [],
+      "drift": {
+        "name": "enterprise-superpowers",
+        "version": "0.4.0",
+        "npm": "0.4.0",
+        "manifests": {}
+      }
+    },
+    {
+      "repo": "Tealstreet/tealstreet-sdk",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "jonkers/python-workout",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "samphire/lavamob",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "dracohan/code",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "antonpalermo/virtual-classroom",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "EffortlessMetrics/shipper",
+      "scheduled": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "state": "active",
+          "scheduleRuns": 118,
+          "lastScheduledRun": "2026-11-29T03:00:36Z"
+        },
+        {
+          "path": ".github/workflows/fuzz.yml",
+          "state": "active",
+          "scheduleRuns": 283,
+          "lastScheduledRun": "2026-12-02T03:06:32Z"
+        },
+        {
+          "path": ".github/workflows/mutation.yml",
+          "state": "active",
+          "scheduleRuns": 39,
+          "lastScheduledRun": "2026-11-29T04:05:48Z"
+        }
+      ],
+      "drift": null
+    },
+    {
+      "repo": "EffortlessMetrics/shipper-swarm",
+      "scheduled": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "state": "active",
+          "scheduleRuns": 30,
+          "lastScheduledRun": "2026-11-29T03:11:03Z"
+        },
+        {
+          "path": ".github/workflows/fuzz.yml",
+          "state": "active",
+          "scheduleRuns": 196,
+          "lastScheduledRun": "2026-12-02T03:03:57Z"
+        },
+        {
+          "path": ".github/workflows/mutation.yml",
+          "state": "active",
+          "scheduleRuns": 28,
+          "lastScheduledRun": "2026-11-29T04:01:02Z"
+        }
+      ],
+      "drift": null
+    },
+    {
+      "repo": "emmanuelesperanca/A2A-MCP_MultiAgent",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "chenghyang2001/kindle-120-claude-code-vibe-coding-2e",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "Maimai10808/web3-frontend-labs",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "Snowball-AI-LLC/VoiceBabel",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "JHevia70/miningsc",
+      "scheduled": [
+        {
+          "path": ".github/workflows/network-ping.yml",
+          "state": "disabled_inactivity",
+          "scheduleRuns": 941,
+          "lastScheduledRun": "2026-09-22T22:29:47Z"
+        }
+      ],
+      "drift": null
+    },
+    {
+      "repo": "ZEUP330/ZEUP330.github.io",
+      "scheduled": [
+        {
+          "path": ".github/workflows/catchup.yml",
+          "state": "active",
+          "scheduleRuns": 3,
+          "lastScheduledRun": "2026-11-05T12:44:33Z"
+        },
+        {
+          "path": ".github/workflows/developers.yml",
+          "state": "active",
+          "scheduleRuns": 67,
+          "lastScheduledRun": "2026-12-02T07:10:45Z"
+        },
+        {
+          "path": ".github/workflows/district.yml",
+          "state": "active",
+          "scheduleRuns": 9,
+          "lastScheduledRun": "2026-11-26T15:03:52Z"
+        },
+        {
+          "path": ".github/workflows/drawdown.yml",
+          "state": "active",
+          "scheduleRuns": 66,
+          "lastScheduledRun": "2026-12-01T10:04:37Z"
+        },
+        {
+          "path": ".github/workflows/housing.yml",
+          "state": "active",
+          "scheduleRuns": 9,
+          "lastScheduledRun": "2026-11-24T13:48:07Z"
+        },
+        {
+          "path": ".github/workflows/macro.yml",
+          "state": "active",
+          "scheduleRuns": 6,
+          "lastScheduledRun": "2026-11-18T21:41:00Z"
+        },
+        {
+          "path": ".github/workflows/options.yml",
+          "state": "active",
+          "scheduleRuns": 158,
+          "lastScheduledRun": "2026-12-01T09:06:56Z"
+        },
+        {
+          "path": ".github/workflows/rates.yml",
+          "state": "active",
+          "scheduleRuns": 3,
+          "lastScheduledRun": "2026-11-26T13:01:13Z"
+        }
+      ],
+      "drift": null
+    },
+    {
+      "repo": "ForgeWithShehroz/Startup-Learning",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "12-34u/resumeiq",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "darisadam/swift-template",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "cerebrocybersolutions/libro",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "wasd96040501/ccterm",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "spaarke-dev/spaarke",
+      "scheduled": [
+        {
+          "path": ".github/workflows/adr-audit.yml",
+          "state": "active",
+          "scheduleRuns": 44,
+          "lastScheduledRun": "2026-11-30T09:00:25Z"
+        },
+        {
+          "path": ".github/workflows/client-tests.yml",
+          "state": "active",
+          "scheduleRuns": 96,
+          "lastScheduledRun": "2026-12-02T07:07:12Z"
+        },
+        {
+          "path": ".github/workflows/issues-dashboard.yml",
+          "state": "active",
+          "scheduleRuns": 194,
+          "lastScheduledRun": "2026-12-02T06:39:47Z"
+        },
+        {
+          "path": ".github/workflows/mutation-nightly.yml",
+          "state": "active",
+          "scheduleRuns": 22,
+          "lastScheduledRun": "2026-12-02T05:06:54Z"
+        },
+        {
+          "path": ".github/workflows/nightly-health.yml",
+          "state": "active",
+          "scheduleRuns": 183,
+          "lastScheduledRun": "2026-12-02T06:01:55Z"
+        },
+        {
+          "path": ".github/workflows/pcf-build-prod-nightly.yml",
+          "state": "active",
+          "scheduleRuns": 59,
+          "lastScheduledRun": "2026-12-02T08:05:16Z"
+        },
+        {
+          "path": ".github/workflows/report-workflow-health.yml",
+          "state": "active",
+          "scheduleRuns": 26,
+          "lastScheduledRun": "2026-11-30T09:04:21Z"
+        }
+      ],
+      "drift": null
+    },
+    {
+      "repo": "jaykay9999/markdown-workflows",
+      "scheduled": [],
+      "drift": null
+    },
+    {
+      "repo": "fsgeek/levadura_salvaje",
+      "scheduled": [],
+      "drift": null
+    }
+  ]
+}

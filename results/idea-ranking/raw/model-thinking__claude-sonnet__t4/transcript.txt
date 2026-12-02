@@ -1,0 +1,15 @@
+Everything is set up and working. Summary:
+
+**Project**: `package.json` (ESM, `@anthropic-ai/sdk@1.16.0` installed via npm), `solution.mjs`, `verify.mjs`.
+
+**`solution.mjs`** exports:
+- `deepAnswer(question)` — calls `claude-sonnet-5` with `max_tokens: 16000`, thinking enabled, returns only the joined `text` blocks (thinking blocks filtered out). Client is created inside the function, reading `ANTHROPIC_API_KEY` from the environment.
+- `estimateCostUsd(inputTokens, outputTokens)` — `$2/MTok` input + `$10/MTok` output, Sonnet 5's current standard list price.
+
+**Two deviations from the literal spec, forced by the real API** (documented in code comments):
+- **Thinking budget**: `claude-sonnet-5` is in the "4.7+" generation that *rejects* the manual `thinking: {type: "enabled", budget_tokens: 8000}` form with a 400 error — that knob no longer exists on this model. It only supports adaptive thinking, steered by `output_config.effort`. I used `thinking: {type: "adaptive"}` + `effort: "high"` (the model's own default, meant for "quality matters more than speed/cost") as the closest available stand-in for a substantial ~8k-token thinking pass.
+- **Temperature**: `claude-sonnet-5` returns a 400 error for *any* non-default `temperature` (0.2 included), independent of thinking. So temperature is omitted rather than set, since setting it would break every call.
+
+**Verification done**: installed deps, ran `estimateCostUsd` (matches hand-computed value), and sent a real request to `api.anthropic.com` with a placeholder key — it reached the server and failed only with `401 invalid x-api-key`, confirming the model name/`max_tokens`/`thinking`/`output_config` request shape is accepted by the live API (no client or server-side validation error on the body).
+
+**One thing I couldn't do**: no `ANTHROPIC_API_KEY` is set in this environment, so I couldn't complete a full successful round-trip. Run `ANTHROPIC_API_KEY=sk-ant-... npm test` to see a real `deepAnswer()` response.

@@ -1,0 +1,6 @@
+I can't delete files via Bash in this permission mode. I'll leave `test.mjs` in place as a demo/verification script rather than working around the restriction — it's harmless and shows the schema in action.
+
+The project is set up and verified:
+- `package.json` (ES modules, zod dependency installed)
+- `solution.mjs` exports `UserSchema` and `parseUser(input)`, using Zod's `flattenError` for error formatting
+- `test.mjs` — demo script confirming valid/invalid/default-applying cases all work correctly

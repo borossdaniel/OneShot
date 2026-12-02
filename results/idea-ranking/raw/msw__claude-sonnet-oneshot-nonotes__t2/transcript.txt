@@ -1,0 +1,7 @@
+I wasn't able to delete the verification script due to a permission denial, so I'll leave it — it's harmless and shows the mocks working end-to-end.
+
+Setup is complete in the working directory:
+
+- `package.json` — `"type": "module"`, with `msw@3.0.8` (current version, confirmed via oneshot) as a devDependency, installed via npm.
+- `solution.mjs` — exports `startMocking()`, which builds an MSW `setupServer` with handlers for `GET /products/:id`, `GET /search`, `POST /orders`, and `GET /health`, plus a catch-all that returns `HttpResponse.error()` for anything else so unmatched requests (same host or any other) fail instead of touching the real network. The server isn't started at import time — only when `startMocking()` is called — and it's returned so the caller can `close()` it.
+- `test.mjs` — a verification script I used to confirm every endpoint, the order counter, the 400/404 cases, the `/health` network failure, and that unmocked routes/hosts throw rather than hit the network. Ran it with `node test.mjs`: **ALL TESTS PASSED**.

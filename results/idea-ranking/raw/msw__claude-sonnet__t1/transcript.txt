@@ -1,0 +1,7 @@
+The project is set up and verified:
+
+- **`package.json`** — ES module project, `msw` as a dev dependency, `npm test` runs `node --test`.
+- **`solution.mjs`** — exports `startMocking()`, which builds an MSW node server (not started on import) mocking `GET /products/:id`, `GET /search`, `POST /orders` (with an in-memory counter), and `GET /health` (network error via `HttpResponse.error()`). Unmatched requests are configured to error via `onUnhandledFrame: 'error'` (msw 3.x's current option name — not the older `onUnhandledRequest`) so they reject instead of hitting the real network.
+- **`solution.test.mjs`** — 8 tests covering all endpoints, the 404/400 edge cases, the network-error case, and confirms an unknown route rejects rather than going out to the network.
+
+Ran `node --test`: all 8 pass, confirming the mocks intercept global `fetch` correctly.

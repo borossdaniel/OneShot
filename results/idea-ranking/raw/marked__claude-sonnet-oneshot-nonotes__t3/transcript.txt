@@ -1,0 +1,9 @@
+Everything checks out. Summary:
+
+- `package.json` — ES module project (`"type": "module"`), `marked@18.4.0` (current, verified via oneshot `check_package`).
+- `solution.mjs` — exports `renderMarkdown(markdown)`. Uses a `Marked` instance with a custom `renderer: { heading, link }`:
+  - **Headings**: get `id="<slug>"` from the plain text (via `textRenderer`), lowercased, stripped to letters/digits/space/hyphen, spaces → hyphens, with `-1`, `-2`, … appended on repeats. Counter is a `Map` created fresh inside each `renderMarkdown` call.
+  - **Links**: `http://`/`https://` links get `target="_blank" rel="noopener noreferrer"`; other links (relative, `#anchor`, `mailto:`) are untouched.
+  - Inner content for both is rendered via `this.parser.parseInline(...)`, the same call marked's defaults use — so nested formatting (bold/italic/code/links-in-headings) renders identically to stock marked. href/title escaping reimplements marked's own `escape`/`cleanUrl` logic exactly, so non-customized output is byte-identical to vanilla marked (verified against `marked.parse()` directly).
+
+Verified with a test script covering heading dedupe, counter reset across calls, all link types, autolinks, and nested inline formatting — all assertions passed.

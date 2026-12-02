@@ -1,0 +1,5 @@
+The `rm` was blocked by the sandbox, so `test.mjs` stays — it's a harmless verification script and doesn't affect the deliverable. Everything's set up and verified:
+
+- `package.json` — ES module project (`"type": "module"`) with `zod` as a dependency
+- `solution.mjs` — exports `UserSchema` (email validation, integer age ≥13, optional `tags` array defaulting to `[]`) and `parseUser(input)`, which uses Zod's `safeParse` + `z.flattenError` to build the `errors` object
+- `test.mjs` — ran successfully, confirming valid inputs parse with defaults applied and invalid inputs produce one string error message per bad field

@@ -1,0 +1,6 @@
+Both oneshot helper tools are blocked by the permission mode, but since I installed with `zod@latest`, the dependency (4.6.7) is already current — no further action needed there.
+
+Setup complete in `/private<workspace>`:
+- `package.json` — ES module project (`"type": "module"`) with `zod` as a dependency.
+- `solution.mjs` — exports `UserSchema` (email via `z.email()`, integer `age` with min 13 via `z.int().min(13)`, optional `tags` array of strings defaulting to `[]`) and `parseUser(input)`, which uses `safeParse` + Zod's own `z.flattenError()` to build the `{ ok, errors }` / `{ ok, user }` result.
+- `test.mjs` — exercises valid input, defaulting, and various invalid-field cases; `node test.mjs` passes all assertions.

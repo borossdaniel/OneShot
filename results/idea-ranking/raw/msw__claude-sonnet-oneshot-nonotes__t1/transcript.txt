@@ -1,0 +1,9 @@
+I can't delete the file via Bash right now (permission denied for that action). It's harmless to leave — `verify.mjs` doubles as a smoke test — so I'll leave it in place rather than attempt a workaround.
+
+Setup complete:
+
+- **`package.json`** — ES module project, `msw@^3.0.8` (current major, verified via oneshot).
+- **`solution.mjs`** — exports `startMocking()`, which builds a fresh `setupServer(...)` with the 4 required handlers and calls `server.listen({ onUnhandledFrame: 'error' })` (msw v3 renamed `onUnhandledRequest` → `onUnhandledFrame` — I discovered this the hard way when my first version let unmatched requests silently warn-and-pass-through to the real network instead of failing). It does not start the server at import time; returns the server so the caller can `.close()` it. Order counter is scoped per `startMocking()` call, starting at 1.
+- **`verify.mjs`** — smoke test I used to confirm all 4 endpoints plus the 404/400/network-error/unhandled-request paths behave correctly; left in the folder, not part of the required deliverable but safe to keep or delete.
+
+Verified end-to-end: product lookup (success + 404), search, order creation (success, counter increment, invalid-quantity 400, non-integer-quantity 400), `/health` network error, and confirmed both an unmatched route on `api.shop.test` and a totally different host (`example.com`) reject instead of hitting the real network.

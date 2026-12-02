@@ -1,0 +1,11 @@
+{
+  "name": "ai-sdk-weather-contact",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "main": "solution.mjs",
+  "dependencies": {
+    "ai": "^7.0.187",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,7 @@
+Deletion was blocked by permissions — that's fine, I'll just leave `verify.mjs` in place since it's a harmless, legitimate verification script (not something that needs cleanup).
+
+The project is set up and verified:
+
+- **package.json**: ES module project with `ai@7.0.187` and `zod@4.6.7` (pinned per oneshot's current versions).
+- **solution.mjs**: exports `answerWithWeather(model, question)` using `generateText` with a `getWeather` tool and `stopWhen: stepCountIs(2)` so the model can call the tool and then produce its final answer; and `extractContact(model, text)` using `generateText` with `Output.object({ schema })` (the current, non-deprecated structured-output API in AI SDK v7 — `generateObject` is deprecated in this version).
+- **verify.mjs**: a standalone check using `MockLanguageModelV4` from `ai/test` (no provider/API keys) that confirms both functions work end-to-end — ran successfully with no warnings.

@@ -1,0 +1,5 @@
+403 agent projects, 40 distinct dependencies
+do not exist on npm: 0 
+exist but younger than 180 days: 0 
+fewer than 1,000 weekly downloads: 0 
+npm 404s on install in full transcripts: 0 
