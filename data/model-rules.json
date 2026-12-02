@@ -1,0 +1,54 @@
+{
+  "about": "Prices, limits and request rules for current models, from the providers' official docs. check_request validates a request body against these rules offline. 'message' is the error text the API returns, copied from the docs; where the docs don't give the text, 'exact' is false and the message is OneShot's description.",
+  "checked": "2026-12-02",
+  "anthropic": {
+    "endpoint": "POST /v1/messages",
+    "sources": {
+      "models": "platform.claude.com/docs/en/about-claude/models/overview",
+      "pricing": "platform.claude.com/docs/en/about-claude/pricing",
+      "errors": "platform.claude.com/docs/en/api/errors",
+      "thinking": "platform.claude.com/docs/en/build-with-claude/thinking"
+    },
+    "models": {
+      "claude-opus-5-5": { "in": 4, "out": 20, "context": 1000000, "maxOutput": 128000, "thinkingDisabled": "rejected", "forcedToolChoice": false, "defaultEffort": "medium" },
+      "claude-sonnet-5-5": { "in": 2, "out": 10, "context": 1000000, "maxOutput": 128000, "thinkingDisabled": "between_tools", "forcedToolChoice": false, "defaultEffort": "high" },
+      "claude-haiku-5-5": { "in": 0.1, "out": 0.5, "longPrompt": { "over": 100000, "in": 0.5, "out": 2.5 }, "context": 1000000, "maxOutput": 128000, "thinkingDisabled": "high_or_below", "forcedToolChoice": true, "defaultEffort": "medium" },
+      "claude-fable-5-2": { "in": 8, "out": 40, "context": 1000000, "maxOutput": 128000, "thinkingDisabled": "rejected", "forcedToolChoice": false, "defaultEffort": "high" },
+      "claude-mythos-5-2": { "in": 8, "out": 40, "context": 1000000, "maxOutput": 128000, "thinkingDisabled": "rejected", "forcedToolChoice": false, "defaultEffort": "high", "note": "verified organizations only" }
+    },
+    "messages": {
+      "thinkingEnabled": { "message": "\"thinking.type.enabled\" is not supported for this model. Use \"thinking.type.adaptive\" and \"output_config.effort\" to control thinking behavior.", "exact": true, "source": "platform.claude.com/docs/en/api/errors" },
+      "thinkingDisabled": { "message": "\"thinking.type.disabled\" is not supported for this model. Use \"thinking.type.adaptive\" and \"output_config.effort\" to control thinking behavior.", "exact": true, "source": "platform.claude.com/docs/en/api/errors" },
+      "thinkingDisabledSonnet": { "message": "To turn thinking off on this model, send \"thinking\": {\"type\": \"between_tools\"} instead of {\"type\": \"disabled\"}. The model does not think before responding. The short updates it writes between tool calls come back as thinking blocks.", "exact": true, "source": "platform.claude.com/docs/en/api/errors" },
+      "betweenToolsOther": { "message": "\"thinking.type.between_tools\" is not supported for this model.", "exact": true, "source": "platform.claude.com/docs/en/api/errors" },
+      "effortWhenOff": { "message": "output_config.effort '{effort}' is not supported when thinking is disabled on this model. Use effort 'high' or below, or enable thinking.", "exact": true, "source": "platform.claude.com/docs/en/api/errors" },
+      "forcedToolChoice": { "message": "tool_choice: type \"tool\" and \"any\" are not supported for this model.", "exact": true, "source": "platform.claude.com/docs/en/api/errors" },
+      "prefill": { "message": "This model does not support assistant message prefill. The conversation must end with a user message.", "exact": true, "source": "platform.claude.com/docs/en/api/errors" },
+      "computerTool": { "message": "'{model}' does not support tool types: computer_20251124.", "exact": true, "source": "platform.claude.com/docs/en/api/errors" },
+      "sampling": { "message": "Non-default temperature, top_p or top_k returns a 400 on this model (top_p default is 0.99; temperature and top_p together also fail). Leave them out; control depth with output_config.effort.", "exact": false, "source": "platform.claude.com/docs/en/build-with-claude/thinking" },
+      "maxTokensMissing": { "message": "max_tokens is required.", "exact": false, "source": "platform.claude.com/docs/en/api/messages" },
+      "maxTokensTooHigh": { "message": "max_tokens {value} is above this model's limit of {limit}.", "exact": false, "source": "platform.claude.com/docs/en/build-with-claude/thinking" },
+      "effortInvalid": { "message": "output_config.effort must be one of low, medium, high, xhigh, max.", "exact": false, "source": "platform.claude.com/docs/en/build-with-claude/effort" },
+      "betweenToolsExtra": { "message": "thinking {type: \"between_tools\"} takes no other field (budget_tokens, display or block_binding alongside it returns a 400).", "exact": false, "source": "platform.claude.com/docs/en/models/sonnet-5-5/migration-guide" },
+      "noMessages": { "message": "messages must contain at least one message, starting with a user message.", "exact": false, "source": "platform.claude.com/docs/en/api/messages" }
+    }
+  },
+  "openai": {
+    "endpoint": "POST /v1/responses (or /v1/chat/completions)",
+    "sources": {
+      "models": "developers.openai.com/api/docs/models",
+      "reasoning": "developers.openai.com/api/docs/guides/reasoning",
+      "latest": "developers.openai.com/api/docs/guides/latest-model"
+    },
+    "models": {
+      "gpt-6.2-sol": { "in": 2, "out": 10, "longPrompt": { "over": 272000, "inFactor": 2, "outFactor": 1.5 }, "context": 1050000, "maxInput": 922000, "maxOutput": 128000, "source": "developers.openai.com/api/docs/models/gpt-6.2-sol" },
+      "gpt-6.2-astra": { "in": 8, "out": 40, "longPrompt": { "over": 272000, "inFactor": 2, "outFactor": 1.5 }, "context": 1050000, "maxInput": 922000, "maxOutput": 128000, "source": "developers.openai.com/api/docs/models/gpt-6.2-astra" }
+    },
+    "messages": {
+      "effortNone": { "message": "reasoning effort 'none' is rejected by this model (HTTP 400). Use 'low' or higher; start with 'medium'.", "exact": false, "source": "developers.openai.com/api/docs/guides/reasoning" },
+      "sampling": { "message": "Unsupported parameter on this model: {param}. Omit temperature, top_p, logprobs and top_logprobs.", "exact": false, "source": "developers.openai.com/api/docs/guides/latest-model" },
+      "chatTools": { "message": "Tool calling with this model needs the Responses API (POST /v1/responses); Chat Completions does not support function calling with it.", "exact": false, "source": "developers.openai.com/api/docs/guides/latest-model" },
+      "maxOutputTooHigh": { "message": "{param} {value} is above this model's limit of {limit} output tokens.", "exact": false, "source": "developers.openai.com/api/docs/models" }
+    }
+  }
+}

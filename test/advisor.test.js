@@ -172,7 +172,7 @@ test('MCP server: initialize, list tools, call check_package', async () => {
     assert.match(initR.result.instructions, /check_package/);
     child.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n');
     const list = await ask(2, 'tools/list', {});
-    assert.deepEqual(list.result.tools.map((t) => t.name), ['current_facts', 'check_package', 'check_project']);
+    assert.deepEqual(list.result.tools.map((t) => t.name), ['current_facts', 'check_package', 'check_project', 'check_request']);
     const call = await ask(3, 'tools/call', { name: 'check_package', arguments: { name: 'zod' } });
     assert.equal(call.result.isError, false);
     assert.match(call.result.content[0].text, /zod@4\.6\.7/);

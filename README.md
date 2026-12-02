@@ -151,12 +151,13 @@ npx oneshot-agent init        # MCP tools + Claude Code hooks (check before "don
 
 | Command | What it does |
 |---|---|
-| `oneshot-agent facts` | Today's newest AI model names, GitHub Actions versions, Node.js/Python LTS and matching Docker images |
+| `oneshot-agent facts` | Today's newest AI model names (with prices, limits and the request settings that return 400), GitHub Actions versions, Node.js/Python LTS and matching Docker images |
+| `oneshot-agent check-request <file.json>` | Checks a Claude or OpenAI request body offline, without a key: accepted, or the error the API would return (exact text where the docs give it), plus the estimated cost |
 | `oneshot-agent check <pkg>` | Current version of any npm or PyPI package, the install command, and its API card: what changed in a way agents get wrong, the working pattern, how to test without a key |
 | `oneshot-agent check` | Scans the project: retired or retiring AI models, end-of-life runtimes, old GitHub Actions, outdated dependencies. Fails (exit 1) on things that break; `--strict` also fails on warnings; `--format=github` for pull request annotations |
 | `oneshot-agent setup` | Add OneShot to every agent found on this machine (Claude Code, Codex, Cursor): shows the plan, asks once, backs up settings files, safe to run twice. `--dry-run`, `--yes` |
 | `oneshot-agent init --codex` | Only the instruction line in `AGENTS.md` (for Codex and other agents that read it); creates the file if needed and touches nothing else |
-| `oneshot-agent mcp` | MCP server with `current_facts`, `check_package` and `check_project`, for Claude Code, Cursor and others |
+| `oneshot-agent mcp` | MCP server with `current_facts`, `check_package`, `check_project` and `check_request`, for Claude Code, Cursor and others |
 | `oneshot-agent hook` | Claude Code hooks. Stop: if the agent added or changed something outdated this turn, it fixes it before it can say "done"; outdated things already in the project never block, they're mentioned once. After `npm install <pkg>` (or pnpm/yarn/bun add): the package's API card, with no tool call. Never blocks; no network |
 
 Claude Code only:
@@ -165,6 +166,19 @@ claude mcp add oneshot -- npx -y oneshot-agent mcp
 ```
 
 No account, nothing shared unless you opt in (see [What OneShot fixed, and open data](#what-oneshot-fixed-and-open-data)). Sources: npm, PyPI, deps.dev, endoflife.date, GitHub releases, and a curated model list in `data/models.json`.
+
+### Check an LLM request before it runs
+
+Current models reject settings older code still sends: on Claude Sonnet 5.5 a thinking budget or `temperature: 0.2` returns a 400, and on GPT-6.2 reasoning effort `none` does. An agent without an API key can't find out until the code runs. `check_request` (MCP tool) and `oneshot-agent check-request` check the body offline against the providers' documented rules:
+
+```
+$ echo '{"model":"claude-sonnet-5-5","max_tokens":2000,"temperature":0.2,"thinking":{"type":"enabled","budget_tokens":8000},"messages":[{"role":"user","content":"Hi"}]}' | npx oneshot-agent check-request -
+Would fail: HTTP 400 invalid_request_error: "thinking.type.enabled" is not supported for this model. Use "thinking.type.adaptive" and "output_config.effort" to control thinking behavior. (exact API text, from the docs)
+Also: Non-default temperature, top_p or top_k returns a 400 on this model (...)
+Estimated cost per call: about under $0.0001 input (~18 tokens) + up to $0.02 output (2000 max tokens), at $2 / $10 per MTok.
+```
+
+Rules, prices and limits live in `data/model-rules.json`, each with its source page and check date.
 
 ### API cards
 

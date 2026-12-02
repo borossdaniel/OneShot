@@ -25,6 +25,8 @@ Usage (for your project):
                                                       Stop hook, one line in CLAUDE.md)
   oneshot-agent init --codex                        Only the instruction line in AGENTS.md (for Codex and
                                                       other agents that read it); creates the file if needed
+  oneshot-agent check-request <file.json|->        Check a Claude or OpenAI request body offline:
+                                                      accepted, or the API's error, plus the cost
   oneshot-agent facts [models|github-actions|runtimes]
                                                       Today's AI model names, GitHub Actions versions,
                                                       Node/Python LTS and Docker images
@@ -69,6 +71,21 @@ export async function main(argv) {
     return 0;
   }
   if (cmd === 'check') return cmdCheck(rest);
+  if (cmd === 'check-request') {
+    const { readFileSync } = await import('node:fs');
+    const src = rest.find((a) => !a.startsWith('--')) || '-';
+    let text = '';
+    if (src === '-') {
+      const chunks = [];
+      for await (const c of process.stdin) chunks.push(c);
+      text = Buffer.concat(chunks).toString('utf8');
+    } else text = readFileSync(src, 'utf8');
+    const { checkRequest } = await import('./requests.js');
+    const provider = rest.find((a) => a.startsWith('--provider='))?.slice(11);
+    const r = checkRequest(text, { provider });
+    console.log(rest.includes('--json') ? JSON.stringify(r, null, 2) : r.text);
+    return r.accepted === false ? 1 : 0;
+  }
   if (cmd === 'facts') {
     const f = await currentFacts(rest.find((a) => !a.startsWith('--')) || 'all');
     console.log(rest.includes('--json') ? JSON.stringify(f, null, 2) : formatFacts(f));

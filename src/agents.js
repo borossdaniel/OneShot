@@ -66,7 +66,7 @@ export const agents = {
       // which loads from the project's .claude/settings.json).
       args.push('--mcp-config', join(ws, '.mcp.json'));
       const i = args.indexOf('--allowedTools');
-      args.splice(i + 1, 0, 'mcp__oneshot__check_package', 'mcp__oneshot__check_project', 'mcp__oneshot__current_facts');
+      args.splice(i + 1, 0, 'mcp__oneshot__check_package', 'mcp__oneshot__check_project', 'mcp__oneshot__current_facts', 'mcp__oneshot__check_request');
     }
     const r = await run('claude', args, { cwd: ws, timeoutMs, env: BENCH_ENV });
     let parsed = null;

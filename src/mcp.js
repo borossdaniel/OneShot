@@ -1,19 +1,28 @@
 // OneShot as an MCP server over stdio (newline-delimited JSON-RPC), no dependencies.
-// Tools: check_package, check_project.
+// Tools: current_facts, check_package, check_project, check_request.
 
 import { createInterface } from 'node:readline';
 import { adviseOne, checkProject, formatProjectReport, parseTarget } from './advisor.js';
 import { currentFacts, formatFacts } from './livefacts.js';
+import { checkRequest } from './requests.js';
 import { VERSION } from './runner.js';
 import { detectAgent, flush, record, recordCheck } from './usage.js';
 
 let AGENT = null; // set from the MCP client's name at initialize
+const CHECK_REQUEST = () => !/^(off|0|false|no)$/i.test(process.env.ONESHOT_CHECK_REQUEST || '');
 
 const INSTRUCTIONS =
   'Before adding or upgrading a dependency (npm or Python), call check_package with its name and install the version it reports ' +
   '(npm install <name>@latest). Never write a dependency version from memory: agents often install majors that are years old. ' +
   'Before writing AI model names, GitHub Actions versions, Node/Python versions or Docker base images, call current_facts and use exactly what it returns. ' +
-  'Before saying you are done, call check_project to catch anything outdated.';
+  'Before saying you are done, call check_project to catch anything outdated.' +
+  (CHECK_REQUEST() ? ' Before running code that calls an LLM API, pass its request body to check_request.' : '');
+
+const CHECK_REQUEST_TOOL = {
+  name: 'check_request',
+  description: 'Check a Claude or OpenAI API request body offline (no key): accepted, or the exact error the API would return, plus cost.',
+  inputSchema: { type: 'object', properties: { body: { type: 'object' }, provider: { type: 'string', enum: ['anthropic', 'openai'] } }, required: ['body'] },
+};
 
 const TOOLS = [
   {
@@ -53,6 +62,11 @@ async function callTool(name, args = {}) {
     const thanks = fixed.length ? `\n\n(${fixed.length} outdated value${fixed.length === 1 ? '' : 's'} from the last check ${fixed.length === 1 ? 'is' : 'are'} fixed now.)` : '';
     return { text: formatProjectReport(rep) + thanks, isError: false };
   }
+  if (name === 'check_request' && CHECK_REQUEST()) {
+    const r = checkRequest(args.body, { provider: args.provider });
+    record('call', { kind: 'request', name: r.model || '', accepted: r.accepted, tool: 'mcp', agent: AGENT || detectAgent() });
+    return { text: r.text };
+  }
   return { isError: true, text: `Unknown tool ${name}` };
 }
 
@@ -80,7 +94,7 @@ export function startMcpServer({ input = process.stdin, output = process.stdout 
         } });
       }
       if (method === 'ping') return send({ jsonrpc: '2.0', id, result: {} });
-      if (method === 'tools/list') return send({ jsonrpc: '2.0', id, result: { tools: TOOLS } });
+      if (method === 'tools/list') return send({ jsonrpc: '2.0', id, result: { tools: CHECK_REQUEST() ? [...TOOLS, CHECK_REQUEST_TOOL] : TOOLS } });
       if (method === 'tools/call') {
         let r;
         const agent = AGENT || detectAgent();

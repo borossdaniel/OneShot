@@ -181,6 +181,13 @@ export async function currentFacts(topic = 'all', dir = process.cwd()) {
   const out = {};
   const errors = [];
   if (want('models')) out.models = models();
+  if (want('models') && !/^(off|0|false|no)$/i.test(process.env.ONESHOT_MODEL_DETAILS || '')) {
+    try {
+      out.modelDetails = (await import('./requests.js')).modelDetailLines();
+    } catch {
+      /* optional */
+    }
+  }
   if (want('runtimes')) out.runtimes = await runtimes().catch((e) => (errors.push(e.message), null));
   if (want('github-actions')) out.actions = await actions().catch((e) => (errors.push(e.message), null));
   out.rules = await loadRules(dir);
@@ -208,14 +215,8 @@ export function formatFacts(f) {
       lines.push(`AI models, ${prov}: newest ${m.newest.join(', ')}${m.notes ? `. ${m.notes}` : ''} Outdated: ${m.outdatedExamples.join(', ')}.${src(MODEL_SOURCES[prov] || 'the provider\'s SDK model list on npm', ck.models)}`);
     }
   }
-  if (/^(on|1|true|yes)$/i.test(process.env.ONESHOT_MODEL_DETAILS || '')) {
-    try {
-      const d = JSON.parse(readFileSync(new URL('../data/model-details.json', import.meta.url), 'utf8'));
-      lines.push(`Model details, anthropic: ${d.anthropic.join(' ')}${src(d.sourceUrl || d.source, d.checked)}`);
-    } catch {
-      /* optional data file */
-    }
-  }
+  // Prices, limits and the request rules that return 400 (data/model-rules.json). ONESHOT_MODEL_DETAILS=off hides them.
+  if (f.models?.providers && f.modelDetails) lines.push(...f.modelDetails);
   if (f.runtimes?.node?.ltsMajor) {
     const n = f.runtimes.node;
     lines.push(`Node.js: current LTS is ${n.ltsMajor} (${n.ltsVersion}). Docker: ${n.docker}. GitHub Actions setup-node: ${n.githubActions}.${src('endoflife.date/nodejs', ck.runtimes)}`);
