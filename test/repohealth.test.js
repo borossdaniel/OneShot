@@ -110,22 +110,25 @@ test('package trust: downloads, age and maintainer count; warnings for tiny, new
   });
   Object.assign(process.env, { ONESHOT_REGISTRY: srv.url, ONESHOT_NPM_DOWNLOADS: srv.url });
   try {
+    assert.equal(await packageTrust('validate-bsn'), null, 'off by default');
+    process.env.ONESHOT_TRUST = 'on';
     const tiny = await packageTrust('validate-bsn', { firstPublished: '2026-10-20' });
     assert.deepEqual(tiny, { weekly: 4, maintainers: 1, firstPublished: '2026-10-20' });
     const lines = describeTrust(tiny, { today: '2026-12-02' });
     assert.match(lines[0], /^Usage: 4 downloads last week, first published 2026-10-20, 1 maintainer\. \(source: 127\.0\.0\.1:\d+, 127\.0\.0\.1:\d+, checked 2026-12-02\)$/);
-    assert.match(lines[1], /^Caution: under 1,000 downloads a week, first published 43 days ago, one maintainer\./);
+    assert.match(lines[1], /^Caution: under 1,000 downloads a week, first published 43 days ago, one maintainer\. If the job is a few lines of code, writing them yourself/);
     assert.doesNotMatch(JSON.stringify(lines), /someone|x@y\.z/, 'maintainer names and emails never appear');
     const big = describeTrust(await packageTrust('@scope/big', { firstPublished: '2019-01-01' }), { today: '2026-12-02' });
     assert.equal(big.length, 1);
     assert.match(big[0], /2\.5M downloads last week, first published 2019-01-01, 3 maintainers/);
     process.env.ONESHOT_TRUST = 'off';
     assert.equal(await packageTrust('validate-bsn'), null);
-    delete process.env.ONESHOT_TRUST;
+    process.env.ONESHOT_TRUST = 'on';
     process.env.ONESHOT_NPM_DOWNLOADS = 'http://127.0.0.1:9';
     process.env.ONESHOT_REGISTRY = 'http://127.0.0.1:9';
     assert.equal(await packageTrust('validate-bsn'), null, 'offline: nothing, no error');
   } finally {
+    delete process.env.ONESHOT_TRUST;
     delete process.env.ONESHOT_REGISTRY;
     delete process.env.ONESHOT_NPM_DOWNLOADS;
     await srv.close();

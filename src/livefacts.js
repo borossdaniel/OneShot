@@ -191,6 +191,10 @@ export async function currentFacts(topic = 'all', dir = process.cwd()) {
   if (want('runtimes')) out.runtimes = await runtimes().catch((e) => (errors.push(e.message), null));
   if (want('github-actions')) out.actions = await actions().catch((e) => (errors.push(e.message), null));
   out.rules = await loadRules(dir);
+  // What this project uses, so the default (short) answer covers only that.
+  out.topic = topic;
+  out.providers = projectProviders(dir);
+  out.usedActions = projectActions(dir);
   // When each value was checked: the hosted file's build time, or when this machine fetched it.
   const hostedDay = HOSTED?.generatedAt ? String(HOSTED.generatedAt).slice(0, 10) : null;
   out.checked = {
@@ -206,17 +210,78 @@ const MODEL_SOURCES = {
   openai: 'openai SDK model list on npm; docs: developers.openai.com/api/docs/models',
 };
 
-export function formatFacts(f) {
-  const lines = [`Current facts (${today()}). Use these instead of values from memory. Each line names its source; one fetch of it settles any doubt.`];
-  const ck = f.checked || {};
-  const src = (s, day) => ` (source: ${s}, checked ${day || today()})`;
-  if (f.models?.providers) {
-    for (const [prov, m] of Object.entries(f.models.providers)) {
-      lines.push(`AI models, ${prov}: newest ${m.newest.join(', ')}${m.notes ? `. ${m.notes}` : ''} Outdated: ${m.outdatedExamples.join(', ')}.${src(MODEL_SOURCES[prov] || 'the provider\'s SDK model list on npm', ck.models)}`);
+// Actions every new workflow needs; the short answer lists these plus the ones the project already uses.
+const CORE_ACTIONS = ['actions/checkout', 'actions/setup-node', 'actions/setup-python', 'actions/cache', 'actions/upload-artifact', 'actions/download-artifact'];
+
+/** AI providers a project uses, from its dependency files and code. Empty when none is found (a new project). */
+export function projectProviders(dir = process.cwd()) {
+  const found = new Set();
+  const add = (text) => {
+    if (/@anthropic-ai\/|@ai-sdk\/anthropic|(^|[^\w@/.-])anthropic([^\w-]|$)|\bclaude-(opus|sonnet|haiku|fable|mythos|3|4|5|2)/im.test(text)) found.add('anthropic');
+    if (/@ai-sdk\/openai|(^|[^\w@/.-])openai([^\w-]|$)|\bgpt-\d|\bchatgpt-|['"`]o[1-4](-[a-z0-9-]+)?['"`]/im.test(text)) found.add('openai');
+  };
+  for (const f of ['package.json', 'requirements.txt', 'pyproject.toml']) {
+    try {
+      if (existsSync(join(dir, f))) add(readFileSync(join(dir, f), 'utf8'));
+    } catch {
+      /* unreadable file: ignore */
     }
   }
-  // Prices, limits and the request rules that return 400 (data/model-rules.json). ONESHOT_MODEL_DETAILS=off hides them.
-  if (f.models?.providers && f.modelDetails) lines.push(...f.modelDetails);
+  if (found.size < 2) {
+    for (const f of listFiles(dir, (p) => /\.(m?[jt]sx?|cjs|py)$/.test(p), 150)) {
+      try {
+        add(readFileSync(f, 'utf8'));
+      } catch {
+        /* ignore */
+      }
+      if (found.size === 2) break;
+    }
+  }
+  return [...found].sort();
+}
+
+/** GitHub Actions (owner/name) used in the project's workflows. */
+export function projectActions(dir = process.cwd()) {
+  const wf = join(dir, '.github', 'workflows');
+  const out = new Set();
+  try {
+    for (const f of existsSync(wf) ? readdirSync(wf).filter((x) => /\.ya?ml$/.test(x)) : []) {
+      for (const m of readFileSync(join(wf, f), 'utf8').matchAll(/uses:\s*['"]?([\w.-]+\/[\w.-]+)@/g)) out.add(m[1]);
+    }
+  } catch {
+    /* ignore */
+  }
+  return [...out];
+}
+
+/**
+ * The answer an agent reads. By default it is short: only the AI providers the project uses (both when it
+ * uses none yet), core GitHub Actions plus the ones the project uses, retirements for those providers, and
+ * one source per block. { full: true } gives every provider, action and retirement (`facts --full`, detail: "full").
+ */
+export function formatFacts(f, { full = false } = {}) {
+  const lines = [`Current facts (${today()}). Use these instead of values from memory. Each block names its source; one fetch of it settles any doubt.`];
+  const ck = f.checked || {};
+  const src = (s, day) => ` (source: ${s}, checked ${day || today()})`;
+  const provs = full || !f.providers?.length ? null : new Set(f.providers);
+  const wantProv = (p) => !provs || provs.has(p);
+  // Prices and request rules matter when writing API calls: shown for the providers the project uses, for
+  // topic "models", or in full. A project with no AI SDK asking for "all" gets the model names and a pointer.
+  const showDetails = full || provs || f.topic === 'models';
+  const details = f.models?.providers && f.modelDetails && showDetails ? f.modelDetails : null;
+  if (f.models?.providers) {
+    for (const [prov, m] of Object.entries(f.models.providers)) {
+      if (!wantProv(prov)) continue;
+      // Short form: the details line right after carries this provider's source, so the model line doesn't repeat it.
+      const detail = details?.find((l) => l.startsWith(`Model details, ${prov}:`));
+      const own = full || !detail ? src(MODEL_SOURCES[prov] || 'the provider\'s SDK model list on npm', ck.models) : '';
+      lines.push(`AI models, ${prov}: newest ${m.newest.join(', ')}${m.notes ? `. ${m.notes}` : ''} Outdated: ${m.outdatedExamples.join(', ')}.${own}`);
+      // Prices, limits and the request rules that return 400 (data/model-rules.json). ONESHOT_MODEL_DETAILS=off hides them.
+      if (detail) lines.push(detail);
+    }
+  }
+  if (details) lines.push(...details.filter((l) => !l.startsWith('Model details,')));
+  else if (f.models?.providers && f.modelDetails) lines.push('Prices, limits and the request settings that return 400: current_facts topic "models", or check_request for a request body.');
   if (f.runtimes?.node?.ltsMajor) {
     const n = f.runtimes.node;
     lines.push(`Node.js: current LTS is ${n.ltsMajor} (${n.ltsVersion}). Docker: ${n.docker}. GitHub Actions setup-node: ${n.githubActions}.${src('endoflife.date/nodejs', ck.runtimes)}`);
@@ -226,11 +291,16 @@ export function formatFacts(f) {
     lines.push(`Python: latest is ${p.latest} (${p.latestVersion}); supported ${p.supported.join(', ')}. Docker: ${p.docker}.${src('endoflife.date/python', ck.runtimes)}`);
   }
   if (f.actions && Object.keys(f.actions).length) {
-    lines.push(`GitHub Actions (use these majors): ${Object.entries(f.actions).map(([a, v]) => `${a}@v${v}`).join(', ')}.${src('github.com/<owner>/<action>/releases/latest', ck.actions)}`);
+    const keep = full ? null : new Set([...CORE_ACTIONS, ...(f.usedActions || [])]);
+    const acts = Object.entries(f.actions).filter(([a]) => !keep || keep.has(a));
+    if (acts.length) lines.push(`GitHub Actions (use these majors): ${acts.map(([a, v]) => `${a}@v${v}`).join(', ')}.${src('github.com/<owner>/<action>/releases/latest', ck.actions)}`);
   }
   const ret = retirements();
-  const soon = ret.models
+  // Short form: dated snapshots (gpt-5-2025-08-07) go with their base name, and only the providers in use.
+  const bases = new Set(ret.models.map((r) => r.model));
+  const soon = (full || (f.models?.providers && (provs || f.topic === 'models')) ? ret.models : [])
     .filter((r) => !r.alias && daysUntil(r.retires) > 0 && daysUntil(r.retires) <= 120)
+    .filter((r) => full || (wantProv(r.provider) && !(/-\d{4}-\d{2}-\d{2}$/.test(r.model) && bases.has(r.model.replace(/-\d{4}-\d{2}-\d{2}$/, '')))))
     .sort((a, b) => a.retires.localeCompare(b.retires));
   if (soon.length) {
     const used = [...new Set(soon.slice(0, 10).map((r) => r.provider))].map((p) => String(ret.sources?.[p] || '').replace(/^https?:\/\//, '')).filter(Boolean);
@@ -239,6 +309,9 @@ export function formatFacts(f) {
   if (f.errors?.length) lines.push(`(Some sources were unreachable: ${f.errors.join('; ')})`);
   const team = formatRules(f.rules);
   if (team) lines.push(team);
+  if (!full && provs && f.models?.providers && Object.keys(f.models.providers).some((p) => !provs.has(p))) {
+    lines.push(`(Only ${[...provs].join(' and ')}: the provider${provs.size === 1 ? '' : 's'} this project uses. detail "full" lists the others.)`);
+  }
   return lines.join('\n');
 }
 

@@ -29,11 +29,13 @@ Without help, agents wrote `claude-opus-4-8` (10 of 10 runs), `actions/checkout@
 | Feature | What it does | Measured |
 |---|---|---|
 | Package notes | After the agent installs one of 32 packages with a recent breaking change, two or three short lines with the working pattern and the official source | 6 tasks × 3 runs vs 0.5.3: 18/18 correct on both, **−28% cost per correct result** ($0.46 vs $0.64), −18% time; AI SDK −53%, marked −46% |
-| Model facts + `check_request` | Price, limits and documented 400 rules for current Claude and GPT models; offline check of a request body | PENDING |
-| Repo health | Stopped scheduled workflows, release version mismatches, packages with few users or one maintainer | 200 public repos: **8/8** stopped workflows and **2/2** version mismatches flagged, no false alarms; package trust PENDING |
-| `oneshot-agent doctor` | What your Claude Code setup loads every session and what it costs | Named the one plugin behind the overhead; turning it off removed **70–100%** of the extra tokens |
+| Model facts + `check_request` | Price, limits and documented 400 rules for current Claude and GPT models; offline check of a request body | Claude task: **5/5** at $0.75 per correct result (no help 4/5 at $2.11). OpenAI task: **3/3** (no help **0/3**: every run sent `temperature`) |
+| Repo health | Stopped scheduled workflows and release version mismatches | 200 public repos: **8/8** stopped workflows and **2/2** version mismatches flagged, no false alarms |
+| `oneshot-agent doctor` | What your Claude Code setup loads every session and what it costs | Named the one plugin behind the overhead; turning it off removed **70–100%** of the extra tokens. It shows the cost; it is not a dollar saving (a task got 16% cheaper) |
 
-Claude Code with Sonnet, hidden tests, small samples (3–5 runs per setup): per-task differences under about 30% are noise. Details, caveats and switches in [CHANGELOG.md](CHANGELOG.md); raw runs on the `idea-ranking` branch.
+Package trust (downloads, age, maintainers in `check_package`) is off by default: in our runs agents read the caution and installed the tiny package anyway. `ONESHOT_TRUST=on` turns it on.
+
+Measured with Claude Code (Sonnet) on OneShot's own benchmark tasks with hidden tests, 3–10 runs per setup, Dec 2026. Your results will vary; per-task differences under about 30% are noise. Details, caveats and switches in [CHANGELOG.md](CHANGELOG.md); raw runs on the `idea-ranking` branch.
 
 ## Catch retired models before they break your app
 
@@ -162,7 +164,7 @@ npx oneshot-agent init        # MCP tools + Claude Code hooks (check before "don
 
 | Command | What it does |
 |---|---|
-| `oneshot-agent facts` | Today's newest AI model names (with prices, limits and the request settings that return 400), GitHub Actions versions, Node.js/Python LTS and matching Docker images |
+| `oneshot-agent facts` | Today's newest AI model names (with prices, limits and the request settings that return 400 for the providers this project uses), GitHub Actions versions, Node.js/Python LTS and matching Docker images. Short by default; `--full` lists every provider and action |
 | `oneshot-agent check-request <file.json>` | Checks a Claude or OpenAI request body offline, without a key: accepted, or the error the API would return (exact text where the docs give it), plus the estimated cost |
 | `oneshot-agent check <pkg>` | Current version of any npm or PyPI package, the install command, weekly downloads, first publish date and maintainer count (with a caution for tiny, brand-new or one-maintainer packages), and its notes: what changed, the working pattern, how to test without a key |
 | `oneshot-agent check` | Scans the project: retired or retiring AI models, end-of-life runtimes, old GitHub Actions, outdated dependencies, release versions that disagree (package.json vs server.json, plugin.json, package-lock.json), and scheduled workflows that silently don't run (switched off or never ran; needs `GITHUB_TOKEN`, skipped without it). Fails (exit 1) on things that break; `--strict` also fails on warnings; `--format=github` for pull request annotations |

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawn } from 'node:child_process';
@@ -137,4 +137,37 @@ test('current_facts: model details are on by default and ONESHOT_MODEL_DETAILS=o
   } finally {
     delete process.env.ONESHOT_MODEL_DETAILS;
   }
+});
+
+test('current_facts short by default: only the providers the project uses, prices only when they matter; detail full lists everything', async () => {
+  const { currentFacts, formatFacts, projectProviders, projectActions } = await import('../src/livefacts.js');
+  const { mkdirSync } = await import('node:fs');
+  const none = mkdtempSync(join(tmpdir(), 'oneshot-none-'));
+  writeFileSync(join(none, 'package.json'), JSON.stringify({ dependencies: { marked: '^17.0.0' } }));
+  const claude = mkdtempSync(join(tmpdir(), 'oneshot-claude-'));
+  writeFileSync(join(claude, 'package.json'), JSON.stringify({ dependencies: { '@anthropic-ai/sdk': '^1.0.0' } }));
+  mkdirSync(join(claude, '.github', 'workflows'), { recursive: true });
+  writeFileSync(join(claude, '.github', 'workflows', 'ci.yml'), 'steps:\n  - uses: pnpm/action-setup@v4\n');
+  const py = mkdtempSync(join(tmpdir(), 'oneshot-py-'));
+  writeFileSync(join(py, 'requirements.txt'), 'openai>=3\nrequests\n');
+  assert.deepEqual(projectProviders(none), []);
+  assert.deepEqual(projectProviders(claude), ['anthropic']);
+  assert.deepEqual(projectProviders(py), ['openai']);
+  assert.deepEqual(projectActions(claude), ['pnpm/action-setup']);
+
+  const noAi = formatFacts(await currentFacts('models', none).then((f) => ({ ...f, topic: 'all' })));
+  assert.match(noAi, /AI models, anthropic: newest claude-opus-5-5/);
+  assert.match(noAi, /AI models, openai: newest gpt-6\.2/);
+  assert.doesNotMatch(noAi, /Model details/, 'no SDK and topic all: names only');
+  assert.match(noAi, /current_facts topic "models"/);
+
+  const f = await currentFacts('models', claude);
+  const short = formatFacts(f);
+  assert.match(short, /Model details, anthropic: per MTok in\/out claude-opus-5-5 \$4\/\$20/);
+  assert.doesNotMatch(short, /openai|gpt-6/);
+  assert.match(short, /Only anthropic: the provider this project uses/);
+  for (const block of short.split('\n').filter((l) => /^(AI models|Model details)/.test(l)).slice(-1)) assert.match(block, /\(source: [^)]+, checked \d{4}-\d{2}-\d{2}\)$/);
+  const full = formatFacts(f, { full: true });
+  assert.match(full, /Model details, openai/);
+  assert.ok(short.length < full.length * 0.75, `${short.length} vs ${full.length}`);
 });

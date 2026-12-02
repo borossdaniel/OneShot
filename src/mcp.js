@@ -28,7 +28,7 @@ const TOOLS = [
   {
     name: 'current_facts',
     description: 'Today\'s values that agents usually get wrong from memory: the newest AI model names, current GitHub Actions versions, Node.js/Python LTS versions and matching Docker images. Call before writing any of these.',
-    inputSchema: { type: 'object', properties: { topic: { type: 'string', enum: ['all', 'models', 'github-actions', 'runtimes'], description: 'Default all' } } },
+    inputSchema: { type: 'object', properties: { topic: { type: 'string', enum: ['all', 'models', 'github-actions', 'runtimes'], description: 'Default all' }, detail: { type: 'string', enum: ['short', 'full'], description: 'Default short: only the AI providers and actions this project uses. full: every provider, action and retirement.' } } },
   },
   {
     name: 'check_package',
@@ -53,7 +53,7 @@ async function callTool(name, args = {}) {
   }
   if (name === 'current_facts') {
     record('facts', { topic: args.topic || 'all', tool: 'mcp', agent: AGENT || detectAgent() });
-    return { text: formatFacts(await currentFacts(args.topic || 'all')) };
+    return { text: formatFacts(await currentFacts(args.topic || 'all'), { full: args.detail === 'full' }) };
   }
   if (name === 'check_project') {
     const rep = await checkProject(args.path || process.cwd());

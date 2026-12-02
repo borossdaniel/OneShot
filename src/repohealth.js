@@ -4,12 +4,14 @@
 //     GitHub API and a token (GITHUB_TOKEN or GH_TOKEN); without one, or offline, it is skipped.
 //  2. Release versions that disagree: package.json vs server.json, plugin.json, package-lock.json.
 //  3. Package trust for check_package: weekly downloads, first publish date, maintainer count.
-// Switches for A/B runs: ONESHOT_WORKFLOWS=off, ONESHOT_RELEASE_CHECK=off, ONESHOT_TRUST=off.
+// Switches for A/B runs: ONESHOT_WORKFLOWS=off, ONESHOT_RELEASE_CHECK=off. Package trust is off by default
+// (measured Dec 2026: agents read the caution and installed the tiny package anyway); ONESHOT_TRUST=on turns it on.
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const off = (v) => /^(off|0|false|no)$/i.test(process.env[v] || '');
+const on = (v) => /^(on|1|true|yes)$/i.test(process.env[v] || '');
 const GH = () => (process.env.ONESHOT_GITHUB || 'https://api.github.com').replace(/\/$/, '');
 const readJson = (p) => {
   try {
@@ -149,7 +151,7 @@ const host = (u) => String(u).replace(/^https?:\/\//, '').replace(/\/$/, '');
 
 /** { weekly, maintainers, firstPublished } for an npm package; fields are null when a source fails. */
 export async function packageTrust(name, { firstPublished = null } = {}) {
-  if (off('ONESHOT_TRUST')) return null;
+  if (!on('ONESHOT_TRUST')) return null;
   const enc = name.replace('/', '%2F');
   const get = async (url) => {
     try {
@@ -182,7 +184,7 @@ export function describeTrust(t, { today = new Date().toISOString().slice(0, 10)
   if (t.weekly != null && t.weekly < 1000) warn.push('under 1,000 downloads a week');
   if (ageDays != null && ageDays < 90) warn.push(`first published ${ageDays} days ago`);
   if (t.maintainers === 1 && t.weekly != null && t.weekly < 10000) warn.push('one maintainer');
-  if (warn.length) lines.push(`Caution: ${warn.join(', ')}. Check it's the package you mean (names like this are easy to typo-squat), or prefer a widely used one.`);
+  if (warn.length) lines.push(`Caution: ${warn.join(', ')}. If the job is a few lines of code, writing them yourself is safer than this dependency; otherwise check it's the package you mean (names like this are easy to typo-squat) or use a widely used one.`);
   return lines;
 }
 

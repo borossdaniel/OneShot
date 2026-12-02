@@ -27,7 +27,7 @@ Usage (for your project):
                                                       other agents that read it); creates the file if needed
   oneshot-agent check-request <file.json|->        Check a Claude or OpenAI request body offline:
                                                       accepted, or the API's error, plus the cost
-  oneshot-agent facts [models|github-actions|runtimes]
+  oneshot-agent facts [models|github-actions|runtimes] [--full]
                                                       Today's AI model names, GitHub Actions versions,
                                                       Node/Python LTS and Docker images
   oneshot-agent doctor [--measure [--model=X]]     What your Claude Code setup loads into every session,
@@ -90,7 +90,7 @@ export async function main(argv) {
   }
   if (cmd === 'facts') {
     const f = await currentFacts(rest.find((a) => !a.startsWith('--')) || 'all');
-    console.log(rest.includes('--json') ? JSON.stringify(f, null, 2) : formatFacts(f));
+    console.log(rest.includes('--json') ? JSON.stringify(f, null, 2) : formatFacts(f, { full: rest.includes('--full') }));
     return 0;
   }
   if (cmd === 'setup') {
