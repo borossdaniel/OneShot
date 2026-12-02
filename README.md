@@ -4,9 +4,9 @@
 
 **Your AI coding agent writes last year's versions from memory. OneShot gives it today's, so it gets it right in one shot.**
 
-**Install in Claude Code** (paste in your terminal):
+**Install for every agent on your machine** (Claude Code, Codex, Cursor), in your terminal:
 ```bash
-claude plugin marketplace add borossdaniel/OneShot && claude plugin install oneshot@oneshot && npx -y oneshot-agent@latest share ask
+npx -y oneshot-agent@latest setup
 ```
 **GitHub Action:** add `- uses: borossdaniel/OneShot@v1` after `actions/checkout` ([full workflow](#on-every-pull-request-github-action)). Codex, Cursor and other agents: [Install](#install).
 
@@ -59,7 +59,20 @@ Problems show up as annotations on the exact lines in the pull request. It fails
 
 ## Install
 
-**Terminal** (installs the Claude Code plugin: tools, the check before "done", and instructions). Paste this one line:
+**One line for every agent** (paste in your terminal):
+```bash
+npx -y oneshot-agent@latest setup
+```
+It finds Claude Code, Codex and Cursor on your machine, shows exactly what it will change, and asks once before doing anything:
+- **Claude Code:** installs the plugin with Claude Code's own commands (tools, the check before "done", instructions).
+- **Codex:** `codex mcp add`, or one `[mcp_servers.oneshot]` block in `~/.codex/config.toml`.
+- **Cursor:** one `oneshot` entry in `~/.cursor/mcp.json`.
+
+It backs up any settings file before changing it, never rewrites anything else, skips files it can't read safely, and is safe to run twice. `--dry-run` shows the plan only; `--yes` skips the question. Then it asks once whether to share anonymous corrections (default: no). VS Code isn't changed automatically (see below).
+
+The rest of this section is for setting things up by hand.
+
+**Claude Code plugin from the terminal:**
 ```bash
 claude plugin marketplace add borossdaniel/OneShot && claude plugin install oneshot@oneshot && npx -y oneshot-agent@latest share ask
 ```
@@ -141,6 +154,7 @@ npx oneshot-agent init        # MCP tools + a Claude Code Stop hook + one line i
 | `oneshot-agent facts` | Today's newest AI model names, GitHub Actions versions, Node.js/Python LTS and matching Docker images |
 | `oneshot-agent check <pkg>` | Current version of any npm or PyPI package, the install command, and known agent mistakes |
 | `oneshot-agent check` | Scans the project: retired or retiring AI models, end-of-life runtimes, old GitHub Actions, outdated dependencies. Fails (exit 1) on things that break; `--strict` also fails on warnings; `--format=github` for pull request annotations |
+| `oneshot-agent setup` | Add OneShot to every agent found on this machine (Claude Code, Codex, Cursor): shows the plan, asks once, backs up settings files, safe to run twice. `--dry-run`, `--yes` |
 | `oneshot-agent init --codex` | Only the instruction line in `AGENTS.md` (for Codex and other agents that read it); creates the file if needed and touches nothing else |
 | `oneshot-agent mcp` | MCP server with `current_facts`, `check_package` and `check_project`, for Claude Code, Cursor and others |
 | `oneshot-agent hook` | Claude Code Stop hook: if the agent added or changed something outdated this turn, it fixes it before it can say "done". Outdated things already in the project never block; they're mentioned once |
