@@ -1,4 +1,4 @@
-// Repo health checks (0.8.0):
+// Repo health checks (since 0.6.0):
 //  1. Scheduled GitHub workflows that silently don't run: switched off by GitHub after 60 days
 //     without activity, switched off by hand, or active but never run on schedule. Needs the
 //     GitHub API and a token (GITHUB_TOKEN or GH_TOKEN); without one, or offline, it is skipped.

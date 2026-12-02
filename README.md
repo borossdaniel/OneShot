@@ -24,6 +24,17 @@ Without help, agents wrote `claude-opus-4-8` (10 of 10 runs), `actions/checkout@
 
 **Try it without installing anything:** paste a public GitHub repo at [oneshotagent.dev](https://oneshotagent.dev/#check), or see the Action on a [demo repo](https://github.com/borossdaniel/oneshot-demo).
 
+## New in 0.6.0, and what each part measured
+
+| Feature | What it does | Measured |
+|---|---|---|
+| Package notes | After the agent installs one of 32 packages with a recent breaking change, two or three short lines with the working pattern and the official source | 6 tasks × 3 runs vs 0.5.3: 18/18 correct on both, **−28% cost per correct result** ($0.46 vs $0.64), −18% time; AI SDK −53%, marked −46% |
+| Model facts + `check_request` | Price, limits and documented 400 rules for current Claude and GPT models; offline check of a request body | PENDING |
+| Repo health | Stopped scheduled workflows, release version mismatches, packages with few users or one maintainer | 200 public repos: **8/8** stopped workflows and **2/2** version mismatches flagged, no false alarms; package trust PENDING |
+| `oneshot-agent doctor` | What your Claude Code setup loads every session and what it costs | Named the one plugin behind the overhead; turning it off removed **70–100%** of the extra tokens |
+
+Claude Code with Sonnet, hidden tests, small samples (3–5 runs per setup): per-task differences under about 30% are noise. Details, caveats and switches in [CHANGELOG.md](CHANGELOG.md); raw runs on the `idea-ranking` branch.
+
 ## Catch retired models before they break your app
 
 AI providers retire models on a schedule. After the date, every request to that model fails (the Claude API returns `404 not_found_error`). Agents keep writing those names into code. OneShot reads the official schedules from Anthropic and OpenAI and checks your code, `.env` files and config:

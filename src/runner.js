@@ -133,7 +133,7 @@ export async function runTrial({ task, agent, model, trial, outDir, fixture, max
 export const VARIANT_ENV = {
   oneshot: {},
   'oneshot-nonotes': { ONESHOT_NOTES: 'off' },
-  'oneshot-models': { ONESHOT_MODEL_DETAILS: 'on' }, // default since 0.7.0
+  'oneshot-models': { ONESHOT_MODEL_DETAILS: 'on' }, // default since 0.6.0
   'oneshot-nocheck': { ONESHOT_CHECK_REQUEST: 'off' }, // model details, no check_request tool
   'oneshot-nomodels': { ONESHOT_MODEL_DETAILS: 'off', ONESHOT_CHECK_REQUEST: 'off' }, // as 0.6.0
 };
