@@ -1,0 +1,6 @@
+Project is set up and verified in `/private<workspace>`:
+
+- `package.json` — ES module project with `marked@18.4.0` (version confirmed current via oneshot).
+- `solution.mjs` — exports `renderMarkdown(markdown)`. Uses `marked`'s renderer API (`Marked` instance + `.use({ renderer: {...} })`) to override `heading` (adds a per-call-scoped slug `id`, with `-1`, `-2`... for repeats) and `link` (adds `target="_blank" rel="noopener noreferrer"` only for `http://`/`https://` hrefs, built on top of the real default `Renderer.prototype.link` output rather than string-munging the final HTML).
+- `test.mjs` — verifies heading slugs/dedup, inline formatting inside headings/links, link titles, and that relative/hash/mailto links are untouched while external links get the new attributes; also confirms counters reset between separate `renderMarkdown` calls. All assertions pass, and the output was diffed against vanilla `marked.parse()` to confirm nothing else changed.
+- `check_project` confirms the dependency is current.

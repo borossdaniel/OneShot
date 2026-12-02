@@ -1,0 +1,8 @@
+Project is set up and verified:
+
+- `package.json` — ES module project with `ai@^7.0.187` and `zod@^4.6.7` (current versions confirmed via `oneshot check_package`)
+- `solution.mjs` — exports `answerWithWeather(model, question)` and `extractContact(model, text)`, using ai@7's current APIs (`inputSchema`, `stopWhen: stepCountIs(5)`, `Output.object`)
+- Ran against `MockLanguageModelV4` from `ai/test` (no API key, no provider created) — the weather tool-call round-trip and structured-output extraction both returned correct results
+- `oneshot check_project` confirms both dependencies are on current majors
+
+One leftover: `verify.mjs` in the project root is the smoke-test script I used to confirm things work — I tried to delete it afterward but `rm` was blocked by the sandbox's don't-ask permission mode. It's harmless (just a test harness using mocks) but you may want to remove it yourself, e.g. `rm verify.mjs`.

@@ -1,0 +1,12 @@
+{
+  "name": "oneshot-msw",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "msw": "^3.0.8"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "marked-custom-render",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "solution.mjs",
+  "dependencies": {
+    "marked": "18.4.0"
+  }
+}

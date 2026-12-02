@@ -140,6 +140,11 @@ export const VARIANT_ENV = {
   oneshot: {},
   'oneshot-nonotes': { ONESHOT_NOTES: 'off' },
   'oneshot-models': { ONESHOT_MODEL_DETAILS: 'on' },
+  // 0.7.0 switches (model-facts branch): details without check_request; neither (= 0.6.0 behaviour).
+  'oneshot-nocheck': { ONESHOT_CHECK_REQUEST: 'off' },
+  'oneshot-nomodels': { ONESHOT_MODEL_DETAILS: 'off', ONESHOT_CHECK_REQUEST: 'off' },
+  // 0.8.0 switch (repo-health branch): no package-trust lines in check_package.
+  'oneshot-notrust': { ONESHOT_TRUST: 'off' },
 };
 
 export const ONE_LINE =

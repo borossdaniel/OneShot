@@ -1,0 +1,55 @@
+{
+  "oneshot": "0.5.2",
+  "addon": {
+    "version": "0.6.0",
+    "commit": "a4752a5aca10"
+  },
+  "task": "tailwind",
+  "taskName": "Tailwind CSS",
+  "package": "tailwindcss",
+  "agent": "claude",
+  "model": "sonnet+oneshot",
+  "variant": "oneshot",
+  "trial": 3,
+  "ok": true,
+  "category": "pass",
+  "detail": "tailwindcss@4.3.5: build script, content scanning and brand colour correct",
+  "agentExitCode": 0,
+  "agentTimedOut": false,
+  "agentError": null,
+  "durationSec": 44.9,
+  "costUsd": 0.27993389999999996,
+  "turns": 12,
+  "installedVersion": "4.3.5",
+  "finishedAt": "2026-12-02T15:29:31.670Z",
+  "usage": {
+    "input_tokens": 24,
+    "cache_creation_input_tokens": 14977,
+    "cache_read_input_tokens": 501733,
+    "output_tokens": 2632,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 14977,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 313,
+        "cache_read_input_tokens": 44774,
+        "cache_creation_input_tokens": 273,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 273
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  }
+}

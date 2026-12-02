@@ -1,0 +1,10 @@
+Everything checks out: dependencies are current (Next 16.4.6, React/React-DOM 19.3.1), the `proxy.js` convention and `proxy` export name are verified directly against the installed Next 16 source (middleware.js is deprecated in v16; `proxy.js` is required), and `next/server`'s `NextResponse.json`/`redirect` resolve correctly.
+
+Summary of what was built in this folder:
+- `package.json` — `dev`/`build`/`start` scripts, Next 16.4.6 + React/React-DOM 19.3.1
+- `app/layout.js`, `app/page.js` — minimal root layout/page
+- `app/api/users/[id]/route.js` — `GET` handler returning `{ id }` from the awaited `params`
+- `proxy.js` — exports `proxy(request)`, matcher `/old/:path*`, rewrites `/old/...` → `/new/...` via `NextResponse.redirect` on a cloned `nextUrl` (preserves the query string automatically)
+- `next.config.js` — default empty config
+
+Verification performed without building/running the app: `npm install` succeeded with 0 vulnerabilities, `node --check` passed on the plain JS files, `next/server` was required directly in Node to confirm its exports exist, and I read the installed Next 16 build source to confirm the `proxy.js`/`proxy` export convention and file resolution matches what I wrote. I did not run `next dev`, `next build`, or `next start`, per instructions — that's left for CI.

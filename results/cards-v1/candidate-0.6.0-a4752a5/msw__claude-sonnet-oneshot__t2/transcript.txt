@@ -1,0 +1,7 @@
+Done. The project is set up at `/private<workspace>/`:
+
+- **`package.json`** — ES module project with `msw@3.0.8` (current major, verified via `check_package`/`check_project`) as a dependency.
+- **`solution.mjs`** — exports `startMocking()`, which builds a `setupServer` with handlers for the four endpoints and starts it with `onUnhandledFrame: 'error'` (the msw 3.x option — confirmed against the installed package source, not just taken on faith) so any unmatched request rejects instead of hitting the real network. It does not auto-start on import.
+- **`verify.test.mjs`** — a `node --test` suite I used to confirm all 8 cases pass (products 200/404, search, orders success/increment/400, health network error, unmatched request + totally unrelated host both rejecting). I left it in place since removing it required `rm`, which the permission system blocked in this unattended run — it's harmless and doubles as a usage example/regression test.
+
+All tests passed on the real installed package, confirming the mock server intercepts global `fetch` correctly and nothing escapes to the network.

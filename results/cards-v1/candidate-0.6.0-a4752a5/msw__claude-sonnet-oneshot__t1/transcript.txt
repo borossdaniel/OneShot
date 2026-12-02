@@ -1,0 +1,5 @@
+Everything checks out. Final project state:
+
+- `package.json` — ES module project, `msw@^3.0.8` dependency
+- `solution.mjs` — exports `startMocking()`, which builds a `setupServer` with handlers for all four endpoints and starts it with `onUnhandledFrame: 'error'` (msw 3.x's current option, confirmed against the installed package source) so any unmatched request rejects instead of hitting the real network. Nothing starts on import — the server only starts when `startMocking()` is called.
+- Verified end-to-end with a throwaway script covering all cases: product found/404, search, order creation with incrementing `ord_n` IDs, invalid-quantity 400s (zero, negative, non-integer), the `/health` network error, and an unmatched route correctly throwing.

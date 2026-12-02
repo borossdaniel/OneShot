@@ -1,0 +1,7 @@
+Project is set up and verified. Summary:
+
+- `package.json` — ES module project (`"type": "module"`), `msw@^3.0.8` as the sole dev dependency.
+- `solution.mjs` — exports `startMocking()`, which builds an MSW node server with handlers for the four endpoints and calls `server.listen({ onUnhandledFrame: 'error' })` (msw v3's rename of `onUnhandledRequest`) so any unmatched request rejects instead of hitting the real network. It does not start on import — only when `startMocking()` is called.
+- `solution.test.mjs` — a `node --test` suite exercising all endpoints (product found/404, search, order creation with incrementing `ord_n` ids, invalid quantity, health network error, and an unhandled route rejecting).
+
+All 7 tests pass, and `check_project` confirms the dependency is current.

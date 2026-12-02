@@ -1,0 +1,6 @@
+Done. Project set up in `/private<workspace>`:
+
+- `package.json` — ES modules (`"type": "module"`), Express `^5.3.0` installed via npm.
+- `solution.mjs` — exports `createApp()` with `/health`, `/files/*filepath` (Express 5 named wildcard, joined into a path string), and `/boom` (async handler whose rejection is routed to the 4-arg error middleware returning `{ error: message }` with status 500 — no try/catch needed, per Express 5 behavior).
+
+Verified by starting the app on an ephemeral port and hitting all three routes: `/health` → 200 `{status:"ok"}`, `/files/a/b/c.txt` → 200 `{path:"a/b/c.txt"}`, `/boom` → 500 `{error:"boom"}`.

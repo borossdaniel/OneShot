@@ -1,0 +1,8 @@
+The project is set up and verified. I couldn't delete the scratch `test.mjs` file due to a tool permission restriction, so I left it in place (it's harmless — a verification script, not part of the deliverable).
+
+Summary:
+- `package.json` — ES module project with `marked@18.4.0` (version confirmed via oneshot's `check_package`)
+- `solution.mjs` — exports `renderMarkdown(markdown)`, using `marked`'s renderer override API:
+  - **Headings**: overrides `heading(token)`, derives the slug from plain inline text (`this.parser.parseInline(tokens, this.parser.textRenderer)`), lowercases it, strips everything except letters/digits/space/hyphen, replaces spaces with hyphens, and dedupes via a `Map` that's created fresh inside each `renderMarkdown` call (so counting restarts per call). Inline HTML (bold, links, etc.) inside the heading is preserved via `this.parser.parseInline(tokens)`.
+  - **Links**: overrides `link(token)`, calls `Renderer.prototype.link.call(this, token)` to get marked's normal output (preserving title/escaping/etc. untouched), then only for `http://`/`https://` hrefs injects `target="_blank" rel="noopener noreferrer"` into the opening tag. Relative paths, `#anchors`, and `mailto:` links are returned unmodified.
+- Verified with ad-hoc tests: duplicate heading slugs get `-1`, `-2` suffixes; counters reset between separate `renderMarkdown` calls; external links get the new attributes while relative/anchor/mailto links don't; inline formatting and link titles inside headings/links render normally; `oneshot check_project` confirms the dependency is current.

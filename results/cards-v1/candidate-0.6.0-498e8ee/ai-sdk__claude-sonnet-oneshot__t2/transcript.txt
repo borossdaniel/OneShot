@@ -1,0 +1,7 @@
+Setup complete and verified. In `/private<workspace>`:
+
+- `package.json` (ESM, `ai@7.0.187` + `zod@4.6.7` installed, both current)
+- `solution.mjs` exports:
+  - `answerWithWeather(model, question)` — calls `generateText` with a `getWeather` tool (`inputSchema: z.object({ city: z.string() })`, returns `{ city, tempC: 21 }`), `stopWhen: stepCountIs(5)` so the model can finish after the tool call, returns `result.text`.
+  - `extractContact(model, text)` — uses `Output.object({ schema })` for structured extraction, returns `result.output`.
+- `test.mjs` verifies both functions against `MockLanguageModelV4` from `ai/test` (no API keys/provider needed) — ran successfully, confirming the tool-call loop and structured output both work.

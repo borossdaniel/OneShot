@@ -1,0 +1,7 @@
+Everything checks out. Setup complete:
+
+- **`index.html`** — static page using `bg-brand`, `text-brand`, and other Tailwind utility classes
+- **`src/input.css`** — `@import "tailwindcss";` plus `@theme { --color-brand: #0e7490; }` to define the custom brand color (Tailwind v4's CSS-based config, no `tailwind.config.js` needed)
+- **`package.json`** — `build:css` script: `tailwindcss -i src/input.css -o dist/output.css`
+- Installed `tailwindcss@4.3.5` and `@tailwindcss/cli@4.3.5` (verified current via oneshot)
+- Ran `npm run build:css` — succeeded, and `dist/output.css` contains only the utilities actually used in `index.html` (confirmed `.bg-brand` and `.text-brand` resolve to `var(--color-brand)` = `#0e7490`)

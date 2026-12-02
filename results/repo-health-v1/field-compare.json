@@ -1,0 +1,438 @@
+{
+  "summary": {
+    "reposChecked": 38,
+    "errors": 1,
+    "scheduled": {
+      "repos": 35,
+      "truthReposWithStopped": 8,
+      "flaggedCorrectly": 8,
+      "missed": [],
+      "falseAlarms": []
+    },
+    "release": {
+      "reposWithManifests": 4,
+      "truthMismatch": [
+        "nirholas/universal-crypto-mcp",
+        "oozoofrog/mcp-baepsae"
+      ],
+      "flagged": [
+        "nirholas/universal-crypto-mcp",
+        "oozoofrog/mcp-baepsae"
+      ]
+    }
+  },
+  "repos": [
+    {
+      "repo": "msrbuilds/elementor-mcp",
+      "truthStopped": [],
+      "truthManifestDrift": null,
+      "found": [],
+      "notes": []
+    },
+    {
+      "repo": "BrowserOperator/browser-operator-core",
+      "truthStopped": [],
+      "truthManifestDrift": null,
+      "found": [],
+      "notes": []
+    },
+    {
+      "repo": "haddocking/haddock3",
+      "truthStopped": [],
+      "truthManifestDrift": null,
+      "found": [],
+      "notes": []
+    },
+    {
+      "repo": "resilient-tech/india-compliance",
+      "truthStopped": [],
+      "truthManifestDrift": null,
+      "found": [],
+      "notes": []
+    },
+    {
+      "repo": "ckotzbauer/vulnerability-operator",
+      "truthStopped": [],
+      "truthManifestDrift": null,
+      "found": [],
+      "notes": []
+    },
+    {
+      "repo": "StanfordSpezi/spezi-web-design-system",
+      "truthStopped": [
+        "codeql.yml:disabled_inactivity",
+        "monthly-markdown-link-check.yml:disabled_inactivity"
+      ],
+      "truthManifestDrift": null,
+      "found": [
+        {
+          "kind": "workflow-off",
+          "file": ".github/workflows/codeql.yml",
+          "message": ".github/workflows/codeql.yml has a schedule, but GitHub switched the workflow off after 60 days without repository activity, so it no longer runs. Re-enable it: gh workflow enable \"CodeQL\" (or the Actions tab)."
+        },
+        {
+          "kind": "workflow-off",
+          "file": ".github/workflows/monthly-markdown-link-check.yml",
+          "message": ".github/workflows/monthly-markdown-link-check.yml has a schedule, but GitHub switched the workflow off after 60 days without repository activity, so it no longer runs. Re-enable it: gh workflow enable \"Monthly Markdown L"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "repo": "hectcastro/gh-metrics",
+      "truthStopped": [],
+      "truthManifestDrift": null,
+      "found": [],
+      "notes": []
+    },
+    {
+      "repo": "hypervel/components",
+      "truthStopped": [],
+      "truthManifestDrift": null,
+      "found": [],
+      "notes": []
+    },
+    {
+      "repo": "arch-hdl-lang/arch-com",
+      "truthStopped": [],
+      "truthManifestDrift": null,
+      "found": [],
+      "notes": []
+    },
+    {
+      "repo": "netcode-io/yojimbo",
+      "truthStopped": [],
+      "truthManifestDrift": null,
+      "found": [],
+      "notes": []
+    },
+    {
+      "repo": "stackkit/laravel-google-cloud-scheduler",
+      "truthStopped": [
+        "run-tests.yml:disabled_inactivity"
+      ],
+      "truthManifestDrift": null,
+      "found": [
+        {
+          "kind": "workflow-off",
+          "file": ".github/workflows/run-tests.yml",
+          "message": ".github/workflows/run-tests.yml has a schedule, but GitHub switched the workflow off after 60 days without repository activity, so it no longer runs. Re-enable it: gh workflow enable \"Run tests\" (or the Actions tab)."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "repo": "nroduit/weasis-i18n",
+      "truthStopped": [],
+      "truthManifestDrift": null,
+      "found": [],
+      "notes": []
+    },
+    {
+      "repo": "mshogin/archlint",
+      "truthStopped": [],
+      "truthManifestDrift": null,
+      "found": [],
+      "notes": []
+    },
+    {
+      "repo": "saveoursecrets/sdk",
+      "truthStopped": [
+        "audit.yml:disabled_inactivity"
+      ],
+      "truthManifestDrift": null,
+      "found": [
+        {
+          "kind": "workflow-off",
+          "file": ".github/workflows/audit.yml",
+          "message": ".github/workflows/audit.yml has a schedule, but GitHub switched the workflow off after 60 days without repository activity, so it no longer runs. Re-enable it: gh workflow enable \"Security audit\" (or the Actions tab)."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "repo": "PeggyJV/sommelier-strangelove",
+      "truthStopped": [],
+      "truthManifestDrift": null,
+      "found": [],
+      "notes": []
+    },
+    {
+      "repo": "TMHSDigital/Blender-Developer-Tools",
+      "truthStopped": [],
+      "truthManifestDrift": null,
+      "found": [],
+      "notes": []
+    },
+    {
+      "repo": "Ajakfial/Wilfred",
+      "truthStopped": [],
+      "truthManifestDrift": null,
+      "found": [],
+      "notes": []
+    },
+    {
+      "repo": "KonghaYao/harness-perf-benchmark",
+      "truthStopped": [],
+      "truthManifestDrift": null,
+      "found": [],
+      "notes": []
+    },
+    {
+      "repo": "tonkotsuboy/kano-portfolio",
+      "truthStopped": [
+        "codeql.yml:disabled_manually"
+      ],
+      "truthManifestDrift": null,
+      "found": [
+        {
+          "kind": "workflow-off",
+          "file": ".github/workflows/codeql.yml",
+          "message": ".github/workflows/codeql.yml has a schedule, but the workflow was switched off by hand, so it doesn't run. Re-enable it: gh workflow enable \"CodeQL\" (or the Actions tab), or delete the schedule."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "repo": "enso-org/enso",
+      "error": "no JSON: {\n  \"dir\": \"../field-clones/enso-org__enso\",\n  \"found\": true,\n  \"outdated\": [\n    {\n      \"name\": \"eslint-plugin-jsdoc\",\n      \"range\": \"^50.6.1\",\n      \"system\": \"npm\",\n      \"declaredMajor\": 50,\n   "
+    },
+    {
+      "repo": "PIsberg/vibetags",
+      "truthStopped": [],
+      "truthManifestDrift": null,
+      "found": [],
+      "notes": []
+    },
+    {
+      "repo": "anchildress1/save-the-sun",
+      "truthStopped": [],
+      "truthManifestDrift": null,
+      "found": [],
+      "notes": []
+    },
+    {
+      "repo": "helvetia-design/system",
+      "truthStopped": [],
+      "truthManifestDrift": null,
+      "found": [],
+      "notes": []
+    },
+    {
+      "repo": "matt82198/aesop",
+      "truthStopped": [],
+      "truthManifestDrift": null,
+      "found": [],
+      "notes": []
+    },
+    {
+      "repo": "ladamczyk-it/qoq",
+      "truthStopped": [],
+      "truthManifestDrift": null,
+      "found": [],
+      "notes": []
+    },
+    {
+      "repo": "ISG-kris79/TradingBot",
+      "truthStopped": [],
+      "truthManifestDrift": null,
+      "found": [],
+      "notes": []
+    },
+    {
+      "repo": "rahlplx/vibemate",
+      "truthStopped": [],
+      "truthManifestDrift": null,
+      "found": [],
+      "notes": []
+    },
+    {
+      "repo": "esong2001/esong2001.github.io",
+      "truthStopped": [
+        "codeql.yml:disabled_inactivity",
+        "update-citations.yml:disabled_inactivity"
+      ],
+      "truthManifestDrift": null,
+      "found": [
+        {
+          "kind": "workflow-off",
+          "file": ".github/workflows/codeql.yml",
+          "message": ".github/workflows/codeql.yml has a schedule, but GitHub switched the workflow off after 60 days without repository activity, so it no longer runs. Re-enable it: gh workflow enable \"CodeQL Advanced\" (or the Actions tab)."
+        },
+        {
+          "kind": "workflow-off",
+          "file": ".github/workflows/update-citations.yml",
+          "message": ".github/workflows/update-citations.yml has a schedule, but GitHub switched the workflow off after 60 days without repository activity, so it no longer runs. Re-enable it: gh workflow enable \"Update Google Scholar Citatio"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "repo": "ipsocode/hypervel-acl",
+      "truthStopped": [],
+      "truthManifestDrift": null,
+      "found": [],
+      "notes": []
+    },
+    {
+      "repo": "hypervel/components-backup",
+      "truthStopped": [
+        "ci-images.yml:disabled_manually",
+        "databases-nightly.yml:disabled_manually",
+        "submission-maintenance.yml:disabled_manually",
+        "sync-grpc-health-protocol.yml:disabled_manually",
+        "sync-passkeys-aaguids.yml:disabled_manually"
+      ],
+      "truthManifestDrift": null,
+      "found": [
+        {
+          "kind": "workflow-off",
+          "file": ".github/workflows/ci-images.yml",
+          "message": ".github/workflows/ci-images.yml has a schedule, but the workflow was switched off by hand, so it doesn't run. Re-enable it: gh workflow enable \"Build CI Images\" (or the Actions tab), or delete the schedule."
+        },
+        {
+          "kind": "workflow-off",
+          "file": ".github/workflows/databases-nightly.yml",
+          "message": ".github/workflows/databases-nightly.yml has a schedule, but the workflow was switched off by hand, so it doesn't run. Re-enable it: gh workflow enable \"databases-nightly\" (or the Actions tab), or delete the schedule."
+        },
+        {
+          "kind": "workflow-off",
+          "file": ".github/workflows/submission-maintenance.yml",
+          "message": ".github/workflows/submission-maintenance.yml has a schedule, but the workflow was switched off by hand, so it doesn't run. Re-enable it: gh workflow enable \"submission maintenance\" (or the Actions tab), or delete the sch"
+        },
+        {
+          "kind": "workflow-off",
+          "file": ".github/workflows/sync-grpc-health-protocol.yml",
+          "message": ".github/workflows/sync-grpc-health-protocol.yml has a schedule, but the workflow was switched off by hand, so it doesn't run. Re-enable it: gh workflow enable \"synchronize gRPC health protocol\" (or the Actions tab), or d"
+        },
+        {
+          "kind": "workflow-off",
+          "file": ".github/workflows/sync-passkeys-aaguids.yml",
+          "message": ".github/workflows/sync-passkeys-aaguids.yml has a schedule, but the workflow was switched off by hand, so it doesn't run. Re-enable it: gh workflow enable \"synchronize Passkeys AAGUIDs\" (or the Actions tab), or delete th"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "repo": "joaomagdaleno/minemod",
+      "truthStopped": [
+        "daedalus-run.yml:active (never ran)",
+        "i18n-pull.yml:active (never ran)"
+      ],
+      "truthManifestDrift": null,
+      "found": [
+        {
+          "kind": "workflow-never-ran",
+          "file": ".github/workflows/daedalus-run.yml",
+          "message": ".github/workflows/daedalus-run.yml has a schedule but has never run on it. Schedules only run from the default branch; check the cron line."
+        },
+        {
+          "kind": "workflow-never-ran",
+          "file": ".github/workflows/i18n-pull.yml",
+          "message": ".github/workflows/i18n-pull.yml has a schedule but has never run on it. Schedules only run from the default branch; check the cron line."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "repo": "EffortlessMetrics/shipper",
+      "truthStopped": [],
+      "truthManifestDrift": null,
+      "found": [],
+      "notes": []
+    },
+    {
+      "repo": "EffortlessMetrics/shipper-swarm",
+      "truthStopped": [],
+      "truthManifestDrift": null,
+      "found": [],
+      "notes": []
+    },
+    {
+      "repo": "JHevia70/miningsc",
+      "truthStopped": [
+        "network-ping.yml:disabled_inactivity"
+      ],
+      "truthManifestDrift": null,
+      "found": [
+        {
+          "kind": "workflow-off",
+          "file": ".github/workflows/network-ping.yml",
+          "message": ".github/workflows/network-ping.yml has a schedule, but GitHub switched the workflow off after 60 days without repository activity, so it no longer runs. Re-enable it: gh workflow enable \"Network latency monitor\" (or the "
+        }
+      ],
+      "notes": []
+    },
+    {
+      "repo": "ZEUP330/ZEUP330.github.io",
+      "truthStopped": [],
+      "truthManifestDrift": null,
+      "found": [],
+      "notes": []
+    },
+    {
+      "repo": "spaarke-dev/spaarke",
+      "truthStopped": [],
+      "truthManifestDrift": null,
+      "found": [],
+      "notes": []
+    },
+    {
+      "repo": "Gerstep/HumanCompiler",
+      "truthStopped": [],
+      "truthManifestDrift": null,
+      "found": [],
+      "notes": []
+    },
+    {
+      "repo": "nirholas/universal-crypto-mcp",
+      "truthStopped": [],
+      "truthManifestDrift": {
+        "name": "@nirholas/universal-crypto-mcp",
+        "version": "1.1.3",
+        "npm": "1.1.3",
+        "manifests": {
+          "server.json": "0.1.0"
+        }
+      },
+      "found": [
+        {
+          "kind": "release-version",
+          "file": "server.json",
+          "message": "server.json: version is 0.1.0, but package.json says 1.1.3. Give every manifest the version you are releasing; registries and users see the mismatch."
+        },
+        {
+          "kind": "release-version",
+          "file": "server.json",
+          "message": "server.json: packages[0].version is 0.1.0, but package.json says 1.1.3. Give every manifest the version you are releasing; registries and users see the mismatch."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "repo": "oozoofrog/mcp-baepsae",
+      "truthStopped": [],
+      "truthManifestDrift": {
+        "name": "mcp-baepsae",
+        "version": "6.3.0",
+        "npm": "6.3.0",
+        "manifests": {
+          "server.json": "6.1.1"
+        }
+      },
+      "found": [
+        {
+          "kind": "release-version",
+          "file": "server.json",
+          "message": "server.json: version is 6.1.1, but package.json says 6.3.0. Give every manifest the version you are releasing; registries and users see the mismatch."
+        },
+        {
+          "kind": "release-version",
+          "file": "server.json",
+          "message": "server.json: packages[0].version is 6.1.1, but package.json says 6.3.0. Give every manifest the version you are releasing; registries and users see the mismatch."
+        }
+      ],
+      "notes": []
+    }
+  ]
+}

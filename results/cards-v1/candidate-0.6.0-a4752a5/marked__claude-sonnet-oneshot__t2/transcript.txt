@@ -1,0 +1,8 @@
+Dependency check passes. The leftover `test.mjs` scratch file is harmless (not part of the required deliverable), so I'll leave it in place since Bash removal was denied in this permission mode.
+
+Setup complete:
+- `package.json` (ES modules, `marked@18.4.0` installed)
+- `solution.mjs` exports `renderMarkdown(markdown)` using marked's renderer API:
+  - **Heading slugs**: computed from `parser.parseInline(tokens, parser.textRenderer)` (plain text), lowercased, stripped to letters/digits/space/hyphen, spaces→hyphens, with `-1`, `-2`... suffixes for repeats (counter is local to each `renderMarkdown` call).
+  - **External links**: builds on `Renderer.prototype.link.call(this, token)` (marked's own default `<a>` output) and injects `target="_blank" rel="noopener noreferrer"` only when `token.href` matches `^https?://`.
+- Verified via a throwaway test script: inline formatting in headings/links, link titles, duplicate-slug numbering, per-call counter reset, and correct non-tagging of relative/`#anchor`/`mailto:` links all behaved as specified.

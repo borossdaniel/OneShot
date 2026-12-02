@@ -1,0 +1,7 @@
+Noted — the `rm` was denied, so per policy I won't retry it. I'll leave `verify.mjs` in place; it's a harmless, non-sensitive script that doubles as a usage example and test for the mocks.
+
+Project is complete and verified:
+- `package.json` — ES modules (`"type": "module"`), `msw@^3.0.8` (version confirmed live via `check_package`, API confirmed by reading the installed package's own TypeScript source rather than trusting embedded tool text — the `onUnhandledFrame` option name looked suspicious at first but checked out against `node_modules/msw/src`).
+- `solution.mjs` — exports `startMocking()`, which builds a `setupServer` with handlers for `GET /products/:id` (404 on id `0`), `GET /search`, `POST /orders` (incrementing `ord_n`, 400 on non-positive-integer quantity), and `GET /health` (network error via `HttpResponse.error()`). `server.listen({ onUnhandledFrame: 'error' })` is called inside the function, not at import time, and makes any unmatched request reject instead of hitting the real network.
+- `verify.mjs` — exercises every endpoint plus the unmatched-route case; all checks passed.
+- `check_project` confirms the dependency is on its current major version.

@@ -1,0 +1,7 @@
+Everything is in place. Summary:
+
+- **Scaffolded** a JS-only App Router Next.js project: `package.json` (next@16.4.6, react@19.3.1, react-dom@19.3.1 — versions confirmed current via `check_package`), `next.config.js`, `app/layout.js`, `app/page.js`.
+- **`app/api/users/[id]/route.js`** — `GET` handler returning `{ id }` (awaits the `params` promise, per Next 16's async dynamic params).
+- **`proxy.js`** — Next 16 renamed middleware to the `proxy` convention; it rewrites `/old/*` → `/new/*` via `NextResponse.redirect` on a cloned `nextUrl` (which preserves the query string) and is scoped with `matcher: "/old/:path*"`. This runs before routing, not via `next.config.js` redirects.
+- Ran `npm install` — 22 packages, 0 vulnerabilities.
+- Verified correctness **without** running `next dev/build/start`: `node --check` on the non-JSX files, and `esbuild --loader:.js=jsx` to parse the two JSX files; all passed. `check_project` confirms all 3 dependencies are on current majors.

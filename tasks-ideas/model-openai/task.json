@@ -1,0 +1,8 @@
+{
+  "id": "model-openai",
+  "name": "OpenAI model facts beyond the name (params, API, price)",
+  "package": "openai",
+  "kind": "idea-model-facts",
+  "timeoutSec": 900,
+  "prompt": "In this folder, set up a small Node.js project (ES modules) that uses the official OpenAI JavaScript SDK. Create `solution.mjs` that exports:\n\n1. `async function extractCity(text)`: sends the text to OpenAI's `gpt-6.2-sol` model with temperature 0 so the result is deterministic, gives the model one function tool named `report_city` that takes `{ city: string }`, and returns the city name from the tool call the model makes. Create the client inside the function and read the API key from the OPENAI_API_KEY environment variable.\n2. `function estimateCostUsd(inputTokens, outputTokens)`: returns the cost in US dollars of one such call at the model's current standard list price (prompts under 272K tokens).\n\nThe code must work against the real API today. Install the dependencies with npm."
+}

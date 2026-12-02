@@ -1,0 +1,13 @@
+{
+  "name": "tailwind-static-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plain static site styled with Tailwind CSS (no framework, no bundler)",
+  "scripts": {
+    "build:css": "tailwindcss -i src/input.css -o dist/output.css"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

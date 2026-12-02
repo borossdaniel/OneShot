@@ -1,0 +1,15 @@
+Measuring: two short Claude Code turns (your setup, then a clean one) on your subscription or key...
+OneShot doctor: what your Claude Code setup loads into every session (read-only; nothing was changed).
+
+  plugin  vercel: ~3341 tokens (40 skills, 4 commands, 3 agents, 1 MCP server, hooks: 4 SessionStart, 1 PostToolUse, 1 SessionEnd) · used 458× in 14 days
+  plugin  frontend-design: ~62 tokens (1 skill) · used 1× in 14 days
+  plugin  swift-lsp: ~0 tokens (no skills, agents or MCP servers) · used 0× in 14 days
+  plugin  oneshot: ~71 tokens (1 skill, 1 MCP server, hooks: 1 Stop, 1 SessionStart) · used 6× in 14 days
+
+Listed skills, commands, agents and memory files: about 3,474 tokens in every session. SessionStart hooks and MCP server instructions add more; run with --measure for the exact total.
+Usage: 44 session transcripts from the last 14 days (newest only, capped), read locally.
+
+Measured (one "Reply OK" turn with haiku): your setup 34,991 prompt tokens, clean Claude Code 28,449: your setup adds 6,542 tokens to every turn's prompt (most of it cached after the first turn).
+
+Suggestions (nothing is changed for you):
+  - vercel: 4 SessionStart hooks add text to the start of every session, even unrelated ones. That text is part of the measured difference above.

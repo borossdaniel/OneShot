@@ -1,0 +1,5 @@
+Setup is complete and verified:
+
+- **`solution.mjs`** exports `startMocking()`, which creates an MSW `setupServer` with handlers for all four endpoints and calls `server.listen({ onUnhandledFrame: 'error' })` (msw 3.x's option, confirmed against the installed package's own type defs) so any unmatched request throws instead of hitting the real network. The server is only created/started when `startMocking()` is called, not on import — verified by importing the module and confirming an unrelated real `fetch` still succeeded.
+- All four endpoints behave as specified, including the 404 for product id `0`, empty search results, incrementing order IDs with 400 on invalid quantity, and a network error for `/health`. Verified via `verify.mjs`, which exercises every case plus two unmatched-request cases (all pass, with MSW logging the expected interception errors).
+- `msw@3.0.8` installed via `npm install msw@3.0.8 --save-dev` as a devDependency; `package.json` has `"type": "module"`. `check_project` confirms the dependency is current.

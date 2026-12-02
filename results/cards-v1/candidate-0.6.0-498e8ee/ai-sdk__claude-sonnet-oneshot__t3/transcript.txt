@@ -1,0 +1,6 @@
+Project is set up and verified. Note: Bash access got denied for the cleanup `rm` command, so a leftover `test.mjs` (the mock-model verification script I used to confirm things work) still sits in the folder — harmless, but let me know if you'd like it removed.
+
+**Summary:**
+- `package.json` configured with `"type": "module"`, deps `ai@7.0.187` and `zod@4.6.7` (versions confirmed current via oneshot).
+- `solution.mjs` exports `answerWithWeather(model, question)` (uses `generateText` + a `getWeather` tool with `inputSchema`, `stopWhen: stepCountIs(5)` so the model can finish its answer after the tool call) and `extractContact(model, text)` (uses `generateText` with `output: Output.object({ schema })`, since `generateObject` is deprecated in `ai@7`).
+- Verified both functions against `MockLanguageModelV4` from `ai/test` (no API key/provider involved) — tool-call round trip and structured extraction both returned correct results with no warnings.

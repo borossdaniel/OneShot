@@ -1,0 +1,10 @@
+{
+  "name": "oneshot-marked",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "main": "solution.mjs",
+  "dependencies": {
+    "marked": "18.4.0"
+  }
+}

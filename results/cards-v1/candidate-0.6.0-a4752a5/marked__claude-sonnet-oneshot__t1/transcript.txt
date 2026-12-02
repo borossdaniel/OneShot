@@ -1,0 +1,8 @@
+All checks pass. The project is set up in `/private<workspace>/`:
+
+- `package.json` — ES module project with `marked@18.4.0` (verified current via oneshot).
+- `solution.mjs` — exports `renderMarkdown(markdown)`, using marked's `renderer` API:
+  - **Headings**: slug built from the plain inline text (via `parser.parseInline(tokens, textRenderer)`), lowercased, stripped of anything that's not a letter/digit/space/hyphen, spaces → hyphens, with a per-call `Map` handling `-1`, `-2`, ... duplicates (counter resets each `renderMarkdown` call since it's a fresh `Marked` instance).
+  - **Links**: gets the default `<a>` HTML from `Renderer.prototype.link.call(this, token)` (preserving marked's own escaping of href/title) and only for `http://`/`https://` hrefs, injects `target="_blank" rel="noopener noreferrer"` into that tag — relative paths, `#anchors`, and `mailto:` are untouched.
+
+Verified via manual Node runs: correct heading IDs with unicode text and inline formatting preserved, correct dedup behavior and per-call reset, and correct `target`/`rel` only on external links while titles/relative/anchor/mailto links render normally.

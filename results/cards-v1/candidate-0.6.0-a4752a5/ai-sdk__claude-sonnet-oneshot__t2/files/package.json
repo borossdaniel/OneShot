@@ -1,0 +1,11 @@
+{
+  "name": "oneshot-ai-sdk-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "solution.mjs",
+  "dependencies": {
+    "ai": "^7.0.187",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,5 @@
+Project is set up and verified:
+
+- `package.json` — ES module (`"type": "module"`), deps `ai@^7.0.187` and `zod@^4.6.7` (both current major, confirmed via oneshot).
+- `solution.mjs` — exports `answerWithWeather(model, question)` (uses `generateText` with a `getWeather` tool and `stopWhen: stepCountIs(5)` so the model can call the tool then produce a final answer) and `extractContact(model, text)` (uses `generateText` with `output: Output.object({ schema })` for structured extraction).
+- `verify.mjs` — exercises both functions against `MockLanguageModelV4` from `ai/test` (no API key needed) and confirms correct output; ran successfully.

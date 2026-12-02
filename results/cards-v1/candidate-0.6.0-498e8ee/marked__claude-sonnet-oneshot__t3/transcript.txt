@@ -1,0 +1,10 @@
+Dependency check passes. The project is complete and verified:
+
+- **`package.json`** — ES module project with `marked@18.4.0` (current version, confirmed via oneshot).
+- **`solution.mjs`** — exports `renderMarkdown(markdown)`, using a fresh `Marked` instance per call (so slug counters reset each time) with:
+  - a `heading` renderer override that gets the plain text via `this.parser.parseInline(tokens, this.parser.textRenderer)`, slugifies it, dedupes with `-1`, `-2`, ... suffixes, and renders inline-formatted HTML via `this.parser.parseInline(tokens)`.
+  - a `link` renderer override that delegates to `Renderer.prototype.link.call(this, token)` for marked's exact default output, then injects `target="_blank" rel="noopener noreferrer"` into the opening tag only for `http://`/`https://` hrefs.
+
+I ran a manual test covering duplicate headings, inline formatting in headings, external/relative/anchor/mailto links, and link titles — all rendered correctly, and counters reset between separate `renderMarkdown` calls. `node_modules` is installed and `check_project` confirms the dependency is current.
+
+One note: a scratch `test.mjs` I used for verification is still sitting in the project folder — my sandbox denied the `rm`/`mv` cleanup as a destructive op in unattended mode, so it's left behind. It's harmless (just a manual smoke test) but you may want to delete it yourself.

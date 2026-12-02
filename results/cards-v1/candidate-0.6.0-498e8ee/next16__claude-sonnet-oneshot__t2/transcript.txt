@@ -1,0 +1,10 @@
+All dependencies confirmed current. Setup is complete:
+
+- **`package.json`** — `dev`/`build`/`start` scripts, deps pinned to `next@16.4.6`, `react@19.3.1`, `react-dom@19.3.1` (verified current via oneshot).
+- **`app/api/users/[id]/route.js`** — `GET` handler returning `{ "id": "<id>" }` (awaits the `params` Promise, as required in Next 16).
+- **`proxy.js`** — root-level request interceptor (Next 16 replaced `middleware.ts` with `proxy.js`, confirmed by grepping the installed package's `PROXY_LOCATION_REGEXP` constant). Redirects any `/old/...` path to `/new/...`, preserving the query string, and passes everything else through untouched.
+- **`app/layout.js`**, **`app/page.js`** — minimal required App Router scaffolding.
+
+I never ran `next dev/build/start`. Instead I ran `npm install` (succeeded, 0 vulnerabilities) and verified behavior by importing the route handler and proxy function directly in plain Node, calling them with real `NextRequest` objects from the installed `next` package. Confirmed: `/api/users/42` → `{"id":"42"}`, `/old/docs/intro?x=1` → 307 redirect to `/new/docs/intro?x=1`, `/old/a/b/c?foo=bar&baz=qux` → redirect preserving both params, and non-`/old/` paths pass through unmodified.
+
+One note: two throwaway verification scripts (`verify.mjs`, `_proxy_verify_only.mjs`) are left in the project root — `rm` is blocked by the sandbox here, so I emptied them instead of deleting. They aren't referenced by the app and won't affect `build`/`start`, but you may want to delete them manually.

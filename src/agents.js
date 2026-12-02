@@ -58,7 +58,10 @@ export const agents = {
     // Only project settings: the user's own plugins, hooks and MCP servers
     // must not help (or hurt) the agent. Keeps runs comparable across machines.
     // Variant 'usersetup' keeps the machine's own plugins/MCP servers (setup-advisor test).
-    if (variant !== 'usersetup') args.push('--setting-sources', 'project', '--strict-mcp-config');
+    if (!String(variant || '').startsWith('usersetup')) args.push('--setting-sources', 'project', '--strict-mcp-config');
+    // 'usersetup-novercel': the machine's own setup with one plugin switched off for this run only
+    // (CLI --settings overrides; nothing on disk changes). Tests following `oneshot doctor`'s advice.
+    if (variant === 'usersetup-novercel') args.push('--settings', JSON.stringify({ enabledPlugins: { 'vercel@claude-plugins-official': false } }));
     if (model) args.push('--model', model);
     if (maxBudgetUsd) args.push('--max-budget-usd', String(maxBudgetUsd));
     // A task can forbid commands outright (e.g. no local `next build`); deny rules beat the allow-list.
@@ -68,7 +71,7 @@ export const agents = {
       // which loads from the project's .claude/settings.json).
       args.push('--mcp-config', join(ws, '.mcp.json'));
       const i = args.indexOf('--allowedTools');
-      args.splice(i + 1, 0, 'mcp__oneshot__check_package', 'mcp__oneshot__check_project', 'mcp__oneshot__current_facts');
+      args.splice(i + 1, 0, 'mcp__oneshot__check_package', 'mcp__oneshot__check_project', 'mcp__oneshot__current_facts', 'mcp__oneshot__check_request');
     }
     const r = await run('claude', args, { cwd: ws, timeoutMs, env: BENCH_ENV });
     let parsed = null;

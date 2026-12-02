@@ -1,0 +1,8 @@
+Clean. Final check with `check_project` already passed, and `package-lock.json` is present from the install.
+
+**Summary:**
+- `package.json` — standard `dev`/`build`/`start` scripts, `next@16.4.6`, `react@19.3.1`, `react-dom@19.3.1` (versions confirmed current via oneshot).
+- `app/api/users/[id]/route.js` — `GET` handler returning `{ "id": "<id>" }`. Verified by directly invoking the exported `GET` function in Node — returned `{"id":"42"}`.
+- `proxy.js` — Next 16 uses `proxy.js` (not the deprecated `middleware.js`) for request interception; redirects `/old/:path*` to the matching `/new/...` path, preserving the query string via `request.nextUrl.clone()`. Verified by constructing a real `NextRequest` for `/old/docs/intro?x=1` and confirming the `Location` header is `http://localhost:3000/new/docs/intro?x=1` with a 307 redirect.
+- `npm install` completed cleanly (22 packages, 0 vulnerabilities); `check_project` confirms all dependencies are on current majors.
+- No `next dev`/`build`/`start` was run, per the constraint — verification was done by importing the route/proxy modules directly in plain Node (using a temporary module-resolution loader to handle Next's bare `next/server` import, since Node's ESM resolver needs it but Next's own bundler resolves it natively). Temporary test files were removed afterward.

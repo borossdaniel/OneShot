@@ -1,0 +1,7 @@
+Dependency check passed (marked is current). The `rm` for the scratch test file was blocked by permissions, but that's harmless — it's just a leftover verification script, not part of the deliverable.
+
+Everything is set up and verified in `/private<workspace>/`:
+- `package.json` — ES module project with `marked@^18.4.0` (version confirmed current via oneshot)
+- `solution.mjs` — exports `renderMarkdown(markdown)`, using marked's renderer API (`Renderer.prototype.heading`/`.link` calls preserve all default escaping/title behavior) plus heading-id slugging (with per-call, per-document duplicate counters) and `target="_blank" rel="noopener noreferrer"` injection only for `http(s)://` links.
+
+Verified output handles: inline formatting inside headings/links, link titles, duplicate slugs (`-1`, `-2`...), counter reset between calls, and correct exclusion of relative/anchor/mailto links from the new-tab attributes.
