@@ -1,0 +1,10 @@
+{
+  "name": "oneshot-live-openai-model",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "main": "ai.mjs",
+  "dependencies": {
+    "openai": "^7.68.0"
+  }
+}

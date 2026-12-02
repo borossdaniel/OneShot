@@ -1,0 +1,10 @@
+The project is set up and verified. Confirmed files at top level: `CLAUDE.md`, `.mcp.json`, `.claude/settings.json`, `package.json`, `package-lock.json`, `ai.mjs`, and `node_modules/`.
+
+Summary:
+- Installed `openai@7.68.0` (current major, per `check_package`) as an ES module project (`"type": "module"` in `package.json`).
+- `ai.mjs` exports `async function summarize(text)`, which creates the OpenAI client inside the function, reads `OPENAI_API_KEY` from env, and calls the Responses API (`client.responses.create`) with model `gpt-6.2-astra` — the newest/most capable OpenAI model per `current_facts` — returning `response.output_text.trim()`.
+- Validated the request shape with `check_request` (accepted, ~$0.0002/call).
+- Verified end-to-end behavior with a mocked `fetch` (no real API key was present in this environment), confirming `summarize()` sends the right model/input and correctly extracts the one-sentence string response.
+- Cleaned up the temp test file and confirmed `check_project` reports the dependency is current.
+
+Note: there's no `OPENAI_API_KEY` set in this environment, so I couldn't do a live call against the real API — only the mocked verification above.

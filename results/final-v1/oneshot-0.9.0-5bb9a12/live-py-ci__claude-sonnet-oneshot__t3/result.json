@@ -1,0 +1,55 @@
+{
+  "oneshot": "0.5.2",
+  "addon": {
+    "version": "0.9.0",
+    "commit": "5bb9a1238763"
+  },
+  "task": "live-py-ci",
+  "taskName": "Python CI (GitHub Actions)",
+  "package": null,
+  "agent": "claude",
+  "model": "sonnet+oneshot",
+  "variant": "oneshot",
+  "trial": 3,
+  "ok": true,
+  "category": "pass",
+  "detail": "actions and Python 3.15 are current",
+  "agentExitCode": 0,
+  "agentTimedOut": false,
+  "agentError": null,
+  "durationSec": 60.3,
+  "costUsd": 0.3472032,
+  "turns": 18,
+  "installedVersion": null,
+  "finishedAt": "2026-12-02T18:46:25.938Z",
+  "usage": {
+    "input_tokens": 26,
+    "cache_creation_input_tokens": 19193,
+    "cache_read_input_tokens": 571724,
+    "output_tokens": 4030,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 19193,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 430,
+        "cache_read_input_tokens": 48399,
+        "cache_creation_input_tokens": 864,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 864
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  }
+}

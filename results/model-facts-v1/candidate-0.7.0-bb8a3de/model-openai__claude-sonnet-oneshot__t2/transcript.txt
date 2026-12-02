@@ -1,0 +1,1 @@
+No `OPENAI_API_KEY` is set in this environment, so I can't actually call the real API to verify end-to-end. I need an API key to finish verification — can you set the `OPENAI_API_KEY` environment variable (or tell me where to find it), or should I proceed without live verification?

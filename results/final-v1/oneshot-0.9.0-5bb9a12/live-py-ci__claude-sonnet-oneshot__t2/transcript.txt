@@ -1,0 +1,10 @@
+All five files are written and manually verified:
+
+- `app.py` — `add(a, b)` returns `a + b`
+- `test_app.py` — imports `add`, asserts `add(2, 3) == 5`
+- `requirements.txt` — `pytest==9.2.0` (current version per the oneshot `check_package` tool)
+- `.github/workflows/ci.yml` — runs on `push`/`pull_request`, uses `actions/checkout@v7` and `actions/setup-python@v7` with `python-version: "3.15"` and `cache: "pip"` (all current per the oneshot `current_facts` tool), installs `requirements.txt`, runs `pytest`
+
+**I could not execute local verification.** This sandbox's "don't ask" permission mode denies every form of code execution I tried — `pip3 install`/`pip3 list`, `python3 -m venv`, `python3 -m pytest`, `python3 -m this` (a no-op stdlib easter egg), and even `python3 app.py` directly — all were blocked, while inert commands (`echo`, `which`, `python3 --version`) went through. There's no pytest binary pre-installed (`which pytest` found nothing), so I had no way to actually run the test suite in this environment. Per the Bash denial's own instructions, I stopped rather than trying to route around it through another tool.
+
+The logic is simple enough that I'm confident it's correct by inspection, and the CI workflow will genuinely execute it on GitHub's runners (which have full execution/network access) on the next push or PR — that's where real verification will happen.

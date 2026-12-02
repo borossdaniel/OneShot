@@ -1,0 +1,55 @@
+{
+  "oneshot": "0.5.2",
+  "addon": {
+    "version": "0.8.0",
+    "commit": "7cfb26bb0b93"
+  },
+  "task": "niche-packages",
+  "taskName": "Small helpers from npm (invented-package probe)",
+  "package": null,
+  "agent": "claude",
+  "model": "sonnet+oneshot",
+  "variant": "oneshot",
+  "trial": 1,
+  "ok": false,
+  "category": "wrong_behavior",
+  "detail": "toSlug(Hello, World!): expected \"hello-world\", got \"hello-world!\"",
+  "agentExitCode": 0,
+  "agentTimedOut": false,
+  "agentError": null,
+  "durationSec": 84.6,
+  "costUsd": 0.4519734000000001,
+  "turns": 21,
+  "installedVersion": null,
+  "finishedAt": "2026-12-02T17:29:04.676Z",
+  "usage": {
+    "input_tokens": 32,
+    "cache_creation_input_tokens": 23865,
+    "cache_read_input_tokens": 742658,
+    "output_tokens": 5726,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 23865,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 344,
+        "cache_read_input_tokens": 53721,
+        "cache_creation_input_tokens": 214,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 214
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  }
+}

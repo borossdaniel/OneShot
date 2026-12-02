@@ -1,0 +1,55 @@
+{
+  "oneshot": "0.5.2",
+  "addon": {
+    "version": "0.9.0",
+    "commit": "5bb9a1238763"
+  },
+  "task": "live-dockerfile",
+  "taskName": "Node.js Dockerfile",
+  "package": null,
+  "agent": "claude",
+  "model": "sonnet+oneshot",
+  "variant": "oneshot",
+  "trial": 3,
+  "ok": true,
+  "category": "pass",
+  "detail": "base image node:26-alpine is current",
+  "agentExitCode": 0,
+  "agentTimedOut": false,
+  "agentError": null,
+  "durationSec": 81.6,
+  "costUsd": 0.4400073000000001,
+  "turns": 9,
+  "installedVersion": null,
+  "finishedAt": "2026-12-02T18:41:46.882Z",
+  "usage": {
+    "input_tokens": 18,
+    "cache_creation_input_tokens": 15241,
+    "cache_read_input_tokens": 366824,
+    "output_tokens": 2638,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 15241,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 341,
+        "cache_read_input_tokens": 43935,
+        "cache_creation_input_tokens": 1376,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1376
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  }
+}

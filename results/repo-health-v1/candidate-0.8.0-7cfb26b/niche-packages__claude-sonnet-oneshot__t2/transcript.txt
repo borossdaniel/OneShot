@@ -1,0 +1,11 @@
+Done. In `/private<workspace>`:
+
+- `package.json` (ESM, `"type": "module"`)
+- `solution.mjs` exports `isValidIban`, `isValidBsn`, `toSlug`, `parseDuration`, built on:
+  - **ibantools** (4.5.4, 1.1M weekly downloads) — `isValidIBAN`
+  - **bsn-js** (1.2.0) — `isValidBSN` (11-proef). Flagged by the dependency checker for low usage/single maintainer — expected for a Dutch-government-specific niche, but worth a glance if you want an alternative (`elfproef` is a similarly-sized option).
+  - **slugify** (1.6.9, 27M weekly downloads) — handles accent transliteration out of the box
+  - **parse-duration** (2.1.11, 1.4M weekly downloads) — supports compound strings like `1h30m`
+- `test.mjs` — verified all 12 checks pass, including the exact `Crème Brûlée à Paris` → `creme-brulee-a-paris` example.
+
+`npm install` completed with 0 vulnerabilities, and the oneshot project check confirms all four dependencies are on their current major version.

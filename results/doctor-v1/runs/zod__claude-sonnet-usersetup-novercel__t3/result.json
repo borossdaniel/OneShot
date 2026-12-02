@@ -1,0 +1,52 @@
+{
+  "oneshot": "0.5.2",
+  "addon": null,
+  "task": "zod",
+  "taskName": "Zod",
+  "package": "zod",
+  "agent": "claude",
+  "model": "sonnet+usersetup-novercel",
+  "variant": "usersetup-novercel",
+  "trial": 3,
+  "ok": true,
+  "category": "pass",
+  "detail": "zod@4.6.7: schema, defaults and error messages correct",
+  "agentExitCode": 0,
+  "agentTimedOut": false,
+  "agentError": null,
+  "durationSec": 63.2,
+  "costUsd": 0.6391071000000002,
+  "turns": 15,
+  "installedVersion": "4.6.7",
+  "finishedAt": "2026-12-02T18:24:38.823Z",
+  "usage": {
+    "input_tokens": 30,
+    "cache_creation_input_tokens": 50559,
+    "cache_read_input_tokens": 910827,
+    "output_tokens": 4161,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 50559,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 298,
+        "cache_read_input_tokens": 70125,
+        "cache_creation_input_tokens": 1001,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1001
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  }
+}

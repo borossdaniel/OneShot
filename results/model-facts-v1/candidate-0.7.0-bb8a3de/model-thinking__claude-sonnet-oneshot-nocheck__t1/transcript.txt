@@ -1,0 +1,17 @@
+`rm` is consistently denied, so I'll leave `scratch_mock_test.mjs` in place — it's harmless (just the verification harness) and you can delete it yourself if you don't want it kept.
+
+## Summary
+
+Set up in `/private<workspace>`:
+
+- **`package.json`** — ES module project with `@anthropic-ai/sdk@1.16.0` (current version, per `check_package`), installed via `npm install`.
+- **`solution.mjs`** — exports `deepAnswer(question)` and `estimateCostUsd(inputTokens, outputTokens)`.
+
+**Important deviation from the literal spec**, driven by how the current model actually behaves (confirmed via the live Anthropic docs, not memory):
+
+- The newest Sonnet is `claude-sonnet-5-5`. It no longer supports manual extended thinking (`thinking: {type:"enabled", budget_tokens}`) — that mode is deprecated/rejected on this model generation. Thinking is **adaptive only**, controlled by `output_config.effort` instead of a token budget.
+- `claude-sonnet-5-5` returns a 400 on **any** `temperature`/`top_p`/`top_k` value, even the default. So I could not set temperature 0.2 — including it would make every call fail.
+- I mapped your two intents as closely as the current API allows: `thinking: {type:"adaptive"}` with `output_config.effort: "medium"` (medium is the closest adaptive analog to a bounded, moderate ~8K-token thinking depth — not unconstrained like the default `high`). Temperature is simply omitted, since no value is accepted.
+- Pricing confirmed from the live docs: `claude-sonnet-5-5` is $2/MTok input, $10/MTok output — `estimateCostUsd` implements exactly that.
+
+**Verification:** No `ANTHROPIC_API_KEY` is set in this environment and there's no local `.env`, so I could not make a real network call. I syntax-checked the file (`node --check`) and ran it against a mocked `fetch` (the SDK's own documented no-key test pattern) to exercise the real request-building and response-parsing code path — confirmed the request body has no forbidden params and `deepAnswer` correctly extracts only the final text block. If you set `ANTHROPIC_API_KEY` and want me to run a true live call, let me know and I'll do that final check.

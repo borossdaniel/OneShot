@@ -1,0 +1,6 @@
+The `rm` command was denied (deletion is treated as a risky action here), so `test.mjs` stays in the folder — it's harmless and doubles as a verification script.
+
+Setup complete:
+- **package.json**: ES module project (`"type": "module"`), zod `^4.6.7` installed via npm
+- **solution.mjs**: exports `UserSchema` (email validation, integer age ≥13, optional `tags` array defaulting to `[]`) and `parseUser(input)`, which uses `z.flattenError()` to build the `errors` object from Zod's own formatted output rather than hand-written messages
+- **test.mjs**: ad-hoc verification script (valid input, defaults, invalid email/age/tags, missing fields) — all assertions passed when run with `node test.mjs`

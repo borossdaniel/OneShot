@@ -1,0 +1,8 @@
+`rm` is blocked by the permission settings, so `test.mjs` (the verification script I used) stays in the folder — it's harmless and all its assertions passed. The deliverable is complete:
+
+- **package.json**: ES modules (`"type": "module"`), zod `^4.6.7` as a dependency.
+- **solution.mjs** exports:
+  - `UserSchema` — object with `email` (valid email), `age` (integer ≥ 13), `tags` (optional array of strings, defaults to `[]`).
+  - `parseUser(input)` — returns `{ ok: true, user }` with defaults applied, or `{ ok: false, errors }` using Zod's `z.flattenError()` to build one message per invalid field.
+
+Verified by running test cases covering valid input, default tag application, invalid email, underage, non-integer age, missing fields, and wrong-typed tags — all passed.

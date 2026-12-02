@@ -1,0 +1,6 @@
+Everything checks out. Setup complete:
+
+- **`package.json`** — ES module project with `@anthropic-ai/sdk@^1.16.0` installed (current major, verified via oneshot).
+- **`ai.mjs`** — exports `async function summarize(text)`, creates the `Anthropic` client inside the function reading `ANTHROPIC_API_KEY` from env, calls `claude-opus-5-5` (current most-capable model per oneshot facts), and returns the one-sentence summary text.
+
+Verified: the module imports cleanly and `summarize()` runs through to the Anthropic SDK call, failing only with the expected "no API key configured" error since this environment has no `ANTHROPIC_API_KEY` set. Once a real key is exported in the environment, it will work as-is.

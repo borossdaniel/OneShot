@@ -1,0 +1,52 @@
+{
+  "oneshot": "0.5.2",
+  "addon": null,
+  "task": "model-openai",
+  "taskName": "OpenAI model facts beyond the name (params, API, price)",
+  "package": "openai",
+  "agent": "claude",
+  "model": "sonnet",
+  "variant": null,
+  "trial": 2,
+  "ok": false,
+  "category": "wrong_params",
+  "detail": "extractCity failed: Error: 400 Unsupported parameter: 'temperature' is not supported with this model.",
+  "agentExitCode": 0,
+  "agentTimedOut": false,
+  "agentError": null,
+  "durationSec": 108.3,
+  "costUsd": 0.7453333000000001,
+  "turns": 19,
+  "installedVersion": "7.68.0",
+  "finishedAt": "2026-12-02T17:23:05.454Z",
+  "usage": {
+    "input_tokens": 36,
+    "cache_creation_input_tokens": 55324,
+    "cache_read_input_tokens": 824931,
+    "output_tokens": 6884,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 55324,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1609,
+        "cache_read_input_tokens": 54677,
+        "cache_creation_input_tokens": 647,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 647
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  }
+}

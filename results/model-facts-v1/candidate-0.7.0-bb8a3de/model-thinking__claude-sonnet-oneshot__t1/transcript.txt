@@ -1,0 +1,15 @@
+Everything is in place. Summary:
+
+**Setup**: `package.json` (ES modules, `@anthropic-ai/sdk@1.16.0` — confirmed current via `check_package`) and `solution.mjs`, dependencies installed via `npm install`.
+
+**Important deviation from the request**: I checked the exact request body against the model's current API rules (`check_request` + the live docs) before writing any code. `claude-sonnet-5-5` (the newest Sonnet, confirmed via `current_facts`) now returns a 400 for both things you asked for literally:
+- `thinking: {type: "enabled", budget_tokens: ...}` — rejected; this model only accepts `thinking: {type: "adaptive"}`, with depth controlled by `output_config.effort` instead of a token count.
+- Any non-default `temperature` — also rejected outright on this model (deterministic/calibrated sampling isn't configurable here anymore).
+
+So `deepAnswer` uses `thinking: {type: "adaptive"}` with `output_config: {effort: "high"}` (the closest adaptive-thinking analogue to a substantial ~8k-token thinking budget for "deep" answers) and no `temperature` field, `max_tokens: 16000`, and returns only the joined `text` blocks (thinking blocks are filtered out). I left a short comment in the code explaining why, since it's a non-obvious API constraint.
+
+`estimateCostUsd(inputTokens, outputTokens)` uses the model's current list price ($2/MTok in, $10/MTok out).
+
+**Verification**: Validated the exact request body offline against documented rules (accepted), then ran a smoke test with a mocked `fetch` standing in for the network (no `ANTHROPIC_API_KEY` is set in this environment) confirming the SDK call shape and response-parsing logic work correctly end-to-end. `check_project` confirms the dependency is current. I couldn't delete the temporary `smoke-test.mjs` afterward (`rm` is blocked by sandbox permissions) — it's harmless but you can remove it, or I can if you grant permission.
+
+To actually exercise `deepAnswer` against the real API, set `ANTHROPIC_API_KEY` in the environment and run `node -e 'import("./solution.mjs").then(m => m.deepAnswer("test").then(console.log))'`.

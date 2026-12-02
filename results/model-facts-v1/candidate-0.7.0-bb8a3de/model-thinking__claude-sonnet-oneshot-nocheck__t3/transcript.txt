@@ -1,0 +1,13 @@
+Project is set up in `/private<workspace>/`:
+
+- **`package.json`** — ES module project, dependency `@anthropic-ai/sdk@^1.16.0` (current version per `check_package`, installed via `npm install`).
+- **`solution.mjs`** — exports `deepAnswer(question)` and `estimateCostUsd(inputTokens, outputTokens)`.
+
+Two things from your spec had to be adapted because the *current* newest Claude Sonnet model is `claude-sonnet-5-5` (per the oneshot `current_facts` tool, which I'm required to use instead of memory), and this model generation changed the API:
+
+- **Thinking budget**: `claude-sonnet-5-5` rejects manual `thinking: {type: "enabled", budget_tokens: N}` with a 400 error — that mode only exists on older/deprecated models now. It requires `thinking: {type: "adaptive"}` plus `output_config: {effort: ...}` instead. I mapped your "~8,000 tokens, fairly deep" intent to `effort: "high"` (the docs' recommended starting point for quality-focused, non-latency-sensitive tasks on this model).
+- **Temperature**: this model also rejects any non-default `temperature`/`top_p`/`top_k` with a 400 error, so I omitted `temperature` entirely rather than sending `0.2`, which would break every call.
+
+Pricing in `estimateCostUsd` is `claude-sonnet-5-5`'s current list price: $2/MTok input, $10/MTok output.
+
+Verification: `npm install` succeeded, `check_project` confirms the dependency is current, and I ran `deepAnswer()` against the real SDK — it correctly built the request (model, `thinking`, `output_config`, `max_tokens`) and failed only at the auth-header stage because this sandbox has no `ANTHROPIC_API_KEY` set. `estimateCostUsd(1000, 500)` returned `0.007`, matching `1000×$2/1e6 + 500×$10/1e6`. I could not do a full live round-trip without a real key — when you run it with `ANTHROPIC_API_KEY` set, it should work end-to-end, but let me know if you'd like me to re-verify once a key is available.

@@ -1,0 +1,12 @@
+Everything checks out. Done.
+
+**Setup:** `package.json` (ES modules, `msw@3.0.8` installed via npm), `solution.mjs`, and a verification test file (`solution.test.mjs`, 8 passing tests under `node --test`).
+
+`solution.mjs` exports `startMocking()`, which builds a `setupServer()` with handlers for all four endpoints, calls `server.listen({ onUnhandledFrame: 'error' })` (the msw@3 option — I verified it against the actually-installed package source rather than trust the hint blindly, since the rename claim looked suspicious), and returns the server. Nothing runs on import — confirmed by testing that a plain `import` followed by `fetch` still hits the real network path (fails), and only calling `startMocking()` activates interception.
+
+Verified behavior:
+- `GET /products/:id` → product object; `id=0` → 404 `{error: "not found"}`
+- `GET /search?q=` → `{query, results: []}`
+- `POST /orders` → 201 with incrementing `ord_N`; invalid quantity (non-positive-integer) → 400
+- `GET /health` → rejects with a network error
+- Any unhandled route → rejects, never reaches the real network (`onUnhandledFrame: 'error'`)

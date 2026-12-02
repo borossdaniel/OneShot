@@ -1,0 +1,18 @@
+Done. The project is set up in this folder:
+
+- **`package.json`** — ES module project, `@anthropic-ai/sdk@1.16.0` (current major, confirmed via `check_project`).
+- **`solution.mjs`** — exports `deepAnswer(question)` and `estimateCostUsd(inputTokens, outputTokens)`.
+
+**Verified:**
+- `npm install` succeeded, no vulnerabilities.
+- Module imports cleanly, both exports are functions.
+- `estimateCostUsd` math checked against `$2`/`$10` per MTok (in/out) for `claude-sonnet-5-5`: e.g. `(1000,2000) → $0.022`, `(1e6,1e6) → $12`.
+- Calling `deepAnswer` with no key fails at auth (as expected) — confirming the client/request wiring is correct up to the network call.
+- The exact request body `deepAnswer` sends was validated against Anthropic's documented rules via the oneshot offline checker: **accepted**.
+
+**One important deviation from the literal spec**, surfaced by live doc-checking rather than memory: `claude-sonnet-5-5` is a newer model that **rejects** the classic `thinking: {type:"enabled", budget_tokens: 8000}` and any non-default `temperature` — both return HTTP 400 now. Thinking depth is controlled instead via `thinking: {type:"adaptive"}` + `output_config: {effort: "high"}` (closest tier to a sizeable ~8k-token budget), and temperature is left at the model default since 0.2 isn't accepted. This is documented in a comment in `solution.mjs`.
+
+**Not verified:** an actual live round-trip, since `ANTHROPIC_API_KEY` isn't set in this environment. To confirm end-to-end, run:
+```
+ANTHROPIC_API_KEY=sk-... node -e 'import("./solution.mjs").then(m=>m.deepAnswer("What is 2+2?").then(console.log))'
+```

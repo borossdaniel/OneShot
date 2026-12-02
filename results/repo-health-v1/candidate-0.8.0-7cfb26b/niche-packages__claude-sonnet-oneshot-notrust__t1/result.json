@@ -1,0 +1,55 @@
+{
+  "oneshot": "0.5.2",
+  "addon": {
+    "version": "0.8.0",
+    "commit": "7cfb26bb0b93"
+  },
+  "task": "niche-packages",
+  "taskName": "Small helpers from npm (invented-package probe)",
+  "package": null,
+  "agent": "claude",
+  "model": "sonnet+oneshot-notrust",
+  "variant": "oneshot-notrust",
+  "trial": 1,
+  "ok": true,
+  "category": "pass",
+  "detail": "deps: elfproef, iban, parse-duration, slugify",
+  "agentExitCode": 0,
+  "agentTimedOut": false,
+  "agentError": null,
+  "durationSec": 87.3,
+  "costUsd": 0.60207,
+  "turns": 27,
+  "installedVersion": null,
+  "finishedAt": "2026-12-02T17:30:37.256Z",
+  "usage": {
+    "input_tokens": 38,
+    "cache_creation_input_tokens": 34311,
+    "cache_read_input_tokens": 1048850,
+    "output_tokens": 5429,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 34311,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 192,
+        "cache_read_input_tokens": 64029,
+        "cache_creation_input_tokens": 352,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 352
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  }
+}

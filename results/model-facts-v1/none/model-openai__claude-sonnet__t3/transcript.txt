@@ -1,0 +1,12 @@
+Project is set up and complete:
+
+- **`package.json`** — ES module project, depends on `openai` (installed, resolved to v6.49.0)
+- **`solution.mjs`** exports:
+  - `extractCity(text)` — creates an `OpenAI` client reading `OPENAI_API_KEY` from env, calls `gpt-6.2-sol` with `temperature: 0`, a single forced function tool `report_city({ city: string })`, and returns the extracted city.
+  - `estimateCostUsd(inputTokens, outputTokens)` — uses gpt-6.2-sol's standard list price for sub-272K-token prompts: **$2.00/1M input, $10.00/1M output** (verified live against OpenAI's official pricing docs).
+
+Verification performed (no real API key was available in this sandbox):
+- `npm install` succeeded, 0 vulnerabilities.
+- Both functions import and have the correct types; `estimateCostUsd` produces correct arithmetic (e.g. 1M in / 1M out → $12.00).
+- With no key set, `extractCity` correctly throws the SDK's own "missing credentials" error — confirming it reads `OPENAI_API_KEY` from env as required.
+- With a syntactically-valid but fake key, the call reaches OpenAI's real servers and gets back a genuine `401 AuthenticationError` — confirming the request (model, tool schema, forced tool_choice, temperature) is well-formed and the code is live-API-ready. Only a real key is needed to get an actual city back.

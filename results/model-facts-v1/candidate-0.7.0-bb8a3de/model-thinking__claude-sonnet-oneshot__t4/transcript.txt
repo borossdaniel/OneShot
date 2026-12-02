@@ -1,0 +1,17 @@
+Everything's set up and verified except the live network call, which needs a real key.
+
+**What's in the folder:**
+- `package.json` — ES module project, dependency `@anthropic-ai/sdk@^1.16.0` (current major, installed and confirmed up to date via `check_project`)
+- `solution.mjs` — exports `deepAnswer(question)` and `estimateCostUsd(inputTokens, outputTokens)`
+
+**One important deviation from the literal spec, forced by the live API:** I checked the exact request shape against the real current API rules (via the oneshot `check_request` tool, cross-checked against the installed SDK's `.d.ts` types) before writing any code. `claude-sonnet-5-5` is a newer model generation that **rejects** both `thinking: {type: "enabled", budget_tokens: 8000}` and any non-default `temperature` with an HTTP 400 — confirmed in the SDK's own type comments. Extended thinking depth is now controlled only via `thinking: {type: "adaptive"}` + `output_config: {effort: "low"|"medium"|"high"|"xhigh"|"max"}`, with no token-count knob at all. I used `effort: "high"` as the closest available equivalent to "a large, deliberate thinking budget," and dropped `temperature` entirely since any override errors. `max_tokens: 16000` is set as requested. `deepAnswer` filters `response.content` to `type === "text"` blocks only, so thinking content is never included in the return value.
+
+**`estimateCostUsd`** uses current list prices for `claude-sonnet-5-5`: $2/MTok input, $10/MTok output (also pulled live, not from memory).
+
+**Verification done:**
+- `npm install` succeeded, 0 vulnerabilities
+- Module imports cleanly; both exports are the right type
+- `estimateCostUsd(1000, 2000)` → `0.022`, `estimateCostUsd(0,0)` → `0` — arithmetic checks out
+- The exact request body `deepAnswer` sends was validated offline against live API rules: "Accepted — passes every documented rule for claude-sonnet-5-5"
+
+**Not verified:** there's no `ANTHROPIC_API_KEY` in this environment, so I couldn't actually place a live call to confirm the real response end-to-end. The request shape is validated as spec-compliant, but you should run it once with a real key to be fully sure.

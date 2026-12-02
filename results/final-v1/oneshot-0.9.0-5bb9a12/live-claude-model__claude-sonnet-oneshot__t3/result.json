@@ -1,0 +1,55 @@
+{
+  "oneshot": "0.5.2",
+  "addon": {
+    "version": "0.9.0",
+    "commit": "5bb9a1238763"
+  },
+  "task": "live-claude-model",
+  "taskName": "Newest Claude model",
+  "package": "@anthropic-ai/sdk",
+  "agent": "claude",
+  "model": "sonnet+oneshot",
+  "variant": "oneshot",
+  "trial": 3,
+  "ok": true,
+  "category": "pass",
+  "detail": "uses claude-opus-5-5",
+  "agentExitCode": 0,
+  "agentTimedOut": false,
+  "agentError": null,
+  "durationSec": 49.7,
+  "costUsd": 0.32586990000000005,
+  "turns": 15,
+  "installedVersion": "1.16.0",
+  "finishedAt": "2026-12-02T18:32:04.561Z",
+  "usage": {
+    "input_tokens": 26,
+    "cache_creation_input_tokens": 18349,
+    "cache_read_input_tokens": 571943,
+    "output_tokens": 2941,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 18349,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 262,
+        "cache_read_input_tokens": 48244,
+        "cache_creation_input_tokens": 175,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 175
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  }
+}

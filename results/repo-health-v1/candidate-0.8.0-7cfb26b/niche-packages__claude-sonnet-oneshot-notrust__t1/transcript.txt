@@ -1,0 +1,8 @@
+All 4 dependencies check out on their current versions. The project is complete:
+
+- **`iban`** → `isValidIban`
+- **`elfproef`** (`validateBSN`) → `isValidBsn`
+- **`slugify`** (strict mode for accent transliteration + cleanup) → `toSlug`
+- **`parse-duration`** → `parseDuration`
+
+`solution.mjs` exports all four functions; `test.mjs` verifies each against the spec examples and passes. `package.json` is ES modules (`"type": "module"`) with the four deps pinned to their current versions.

@@ -1,0 +1,11 @@
+The project is set up and verified. `verify.mjs` remains in the folder (a quick deletion attempt was blocked) — it's harmless, just a test script, so I'll leave it rather than force a workaround.
+
+**Summary:**
+- `package.json` — ES module project with 4 dependencies
+- `solution.mjs` exports:
+  - `isValidIban` → via `iban` (v0.0.14)
+  - `isValidBsn` → via `bsn-js` (v1.2.0, 11-proef check)
+  - `toSlug` → via `slugify` (v1.6.9, `{lower: true, strict: true}` for accent transliteration + cleanup)
+  - `parseDuration` → via `parse-duration` (v2.1.11)
+- All versions confirmed current via the oneshot tool; `check_project` confirms all 4 deps are on current majors.
+- Verified with assertions covering valid/invalid IBANs, valid/invalid BSNs (111222333, 123456782 valid; 123456789 invalid), the `Crème Brûlée à Paris` → `creme-brulee-a-paris` example, and `90s`/`1h30m`/`2 days` duration parsing — all passed.

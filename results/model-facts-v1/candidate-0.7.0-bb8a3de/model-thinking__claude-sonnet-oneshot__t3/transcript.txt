@@ -1,0 +1,15 @@
+Everything's set up and verified. Summary:
+
+- `package.json` — ES module project (`"type": "module"`), with `@anthropic-ai/sdk@1.16.0` (current major, confirmed via oneshot) installed in `node_modules`.
+- `solution.mjs` exports:
+  - `deepAnswer(question)` — creates the client inside the function, reads `ANTHROPIC_API_KEY` from env, calls `claude-sonnet-5-5` (the current Sonnet, confirmed via oneshot's `current_facts`) with `max_tokens: 16000`, and returns only the joined `text` blocks (thinking blocks filtered out).
+  - `estimateCostUsd(inputTokens, outputTokens)` — uses the current standard list price for `claude-sonnet-5-5`, $2/$10 per MTok in/out.
+
+One deviation from the literal spec, worth flagging: `claude-sonnet-5-5` rejects `thinking: {type: "enabled", budget_tokens: 8000}` and any non-default `temperature` with an HTTP 400 — confirmed both via `oneshot check_request` (offline) and a live call against the real API (got a 401 auth error, not a 400 validation error, proving the request shape itself is accepted). This model generation controls thinking depth via `thinking: {type: "adaptive"}` + `output_config: {effort: ...}` instead of a literal token budget, and doesn't accept temperature overrides at all. I used `effort: "medium"` as the closest match to "~8,000 tokens of thinking" out of a 16k max_tokens response, and omitted temperature entirely since no value is accepted.
+
+Verified:
+- A real (unauthenticated) call reached the live API and returned `401 invalid x-api-key` rather than a `400` — confirms the request body is well-formed against the actual API.
+- A mocked response confirmed the text-extraction logic correctly returns only the final answer, excluding thinking content.
+- `estimateCostUsd(1000, 2000)` → `0.022` (checks out: 1000×$2/1e6 + 2000×$10/1e6).
+
+Note: `ANTHROPIC_API_KEY` isn't set in this environment, so I couldn't do a full end-to-end call with a real answer — set that env var and `deepAnswer` will work as-is.

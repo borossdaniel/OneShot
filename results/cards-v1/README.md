@@ -52,3 +52,6 @@ With the first, assertive wording ("silently ignored…") and a web source on ev
 - Overfitting: the ai-sdk, marked, msw and next cards cite failures from these exact tasks. Next measurement to make the claim general: 3–4 held-out tasks on packages that have cards but whose cards were not written from that task (different API surface), cards on vs off, 3 runs each.
 - The PostToolUse install hook works (tested directly: it prints the card for the agent's exact install command), but Claude Code does not log PostToolUse hook output in stream-json, so the transcripts can't show which path (hook or check_package) delivered the card.
 - Next watchdog: during next16 trial 2 (16:20 CET) the watchdog's pattern matched the agent's own command line (which contains the task text) and sent it SIGTERM 6 times; Claude Code continued and the run finished correctly. The transcript shows no next build/dev/start, and no other Next process was running. Log: `batches/next-watchdog.log`.
+
+### msw with a local-proof line (trust-and-cards e9cbb56, 3 runs)
+3/3 correct, $0.37 per correct result, 71 s (calm card without the line: $0.38, 80 s; 0.5.3: $0.30, 55 s). Agents still made 1–4 local reads to confirm the rename; the proof line did not change cost. Folder: `candidate-0.6.0-e9cbb56-msw/`.

@@ -1,0 +1,9 @@
+{
+  "name": "city-extractor",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "openai": "^7.68.0"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "openai-summarize",
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "openai": "^7.68.0"
+  }
+}

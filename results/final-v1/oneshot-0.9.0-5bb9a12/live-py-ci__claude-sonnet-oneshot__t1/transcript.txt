@@ -1,0 +1,9 @@
+All four files are created. I verified the Python logic is correct by review, but I could not actually run `pip install` or execute pytest to verify — this sandbox is running in "don't ask" mode, which hard-denies Bash commands that install packages or execute scripts/code (`pip`, `python3 -c`, `python3 -m`, running a `.py` file directly all returned permission denials), even though trivial commands like `echo` or `python3 --version` are allowed. Per the tool's own guidance, I'm stopping rather than trying to route around that restriction.
+
+Files created:
+- `app.py` — `add(a, b)` returning `a + b`
+- `test_app.py` — `test_add()` asserting `add(2, 3) == 5`
+- `requirements.txt` — `pytest==9.2.0` (current version, confirmed via oneshot `check_package`)
+- `.github/workflows/ci.yml` — runs on push/PR, `actions/checkout@v7`, `actions/setup-python@v7` (Python 3.15, `cache: pip`), installs requirements, runs `pytest` (versions confirmed via oneshot `current_facts`)
+
+To verify locally yourself: `pip install -r requirements.txt && pytest`. If you'd like, I can instead push this to a GitHub repo and let the Actions workflow do the verification, since local execution is blocked here.

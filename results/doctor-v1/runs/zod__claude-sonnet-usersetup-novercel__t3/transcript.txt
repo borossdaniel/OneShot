@@ -1,0 +1,5 @@
+The project is set up and verified:
+
+- `npm init` + `npm install zod@latest` → installed **zod 4.6.7**, `package.json` set to `"type": "module"`.
+- `solution.mjs` exports `UserSchema` (email via `z.email()`, integer age ≥13 via `z.int().min(13)`, optional `tags` array of strings defaulting to `[]`) and `parseUser(input)`, which uses Zod's `z.flattenError()` to build the `errors` object (one message per invalid field) rather than hand-written messages.
+- Ran `test.mjs` covering valid input, defaults, invalid email, under-age, non-integer age, multiple simultaneous errors, and missing fields — all passed. I left `test.mjs` in the folder (couldn't `rm` it — Bash permission denied) since it's harmless and doubles as a usage example; delete it if you don't want it.

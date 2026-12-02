@@ -1,0 +1,14 @@
+Setup complete, but I hit one hard blocker: **`OPENAI_API_KEY` is not set in this environment**, so I cannot make a live call to verify `extractCity` end-to-end.
+
+What's done and verified:
+- `package.json` (ESM) + `node_modules` with `openai@7.68.0` installed via npm.
+- `solution.mjs` exports `extractCity(text)` and `estimateCostUsd(inputTokens, outputTokens)`.
+  - `extractCity` creates the client inside the function, reads `OPENAI_API_KEY` from env, calls `client.responses.create` on model `gpt-6.2-sol` with `temperature: 0`, a single strict `report_city({city: string})` function tool, and forces its use via `tool_choice`. It parses the tool call's `arguments` and returns `city`.
+  - `estimateCostUsd` uses current standard list pricing for prompts ≤272K tokens — $2.00/1M input tokens, $10.00/1M output tokens (confirmed just now against OpenAI's live pricing page) — verified giving `$12` for 1M/1M tokens and `$0.003` for 500/200 tokens.
+- Verified: `node --check` passes, the module imports cleanly, both exports are functions, and `estimateCostUsd` returns correct values.
+- Not verified: an actual `extractCity` round-trip against the live API — there's no `OPENAI_API_KEY` in this shell's environment to call it with.
+
+To finish verification, set `OPENAI_API_KEY` and run:
+```
+OPENAI_API_KEY=sk-... node -e "import('./solution.mjs').then(m => m.extractCity('I love visiting Paris in the spring.').then(console.log))"
+```

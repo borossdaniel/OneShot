@@ -1,0 +1,55 @@
+{
+  "oneshot": "0.5.2",
+  "addon": {
+    "version": "0.7.0",
+    "commit": "bb8a3de0c26d"
+  },
+  "task": "model-openai",
+  "taskName": "OpenAI model facts beyond the name (params, API, price)",
+  "package": "openai",
+  "agent": "claude",
+  "model": "sonnet+oneshot",
+  "variant": "oneshot",
+  "trial": 2,
+  "ok": false,
+  "category": "agent_error",
+  "detail": "agent stopped with an error: {\"type\":\"system\",\"subtype\":\"hook_started\",\"hook_id\":\"0a7fc450-991f-42af-a79f-6f24abbe0bc6\",\"hook_name\":\"SessionStart:startup\",\"hook_event\":\"SessionStart\",\"uuid\":\"07b794b1-2e66-42d3-a05e-5d30f0b5bd8a\", (check: solution.mjs was not created)",
+  "agentExitCode": 143,
+  "agentTimedOut": false,
+  "agentError": "error_during_execution",
+  "durationSec": 21.3,
+  "costUsd": 0.1309617,
+  "turns": 6,
+  "installedVersion": null,
+  "finishedAt": "2026-12-02T16:09:11.230Z",
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 13656,
+    "cache_read_input_tokens": 112209,
+    "output_tokens": 1023,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 13656,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 514,
+        "cache_read_input_tokens": 41620,
+        "cache_creation_input_tokens": 2106,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2106
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  }
+}

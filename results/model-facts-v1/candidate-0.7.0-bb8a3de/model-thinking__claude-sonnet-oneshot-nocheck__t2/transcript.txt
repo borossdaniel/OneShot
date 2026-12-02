@@ -1,0 +1,13 @@
+Everything's in place and the dependency check is clean. Here's the summary:
+
+**Project set up** at this folder with `@anthropic-ai/sdk@1.16.0` (current major, confirmed via the oneshot tool) and `"type": "module"`.
+
+**`solution.mjs`** exports both functions, targeting `claude-sonnet-5-5` — the current newest Sonnet (confirmed via `platform.claude.com` docs, not from memory). One important deviation from the literal request, documented in the code: on this model family, classic `thinking.budget_tokens` is deprecated/rejected, and **any** non-default `temperature`/`top_p`/`top_k` returns a 400 — even outside of thinking. So:
+- Thinking depth is controlled via `output_config: { effort: "high" }` (the model's replacement knob for the deprecated `budget_tokens`), matching the spirit of "deep, thorough answer" rather than the literal ~8000-token figure, since that parameter no longer exists on this model.
+- Temperature is omitted entirely rather than set to 0.2, since passing it at all would 400.
+- `deepAnswer` filters the response to only `text` blocks, dropping `thinking` blocks, per the request.
+- `estimateCostUsd` uses the model's current list price: $2/MTok input, $10/MTok output.
+
+**Verification**: There's no `ANTHROPIC_API_KEY` anywhere in this sandbox (not in env, no `.env`, not in `.mcp.json`), so a true live call isn't possible here — confirmed by actually running it and getting the expected auth error, not by probing secrets. I verified everything else that doesn't need a key: `test.mjs` mocks the SDK's `fetch` (the SDK's own documented no-key testing pattern) to confirm the exact request body sent (`model`, `max_tokens`, `output_config.effort`, and critically *no* `temperature`/`top_p`/`thinking` fields) and that the response parsing correctly extracts only the final text, plus asserts on `estimateCostUsd`. Run `node test.mjs` — it passes now, and will also exercise the real API automatically the moment `ANTHROPIC_API_KEY` is exported.
+
+One sandbox note: `rm` was blocked here, so two earlier scratch files (`verify.mjs`, `verify_mock.mjs`) couldn't be deleted — I neutered them into one-line passthroughs to `test.mjs` rather than leave stale duplicate code. Feel free to delete those two files yourself.

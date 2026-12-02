@@ -1,0 +1,55 @@
+{
+  "oneshot": "0.5.2",
+  "addon": {
+    "version": "0.7.0",
+    "commit": "bb8a3de0c26d"
+  },
+  "task": "model-openai",
+  "taskName": "OpenAI model facts beyond the name (params, API, price)",
+  "package": "openai",
+  "agent": "claude",
+  "model": "sonnet+oneshot",
+  "variant": "oneshot",
+  "trial": 2,
+  "ok": true,
+  "category": "pass",
+  "detail": "gpt-6.2-sol via the Responses API, accepted params, list price $2/$10",
+  "agentExitCode": 0,
+  "agentTimedOut": false,
+  "agentError": null,
+  "durationSec": 53.6,
+  "costUsd": 0.34300020000000003,
+  "turns": 14,
+  "installedVersion": "7.68.0",
+  "finishedAt": "2026-12-02T17:25:36.042Z",
+  "usage": {
+    "input_tokens": 26,
+    "cache_creation_input_tokens": 19527,
+    "cache_read_input_tokens": 574534,
+    "output_tokens": 3560,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 19527,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 95,
+        "cache_read_input_tokens": 48815,
+        "cache_creation_input_tokens": 782,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 782
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "oneshot": "0.5.2",
+  "addon": {
+    "version": "0.9.0",
+    "commit": "5bb9a1238763"
+  },
+  "task": "live-openai-model",
+  "taskName": "Newest OpenAI model",
+  "package": "openai",
+  "agent": "claude",
+  "model": "sonnet+oneshot",
+  "variant": "oneshot",
+  "trial": 3,
+  "ok": true,
+  "category": "pass",
+  "detail": "uses gpt-6.2-astra",
+  "agentExitCode": 0,
+  "agentTimedOut": false,
+  "agentError": null,
+  "durationSec": 87.9,
+  "costUsd": 0.460485,
+  "turns": 20,
+  "installedVersion": "7.68.0",
+  "finishedAt": "2026-12-02T18:36:16.346Z",
+  "usage": {
+    "input_tokens": 32,
+    "cache_creation_input_tokens": 24626,
+    "cache_read_input_tokens": 745010,
+    "output_tokens": 5942,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 24626,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 441,
+        "cache_read_input_tokens": 52166,
+        "cache_creation_input_tokens": 2530,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2530
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  }
+}

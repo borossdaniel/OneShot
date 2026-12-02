@@ -1,0 +1,7 @@
+Setup complete and verified. In `/private<workspace>`:
+
+- `package.json` — ES module project with `msw@3.0.8` (current version, confirmed via oneshot and `check_project`)
+- `solution.mjs` — exports `startMocking()`, which builds a fresh `setupServer` (per-call order counter), calls `server.listen({ onUnhandledFrame: 'error' })`, and returns the server. Nothing runs at import time.
+- `verify.mjs` — exercises all 4 endpoints plus the unmatched-request case; ran it with `node verify.mjs` and got `ALL CHECKS PASSED`, including confirmation that an unmatched route throws instead of hitting the real network.
+
+One note: MSW v3.0.8 renamed the `listen()`/`start()` unhandled-request option from `onUnhandledRequest` to `onUnhandledFrame`. That surprised me (my training predates it), so I didn't take it on faith — I grepped the installed package's own `.d.ts` source to confirm it's real before using it in `solution.mjs`.

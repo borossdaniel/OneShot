@@ -1,0 +1,10 @@
+{
+  "name": "anthropic-summarizer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "ai.mjs",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0"
+  }
+}

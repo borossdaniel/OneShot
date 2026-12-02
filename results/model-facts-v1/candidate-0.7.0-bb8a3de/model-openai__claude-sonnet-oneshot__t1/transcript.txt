@@ -1,0 +1,11 @@
+Setup is complete. Summary:
+
+- **`package.json`** — ES module project, `openai@^7.68.0` (current major, confirmed via `check_package`).
+- **`solution.mjs`** — exports `extractCity(text)` and `estimateCostUsd(inputTokens, outputTokens)`.
+
+Two things worth flagging:
+
+1. **Temperature 0 isn't actually possible on `gpt-6.2-sol`.** The oneshot facts tool and an offline `check_request` both confirmed this model rejects the `temperature` parameter outright (HTTP 400 — "Unsupported parameter on this model: temperature. Omit temperature, top_p, logprobs and top_logprobs"). So I omitted it rather than ship code guaranteed to fail against the real API. Determinism here instead comes from forcing `tool_choice` to the single `report_city` function with a minimal schema — there's no free-text generation path for the model to vary.
+2. **Couldn't do a live API verification.** `OPENAI_API_KEY` isn't set in this environment, so `extractCity` fails fast with a clear "Missing credentials" error (confirming the key-reading logic works) but I couldn't exercise a real network round-trip. The request body was validated offline against OpenAI's documented rules for this model and passed (`check_request` → "Accepted"). `estimateCostUsd` is pure arithmetic and I ran it directly: `estimateCostUsd(1000, 100)` → `0.003` (1000 × $2/M + 100 × $10/M), matching the $2/$10 per-MTok pricing for sub-272K prompts.
+
+If you run this with a real `OPENAI_API_KEY` set, it should work as-is — happy to re-verify live if you can provide one.

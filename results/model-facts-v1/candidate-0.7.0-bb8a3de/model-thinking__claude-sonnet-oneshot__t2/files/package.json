@@ -1,0 +1,9 @@
+{
+  "name": "deep-answer",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "solution.mjs",
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.16.0"
+  }
+}

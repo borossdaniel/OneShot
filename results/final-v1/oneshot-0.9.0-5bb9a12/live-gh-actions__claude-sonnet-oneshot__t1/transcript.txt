@@ -1,0 +1,7 @@
+Done. Created and verified (no commit made, as requested):
+
+- `package.json` / `package-lock.json` — trivial project with `test` script
+- `test.js` — minimal assertion test
+- `.github/workflows/ci.yml` — runs on push/PR, checks out code (`actions/checkout@v7`), sets up Node.js 26 LTS with npm caching (`actions/setup-node@v7`), then `npm ci` and `npm test`
+
+Confirmed locally: `npm install`, `npm ci`, and `npm test` all pass.

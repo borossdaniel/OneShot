@@ -1,0 +1,18 @@
+Everything is set up in `/private<workspace>`:
+
+- **`package.json`** — ES module project with `@anthropic-ai/sdk@1.16.0` (current major, confirmed via `check_package`; `check_project` also confirms no outdated majors).
+- **`solution.mjs`** — exports `deepAnswer(question)` and `estimateCostUsd(inputTokens, outputTokens)`.
+
+**Important deviation from the literal spec, forced by the real API:** I checked the request against live API rules (`check_request` tool + the current Thinking/Effort docs) rather than assuming the old extended-thinking API still works. `claude-sonnet-5-5` (the newest Sonnet, confirmed via `current_facts`) now **rejects with HTTP 400**:
+- `thinking: {type: "enabled", budget_tokens: ...}` — explicit thinking budgets are gone; thinking is adaptive-only, steered by `output_config.effort`
+- any non-default `temperature`/`top_p`/`top_k`
+
+So `deepAnswer` uses `thinking: {type: "adaptive"}` with `output_config: {effort: "medium"}` as the closest supported analog to a moderate ~8000-token thinking budget, and omits `temperature` entirely (default is the only accepted value). This reasoning is documented in a comment in `solution.mjs`.
+
+`estimateCostUsd` uses the current standard list price for `claude-sonnet-5-5`: $2/MTok input, $10/MTok output (per `current_facts`).
+
+**Verification done:** `npm install` succeeded; I ran a mocked-fetch smoke test (no real network call, since no `ANTHROPIC_API_KEY` is set in this environment) confirming the request body matches the accepted shape (model, `thinking`, `output_config`, `max_tokens`, no `temperature`), and that `deepAnswer` correctly returns only the text block (excludes thinking) while `estimateCostUsd` computes correctly.
+
+One note: I couldn't fully clean up — `rm` is blocked by your permission settings in this session, so the temporary test file `verify.mjs` is still sitting in the project folder. It's just the mock smoke test shown above; delete it whenever you like.
+
+Since no `ANTHROPIC_API_KEY` is present here, I couldn't make an actual live call to Anthropic — set that env var and run `node -e "import('./solution.mjs').then(m=>m.deepAnswer('test').then(console.log))"` to confirm against the real API.

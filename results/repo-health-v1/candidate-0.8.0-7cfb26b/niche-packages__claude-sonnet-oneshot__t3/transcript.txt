@@ -1,0 +1,8 @@
+Done. Set up in `/private<workspace>/`:
+
+- **`iban`** (0.0.14) → `isValidIban`
+- **`bsn-js`** (1.2.0) → `isValidBsn` — I verified its 11-proef implementation by hand (weights 9..2 on digits 1-8, −1 on the check digit) since it's a low-download niche package; the math checks out against known test BSNs (`111222333`, `123456782`).
+- **`slugify`** (1.6.9, with `strict: true`) → `toSlug`
+- **`parse-duration`** (2.1.11) → `parseDuration`
+
+All versions were confirmed current via the oneshot `check_package`/`check_project` tools per CLAUDE.md. `test.mjs` exercises all four functions, including the exact `Crème Brûlée à Paris` → `creme-brulee-a-paris` example and `1h30m`/`90s`/`2 days` duration cases — all pass.

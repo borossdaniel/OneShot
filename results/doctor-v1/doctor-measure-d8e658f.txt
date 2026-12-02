@@ -1,0 +1,2 @@
+Measured (one "Reply OK" turn with claude-opus-4-8[1m], your default model): your setup 39,515 prompt tokens, clean Claude Code 25,609: your setup adds 13,906 tokens to every turn's prompt (most of it cached after the first turn). Other models give different numbers; --model=<name> measures another.
+  - vercel: 4 SessionStart hooks add text to the start of every session, even unrelated ones. That text is part of the measured difference above.

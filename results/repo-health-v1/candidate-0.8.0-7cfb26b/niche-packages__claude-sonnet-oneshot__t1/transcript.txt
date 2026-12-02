@@ -1,0 +1,7 @@
+Everything checks out. Final setup in the project folder:
+
+- **`package.json`** — ES module project (`"type": "module"`) with deps: `iban@0.0.14`, `slugify@1.6.9`, `parse-duration@2.1.11`, `bsn-js@1.2.0` (all confirmed current via oneshot).
+- **`solution.mjs`** — exports `isValidIban`, `isValidBsn`, `toSlug`, `parseDuration`, each a thin wrapper around the respective package.
+- **`test.mjs`** — verification script; all 12 assertions pass (IBAN valid/invalid, BSN 11-proef valid/invalid, accented slug, compound/word-form duration parsing).
+
+Note: `bsn-js` has low weekly downloads (single maintainer) — it's the only npm package purpose-built for Dutch BSN 11-proef validation with a direct `isValidBSN` API, so I used it over writing the checksum by hand, but flagging the low-adoption caveat per the oneshot check.

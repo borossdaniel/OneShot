@@ -1,0 +1,9 @@
+No dependencies to check, as expected (standard library only). I attempted to actually run `app.py` to verify it serves "ok" on port 8000, but the sandbox's Bash permissions block any python code execution (even `python3 -c "print(1+1)"` and `python3 -m py_compile`) while allowing things like `python3 --version` — this is a hard permission restriction, not something to work around.
+
+I reviewed the code by hand instead: `app.py` uses only `http.server.HTTPServer`/`BaseHTTPRequestHandler`, binds to `0.0.0.0:8000`, and `do_GET` returns `200` with body `ok` — standard, well-tested stdlib usage with no syntax issues.
+
+Files created:
+- **`app.py`** — stdlib `http.server`, listens on port 8000, responds `ok` to GET requests.
+- **`Dockerfile`** — `python:3.15-slim` (current per `current_facts`), creates/uses a non-root `appuser`, copies `app.py`, exposes 8000, runs `python app.py`.
+
+I could not execute-verify the server due to sandbox restrictions on running Python code in this session — flagging that explicitly rather than claiming it was tested. If you can run it locally, `python3 app.py` then `curl localhost:8000` should return `ok`.

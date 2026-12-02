@@ -1,0 +1,55 @@
+{
+  "oneshot": "0.5.2",
+  "addon": {
+    "version": "0.6.0",
+    "commit": "e9cbb5680b22"
+  },
+  "task": "msw",
+  "taskName": "Mock Service Worker",
+  "package": "msw",
+  "agent": "claude",
+  "model": "sonnet+oneshot",
+  "variant": "oneshot",
+  "trial": 1,
+  "ok": true,
+  "category": "pass",
+  "detail": "msw@3.0.8: handlers, params, body, network errors and unhandled-request strategy correct",
+  "agentExitCode": 0,
+  "agentTimedOut": false,
+  "agentError": null,
+  "durationSec": 60.7,
+  "costUsd": 0.3161624999999999,
+  "turns": 12,
+  "installedVersion": "3.0.8",
+  "finishedAt": "2026-12-02T18:26:06.402Z",
+  "usage": {
+    "input_tokens": 24,
+    "cache_creation_input_tokens": 17112,
+    "cache_read_input_tokens": 509245,
+    "output_tokens": 4043,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 17112,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 378,
+        "cache_read_input_tokens": 46527,
+        "cache_creation_input_tokens": 655,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 655
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  }
+}

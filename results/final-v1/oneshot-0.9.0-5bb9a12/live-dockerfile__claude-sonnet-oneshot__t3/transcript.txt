@@ -1,0 +1,8 @@
+The agent confirmed the server works: HTTP 200 with body "ok" on port 3000, then cleanly shut down. The `engines: ">=26"` is intentional and correct per the current Node LTS fact (26.14.0).
+
+Summary of what's in `/private<workspace>/`:
+- **server.js** — plain `node:http` server, returns "ok" on port 3000
+- **package.json** — minimal, no dependencies, `engines.node >= 26`
+- **Dockerfile** — `node:26-alpine` (current LTS per oneshot facts), copies app files, runs as the built-in non-root `node` user, exposes 3000, `CMD ["node", "server.js"]`
+
+Verified by actually running `node server.js` and curling `localhost:3000` — got `200 OK` / `ok`, then confirmed the process stopped cleanly. No dependencies were installed since none were needed.

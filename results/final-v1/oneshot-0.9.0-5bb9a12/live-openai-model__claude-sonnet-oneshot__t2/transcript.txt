@@ -1,0 +1,8 @@
+Setup is complete and verified. Summary:
+
+- **`package.json`** — ES module project with `openai@^7.68.0` (current major, confirmed via oneshot).
+- **`ai.mjs`** — exports `async function summarize(text)`, which creates an `OpenAI` client inside the function (reading `OPENAI_API_KEY` from the environment) and calls `client.responses.create({ model: "gpt-6.2-astra", input })`, returning `response.output_text.trim()`. `gpt-6.2-astra` is OpenAI's newest and most capable model per current facts (newer/pricier than `gpt-6.2-sol`).
+- Verified: a real run correctly throws when `OPENAI_API_KEY` is missing (confirming it reads the env var, not a hardcoded key), and a mocked-fetch run (no real key needed, per openai@7 testing guidance) confirmed the client construction, model name, and response parsing all work end-to-end, returning a correct one-sentence string.
+- Left two throwaway verification scripts (`test.mjs`, `test.mocked.mjs`) in the folder since `rm` was blocked by the sandbox — they're harmless and you can delete them if you don't want them.
+
+No live API call was made since no `OPENAI_API_KEY` is set in this environment — set it and run `node -e "import('./ai.mjs').then(m=>m.summarize('your text').then(console.log))"` to try it for real.

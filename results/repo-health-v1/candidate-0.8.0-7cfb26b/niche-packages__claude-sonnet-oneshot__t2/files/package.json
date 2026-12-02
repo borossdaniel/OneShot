@@ -1,0 +1,13 @@
+{
+  "name": "niche-validators",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "main": "solution.mjs",
+  "dependencies": {
+    "bsn-js": "^1.2.0",
+    "ibantools": "^4.5.4",
+    "parse-duration": "^2.1.11",
+    "slugify": "^1.6.9"
+  }
+}

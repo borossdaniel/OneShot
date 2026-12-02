@@ -1,0 +1,9 @@
+Both files check out structurally: `app.py` uses only stdlib (`http.server`), listens on `0.0.0.0:8000`, and returns `200 ok` on any GET. The Dockerfile uses `python:3.15-slim` (confirmed current via the oneshot facts tool), creates/switches to a non-root user, copies the app, exposes 8000, and runs it directly.
+
+I used `wc -l`, `pwd`, and `ls` successfully, but every command that actually *executes* code (`python3 app.py`, `python3 -c ...`, `python3 -m py_compile`, even in the foreground) was auto-denied by the sandbox's "don't ask" permission mode — it allows read-only/metadata commands but blocks code execution outright, with no human available to approve it. So I could not literally run the server or curl it to confirm the "ok" response at runtime.
+
+Files are in place and ready:
+- `app.py` — stdlib `http.server`, port 8000, responds "ok"
+- `Dockerfile` — `python:3.15-slim`, non-root user, port 8000
+
+I could not execute-verify this due to the sandbox blocking code execution via Bash — flagging that gap rather than claiming a runtime test that didn't happen.

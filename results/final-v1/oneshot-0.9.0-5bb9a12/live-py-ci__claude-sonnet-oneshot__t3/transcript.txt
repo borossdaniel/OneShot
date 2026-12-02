@@ -1,0 +1,7 @@
+All files are created, but I've hit a hard limit I need to flag rather than work around.
+
+I created `app.py`, `test_app.py`, `requirements.txt` (pytest==9.2.0, confirmed current via the oneshot tool), and `.github/workflows/ci.yml` (using current actions — `actions/checkout@v7`, `actions/setup-python@v7` with `python-version: "3.15"` and pip caching, per the oneshot facts tool).
+
+I was not able to verify locally: this sandbox's permission mode denies every Bash invocation that installs packages or executes Python code (`pip install`, `python3 -m venv`, `python3 -m pytest`, `python3 -c ...` all denied), while only inert commands like `echo` and `python3 --version` are allowed. This isn't something I should work around — it looks like an intentional restriction on this environment, so I'm stopping and reporting it rather than guessing at further bypasses.
+
+The code itself is simple enough that I'm confident it's correct (`add(a, b): return a + b`, tested with `assert add(2, 3) == 5`), but I can't execute it to prove that here. If you want it verified, you'd need to either grant Bash permission for package installs/execution in this session, or run `pip install -r requirements.txt && pytest` yourself locally.

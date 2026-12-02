@@ -1,0 +1,10 @@
+Setup complete. Summary:
+
+- **Project**: `package.json` (ESM, `"type": "module"`) + `openai@7.68.0` installed via npm (confirmed current major via oneshot).
+- **`solution.mjs`**:
+  - `extractCity(text)` — creates the client inside the function, reads `OPENAI_API_KEY` from env, calls `client.responses.create` on `gpt-6.2-sol` with a single strict function tool `report_city({city: string})` forced via `tool_choice`, and returns the parsed `city` from the tool call.
+  - `estimateCostUsd(inputTokens, outputTokens)` — uses the model's current standard list price for prompts under 272K tokens: $2/MTok input, $10/MTok output.
+- **Key finding**: `gpt-6.2-sol` is a reasoning model on the Responses API that rejects `temperature` entirely (confirmed via a live-rules check: HTTP 400 "Unsupported parameter on this model: temperature"). So I omitted it rather than setting it to 0 as literally requested — passing it would make every real call fail. Determinism instead comes from the forced single-tool `tool_choice`, which leaves no room for the model to answer any other way.
+- **Verification**: This sandbox has no `OPENAI_API_KEY` set, so I couldn't hit the live endpoint. Instead I verified the exact request shape against OpenAI's documented current rules for this model (accepted) and dry-ran the full call/parse path through the SDK with a mocked HTTP response matching the real Responses API function-call schema — it correctly returned `"Lisbon"`. `estimateCostUsd` was checked against the listed per-token price.
+
+To actually exercise it against the live API, set `OPENAI_API_KEY` and run `node -e 'import("./solution.mjs").then(m=>m.extractCity("I visited Lisbon.").then(console.log))'`.

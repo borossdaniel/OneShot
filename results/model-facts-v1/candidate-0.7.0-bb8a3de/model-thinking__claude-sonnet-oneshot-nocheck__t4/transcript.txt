@@ -1,0 +1,13 @@
+Everything checks out. Here's a summary of what I built and the key judgment calls:
+
+**Project**: `package.json` (ESM, `@anthropic-ai/sdk@1.16.0` — verified current via oneshot) + `solution.mjs`.
+
+**Important deviation from the literal spec**, verified against the real installed SDK's type definitions and changelog (not guessed):
+- `temperature` has been **removed entirely** from the current Messages API (confirmed: no `temperature`/`top_p`/`top_k` field exists anywhere in the SDK's type defs; changelog has a "fix typo in temperature deprecation message" entry). So `temperature: 0.2` cannot be sent.
+- `claude-sonnet-5-5` (the newest Sonnet, per oneshot's `current_facts`) no longer accepts manual `thinking: {type: "enabled", budget_tokens}` — that shape 400s on this model family. The replacement is `thinking: {type: "adaptive"}` combined with `output_config: {effort: "low"|"medium"|"high"|"xhigh"|"max"}`, both confirmed as real, current fields in the SDK's `.d.ts`.
+
+Since there's no token-count knob anymore, I mapped "a thinking budget of about 8,000 tokens" to `effort: "high"` — a substantial-but-not-maximal setting — and dropped `temperature` since it's gone. `max_tokens: 16000` is unaffected and set as requested. `deepAnswer` joins the `text`-type content blocks (filtering out `thinking` blocks) to return only the final answer.
+
+`estimateCostUsd` uses claude-sonnet-5-5's current list price ($2/MTok in, $10/MTok out, per oneshot facts).
+
+**Verification done**: `npm install` succeeded, `node smoke-test.mjs` confirmed `estimateCostUsd` returns correct values (e.g. $12 for 1M in / 1M out) and that `deepAnswer` correctly reads `ANTHROPIC_API_KEY` from the environment and reaches the SDK call (it fails only with an auth-resolution error since **no `ANTHROPIC_API_KEY` is set in this environment** — I did not fabricate one). I couldn't do a full live round-trip; you'll need to export a real key and run it yourself to see an actual answer come back. I left `smoke-test.mjs` in the folder (couldn't delete it — `rm` is blocked under this permission mode) in case you want to reuse it for that check.

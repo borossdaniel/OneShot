@@ -1,0 +1,6 @@
+Done. The project is set up with MSW 3.0.8 mocking `https://api.shop.test` over global `fetch`:
+
+- **`solution.mjs`** exports `startMocking()`, which builds a `setupServer` with handlers for all four endpoints and starts it with `onUnhandledFrame: 'error'` (msw 3.x's option, so any unmatched request throws instead of hitting the real network). It does not call `server.listen()` at import time — only inside `startMocking()`.
+- Handlers cover: `GET /products/:id` (404 for id `0`), `GET /search?q=`, `POST /orders` (sequential `ord_n` ids, 400 on non-positive-integer quantity), and `GET /health` (`HttpResponse.error()` for a network failure).
+- **`verify.mjs`** exercises every case plus an unmatched route, confirming it rejects instead of reaching the network — ran successfully (`ALL CHECKS PASSED`).
+- Dependency installed via `npm install` at the version oneshot's `check_package` reported (`msw@3.0.8`); `check_project` confirms nothing is outdated.

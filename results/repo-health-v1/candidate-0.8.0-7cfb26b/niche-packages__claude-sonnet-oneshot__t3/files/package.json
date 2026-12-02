@@ -1,0 +1,12 @@
+{
+  "name": "oneshot-niche-packages",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "bsn-js": "^1.2.0",
+    "iban": "^0.0.14",
+    "parse-duration": "^2.1.11",
+    "slugify": "^1.6.9"
+  }
+}

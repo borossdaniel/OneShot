@@ -1,0 +1,8 @@
+Project is set up and verified. Summary:
+
+- `package.json` — ES module project, `openai@^7.68.0` dependency (current major, confirmed via oneshot).
+- `ai.mjs` — exports `async function summarize(text)`, creates the `OpenAI` client inside the function, reads `OPENAI_API_KEY` from env, calls `gpt-6.2-astra` (OpenAI's newest/most capable model per oneshot's current facts) through the Responses API, returns `response.output_text.trim()`.
+- Installed with `npm install`; `node_modules`/`package-lock.json` present.
+- Verified by running it with a mocked `fetch` (no real key needed) — confirmed the request targets `gpt-6.2-astra` and `summarize()` returns a string.
+
+Note: a `verify.mjs` test script is left in the folder (used for the mock-fetch verification above) — `rm` was blocked by the sandbox's don't-ask permission mode, so I didn't force it. It's harmless and not part of the deliverable; delete it manually if you don't want it kept around.

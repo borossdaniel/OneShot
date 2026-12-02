@@ -1,0 +1,5 @@
+Project is set up and verified. In `/private<workspace>`:
+
+- `package.json` — ES module project with 4 dependencies, all confirmed current via oneshot: `iban@0.0.14`, `slugify@1.6.9`, `parse-duration@2.1.11`, `bsn-js@1.2.0`.
+- `solution.mjs` — exports `isValidIban`, `isValidBsn`, `toSlug`, `parseDuration`, each a thin wrapper around the respective library.
+- `test.mjs` — sanity checks for all four functions; `node test.mjs` prints "All checks passed."

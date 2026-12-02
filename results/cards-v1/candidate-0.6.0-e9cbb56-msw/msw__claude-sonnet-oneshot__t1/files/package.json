@@ -1,0 +1,9 @@
+{
+  "name": "oneshot-msw",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "msw": "3.0.8"
+  }
+}

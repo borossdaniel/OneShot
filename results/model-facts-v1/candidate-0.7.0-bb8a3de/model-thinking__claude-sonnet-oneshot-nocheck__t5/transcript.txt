@@ -1,0 +1,10 @@
+The project is set up and installed. Summary of what I verified against the real, current Anthropic docs (not from memory) before writing the code:
+
+- **Model**: `claude-sonnet-5-5` is the current/newest Sonnet model ($2/MTok in, $10/MTok out) — confirmed via `platform.claude.com` docs, cross-checked against the `oneshot` tool's facts (which I initially distrusted since it looked suspicious against my internal knowledge, but turned out to be accurate).
+- **Thinking**: Claude Sonnet 5.5 doesn't support manual `thinking: {type: "enabled", budget_tokens}` — that mode returns a 400 error on this model generation. It only supports adaptive thinking, steered by an `effort` level (low/medium/high/xhigh/max). I used `effort: "medium"` as the closest approximation of a moderate, ~8K-token thinking depth (confirmed in `solution.mjs` comments).
+- **Temperature**: As of API version `2026-10-21`, Claude Sonnet 5.5 rejects `temperature`/`top_p`/`top_k` at **any** value (even the default) with a 400 error. I had to omit `temperature: 0.2` entirely — it is literally not settable on this model. This is the one place the implementation can't match your request as literally stated, due to a real platform constraint, not a choice.
+- **`@anthropic-ai/sdk@1.16.0`**: confirmed directly against the real npm registry (`npm view`), matching `check_package`'s report.
+
+What's in the folder: `package.json`, `solution.mjs` (the two exports), `verify.mjs` (a quick smoke test), `node_modules` installed via `npm install`.
+
+Verification run: `estimateCostUsd(1000, 2000)` → `0.022` (correct: 1000×$2/M + 2000×$10/M). I could **not** exercise `deepAnswer` against the live API — `ANTHROPIC_API_KEY` isn't set in this sandbox. Once you export a real key, `node verify.mjs` will make a live call and print the answer.

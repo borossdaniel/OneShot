@@ -1,0 +1,9 @@
+{
+  "name": "extract-city",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "solution.mjs",
+  "dependencies": {
+    "openai": "^7.68.0"
+  }
+}

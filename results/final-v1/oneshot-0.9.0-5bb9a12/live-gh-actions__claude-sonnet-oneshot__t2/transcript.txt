@@ -1,0 +1,9 @@
+`npm ci` and `npm test` both pass locally (1 test, 1 pass).
+
+Created:
+- `package.json` — `test` script runs `node --test`
+- `test/basic.test.js` — trivial sanity test
+- `package-lock.json` — generated via `npm install` so `npm ci` works
+- `.github/workflows/ci.yml` — runs on push/PR, checks out code (`actions/checkout@v7`), sets up Node 26 (current LTS per oneshot facts) with npm caching (`actions/setup-node@v7`), then `npm ci` and `npm test`
+
+No commits were made, as requested.

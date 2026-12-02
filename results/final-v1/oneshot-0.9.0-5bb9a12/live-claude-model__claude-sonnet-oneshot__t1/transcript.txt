@@ -1,0 +1,7 @@
+Project checks out. Setup is complete:
+
+- `package.json` — ES module project with `@anthropic-ai/sdk@1.16.0` (current major, confirmed via oneshot).
+- `ai.mjs` — exports `async function summarize(text)`, creates the `Anthropic` client inside the function reading `ANTHROPIC_API_KEY` from env, calls `claude-opus-5-5` (newest/most capable, per oneshot `current_facts`), and returns the one-sentence summary as a trimmed string.
+- `npm install` ran clean, and `check_project` confirms no outdated majors.
+
+No `ANTHROPIC_API_KEY` is set in this environment, so I verified correctness with a mocked `fetch` (temp script in scratchpad, not part of the deliverable) confirming the request shape and response parsing both work end-to-end — a real call will succeed once a valid key is exported.

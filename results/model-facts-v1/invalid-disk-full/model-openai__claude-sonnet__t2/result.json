@@ -1,0 +1,52 @@
+{
+  "oneshot": "0.5.2",
+  "addon": null,
+  "task": "model-openai",
+  "taskName": "OpenAI model facts beyond the name (params, API, price)",
+  "package": "openai",
+  "agent": "claude",
+  "model": "sonnet",
+  "variant": null,
+  "trial": 2,
+  "ok": false,
+  "category": "no_solution",
+  "detail": "solution.mjs was not created",
+  "agentExitCode": 0,
+  "agentTimedOut": false,
+  "agentError": null,
+  "durationSec": 208.6,
+  "costUsd": 0.9860369999999998,
+  "turns": 25,
+  "installedVersion": "7.68.0",
+  "finishedAt": "2026-12-02T16:08:45.680Z",
+  "usage": {
+    "input_tokens": 46,
+    "cache_creation_input_tokens": 47829,
+    "cache_read_input_tokens": 1240930,
+    "output_tokens": 14330,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 47829,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2378,
+        "cache_read_input_tokens": 75413,
+        "cache_creation_input_tokens": 2486,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2486
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  }
+}

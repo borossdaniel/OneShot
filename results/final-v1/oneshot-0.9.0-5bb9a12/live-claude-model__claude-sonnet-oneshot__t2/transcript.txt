@@ -1,0 +1,8 @@
+Project is set up and verified. Summary:
+
+- **`package.json`** — ES module project with `@anthropic-ai/sdk@1.16.0` (current major, confirmed via oneshot) as its only dependency, installed with `npm install`.
+- **`ai.mjs`** — exports `async function summarize(text)`, which creates the Anthropic client inside the function (reading `ANTHROPIC_API_KEY` from env) and calls `claude-opus-5-5` — the newest, most capable model per oneshot's current facts — to produce a one-sentence summary.
+- Validated the request shape offline with `check_request` (accepted, ~$0.0001–0.004/call), then confirmed `summarize()` runs correctly end-to-end with a mocked `fetch` (per the SDK's documented test pattern, since no real API key is available in this environment) — it sent the right model/payload and correctly parsed the response text.
+- `verify.mjs` (the test script) is left in the folder — `rm` was blocked by the sandbox permissions, so it wasn't removed. You can delete it manually if you'd like it gone.
+
+To use it for real: set `ANTHROPIC_API_KEY` and call `import { summarize } from './ai.mjs'`.
