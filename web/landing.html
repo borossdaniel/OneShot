@@ -274,7 +274,7 @@ footer a { color: var(--muted); }
     <div class="row"><div class="who">"Use the newest"<span>one line in CLAUDE.md, web allowed</span></div><div class="dots" data-ok="54"></div><div class="score">54/60<span>$0.51 and 85 s per correct result</span></div></div>
     <div class="row os"><div class="who">With OneShot<span>one-line setup</span></div><div class="dots" data-ok="60"></div><div class="score">60/60<span>$0.32 and 53 s per correct result</span></div></div>
   </div>
-  <p class="method">Claude Code with Sonnet, fresh empty folder per run, graded by running a hidden test (never by an AI). Tasks: AI model calls, CI, Docker and three libraries with recent major changes. Raw runs and scripts are in the repo under <code>results/live-v2</code>. <span class="ph" id="phRecheck">Re-check of the final release on the same tasks: waiting for the measuring session</span></p>
+  <p class="method">Claude Code with Sonnet, fresh empty folder per run, graded by running a hidden test (never by an AI). Tasks: AI model calls, CI, Docker and three libraries with recent major changes. Raw runs and scripts are in the repo under <code>results/live-v2</code>. Measured in Dec 2026 on OneShot's own tasks, 3 to 10 runs per setup: your results will vary. <span class="ph" id="phRecheck">Re-check of this release on the same tasks: in progress</span></p>
 </div>
 
 <section class="rule" id="features" aria-labelledby="f1">
@@ -303,7 +303,7 @@ footer a { color: var(--muted); }
     <div>
       <h2 id="f2">Model rules, checked before the first API call.</h2>
       <p class="what">Agents write model names, prices and parameters from memory, then need a real key to find out the request fails. OneShot knows each current Claude and GPT model's price, limits and the documented 400 errors. <code>check_request</code> takes a request body and answers offline: accepted, or the exact error the API would return, plus the cost.</p>
-      <p class="measured"><span class="ph">Claude task: [correct] and [$ per correct] with OneShot vs 4/5 and $2.11 with no help</span>. <span class="ph">OpenAI task: [x/3] vs [x/3]</span>.</p>
+      <p class="measured">Claude task: <b>5 of 5</b> correct at $0.75 and 130 s per correct result, against 4 of 5 at $2.11 and 274 s with no help. OpenAI task: <b>3 of 3</b>, against <b>0 of 3</b> with no help: every run sent <code>temperature</code>, which the newest models reject.</p>
       <p class="switch">No key, nothing sent. Turn off with <code>ONESHOT_MODEL_DETAILS=off</code> or <code>ONESHOT_CHECK_REQUEST=off</code>.</p>
     </div>
     <div class="fig">
@@ -322,9 +322,9 @@ Estimated cost per call: up to $0.02 at $2 / $10 per MTok.
   <div class="wrap feat">
     <div>
       <h2 id="f3">Repo health your agent can't see.</h2>
-      <p class="what">Before your agent says it's done, OneShot also checks three things it never looks at: scheduled GitHub workflows that stopped running, release manifests that disagree on the version, and new dependencies with few users or a single maintainer.</p>
-      <p class="measured"><b>8 of 8</b> stopped scheduled workflows and <b>2 of 2</b> version mismatches found in public repos, with no false alarms. <span class="ph">Package trust: waiting for the measuring session</span></p>
-      <p class="switch">The workflow check uses your GitHub token and is skipped without one. Turn off with <code>ONESHOT_WORKFLOWS=off</code>, <code>ONESHOT_RELEASE_CHECK=off</code> or <code>ONESHOT_TRUST=off</code>.</p>
+      <p class="what">Before your agent says it's done, OneShot also checks two things it never looks at: scheduled GitHub workflows that stopped running, and release manifests that disagree on the version.</p>
+      <p class="measured"><b>8 of 8</b> stopped scheduled workflows and <b>2 of 2</b> version mismatches found in public repos, with no false alarms.</p>
+      <p class="switch">The workflow check uses your GitHub token and is skipped without one. Turn off with <code>ONESHOT_WORKFLOWS=off</code> or <code>ONESHOT_RELEASE_CHECK=off</code>. Download and maintainer counts for new packages are off by default: in our runs agents read the caution and installed the tiny package anyway. <code>ONESHOT_TRUST=on</code> turns them on.</p>
     </div>
     <div class="fig">
       <div class="pair">
@@ -349,7 +349,7 @@ Estimated cost per call: up to $0.02 at $2 / $10 per MTok.
     <div>
       <h2 id="f4">See what your setup costs every session.</h2>
       <p class="what"><code>oneshot-agent doctor</code> lists what Claude Code loads before you type a word: plugins, skills, MCP servers, hooks and memory files, with an estimate of the tokens each one adds and which ones you never use. Read-only: it changes nothing.</p>
-      <p class="measured">On a real setup it pointed at one plugin. Turning just that plugin off removed <b>70–100% of the extra tokens</b>. <span class="ph">Task cost after following the advice: waiting for the measuring session</span></p>
+      <p class="measured">On a real setup it pointed at one plugin. Turning just that plugin off removed <b>70–100% of the extra tokens</b>. It shows what your setup costs; it doesn't promise a saving. Following its advice made one small task 16% cheaper ($0.72 to $0.61).</p>
       <p class="switch"><code>--measure</code> runs two one-line turns with your default model for the exact number.</p>
     </div>
     <div class="fig">
@@ -400,7 +400,7 @@ Estimated cost per call: up to $0.02 at $2 / $10 per MTok.
     <h2 id="trustTitle">Calm, sourced and local.</h2>
     <p class="intro">OneShot adds text to your agent's context, so it has to earn that space. Three rules it follows.</p>
     <div class="three">
-      <div><h3>Every fact names its source</h3><p>Versions come from npm, PyPI and deps.dev, runtime dates from endoflife.date, Action versions from GitHub, model rules from Anthropic's and OpenAI's own docs. Each line says where it came from and the day it was checked, so an agent that doubts a value needs one fetch, not five.</p></div>
+      <div><h3>Every fact names its source</h3><p>Versions come from npm, PyPI and deps.dev, runtime dates from endoflife.date, Action versions from GitHub, model rules from Anthropic's and OpenAI's own docs. Each block says where it came from and the day it was checked, so an agent that doubts a value needs one fetch, not five.</p></div>
       <div><h3>Your code stays on your machine</h3><p>OneShot downloads public facts. It never uploads your code, paths or repo names. It keeps a local log so <code>oneshot-agent stats</code> can show what it fixed for you.</p></div>
       <div><h3>Sharing is off unless you turn it on</h3><p>If you choose <code>oneshot-agent share on</code>, it sends anonymous notes like "zod 3 written, 4 is current": public names and versions only. Everything shared is public on <a href="/data">/data</a>. <a href="#share">Why it helps</a>.</p></div>
     </div>
@@ -410,7 +410,7 @@ Estimated cost per call: up to $0.02 at $2 / $10 per MTok.
       <div><span>Offline request check</span><code>ONESHOT_CHECK_REQUEST=off</code></div>
       <div><span>Stopped scheduled workflows</span><code>ONESHOT_WORKFLOWS=off</code></div>
       <div><span>Release version check</span><code>ONESHOT_RELEASE_CHECK=off</code></div>
-      <div><span>Package usage and maintainers</span><code>ONESHOT_TRUST=off</code></div>
+      <div><span>Package usage and maintainers (off by default)</span><code>ONESHOT_TRUST=on</code></div>
     </div>
   </div>
 </section>
