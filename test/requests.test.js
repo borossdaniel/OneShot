@@ -59,6 +59,9 @@ test('OpenAI: effort none, sampling parameters, tools on Chat Completions; cost 
   const r = checkRequest({ model: 'gpt-6.2-sol', input: 'hi', reasoning: { effort: 'none' }, temperature: 0.3 });
   assert.equal(r.provider, 'openai');
   assert.match(first(r), /effort 'none' is rejected/);
+  assert.equal(r.errors[0].status, null, 'the docs say "rejects" without a status code: no 400 claimed');
+  assert.match(r.text, /^Would be rejected: /);
+  assert.doesNotMatch(r.text, /HTTP 400.*effort 'none'/);
   assert.ok(r.errors.some((e) => /temperature/.test(e.message)));
   assert.equal(checkRequest({ model: 'gpt-6.2-astra', input: 'hi', reasoning: { effort: 'medium' }, max_output_tokens: 1000 }).accepted, true);
   assert.match(first(checkRequest({ model: 'gpt-6.2-sol', messages: [{ role: 'user', content: 'x' }], tools: [{ type: 'function', function: { name: 'f' } }] })), /needs the Responses API/);

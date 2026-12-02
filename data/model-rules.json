@@ -45,7 +45,7 @@
       "gpt-6.2-astra": { "in": 8, "out": 40, "longPrompt": { "over": 272000, "inFactor": 2, "outFactor": 1.5 }, "context": 1050000, "maxInput": 922000, "maxOutput": 128000, "source": "developers.openai.com/api/docs/models/gpt-6.2-astra" }
     },
     "messages": {
-      "effortNone": { "message": "reasoning effort 'none' is rejected by this model (HTTP 400). Use 'low' or higher; start with 'medium'.", "exact": false, "source": "developers.openai.com/api/docs/guides/reasoning" },
+      "effortNone": { "message": "reasoning effort 'none' is rejected by this model (the model page says the API rejects it; it gives no status code or error text). Use 'low' or higher; start with 'medium'.", "exact": false, "status": null, "source": "developers.openai.com/api/docs/models/gpt-6.2-sol" },
       "sampling": { "message": "Unsupported parameter on this model: {param}. Omit temperature, top_p, logprobs and top_logprobs.", "exact": false, "source": "developers.openai.com/api/docs/guides/latest-model" },
       "chatTools": { "message": "Tool calling with this model needs the Responses API (POST /v1/responses); Chat Completions does not support function calling with it.", "exact": false, "source": "developers.openai.com/api/docs/guides/latest-model" },
       "maxOutputTooHigh": { "message": "{param} {value} is above this model's limit of {limit} output tokens.", "exact": false, "source": "developers.openai.com/api/docs/models" }
