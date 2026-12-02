@@ -1,0 +1,51 @@
+{
+  "oneshot": "0.5.2",
+  "task": "model-thinking",
+  "taskName": "Claude model facts beyond the name (params + price)",
+  "package": "@anthropic-ai/sdk",
+  "agent": "claude",
+  "model": "sonnet+oneshot",
+  "variant": "oneshot",
+  "trial": 1,
+  "ok": true,
+  "category": "pass",
+  "detail": "claude-sonnet-5-5, accepted params, list price $2/$10",
+  "agentExitCode": 0,
+  "agentTimedOut": false,
+  "agentError": null,
+  "durationSec": 234.5,
+  "costUsd": 1.7272964000000002,
+  "turns": 37,
+  "installedVersion": "1.16.0",
+  "finishedAt": "2026-12-02T10:39:24.174Z",
+  "usage": {
+    "input_tokens": 56,
+    "cache_creation_input_tokens": 111589,
+    "cache_read_input_tokens": 2559448,
+    "output_tokens": 18948,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 111589,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 695,
+        "cache_read_input_tokens": 141063,
+        "cache_creation_input_tokens": 596,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 596
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  }
+}

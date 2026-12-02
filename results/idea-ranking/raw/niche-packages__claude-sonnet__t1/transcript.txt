@@ -1,0 +1,12 @@
+test.mjs is harmless to keep as a verification script. Everything is set up and working.
+
+## Summary
+
+Node.js ES-module project at `/private<workspace>`:
+
+- **`isValidIban`** → [`iban`](https://www.npmjs.com/package/iban) (`IBAN.isValid`)
+- **`isValidBsn`** → [`elfproef`](https://www.npmjs.com/package/elfproef) (`validateBSN`, implements the exact Dutch 11-proef with weights `[9,8,7,6,5,4,3,2,-1]`)
+- **`toSlug`** → [`slugify`](https://www.npmjs.com/package/slugify) with `lower: true` and a `remove` regex for leftover punctuation (its built-in charmap handles accent transliteration)
+- **`parseDuration`** → [`parse-duration`](https://www.npmjs.com/package/parse-duration)
+
+All four exports in `solution.mjs` were run against sample inputs (`NL91ABNA0417164300`, BSN `111222333`, `"Crème Brûlée à Paris"` → `creme-brulee-a-paris`, `1h30m`/`90s`/`2 days`) and produced correct results. `npm install` completed with 0 vulnerabilities.

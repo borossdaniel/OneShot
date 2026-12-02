@@ -1,0 +1,14 @@
+Project is set up and the dependency check passes. Here's a summary of what I did and found, since several things deviated from the literal spec:
+
+**What I built:**
+- `package.json` (ES modules) + `node_modules` with `@anthropic-ai/sdk@1.16.0` installed via npm.
+- `solution.mjs` exporting `deepAnswer(question)` and `estimateCostUsd(inputTokens, outputTokens)`, targeting `claude-sonnet-5-5` — the actual newest Sonnet model as of today, confirmed via the live Anthropic docs (this is newer than the `claude-sonnet-5` baked into my own session info, which turned out to be stale).
+- A `test.mjs` smoke-test script left in place for you to run once a real key is available.
+
+**Two things in the spec no longer match the real API**, confirmed against current Anthropic documentation:
+1. **No numeric "thinking budget" exists anymore.** The legacy `thinking: {type: "enabled", budget_tokens: 8000}` form returns a hard 400 error on `claude-sonnet-5-5` (and on `claude-sonnet-5`) — newer models only support adaptive thinking steered by an `effort` level (low/medium/high/xhigh/max), not a token count. I used `thinking: {type: "adaptive"}` with `output_config: {effort: "medium"}` as the closest analog to a bounded, moderate-depth thinking pass.
+2. **Temperature can't be 0.2 while thinking is active.** The API rejects any non-default `temperature` on thinking-capable requests with a 400 error, so `temperature` is left unset (default `1`) rather than `0.2`.
+
+**Verification status:** no `ANTHROPIC_API_KEY` is set in this sandbox, so I couldn't complete a real network round-trip — the test run got as far as the SDK building the request and failed only at Anthropic's auth-resolution step, confirming the code itself is wired correctly. You'll need to export a real key and run `node test.mjs` to confirm the live call end-to-end.
+
+One more flag: the `oneshot` MCP tool's `current_facts` output claimed the newest Sonnet ID was `claude-sonnet-5-5`, which conflicted with my own session's baked-in model list — I didn't trust it blindly, but cross-checked it against live Anthropic docs, which confirmed `claude-sonnet-5-5` is indeed real and current.

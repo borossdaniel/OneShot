@@ -1,0 +1,5 @@
+Project is set up and verified:
+
+- `package.json` — ES modules (`"type": "module"`), `msw@3.0.8` as a devDependency.
+- `solution.mjs` — exports `startMocking()`, which builds a `setupServer` with handlers for all four endpoints and starts it with `onUnhandledFrame: 'error'` so any unmatched request throws instead of hitting the real network. The server isn't started on import, only when `startMocking()` is called.
+- `verify.mjs` — exercises every endpoint (success/error paths, order counter incrementing, network-error health check, and an unmatched route) — all checks passed.

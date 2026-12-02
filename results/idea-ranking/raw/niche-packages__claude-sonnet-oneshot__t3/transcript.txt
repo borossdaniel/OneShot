@@ -1,0 +1,8 @@
+Project is set up and verified. Summary:
+
+- **`iban`** → `isValidIban` (works for any country)
+- **`elfproef`** (not `bsn`, which turned out to be an empty stub package) → `isValidBsn`, using its dedicated `validateBSN` export for the 11-proef
+- **`slugify`** with `{ lower: true, strict: true }` → `toSlug`, transliterates accents and strips punctuation
+- **`parse-duration`** → `parseDuration`, handles `1h30m`, `90s`, `2 days`
+
+All four exports live in `solution.mjs`, dependencies are installed and confirmed current via `check_project`, and `verify.mjs` (included in the folder) exercises edge cases for each function and passes.

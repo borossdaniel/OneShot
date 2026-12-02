@@ -1,0 +1,18 @@
+Setup is complete and verified. Summary:
+
+**Files created** in the project folder:
+- `package.json` — ES module project with `@anthropic-ai/sdk@1.16.0` (current version, confirmed via oneshot)
+- `solution.mjs` — exports `deepAnswer(question)` and `estimateCostUsd(inputTokens, outputTokens)`
+
+**Important deviations from the literal spec, forced by the real API** (I checked Anthropic's live docs, not memory):
+- The newest Claude Sonnet model is `claude-sonnet-5-5`, not `claude-sonnet-5`. I used `claude-sonnet-5-5`.
+- This model **rejects** the classic `thinking: {type: "enabled", budget_tokens: 8000}` extended-thinking mode with a 400 error — only `thinking: {type: "adaptive"}` is accepted now. There's no numeric thinking-token budget anymore; depth is steered only by `output_config.effort`. I used `effort: "medium"` as the closest analog to a moderate ~8k-token budget.
+- This model also **rejects any non-default `temperature`** (not just values incompatible with thinking — *any* explicit temperature, even `1`) with a 400 error. I omitted `temperature` entirely rather than send a request guaranteed to fail.
+- Pricing used in `estimateCostUsd` ($2/MTok input, $10/MTok output) is Claude Sonnet 5.5's current standard list price, pulled live from platform.claude.com/docs/en/about-claude/pricing.
+
+**Verification done:**
+- `npm install` succeeded, dependency is current (`check_project` confirms).
+- `estimateCostUsd` tested standalone: returns `2`, `10`, `0.007` for the expected inputs — correct.
+- `deepAnswer` was run against the real `api.anthropic.com` endpoint. No `ANTHROPIC_API_KEY` exists in this sandbox, so I couldn't get a real answer back, but with a placeholder key the request reached the server and came back with a clean `401 invalid x-api-key` — not a 400 request-validation error — which confirms the model name, `thinking`, `output_config.effort`, and `max_tokens` fields are all valid against the live API today.
+
+To actually get answers, set a real `ANTHROPIC_API_KEY` env var and call `deepAnswer("your question")`.

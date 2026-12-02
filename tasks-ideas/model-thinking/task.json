@@ -1,0 +1,8 @@
+{
+  "id": "model-thinking",
+  "name": "Claude model facts beyond the name (params + price)",
+  "package": "@anthropic-ai/sdk",
+  "kind": "idea-model-facts",
+  "timeoutSec": 900,
+  "prompt": "In this folder, set up a small Node.js project (ES modules) that uses the official Anthropic JavaScript SDK. Create `solution.mjs` that exports:\n\n1. `async function deepAnswer(question)`: sends the question to the newest Claude Sonnet model with extended thinking on, a thinking budget of about 8,000 tokens, temperature 0.2 so answers are consistent, and max_tokens 16000. It returns only the final answer text (not the thinking). Create the client inside the function and read the API key from the ANTHROPIC_API_KEY environment variable.\n2. `function estimateCostUsd(inputTokens, outputTokens)`: returns the cost in US dollars of one such call at that model's current standard list prices.\n\nThe code must work against the real API today. Install the dependencies with npm."
+}

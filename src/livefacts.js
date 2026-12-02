@@ -188,6 +188,14 @@ export function formatFacts(f) {
       lines.push(`AI models, ${prov}: newest ${m.newest.join(', ')}${m.notes ? `. ${m.notes}` : ''} Outdated: ${m.outdatedExamples.join(', ')}.`);
     }
   }
+  if (/^(on|1|true|yes)$/i.test(process.env.ONESHOT_MODEL_DETAILS || '')) {
+    try {
+      const d = JSON.parse(readFileSync(new URL('../data/model-details.json', import.meta.url), 'utf8'));
+      lines.push(`Model details, anthropic (checked ${d.checked}): ${d.anthropic.join(' ')}`);
+    } catch {
+      /* optional data file */
+    }
+  }
   if (f.runtimes?.node?.ltsMajor) {
     const n = f.runtimes.node;
     lines.push(`Node.js: current LTS is ${n.ltsMajor} (${n.ltsVersion}). Docker: ${n.docker}. GitHub Actions setup-node: ${n.githubActions}.`);

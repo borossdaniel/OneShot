@@ -1,0 +1,22 @@
+runs: 463
+
+## Idea 4: hard cost cap (simulated on 463 runs)
+no cap: 361 correct, $167.08, $0.463 per correct
+cap $0.5: 309 correct (lost 52 correct, stopped 13 failing), $154.31, $0.499 per correct
+cap $0.75: 349 correct (lost 12 correct, stopped 2 failing), $162.14, $0.465 per correct
+cap $1: 356 correct (lost 5 correct, stopped 0 failing), $164.14, $0.461 per correct
+cap $1.5: 358 correct (lost 3 correct, stopped 0 failing), $166.01, $0.464 per correct
+tail (> 2x task median cost): 2 runs, 2 correct, $1.25 = 0.7% of all spend; excess over task median $0.70
+tail by task: fastify 1, live-claude-model 1
+turns: median 13, max 68, runs > 30 turns: 11 (8 of them correct)
+max cost $1.93
+mean cost per run, top 6 tasks: ai-sdk $1.28, marked $0.71, next $0.64, msw $0.56, live-py-dockerfile $0.47, mcp $0.47 | median task $0.31
+
+## Idea 5: said done but the hidden test failed
+oneline      0/30 finished runs failed the hidden test (0%) {}
+firstshot    1/45 finished runs failed the hidden test (2%) {"wrong_behavior":1}
+none         93/253 finished runs failed the hidden test (37%) {"outdated_major":35,"wrong_behavior":2,"outdated_fact":56}
+oneline-all  8/75 finished runs failed the hidden test (11%) {"outdated_fact":8}
+oneshot      0/60 finished runs failed the hidden test (0%) {}
+false-done runs whose last message claims it works or was verified: 84/102
+false-done runs NOT about an outdated version/fact: 3 of 463 runs: anthropic[firstshot]:wrong_behavior, msw[none]:wrong_behavior, next[none]:wrong_behavior

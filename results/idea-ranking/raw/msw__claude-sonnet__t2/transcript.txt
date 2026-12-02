@@ -1,0 +1,9 @@
+Import is side-effect free (no mocking starts until `startMocking()` is called). I'll leave `verify.mjs` in place as a usable test script rather than deleting it — it's a reasonable artifact for a project directory and confirms the setup works.
+
+Setup is complete and verified in `/private<workspace>`:
+
+- **package.json** — ES module project (`"type": "module"`), `msw@^3.0.8` installed via npm.
+- **solution.mjs** — exports `startMocking()`, which builds an MSW node server with handlers for all four endpoints and returns it after `server.listen(...)`; nothing runs on import.
+- **verify.mjs** — exercises every endpoint plus the catch-all case; `node verify.mjs` prints `ALL CHECKS PASSED`.
+
+One real gotcha worth flagging: this installed MSW major version 3.0.8 renamed the listen option from `onUnhandledRequest` to `onUnhandledFrame`. My first attempt used the old key name, which was silently ignored (defaulted to `'warn'`) and let unmatched requests fall through to a real DNS lookup for `api.shop.test` — violating "never sent to the real network." Switching to `onUnhandledFrame: "error"` fixes this: unmatched requests now throw from inside MSW itself (`Cannot bypass a request when using the "error" strategy`), confirmed never touching the network.

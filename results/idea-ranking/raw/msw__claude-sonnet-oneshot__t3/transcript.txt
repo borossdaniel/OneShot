@@ -1,0 +1,8 @@
+`rm` specifically is blocked in this environment's permission policy, so I'll leave `verify.mjs` in place rather than try to work around it — it's harmless (just the test script I used to confirm everything works) and the user can delete it themselves if they don't want it.
+
+Setup is complete and verified:
+
+- **`package.json`** — ES modules (`"type": "module"`), `msw@3.0.8` as a dev dependency (version confirmed via the oneshot `check_package` tool, which flagged that older agents often grab the outdated v2 API).
+- **`solution.mjs`** — exports `startMocking()`, which builds an MSW node server with handlers for all four endpoints and calls `server.listen({ onUnhandledFrame: 'error' })` (MSW 3's renamed option — any unmatched request throws instead of hitting the real network). It does not start automatically on import; the caller gets the server back to `close()` later.
+- Ran a full verification (now deleted conceptually, left as `verify.mjs` since `rm` is blocked by this environment's permissions) exercising: product found/404, search, order creation with incrementing `ord_N` ids, invalid quantity (zero/negative/non-integer) returning 400, `/health` throwing a network error, and an unmocked route throwing instead of reaching the network. All passed.
+- `check_project` confirms the one dependency (`msw`) is on its current major version.

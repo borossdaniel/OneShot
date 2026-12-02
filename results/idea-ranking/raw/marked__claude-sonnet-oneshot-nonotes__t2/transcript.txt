@@ -1,0 +1,8 @@
+Everything checks out. The project is set up and verified:
+
+- `package.json` (`"type": "module"`, `marked@^18.4.0` installed)
+- `solution.mjs` exports `renderMarkdown(markdown)`, using a fresh `Marked` instance per call with:
+  - a `heading` renderer override that computes a slug from the plain extracted text (lowercase, strip non letter/digit/space/hyphen, spaces→hyphens) and appends `-1`, `-2`, … for repeats within that call
+  - a `link` renderer override that adds `target="_blank" rel="noopener noreferrer"` only for `http://`/`https://` hrefs, replicating marked's default escaping/URL-cleaning logic exactly otherwise
+
+I verified output against vanilla `marked.parse()` across headings, bold/italic/strikethrough/code, block quotes, lists, tables, code blocks, autolinks, and GFM www-links — everything matches byte-for-byte except the two intended additions.

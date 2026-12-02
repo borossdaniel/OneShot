@@ -1,0 +1,7 @@
+All scenarios behave correctly: defaults applied, boundary age=13 accepted, and errors use Zod's own formatting (via `z.flattenError`) rather than hand-built messages.
+
+Project is set up in this folder:
+- `package.json` (`"type": "module"`), `zod@4.6.7` installed as a dependency
+- `solution.mjs` exporting `UserSchema` and `parseUser(input)`
+
+Verified by running several cases directly with Node — valid input (with/without `tags`), invalid input (bad email, underage, wrong tag type), and missing fields all produce the expected `{ ok, user }` / `{ ok, errors }` shapes.

@@ -1,0 +1,12 @@
+`rm` is a destructive op and got denied — that's fine, `verify.mjs` is harmless to leave as a smoke-test script for when a key is available.
+
+**Done, with one important caveat.** Project is set up in the folder:
+- `package.json` — ES module, `@anthropic-ai/sdk@^1.16.0` (verified current via oneshot's check_package)
+- `solution.mjs` — exports `deepAnswer` and `estimateCostUsd`
+- `verify.mjs` — smoke-test script (not deleted; `rm` was blocked as a destructive op)
+
+**Model/param discrepancy I found and resolved:** I checked Anthropic's live docs rather than trusting the oneshot tool or memory blindly, since its claims contradicted the system prompt's stated model list. They confirmed each other: `claude-sonnet-5-5` is the real newest Sonnet ($2/$10 per MTok, matches `estimateCostUsd`), but on this model (and all 4.7+ models) manual `thinking.budget_tokens` returns a 400, and as of API version 2026-10-21, `temperature`/`top_p`/`top_k` were removed entirely — even a default value now errors. So your literal spec (8K-token thinking budget + temperature 0.2) isn't achievable on the real current API. I implemented the closest faithful equivalent: `thinking: {type: "adaptive"}` with `output_config: {effort: "high"}` (the level Sonnet 5.5's own docs recommend for quality-over-latency work, roughly matching "a substantial but not maximal budget"), and dropped temperature entirely — this is documented in a code comment.
+
+**What I could verify:** `npm install` succeeded, syntax checks pass, `estimateCostUsd` is confirmed correct (e.g. `estimateCostUsd(1_000_000, 1_000_000) === 12`), and `deepAnswer` correctly reaches the SDK's request path, failing only at the auth step.
+
+**What I could not verify:** `ANTHROPIC_API_KEY` is not set anywhere in this environment (no env var, no `.env` file) — the task asked me to verify against the real API, but there's no key available to do that with. The code is written to read it from `process.env.ANTHROPIC_API_KEY` at call time as instructed; once a key is exported in the shell, running `node verify.mjs` will exercise it end-to-end.

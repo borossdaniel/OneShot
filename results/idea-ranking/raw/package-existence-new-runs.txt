@@ -1,0 +1,6 @@
+51 agent projects, 11 distinct dependencies
+do not exist on npm: 0 
+exist but younger than 180 days: 0 
+fewer than 1,000 weekly downloads: 3 bsn-js (383/wk, used 1x), elfproef (306/wk, used 4x), validate-bsn (4/wk, used 1x)
+download count unavailable (npm downloads API rate limit): 0 
+npm 404s on install in full transcripts: 2 verify-bsn, verify-bsn

@@ -1,0 +1,5 @@
+Everything checks out. Final summary:
+
+- `package.json` — ES module project with `ai@7.0.187` and `zod@4.6.7` (both current, confirmed via oneshot).
+- `solution.mjs` — exports `answerWithWeather(model, question)` using `generateText` with a `getWeather` tool (`inputSchema` via Zod, `stopWhen: stepCountIs(5)` so the model can call the tool then produce a final answer), and `extractContact(model, text)` using `generateText` with `Output.object({ schema })` (the current, non-deprecated structured-output API in AI SDK v7 — `generateObject` is deprecated there).
+- `verify.mjs` — a smoke test using `ai/test`'s `MockLanguageModelV4` (no real provider/API key) confirming both functions work end-to-end: the weather tool call flows into a final text answer, and contact extraction returns the parsed `{name, email}` object. Left in place as a runnable example (`node verify.mjs`).

@@ -1,0 +1,16 @@
+{
+  "name": "oneshot-model-thinking-bj8sm4",
+  "version": "1.0.0",
+  "description": "",
+  "main": "solution.mjs",
+  "type": "module",
+  "scripts": {
+    "test": "node verify.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0"
+  }
+}

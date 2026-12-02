@@ -1,0 +1,16 @@
+{
+  "name": "oneshot-marked-kvjjae",
+  "version": "1.0.0",
+  "description": "",
+  "main": "solution.mjs",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "marked": "^18.4.0"
+  }
+}

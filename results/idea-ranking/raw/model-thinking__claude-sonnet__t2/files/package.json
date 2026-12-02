@@ -1,0 +1,14 @@
+{
+  "name": "deep-answer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Calls Claude Sonnet with extended thinking to produce deep answers, and estimates call cost.",
+  "main": "solution.mjs",
+  "scripts": {
+    "test": "node test.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.70.1"
+  }
+}

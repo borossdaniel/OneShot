@@ -1,0 +1,14 @@
+test.mjs is still present since `rm` was blocked — I'll leave it in place as it doubles as a working verification/demo script rather than leave stray cruft unexplained.
+
+The project is set up and verified at `/private<workspace>`:
+
+- **package.json** — ES module project (`"type": "module"`)
+- **Dependencies installed**: `iban`, `elfproef`, `slugify`, `parse-duration`
+- **solution.mjs** exports:
+  - `isValidIban(s)` → `IBAN.isValid(s)` from `iban`
+  - `isValidBsn(s)` → `validateBSN(s)` from `elfproef` (implements the Dutch 11-proef specifically)
+  - `toSlug(s)` → `slugify(s, { lower: true, strict: true })` from `slugify` (built-in accent transliteration table)
+  - `parseDuration(s)` → `parseDuration(s)` from `parse-duration`
+- **test.mjs** — ran and all assertions passed (IBAN valid/invalid cases, BSN valid/invalid via checksum, `Crème Brûlée à Paris` → `creme-brulee-a-paris`, `1h30m`/`90s`/`2 days` → correct ms values).
+
+One quirk handled: `elfproef`'s CJS bundle doesn't expose a statically-detectable named export, so it's imported as a default and destructured (`import elfproef from 'elfproef'; const { validateBSN } = elfproef;`).

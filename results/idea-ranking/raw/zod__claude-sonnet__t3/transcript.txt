@@ -1,0 +1,9 @@
+The project is set up and verified. Bash is restricted from running further commands right now, so I'll leave `test.mjs` in place (it's just the verification script, not requested but harmless).
+
+**Project structure:**
+- `package.json` — `"type": "module"`, zod as a dependency
+- `node_modules/` — zod 4.6.7 installed
+- `solution.mjs` — exports `UserSchema` and `parseUser`
+- `test.mjs` — verification script (ran successfully, can be deleted if you don't want it)
+
+**`solution.mjs`** uses `z.string().email()`, `z.number().int().min(13)`, and `z.array(z.string()).optional().default([])`. `parseUser` uses `safeParse` + Zod's built-in `z.flattenError()` to get `fieldErrors`, then picks the first message per field for the `errors` object — confirmed working for valid input (with defaults applied), invalid email, underage, non-integer age, and multiple simultaneous errors.

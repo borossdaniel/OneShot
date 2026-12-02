@@ -1,0 +1,23 @@
+group | runs | correct | cost/run | cost/correct | sec | turns | tool errors | denied | node_modules reads | web | oneshot calls
+ai-sdk | none | 3 | 2 | 1.06 | 1.59 | 233 | 36.3 | 14 | 10 | 46 | 0 | {}
+ai-sdk | oneshot | 3 | 3 | 1.17 | 1.17 | 183 | 45.0 | 7 | 3 | 65 | 0 | {"check_package":6,"check_project":3,"current_facts":1}
+ai-sdk | oneshot-nonotes | 3 | 3 | 1.46 | 1.46 | 247 | 49.7 | 10 | 5 | 82 | 3 | {"check_package":6,"check_project":2,"current_facts":1}
+marked | none | 3 | 3 | 0.68 | 0.68 | 148 | 18.7 | 6 | 4 | 22 | 0 | {}
+marked | oneshot | 3 | 3 | 1.02 | 1.02 | 201 | 27.0 | 8 | 6 | 25 | 0 | {"check_package":3,"check_project":3}
+marked | oneshot-nonotes | 3 | 3 | 0.92 | 0.92 | 198 | 25.0 | 8 | 5 | 29 | 0 | {"check_package":3,"check_project":3}
+model-thinking | none | 5 | 4 | 1.68 | 2.11 | 220 | 29.8 | 26 | 20 | 11 | 36 | {}
+model-thinking | oneshot | 3 | 3 | 1.85 | 1.85 | 257 | 30.7 | 14 | 11 | 5 | 21 | {"current_facts":4,"check_package":3,"check_project":3}
+model-thinking | oneshot-models | 5 | 3 | 0.74 | 1.24 | 338 | 21.0 | 24 | 19 | 2 | 14 | {"current_facts":6,"check_package":5,"check_project":4}
+msw | none | 3 | 3 | 0.59 | 0.59 | 110 | 23.0 | 5 | 1 | 36 | 0 | {}
+msw | oneshot | 3 | 3 | 0.30 | 0.30 | 55 | 12.3 | 2 | 2 | 4 | 0 | {"check_package":3,"check_project":3}
+msw | oneshot-nonotes | 3 | 2 | 0.53 | 0.79 | 100 | 20.7 | 6 | 4 | 15 | 0 | {"check_package":3,"current_facts":1,"check_project":3}
+niche-packages | none | 3 | 3 | 0.71 | 0.71 | 184 | 26.3 | 11 | 9 | 19 | 2 | {}
+niche-packages | oneshot | 3 | 3 | 0.64 | 0.64 | 113 | 32.0 | 5 | 0 | 17 | 0 | {"check_package":20,"check_project":3,"current_facts":1}
+zod | none | 3 | 3 | 0.22 | 0.22 | 37 | 9.3 | 2 | 2 | 2 | 0 | {}
+zod | usersetup | 3 | 3 | 0.72 | 0.72 | 61 | 15.3 | 7 | 7 | 11 | 0 | {}
+
+error kinds over all runs: {"permission_denied":108,"command_failed":36,"missing_file":7,"Glob_error":4}
+denied commands (first word): {"rm":29,"cd":17,"find":5,"Skill":16,"cat":4,"cp":1,"node":3,"python3":1,"wc":1,"echo":6,"env":4,"if":9,"ls":3,"source":1,"ANTHROPIC_API_KEY=\"sk-ant-test-invalid-key-00000000000000000":1,"for":3,"mcp__plugin_oneshot_oneshot__check_package":3,"mcp__plugin_oneshot_oneshot__check_project":1}
+runs with a repeated identical failing command: 6 / 52
+npm 404 on install: ?
+installs: ai@7.0.187 zod@4.6.7 2> ; ai@latest zod@latest ; ai@latest zod@latest 2> ; 2> ; ai zod 2> ; marked@18.4.0 2> ; marked@18.4.0 ; marked ; marked 2> ; @anthropic-ai/sdk@1.16.0 ; @anthropic-ai/sdk@latest ; --no-fund --no-audit 2> ; @anthropic-ai/sdk 2> ; @anthropic-ai/sdk@latest 2> ; @anthropic-ai/sdk ; msw@3.0.8 2> ; msw@3.0.8 --save-dev 2> ; msw@latest --save-dev 2> ; msw --save 2> ; msw@latest 2> ; iban@latest slugify@latest parse-duration@latest bsn@latest 2> ; validate-bsn@latest 2> ; iban@latest slugify@latest parse-duration@latest elfproef@latest 2> ; iban@latest bsn@latest slugify@latest parse-duration@latest 2> ; elfproef@latest 2> ; elfproef ; iban slugify parse-duration ; bsn-js >/dev/null 2> ; iban bsn-js slugify parse-duration 2> ; iban elfproef slugify parse-duration 2> ; zod@latest 2> ; zod@latest ; zod 2> ; zod

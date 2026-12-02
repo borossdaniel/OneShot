@@ -1,0 +1,9 @@
+{
+  "name": "msw-shop-api-mock",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "msw": "^3.0.8"
+  }
+}

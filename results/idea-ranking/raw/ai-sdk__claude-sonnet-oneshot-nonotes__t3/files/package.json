@@ -1,0 +1,10 @@
+{
+  "name": "oneshot-ai-sdk-example",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "ai": "^7.0.187",
+    "zod": "^4.6.7"
+  }
+}

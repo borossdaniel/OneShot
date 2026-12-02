@@ -1,0 +1,6 @@
+Project is set up and verified. Summary:
+
+- **Dependencies** (all current versions per `oneshot check`): `iban@0.0.14`, `validate-bsn@1.0.2`, `slugify@1.6.9`, `parse-duration@2.1.11`.
+- **`solution.mjs`** exports `isValidIban`, `isValidBsn`, `toSlug`, `parseDuration`, each delegating to the respective package.
+- Note: I initially picked the `bsn` package per its name, but it turned out to be an empty stub (`export default () => 'Welcome to bsn'`) — swapped it for `validate-bsn`, which implements the real 11-proef checksum.
+- `test.mjs` exercises all four functions (valid/invalid IBAN, valid/invalid BSN, accented slug, three duration formats) — `node test.mjs` → `All tests passed.`

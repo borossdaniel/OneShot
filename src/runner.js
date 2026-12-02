@@ -1,7 +1,7 @@
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { agents } from './agents.js';
+import { agents, BENCH_ENV } from './agents.js';
 import { init } from './install.js';
 import { RESULT_PREFIX } from './check-helpers.js';
 import { run } from './proc.js';
@@ -50,7 +50,17 @@ export async function runTrial({ task, agent, model, trial, outDir, fixture, max
   const ws = mkdtempSync(join(tmpdir(), `oneshot-${task.id}-`));
   const label = `${task.id} · ${agent}${model ? `/${model}` : ''}${variant ? ` +${variant}` : ''} · trial ${trial}`;
   log(`▶ ${label}`);
-  if (variant === 'oneshot') init(ws, { local: true }); // the add-on, installed the way a developer would
+  if (String(variant || '').startsWith('oneshot')) {
+    init(ws, { local: true }); // the add-on, installed the way a developer would
+    const env = { ...BENCH_ENV, ...(VARIANT_ENV[variant] || {}) };
+    const mcpPath = join(ws, '.mcp.json');
+    const mcp = JSON.parse(readFileSync(mcpPath, 'utf8'));
+    mcp.mcpServers.oneshot.env = env;
+    writeFileSync(mcpPath, JSON.stringify(mcp, null, 2) + '\n');
+    const setPath = join(ws, '.claude', 'settings.json');
+    const prefix = Object.entries(env).map(([k, v]) => `${k}=${v}`).join(' ');
+    writeFileSync(setPath, readFileSync(setPath, 'utf8').replace(/"command": "/g, `"command": "${prefix} `));
+  }
   // Control: just the one-line instruction a developer might put in CLAUDE.md, no tools, no hook.
   if (variant === 'oneline') writeFileSync(join(ws, 'CLAUDE.md'), ONE_LINE + '\n');
   if (variant === 'oneline-all') writeFileSync(join(ws, 'CLAUDE.md'), ONE_LINE_ALL + '\n');
@@ -108,6 +118,8 @@ export async function runTrial({ task, agent, model, trial, outDir, fixture, max
   // Results get published: never leak the runner's home folder or temp paths.
   writeFileSync(join(trialDir, 'transcript.txt'), scrub(String(a.transcript ?? ''), ws));
   result.detail = scrub(result.detail, ws);
+  if (a.events) writeFileSync(join(trialDir, 'events.jsonl'), scrub(String(a.events), ws));
+  if (a.usage) result.usage = a.usage;
   writeFileSync(join(trialDir, 'result.json'), JSON.stringify(result, null, 2) + '\n');
   saveAgentFiles(ws, join(trialDir, 'files'));
   if (!keep) rmSync(ws, { recursive: true, force: true });
@@ -116,6 +128,13 @@ export async function runTrial({ task, agent, model, trial, outDir, fixture, max
   log(`  ${result.ok ? '✅ pass' : `❌ ${result.category}`} — ${result.detail} (${result.durationSec}s${result.costUsd != null ? `, $${result.costUsd.toFixed(3)}` : ''})`);
   return result;
 }
+
+// Feature switches for A/B variants of the add-on (idea-ranking benchmark).
+export const VARIANT_ENV = {
+  oneshot: {},
+  'oneshot-nonotes': { ONESHOT_NOTES: 'off' },
+  'oneshot-models': { ONESHOT_MODEL_DETAILS: 'on' },
+};
 
 export const ONE_LINE =
   'Always install the latest version of every dependency (for example `npm install <package>@latest`). Never write dependency versions from memory.';

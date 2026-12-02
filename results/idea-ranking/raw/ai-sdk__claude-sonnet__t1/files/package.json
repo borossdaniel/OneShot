@@ -1,0 +1,10 @@
+{
+  "name": "ai-sdk-weather-contact",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "ai": "^4.0.0",
+    "zod": "^3.23.8"
+  }
+}

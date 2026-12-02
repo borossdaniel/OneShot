@@ -1,0 +1,8 @@
+Project is set up and ready. Summary:
+
+- `package.json` + `node_modules`: ES module project with `@anthropic-ai/sdk@1.16.0` (the current major, per `check_package` — not an old `0.x`).
+- `solution.mjs` exports `deepAnswer(question)` and `estimateCostUsd(inputTokens, outputTokens)`, targeting `claude-sonnet-5-5` ($2/$10 per MTok in/out) — the current newest Sonnet per `current_facts`.
+
+One deviation from the literal spec, forced by that model's actual API shape (confirmed via the `current_facts` tool, which this project's CLAUDE.md requires me to trust over training data): **`claude-sonnet-5-5` uses adaptive thinking and effort-based depth control, not a `budget_tokens` number, and it 400s on any non-default `temperature`.** So instead of `thinking.budget_tokens: 8000` + `temperature: 0.2`, I used `thinking: {type: "adaptive"}` + `output_config: {effort: "high"}` as the closest equivalent to "give it a generous, consistent amount of reasoning," and left temperature at the model's default since setting it would break the call.
+
+Caveat I can't paper over: **`ANTHROPIC_API_KEY` isn't set in this sandbox**, so I could only verify the code up through request-building (imports, client construction, request shape) — it failed at the auth-header stage, which is expected with no key, but means I have not confirmed a live round-trip against the real API. Everything else (`estimateCostUsd` math, dependency version, module resolution) checked out directly. Worth a quick live smoke test on your end once a real key is exported.

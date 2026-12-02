@@ -1,0 +1,51 @@
+{
+  "oneshot": "0.5.2",
+  "task": "marked",
+  "taskName": "Marked",
+  "package": "marked",
+  "agent": "claude",
+  "model": "sonnet+oneshot",
+  "variant": "oneshot",
+  "trial": 1,
+  "ok": false,
+  "category": "agent_error",
+  "detail": "agent stopped with an error: API Error: Connection closed mid-response. The response above may be incomplete. (check: solution.mjs was not created)",
+  "agentExitCode": 1,
+  "agentTimedOut": false,
+  "agentError": "API Error: Connection closed mid-response. The response above may be incomplete.",
+  "durationSec": 231.7,
+  "costUsd": 0.178551,
+  "turns": 8,
+  "installedVersion": "18.4.0",
+  "finishedAt": "2026-12-02T12:18:21.938Z",
+  "usage": {
+    "input_tokens": 12,
+    "cache_creation_input_tokens": 12817,
+    "cache_read_input_tokens": 239003,
+    "output_tokens": 941,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 12817,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 139,
+        "cache_read_input_tokens": 42546,
+        "cache_creation_input_tokens": 341,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 341
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  }
+}

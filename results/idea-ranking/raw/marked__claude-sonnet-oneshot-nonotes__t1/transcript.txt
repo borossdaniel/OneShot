@@ -1,0 +1,8 @@
+Everything checks out. The project is set up at `/private<workspace>`:
+
+- **package.json** — ES module project with `marked@18.4.0` (current version, confirmed via oneshot).
+- **solution.mjs** — exports `renderMarkdown(markdown)`, using a `Renderer` subclass:
+  - `heading()` extracts plain text by recursively walking inline tokens (ignoring markup, keeping only textual content), slugifies it (lowercase → strip non `[a-z0-9 -]` → spaces to hyphens), and appends `-1`, `-2`, etc. for duplicates via a `Map` that's fresh per `renderMarkdown` call (per-instance renderer, so no cross-call state leakage). Inline formatting inside the heading HTML itself is still rendered normally via `this.parser.parseInline(tokens)`.
+  - `link()` calls `super.link()` to get marked's normal output untouched, then only for hrefs matching `^https?://` injects `target="_blank" rel="noopener noreferrer"` into the `<a>` tag — relative paths, `#anchors`, and `mailto:` are left as-is.
+- Verified: dedup counters (`hello-world`, `hello-world-1`, `hello-world-2`), punctuation/formatting stripped from slugs but preserved in rendered heading HTML, external links tagged correctly while other link types aren't, and counters reset on each new `renderMarkdown` call.
+- `check_project` confirms the dependency is current.

@@ -1,0 +1,15 @@
+Project is set up and verified as far as possible without a live key. Summary:
+
+**Files created** in the project folder:
+- `package.json` (ES modules, `@anthropic-ai/sdk@1.16.0`)
+- `solution.mjs` — exports `deepAnswer` and `estimateCostUsd`
+- `verify.mjs` — smoke test (ran successfully; confirms `estimateCostUsd` math and will call the live API once `ANTHROPIC_API_KEY` is set)
+
+**Important deviations from the literal spec** — the real API no longer supports what was asked for verbatim, confirmed against the live docs and the installed SDK's own TypeScript types (zero `temperature` references anywhere in `messages.d.ts`):
+- **No `temperature` parameter exists anymore.** As of API version `2026-10-21` (what SDK v1.x sends by default), `temperature`/`top_p`/`top_k` return a 400 error on every model — the SDK types don't even expose the field. I omitted it entirely.
+- **No manual thinking-token budget on this model.** `claude-sonnet-5-5` only accepts `thinking: {type: "adaptive"}`; the old `{type: "enabled", budget_tokens: 8000}` form returns a 400 error. I used adaptive thinking with `output_config: {effort: "high"}` (the closest real control over reasoning depth) instead.
+- Used `claude-sonnet-5-5` as "the newest Claude Sonnet model" — verified live against `platform.claude.com/docs` and the SDK's `Model` type union.
+
+Pricing used for `estimateCostUsd`: $2/MTok input, $10/MTok output (Claude Sonnet 5.5 standard list price, thinking tokens billed as output).
+
+**Could not fully verify**: no `ANTHROPIC_API_KEY` is set in this environment, so I couldn't make a real live call — `verify.mjs` is ready to do that the moment a key is exported. Everything else (dependency install, module structure, parameter names/types) is confirmed against the actual installed SDK.

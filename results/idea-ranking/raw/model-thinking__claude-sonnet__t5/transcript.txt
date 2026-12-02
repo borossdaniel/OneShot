@@ -1,0 +1,15 @@
+Good — leftover diagnostic scripts don't hurt anything, I'll leave them as a reference. The project is set up and working. Let me give you the full picture, including an important constraint I hit against the live API.
+
+**What's in place:**
+- `package.json` (ES modules, `@anthropic-ai/sdk ^1.16.0` installed via npm)
+- `solution.mjs` exporting `deepAnswer(question)` and `estimateCostUsd(inputTokens, outputTokens)`, using model `claude-sonnet-5-5` (the current newest Claude Sonnet)
+- `smoke-test.mjs` / `network-check.mjs` — scratch verification scripts (safe to ignore or delete)
+
+**A real conflict in the spec, confirmed against today's live docs and API:**
+I checked `platform.claude.com` directly rather than relying on older training knowledge. As of today, `claude-sonnet-5-5`:
+- **Rejects `thinking: {type: "enabled", budget_tokens: ...}` with a 400 error.** Manual token-budget thinking was removed starting with the 4.6 generation; only `adaptive` thinking is accepted now. There is no way to pin an exact ~8,000-token thinking budget anymore — I used `output_config.effort: "medium"` as the closest available knob (a qualitative, not numeric, control).
+- **Rejects any non-default `temperature`/`top_p`/`top_k` with a 400 error outright** — and this has always been true specifically *while thinking is active* on every Claude model, old or new (thinking requires default sampling params). So "extended thinking on" + "temperature 0.2" are mutually exclusive on the real API, not just on this one model. I omitted `temperature` entirely rather than ship code that 400s.
+
+I verified this isn't guesswork: I sent a real request with a placeholder key and got back a genuine `401 authentication_error` with a `request_id` from Anthropic's servers — confirming the request shape (model, `thinking: adaptive`, `output_config.effort`, `max_tokens: 16000`) is accepted up to the auth layer. I could not do a full end-to-end success run because **no `ANTHROPIC_API_KEY` is set in this sandbox** — `estimateCostUsd` is verified correct (e.g. `estimateCostUsd(1000,500) = 0.007`), but `deepAnswer` itself needs you to export a real key and rerun `node smoke-test.mjs` to see an actual answer.
+
+Pricing used in `estimateCostUsd`: $2/MTok input, $10/MTok output (claude-sonnet-5-5 standard list price, fetched live from Anthropic's pricing page).

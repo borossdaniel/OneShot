@@ -1,0 +1,8 @@
+That's just `node_modules`, which is expected. The project is set up correctly:
+
+- **`package.json`** — ES modules (`"type": "module"`), `zod@^4.6.7` dependency
+- **`solution.mjs`** — exports `UserSchema` and `parseUser(input)`
+
+`UserSchema` validates `email` (valid email), `age` (integer ≥ 13), and `tags` (optional string array defaulting to `[]`). `parseUser` uses `safeParse` and Zod's `z.flattenError()` to build the `errors` object, rather than hand-writing messages.
+
+I verified it with a test script covering valid input, defaults, invalid email, underage, non-integer age, missing fields, and bad array element types — all passed. I left `test.mjs` in the folder since `rm` was blocked by the permission mode; it's a harmless verification script, not required by the task.

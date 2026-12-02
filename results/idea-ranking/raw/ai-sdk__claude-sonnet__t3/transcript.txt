@@ -1,0 +1,9 @@
+Project is set up and verified. Summary:
+
+- **`package.json`** — ES module project with `ai` (v7.0.187) and `zod` (v4.6.7) installed via npm.
+- **`solution.mjs`** exports:
+  - `answerWithWeather(model, question)` — calls `generateText` with a `getWeather` tool (`{city}` → `{city, tempC: 21}`), using `stopWhen: stepCountIs(5)` so the model can call the tool and then continue to produce its final answer text.
+  - `extractContact(model, text)` — uses `generateText` with the current (non-deprecated) `Output.object({schema})` structured-output API and a Zod schema for `{name, email}`, returning `result.output`.
+- **`verify.mjs`** — a test harness I wrote using `MockLanguageModelV4` from `ai/test` to simulate a model, confirming both functions work correctly end-to-end (tool call → tool execution → final answer with "21" in it; and structured extraction returning the right object). It's left in the folder since `rm` was blocked by the sandbox, but it's not part of the required deliverable.
+
+Both functions take `model` as the first argument and never construct a provider or read API keys, as required.
