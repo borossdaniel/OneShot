@@ -20,6 +20,8 @@ Usage (for your project):
                                                       requirements.txt and pyproject.toml
   oneshot-agent init [--local] [--rules]            Add OneShot to this project (MCP tools, Claude Code
                                                       Stop hook, one line in CLAUDE.md)
+  oneshot-agent init --codex                        Only the instruction line in AGENTS.md (for Codex and
+                                                      other agents that read it); creates the file if needed
   oneshot-agent facts [models|github-actions|runtimes]
                                                       Today's AI model names, GitHub Actions versions,
                                                       Node/Python LTS and Docker images
@@ -78,6 +80,12 @@ export async function main(argv) {
         writeFileSync('.oneshot.json', JSON.stringify(RULES_TEMPLATE, null, 2) + '\n');
         console.log('Created .oneshot.json with example team rules. Edit it, commit it, and every agent and pull request will follow it.');
       }
+      return 0;
+    }
+    if (rest.includes('--codex') || rest.includes('--agents')) {
+      const { initAgents } = await import('./install.js');
+      const done = initAgents(process.cwd());
+      console.log(done.length ? `OneShot added:\n  - ${done[0]}\nNothing else was changed. Add the tools with: codex mcp add oneshot -- npx -y oneshot-agent@0 mcp` : 'AGENTS.md already has the OneShot line; nothing changed.');
       return 0;
     }
     const done = init(process.cwd(), { local: rest.includes('--local') });

@@ -7,7 +7,8 @@ import { spawn } from 'node:child_process';
 import { startMockServer } from '../src/check-helpers.js';
 process.env.ONESHOT_HOME ||= mkdtempSync(join(tmpdir(), 'oneshot-home-'));
 import { declaredMajor, checkProject, adviseOne } from '../src/advisor.js';
-import { init, stopHook } from '../src/install.js';
+import { init, initAgents, stopHook } from '../src/install.js';
+import { existsSync, readdirSync } from 'node:fs';
 
 process.env.ONESHOT_FACTS_URL = 'off'; // tests use only bundled data and fake servers
 // A fake npm registry so tests never touch the network.
@@ -122,6 +123,25 @@ test('init adds the MCP server, the Stop hook and the CLAUDE.md line, and is ide
   const md = readFileSync(join(dir, 'CLAUDE.md'), 'utf8');
   assert.equal(md.match(/Never write these from memory/g).length, 1);
   assert.ok(md.startsWith('# Project'));
+});
+
+test('init --codex creates AGENTS.md with one line and touches nothing else', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'oneshot-codex-'));
+  assert.deepEqual(initAgents(dir), ['AGENTS.md: one line on checking versions (new file)']);
+  assert.deepEqual(readdirSync(dir), ['AGENTS.md']);
+  assert.match(readFileSync(join(dir, 'AGENTS.md'), 'utf8'), /^Before adding or upgrading a dependency.*Never write these from memory\.\n$/s);
+  assert.deepEqual(initAgents(dir), []); // idempotent
+  for (const f of ['.mcp.json', '.claude', 'CLAUDE.md']) assert.equal(existsSync(join(dir, f)), false, f);
+});
+
+test('init --codex appends to an existing AGENTS.md and keeps what was there', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'oneshot-codex-'));
+  writeFileSync(join(dir, 'AGENTS.md'), '# Rules\nUse tabs.');
+  initAgents(dir);
+  initAgents(dir);
+  const md = readFileSync(join(dir, 'AGENTS.md'), 'utf8');
+  assert.ok(md.startsWith('# Rules\nUse tabs.\n\nBefore adding'));
+  assert.equal(md.match(/Never write these from memory/g).length, 1);
 });
 
 test('MCP server: initialize, list tools, call check_package', async () => {
