@@ -163,6 +163,21 @@ h3 { font: 700 20px/1.3 var(--font-display); letter-spacing: -0.01em; margin: 0 
 .seg .extra { background: var(--signal); }
 .seg .gap { background: repeating-linear-gradient(90deg, var(--signal) 0 4px, transparent 4px 7px); }
 
+/* Opt-in sharing */
+.share { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; align-items: start; }
+@media (min-width: 980px) { .share { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 72px; } }
+.share .what { color: var(--muted); max-width: 34em; margin: 0 0 24px; }
+.share ul { margin: 24px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 15px; }
+.share li { padding-left: 22px; position: relative; color: var(--muted); }
+.share li::before { content: ""; position: absolute; left: 2px; top: 0.6em; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--signal); }
+.live { display: grid; gap: 28px; }
+.live .n { font: 800 44px/1 var(--font-display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.live .lbl { font-size: 15px; color: var(--muted); margin-top: 6px; }
+.machines { display: grid; grid-template-columns: repeat(auto-fill, 16px); gap: 6px; margin-top: 14px; max-width: 460px; }
+.machines i { aspect-ratio: 1; border-radius: 50%; border: 1.5px dashed #cfcac3; }
+.machines i.on { border: 0; background: var(--signal); }
+.livepair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; border-top: 1px solid var(--line); padding-top: 24px; }
+.live .stamp { font-size: 13.5px; color: var(--muted); margin: 0; }
 /* Trust */
 .three { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; margin-top: 48px; }
 @media (min-width: 860px) { .three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; } }
@@ -353,6 +368,33 @@ Estimated cost per call: up to $0.02 at $2 / $10 per MTok.
   </div>
 </section>
 
+<section class="rule" id="share" aria-labelledby="shareTitle">
+  <div class="wrap share">
+    <div>
+      <h2 id="shareTitle">Help others, help yourself.</h2>
+      <p class="what">Turn on sharing and OneShot sends a short anonymous note when it finds an outdated value in your project, and another when your agent fixes it. Those notes show which facts and package notes are missing, so OneShot gets more reliable for everyone, you included.</p>
+      <span class="line"><code>npx oneshot-agent share on</code><button type="button" class="copy" data-copy="npx oneshot-agent share on">Copy</button></span>
+      <ul>
+        <li>Only public names and versions, such as "zod 3 written, 4 is current". No code, file paths or repo names.</li>
+        <li>Your machine is a random ID, hashed again in the public dataset.</li>
+        <li><code>npx oneshot-agent share preview</code> prints exactly what would be sent. <code>share off</code> stops it.</li>
+      </ul>
+    </div>
+    <div class="fig live" id="live" aria-live="polite">
+      <div>
+        <div class="n" id="lvMachines">&nbsp;</div>
+        <div class="lbl" id="lvMachinesLbl">machines shared in the last 90 days</div>
+        <div class="machines" id="lvDots" aria-hidden="true"></div>
+      </div>
+      <div class="livepair">
+        <div><div class="n" id="lvFound">&nbsp;</div><div class="lbl">outdated values reported in the last 90 days</div></div>
+        <div><div class="n" id="lvFixed">&nbsp;</div><div class="lbl" id="lvFixedLbl">fixed by agents after OneShot flagged them</div></div>
+      </div>
+      <p class="stamp" id="lvStamp">Live from <a href="/data">the open data page</a>. A value is published once 3 different machines report it.</p>
+    </div>
+  </div>
+</section>
+
 <section class="rule" id="trust" aria-labelledby="trustTitle">
   <div class="wrap">
     <h2 id="trustTitle">Calm, sourced and local.</h2>
@@ -360,7 +402,7 @@ Estimated cost per call: up to $0.02 at $2 / $10 per MTok.
     <div class="three">
       <div><h3>Every fact names its source</h3><p>Versions come from npm, PyPI and deps.dev, runtime dates from endoflife.date, Action versions from GitHub, model rules from Anthropic's and OpenAI's own docs. Each line says where it came from and the day it was checked, so an agent that doubts a value needs one fetch, not five.</p></div>
       <div><h3>Your code stays on your machine</h3><p>OneShot downloads public facts. It never uploads your code, paths or repo names. It keeps a local log so <code>oneshot-agent stats</code> can show what it fixed for you.</p></div>
-      <div><h3>Sharing is off unless you turn it on</h3><p>If you choose <code>oneshot-agent share on</code>, it sends anonymous notes like "zod 3 written, 4 is current": public names and versions only. Everything shared is public on <a href="/data">/data</a>.</p></div>
+      <div><h3>Sharing is off unless you turn it on</h3><p>If you choose <code>oneshot-agent share on</code>, it sends anonymous notes like "zod 3 written, 4 is current": public names and versions only. Everything shared is public on <a href="/data">/data</a>. <a href="#share">Why it helps</a>.</p></div>
     </div>
     <div class="switches" aria-label="Switches">
       <div><span>Package notes after an install</span><code>ONESHOT_NOTES=off</code></div>
@@ -469,6 +511,25 @@ Estimated cost per call: up to $0.02 at $2 / $10 per MTok.
   const sq = (id, n, hits) => { const g = document.getElementById(id); for (let i = 0; i < n; i++) { const s = document.createElement('i'); if (i < hits) s.className = 'hit'; g.append(s); } };
   sq('grid35', 35, 8);
   sq('grid4', 4, 2);
+
+  // Opt-in sharing: live numbers from the open data summary. Small numbers are drawn as filled seats
+  // out of the next round milestone, so "2" reads as a start, not as nothing.
+  const fmt = (n) => n.toLocaleString('en-US');
+  const lv = (id) => document.getElementById(id);
+  const drawLive = (t) => {
+    const m = t.machines || 0;
+    const goal = [10, 25, 50, 100, 250, 500, 1000].find((g) => g > m) || null;
+    lv('lvMachines').textContent = fmt(m);
+    const who = m === 1 ? 'machine shared' : 'machines shared';
+    lv('lvMachinesLbl').textContent = goal ? `${who} in the last 90 days. Next milestone: ${fmt(goal)}` : `${who} in the last 90 days`;
+    const dots = lv('lvDots');
+    dots.replaceChildren();
+    if (goal && goal <= 50) for (let i = 0; i < goal; i++) { const d = document.createElement('i'); if (i < m) d.className = 'on'; dots.append(d); }
+    lv('lvFound').textContent = fmt(t.found || 0);
+    lv('lvFixed').textContent = fmt(t.fixed || 0);
+    if (!t.fixed) lv('lvFixedLbl').textContent = 'fixed after a flag so far; the first fixes will show here';
+  };
+  fetch('/api/data').then((r) => (r.ok ? r.json() : null)).then((d) => { if (d?.totals) drawLive(d.totals); else lv('live').hidden = true; }).catch(() => { lv('live').hidden = true; });
 
   // Install pills
   const INSTALL = {
