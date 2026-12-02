@@ -51,11 +51,11 @@ Problems show up as annotations on the exact lines in the pull request. It fails
 
 ## Install
 
-**Claude Code plugin** (tools + the "check before done" hook + instructions, one install):
+**Claude Code plugin** (tools + the "check before done" hook + instructions). Paste in your terminal:
+```bash
+claude plugin marketplace add borossdaniel/OneShot && claude plugin install oneshot@oneshot
 ```
-/plugin marketplace add borossdaniel/OneShot
-/plugin install oneshot@oneshot
-```
+Already inside Claude Code? Type these one at a time: `/plugin marketplace add borossdaniel/OneShot`, then `/plugin install oneshot@oneshot`.
 
 **Cursor:** [Add OneShot to Cursor](https://cursor.com/en/install-mcp?name=oneshot&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIm9uZXNob3QtYWdlbnRAMCIsIm1jcCJdfQ==) (one click), or add to your MCP settings:
 ```json
