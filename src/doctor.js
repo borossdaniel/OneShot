@@ -211,7 +211,7 @@ export function formatDoctor(inv, use, d, measured = null) {
   if (use) L.push(`Usage: ${use.sessions} session transcripts from the last ${use.days} days${use.partial ? ' (newest only, capped)' : ''}, read locally.`);
   if (measured) {
     L.push('');
-    L.push(`Measured (one "Reply OK" turn with ${measured.model}): your setup ${measured.user.toLocaleString('en-US')} prompt tokens, clean Claude Code ${measured.clean.toLocaleString('en-US')}: your setup adds ${(measured.user - measured.clean).toLocaleString('en-US')} tokens to every turn's prompt (most of it cached after the first turn).`);
+    L.push(`Measured (one "Reply OK" turn with ${measured.model}${measured.defaultModel ? ', your default model' : ''}): your setup ${measured.user.toLocaleString('en-US')} prompt tokens, clean Claude Code ${measured.clean.toLocaleString('en-US')}: your setup adds ${(measured.user - measured.clean).toLocaleString('en-US')} tokens to every turn's prompt (most of it cached after the first turn). Other models give different numbers; --model=<name> measures another.`);
   }
   const unused = use ? d.rows.filter((r) => r.uses === 0 && r.costly && CMD[r.kind] && r.id !== 'oneshot@oneshot') : [];
   const startHooks = d.rows.filter((r) => r.sessionStart);
@@ -225,18 +225,22 @@ export function formatDoctor(inv, use, d, measured = null) {
 }
 
 /** Two "Reply OK" turns (your setup vs clean) in an empty folder; returns prompt tokens of each. */
-export async function measure({ model = 'haiku', run } = {}) {
+// The overhead depends on the model (tool and skill listings differ, and so does tokenization), so by
+// default both turns use the user's own default model; --model=<name> picks another.
+export async function measure({ model = null, run } = {}) {
   run = run || (await import('./proc.js')).run;
   const ws = mkdtempSync(join(tmpdir(), 'oneshot-doctor-'));
   const turn = async (extra) => {
-    const r = await run('claude', ['-p', 'Reply with the single word OK.', '--output-format', 'json', '--model', model, '--no-session-persistence', ...extra], { cwd: ws, timeoutMs: 180_000 });
+    const r = await run('claude', ['-p', 'Reply with the single word OK.', '--output-format', 'json', ...(model ? ['--model', model] : []), '--no-session-persistence', ...extra], { cwd: ws, timeoutMs: 180_000 });
     const j = JSON.parse(String(r.stdout).trim().split('\n').pop());
     const u = j.usage || {};
-    return (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) + (u.cache_read_input_tokens || 0);
+    // The main model is the one with the most input; small helper models can show up in modelUsage too.
+    const used = Object.entries(j.modelUsage || {}).sort((a, b) => (b[1]?.inputTokens || 0) + (b[1]?.cacheReadInputTokens || 0) + (b[1]?.cacheCreationInputTokens || 0) - ((a[1]?.inputTokens || 0) + (a[1]?.cacheReadInputTokens || 0) + (a[1]?.cacheCreationInputTokens || 0)))[0]?.[0];
+    return { tokens: (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) + (u.cache_read_input_tokens || 0), used };
   };
   const user = await turn([]);
   const clean = await turn(['--setting-sources', 'project', '--strict-mcp-config']);
-  return { model, user, clean };
+  return { model: user.used || model || 'your default model', defaultModel: !model, user: user.tokens, clean: clean.tokens };
 }
 
 export async function doctor(args = [], io = {}) {
@@ -249,9 +253,10 @@ export async function doctor(args = [], io = {}) {
   const d = diagnose(inv, use);
   let measured = null;
   if (args.includes('--measure')) {
-    log('Measuring: two short Claude Code turns (your setup, then a clean one) on your subscription or key...');
+    const model = args.find((a) => a.startsWith('--model='))?.slice(8) || null;
+    log(`Measuring: two short Claude Code turns (your setup, then a clean one) with ${model || 'your default model'}, on your subscription or key...`);
     try {
-      measured = await measure({ run: io.run });
+      measured = await measure({ model, run: io.run });
     } catch (err) {
       log(`(Could not measure: ${err.message})`);
     }

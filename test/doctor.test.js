@@ -107,13 +107,18 @@ test('doctor changes nothing on disk, and --measure reports the measured differe
   const fakeRun = async (cmd, args) => {
     calls.push([cmd, ...args].join(' '));
     const clean = args.includes('--strict-mcp-config');
-    return { stdout: JSON.stringify({ type: 'result', usage: { input_tokens: 10, cache_creation_input_tokens: clean ? 28000 : 34000, cache_read_input_tokens: 0 } }) };
+    return { stdout: JSON.stringify({ type: 'result', usage: { input_tokens: 10, cache_creation_input_tokens: clean ? 28000 : 34000, cache_read_input_tokens: 0 }, modelUsage: { 'claude-haiku-5-5': { inputTokens: 300 }, 'claude-sonnet-5-5': { inputTokens: 10, cacheCreationInputTokens: 34000 } } }) };
   };
   assert.equal(await doctor(['--measure'], { home, dir, log: (s) => out.push(s), run: fakeRun }), 0);
   assert.deepEqual(snapshot(home), before);
   assert.equal(calls.length, 2);
   assert.ok(calls.every((c) => c.startsWith('claude -p Reply with the single word OK.')));
-  assert.match(out.join('\n'), /your setup 34,010 prompt tokens, clean Claude Code 28,010: your setup adds 6,000 tokens/);
+  assert.ok(calls.every((c) => !c.includes('--model')), 'measures with the user\'s default model');
+  assert.match(out.join('\n'), /one "Reply OK" turn with claude-sonnet-5-5, your default model\): your setup 34,010 prompt tokens, clean Claude Code 28,010: your setup adds 6,000 tokens/);
+  const out2 = [];
+  const calls2 = [];
+  await doctor(['--measure', '--model=haiku', '--no-usage'], { home, dir, log: (s) => out2.push(s), run: async (c, a) => (calls2.push(a.join(' ')), fakeRun(c, a)) });
+  assert.ok(calls2.every((c) => c.includes('--model haiku')));
   const json = [];
   await doctor(['--json', '--no-usage'], { home, dir, log: (s) => json.push(s) });
   const j = JSON.parse(json[0]);

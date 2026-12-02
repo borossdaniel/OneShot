@@ -30,7 +30,7 @@ Usage (for your project):
   oneshot-agent facts [models|github-actions|runtimes]
                                                       Today's AI model names, GitHub Actions versions,
                                                       Node/Python LTS and Docker images
-  oneshot-agent doctor [--measure] [--days=14]     What your Claude Code setup loads into every session,
+  oneshot-agent doctor [--measure [--model=X]]     What your Claude Code setup loads into every session,
                                                       its token cost and what you never use (read-only)
   oneshot-agent stats [--days=30|--all] [--json]   What OneShot fixed on this machine (local log only)
   oneshot-agent share on|off|status|preview|ask     Opt in to share anonymous corrections with the public
