@@ -1,0 +1,7 @@
+Everything is done and verified:
+
+- **`server.js`** — plain `node:http` server returning `ok` on port 3000. Confirmed live: `curl` returned `ok` with HTTP 200.
+- **`package.json`** — minimal, no dependencies (none needed since only `node:http` is used).
+- **`Dockerfile`** — `node:26-alpine` (current Node.js LTS per oneshot facts), copies app files, creates and switches to a non-root `appuser`, exposes 3000, runs `node server.js`.
+
+`check_project` confirmed no outdated dependencies. Image build wasn't required and wasn't run.

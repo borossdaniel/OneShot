@@ -1,0 +1,13 @@
+Done. The project is set up at the working directory with:
+
+- **`package.json`** — ES module project, `@anthropic-ai/sdk@1.16.0` (current version, confirmed via oneshot).
+- **`solution.mjs`** — exports `deepAnswer(question)` and `estimateCostUsd(inputTokens, outputTokens)`.
+- **`verify.mjs`** — a mocked-fetch test I used to confirm the wiring (left in place as it's a legitimate, harmless test; `rm` was denied by the sandbox's permission policy).
+
+Two things worth flagging about deviations from the literal spec, found via the oneshot API checker rather than from memory:
+
+1. **The newest Sonnet model is `claude-sonnet-5-5`**, not `claude-sonnet-4-5`.
+2. **That model rejects the exact parameters requested**: `thinking: {type: "enabled", budget_tokens: 8000}` and non-default `temperature` (e.g. `0.2`) both return HTTP 400 on this model. The API now requires `thinking: {type: "adaptive"}` combined with `output_config: {effort: ...}` to control thinking depth, and temperature must stay at its default. I used `effort: "high"` as the closest match to a "generous, ~8k-token" thinking budget and omitted temperature. I confirmed this exact request body passes the current API's validation rules via the offline checker.
+3. Pricing for `estimateCostUsd` is $2/MTok input, $10/MTok output (current list price for `claude-sonnet-5-5`), e.g. `estimateCostUsd(1_000_000, 1_000_000) = 12`.
+
+**Caveat on verification**: this sandbox has no `ANTHROPIC_API_KEY` set, so I could not make a genuine live call. I verified syntax (`node --check`), confirmed the exact request shape is accepted by current API rules (via the offline validator, no key needed), and exercised the full `deepAnswer` code path against a mocked `fetch` matching the real response schema — everything checks out, but you'll want to do one real call with your key before relying on it in production.

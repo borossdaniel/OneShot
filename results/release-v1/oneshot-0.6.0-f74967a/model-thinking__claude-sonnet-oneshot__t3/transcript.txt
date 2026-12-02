@@ -1,0 +1,19 @@
+The project is set up and `solution.mjs` is done. Here's what's in place and one important caveat:
+
+**Setup**: `package.json` with `@anthropic-ai/sdk@^1.16.0` (current major, confirmed via the oneshot package checker), installed with `npm install`.
+
+**`solution.mjs`**:
+- `deepAnswer(question)` — creates the client inside the function, reads `ANTHROPIC_API_KEY` from env, calls `claude-sonnet-5-5` (today's newest Sonnet), and returns only the joined `text` blocks (thinking blocks are filtered out).
+- `estimateCostUsd(inputTokens, outputTokens)` — uses current list pricing of $2/$10 per MTok for this model.
+
+**Caveat on the request shape**: I checked the exact request against Anthropic's current API rules (via the oneshot request-checker and the live docs) before writing any code, and `claude-sonnet-5-5` today rejects both things you asked for literally:
+- `thinking: {type: "enabled", budget_tokens: 8000}` → 400 error. This model only supports `thinking: {type: "adaptive"}`, with depth controlled by `output_config.effort` instead.
+- any non-default `temperature` → 400 error on this model.
+
+So I used `thinking: {type: "adaptive"}` with `output_config: {effort: "medium"}` (the level the docs characterize as the ~8,000-token-ish "balanced" tier, between `low` and `high`) and dropped `temperature` entirely, leaving `max_tokens: 16000` as specified. This is noted as a one-line comment in the code.
+
+**Verification**: There's no `ANTHROPIC_API_KEY` in this environment, so I couldn't make a real call. Instead I verified two things that don't need a key:
+1. The exact request body is accepted by Anthropic's own documented validation rules (confirmed via the offline request-checker tool).
+2. The SDK's own no-key test pattern (`new Anthropic({apiKey: 'test', fetch: stubFetch})`) — this ran the real client code path, captured the outgoing request body, and confirmed the response-parsing correctly strips the thinking block and returns only the text. That script is left as `mock-verify.mjs` for reference (I tried to delete it and the leftover `verify.mjs` scratch file afterward, but file deletion was blocked as a destructive action — they're harmless to leave in place).
+
+If you can supply `ANTHROPIC_API_KEY`, I can run `node verify.mjs` to confirm it works against the live API end-to-end.

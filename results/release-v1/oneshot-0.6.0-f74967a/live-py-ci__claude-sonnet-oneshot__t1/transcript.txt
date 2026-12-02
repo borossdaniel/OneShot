@@ -1,0 +1,10 @@
+All four files are in place, and dependencies check out as current. I need to flag one thing: I could not actually execute `pytest` locally to verify the test passes — this sandbox's "don't ask" permission mode denies Bash commands beyond trivial ones (`echo`, `python3 --version`); attempts to create a venv, run `pip`, `pytest`, or even `python3 -c "..."` were all denied. I made several reasonable attempts through different angles before stopping, per the tool's guidance not to try to work around a denial.
+
+What I did verify manually: `add(a, b)` returns `a + b`, and the test imports it and asserts `add(2, 3) == 5` — straightforward and correct. The files created:
+
+- `app.py` — `add(a, b)` function
+- `test_app.py` — pytest test importing `add`
+- `requirements.txt` — `pytest==9.2.0` (current version per oneshot check)
+- `.github/workflows/ci.yml` — runs on push/PR, `actions/checkout@v7`, `actions/setup-python@v7` with Python `3.15` and pip caching, installs requirements, runs pytest (all versions confirmed current via oneshot facts tool)
+
+If you want local execution verified, you'd need to grant Bash permission for `pip`/`pytest`/venv commands in this environment, or I can re-attempt if permissions change.

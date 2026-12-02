@@ -29,7 +29,9 @@ Per task, correct (cost / correct):
 - **Against "look it up": 24% lower cost per correct result ($0.39 vs $0.51) and 18% faster (70 s vs 85 s)**; per run 15% cheaper ($0.39 vs $0.46).
 - **Honest regression:** on these simple tasks the final version costs **22% more and takes 32% longer than OneShot 0.4.x** ($0.39 vs $0.32, 70 s vs 53 s; different days, 3 vs 10 runs per task). The extra is ~2 more turns per run (16.4 vs 14.2) and a `current_facts` answer that grew to ~2,500 characters (every model's prices, rules and sources, whatever the task asked). Fix before release: return only the facts for the topic asked, and keep sources short. This is exactly the "features eat the savings" risk.
 
-**Safe to publish:** "OneShot: 60 of 60 correct vs 17 of 60 without it" (late Nov, 6 tasks × 10 runs) and the final-version line above. Against telling the agent to look things up: 100% vs 90% correct, $0.39 vs $0.51 per correct result (−24%), 70 s vs 85 s (−18%) with the final version; the late-Nov 0.4.x numbers were stronger (−37% cost, −38% time).
+**Release check (release-0.6.0 f74967a, the version to ship; 6 tasks × 3, 2 Dec): 18/18 correct, $0.34 per correct result, 60 s.** The 0.9.0 regression is mostly fixed (−13% cost, −14% time vs 0.9.0; +6% cost vs 0.4.x, within noise). **Against "look it up": 100% vs 90% correct, −33% cost per correct result ($0.34 vs $0.51), −29% time (60 s vs 85 s).** Model-facts task with the short default answer: 3/3, $0.84 per correct (0.7.0: 5/5, $0.75; within noise). See `release-v1/`.
+
+**Safe to publish:** "OneShot: 60 of 60 correct vs 17 of 60 without it" (late Nov, 6 tasks × 10 runs) and the release line above. Against telling the agent to look things up (release-0.6.0): 100% vs 90% correct, $0.34 vs $0.51 per correct result (−33%), 60 s vs 85 s (−29%); with 0.9.0 it was −24% / −18%; the late-Nov 0.4.x numbers were stronger (−37% cost, −38% time).
 
 ## 2. Per feature: what passed and what didn't
 

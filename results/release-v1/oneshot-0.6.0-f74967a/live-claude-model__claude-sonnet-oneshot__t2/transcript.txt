@@ -1,0 +1,9 @@
+Everything's set up and verified. Deleting the temporary test file via `rm` is blocked in this environment's permission mode, so one leftover file remains — I'll flag it below.
+
+Summary:
+- `package.json` — ES module project with `@anthropic-ai/sdk@1.16.0` (current major, per oneshot check).
+- `ai.mjs` — exports `summarize(text)`, creates the `Anthropic` client inside the function reading `ANTHROPIC_API_KEY` from env, calls `claude-opus-5-5` (current most-capable model per oneshot facts) with a one-sentence-summary prompt, returns the text as a string.
+- Dependencies installed via `npm install`; `check_project` confirms everything is current.
+- Verified `summarize()` end-to-end using a mocked `fetch` (no real API key available in this environment) — confirmed it returns the expected string.
+
+Leftover: `test-mock.mjs` in the project root is the verification script I used; `rm` was denied by the sandbox so it wasn't cleaned up. It's harmless and not part of the deliverable — delete it yourself, or tell me to try again if you can approve the Bash call.

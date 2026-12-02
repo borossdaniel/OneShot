@@ -1,0 +1,13 @@
+Everything checks out. One important deviation from the literal spec you should know about:
+
+**`claude-sonnet-5-5` rejects two of the requested parameters outright (400 errors):**
+- `thinking: {type: "enabled", budget_tokens: 8000}` — not supported on this model. I used the required replacement: `thinking: {type: "adaptive"}` + `output_config: {effort: "high"}` (the model's supported mechanism for controlling thinking depth; "high" is the closest analog to a generous ~8000-token thinking slice out of a 16000-token response).
+- Non-default `temperature` (0.2) — also rejected on this model; it's omitted entirely (model uses its default).
+
+I verified these constraints with the oneshot `check_request` tool before writing any code, per CLAUDE.md.
+
+**What's in the folder:**
+- `package.json` — `@anthropic-ai/sdk@1.16.0` (current, confirmed via `check_package`)
+- `solution.mjs` — exports `deepAnswer(question)` and `estimateCostUsd(inputTokens, outputTokens)` at $2/$10 per MTok in/out for `claude-sonnet-5-5`
+
+**Verification done:** `npm install` succeeded; I confirmed the exact request body the SDK sends matches what `check_request` validated as accepted, and ran `deepAnswer` end-to-end against a stubbed `fetch` with assertions on every parameter, confirming the final answer text is correctly extracted while thinking content is dropped. I could not make a real network call — `ANTHROPIC_API_KEY` isn't set in this shell — so that's the one thing you'll need to confirm yourself once a key is exported.

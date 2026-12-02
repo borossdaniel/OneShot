@@ -2,7 +2,7 @@
 //   no help / "look it up" (CLAUDE.md line, web allowed) / OneShot 0.4.x: results/live-v2 (10 runs per task, late Nov)
 //   OneShot final (0.9.0, all features): results/final-v1/oneshot-* (3 runs per task, 2 Dec)
 // Cost per correct result = cost of all runs / correct runs; time likewise.
-// Usage: node results/final-v1/compare-live.mjs
+// Usage: node results/final-v1/compare-live.mjs [<extra results dir> <label>]
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -19,11 +19,16 @@ function load(dir) {
 const live = load('results/live-v2');
 const finalDir = existsSync('results/final-v1') ? readdirSync('results/final-v1').filter((d) => d.startsWith('oneshot-')).map((d) => join('results/final-v1', d)) : [];
 const fin = finalDir.flatMap(load);
+// Optional extra arm: node compare-live.mjs <results dir> <label>
+const extraDir = process.argv[2];
+const extraLabel = process.argv[3] || extraDir;
+const extra = (extraDir ? load(extraDir) : []).filter((r) => TASKS.includes(r.task)); // live tasks only
 const arms = {
   'no help': live.filter((r) => !r.variant),
   'look it up (web)': live.filter((r) => r.variant === 'oneline-all'),
   'OneShot 0.4.x': live.filter((r) => r.variant === 'oneshot'),
   'OneShot final (0.9.0)': fin,
+  ...(extraDir ? { [extraLabel]: extra } : {}),
 };
 const st = (rs) => {
   const ok = rs.filter((r) => r.ok).length;

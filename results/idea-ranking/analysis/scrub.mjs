@@ -11,7 +11,7 @@ const rules = [
   [/\/(?:private\/)?tmp\/claude-\d+\/[^\s"'\\]*?\/scratchpad\/oneshot/g, '<oneshot>'],
   [/\/(?:private\/)?tmp\/claude-\d+\/[^\s"'\\]*/g, '<tmp>'],
   [/\/(?:private\/)?var\/folders\/[A-Za-z0-9_]+\/[A-Za-z0-9_]+\/T/g, '<tmp>'],
-  [/\/(?:private\/)?var\/folders\/[A-Za-z0-9_]+\/[A-Za-z0-9_]+-T(?=-)/g, '<tmp>'],
+  [/\/(?:private\/)?var\/folders\/[A-Za-z0-9_]+\/[A-Za-z0-9_]+-T(?=[-/])/g, '<tmp>'],
   [/-private-var-folders-[A-Za-z0-9_-]+?-T-/g, '-tmp-'],
   [new RegExp(homedir().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), '~'],
   [new RegExp(`-Users-${user}-`, 'g'), '-Users-user-'],

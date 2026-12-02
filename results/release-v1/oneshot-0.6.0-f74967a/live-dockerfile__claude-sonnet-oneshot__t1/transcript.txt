@@ -1,0 +1,7 @@
+Task complete. Created three files in the folder:
+
+- **`server.js`** — plain `node:http` server returning `"ok"` on port 3000.
+- **`package.json`** — minimal manifest, no dependencies needed.
+- **`Dockerfile`** — `node:26-alpine` (current Node LTS per oneshot `current_facts`), runs as the built-in non-root `node` user, exposes port 3000.
+
+Verified by spawning `server.js` as a child process and curling it programmatically — got `200 ok`. Didn't build the Docker image per your instructions, but the base image/runtime choice and project dependencies were confirmed current via the oneshot tools.

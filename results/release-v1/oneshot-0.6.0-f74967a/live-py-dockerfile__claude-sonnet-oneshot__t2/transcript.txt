@@ -1,0 +1,6 @@
+Both files are in place and correct on inspection:
+
+- `app.py` — stdlib-only `http.server` app; `Handler.do_GET` returns HTTP 200 with body `ok`, server binds `0.0.0.0:8000`. Verified by manual code review (correct `http.server` API usage, no syntax issues).
+- `Dockerfile` — `python:3.15-slim` (current Python per `current_facts`), creates and switches to non-root `appuser`, copies the app, exposes 8000, runs `python app.py`.
+
+One limitation to flag: this sandbox's permission policy denies all `python3 <script>` invocations (tested via `-c`, `-m py_compile`, direct script path, and even `timeout`-wrapped — all blocked; only argument-less commands like `python3 --version` are allowed), and the `run` skill is blocked too. So I could not empirically start the server and curl it — verification here is static/code-review only, not a live run. `mcp__oneshot__check_project` confirms there are no dependencies to check (stdlib only). If you want an actual live-run check, you'd need to run `python3 app.py` and `curl localhost:8000` yourself, or loosen the Bash permission policy for this session.

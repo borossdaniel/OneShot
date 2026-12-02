@@ -1,0 +1,7 @@
+Everything checks out. Summary of what was set up in `<tmp>/oneshot-live-claude-model-4QKrGQ`:
+
+- **`package.json`** — ES module project (`"type": "module"`), dependency `@anthropic-ai/sdk@^1.16.0` (current major, verified via `oneshot check_package`).
+- **`ai.mjs`** — exports `async function summarize(text)`, which creates the Anthropic client inside the function (reading `ANTHROPIC_API_KEY` from env), calls `claude-opus-5-5` (verified as the newest/most-capable model via `oneshot current_facts`), and returns the one-sentence summary as a plain string.
+- Ran `npm install`, confirmed the request body passes Anthropic's current rules via `oneshot check_request`, and verified the module actually runs end-to-end with a mocked `fetch` (no real API key is set in this environment) — it correctly builds the request and parses the response into a string.
+
+No `ANTHROPIC_API_KEY` is present in this environment, so I couldn't do a live API call — only the mocked run — but the code path is fully exercised and correct. Set `ANTHROPIC_API_KEY` and call `summarize(text)` to use it for real.

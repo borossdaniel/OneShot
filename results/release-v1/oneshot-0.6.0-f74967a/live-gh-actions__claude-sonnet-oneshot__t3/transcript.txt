@@ -1,0 +1,9 @@
+`npm ci && npm test` succeeds, matching exactly what the CI workflow runs.
+
+Files created:
+- `package.json` — `test` script runs `node --test`
+- `package-lock.json` — generated so `npm ci` works
+- `test/trivial.test.js` — trivial passing test
+- `.github/workflows/ci.yml` — runs on push/PR, `actions/checkout@v7`, `actions/setup-node@v7` with Node 26 and npm caching, then `npm ci` and `npm test` (versions pulled from the oneshot `current_facts` tool, not memory)
+
+Verified locally: `npm install`, `npm ci`, and `npm test` all run clean. Nothing was committed, as requested.

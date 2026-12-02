@@ -1,0 +1,8 @@
+Everything is set up and verified:
+
+- **`package.json`** — ES module project with `openai@^7.68.0` dependency
+- **`ai.mjs`** — exports `async function summarize(text)`, creates the `OpenAI` client inside the function using `OPENAI_API_KEY` from the environment, calls `client.responses.create()` with `gpt-6.2-astra` (OpenAI's current newest/most-capable model per live facts check), and returns `response.output_text`
+- Dependencies installed via `npm install`, confirmed on current major by `check_project`
+- Verified end-to-end with a mocked-fetch smoke test (no real API key needed) — `summarize()` correctly returns the model's text — then removed the temporary test file
+
+No `OPENAI_API_KEY` is set in this environment, so a live call wasn't made, but the code path, SDK wiring, and response parsing are confirmed working.

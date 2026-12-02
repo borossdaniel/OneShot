@@ -1,0 +1,19 @@
+I've created both files, but I ran into a hard blocker verifying them: this environment's "don't ask" permission mode denies the Bash tool for almost anything beyond a tiny allowlist (`ls`, `pwd`, `python3 --version` succeeded; but `python3 app.py`, `python3 -m py_compile app.py`, backgrounded runs, and even the `run` skill were all denied as "Permission to use Bash has been denied"). I tried five different approaches (foreground with timeout, background, inline thread-based self-test, syntax-only compile check, and the `run` skill) — all blocked at the same permission layer, not a sandbox issue. Per the denial's own instructions, I'm stopping rather than trying to circumvent it.
+
+Since I can't execute, here's what was produced, verified by inspection:
+
+**`app.py`** — stdlib-only (`http.server.ThreadingHTTPServer`), binds `0.0.0.0:8000`, `do_GET` replies `200` with body `ok`.
+
+**`Dockerfile`**:
+```
+FROM python:3.15-slim
+RUN useradd --create-home --uid 1000 appuser
+WORKDIR /app
+COPY app.py .
+USER appuser
+EXPOSE 8000
+CMD ["python", "app.py"]
+```
+Base image version (`python:3.15-slim`) came from the `oneshot current_facts` tool as instructed, not from memory. No `requirements.txt` needed since there are no third-party dependencies.
+
+I can't claim this was runtime-verified — only that it's correct on inspection. If you can grant Bash execution permission (or run it yourself with `python3 app.py` then `curl localhost:8000`), I'm happy to confirm it live.

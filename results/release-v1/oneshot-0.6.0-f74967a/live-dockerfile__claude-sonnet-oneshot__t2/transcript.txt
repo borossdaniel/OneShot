@@ -1,0 +1,7 @@
+Everything checks out. Summary:
+
+- **`server.js`** — plain `node:http` server, responds `ok` on port 3000.
+- **`package.json`** — minimal, no dependencies, `start` script runs it.
+- **`Dockerfile`** — `node:26-alpine` (current Node.js LTS per oneshot facts), copies the app, runs as the built-in non-root `node` user, exposes port 3000.
+
+Verified by spawning the server and curling it directly (not via Docker build, per your instructions): got `200 ok`. `check_project` confirms no outdated dependencies.

@@ -1,0 +1,8 @@
+Project is set up and verified. In `/private<workspace>`:
+
+- **`package.json`** — ESM project (`"type": "module"`) depending on `openai@^7.68.0` (current major, confirmed via `check_package` and `check_project`).
+- **`ai.mjs`** — exports `async function summarize(text)`, creates the `OpenAI` client inside the function reading `OPENAI_API_KEY` from env, and calls the Responses API (`client.responses.create`) with `gpt-6.2-astra` — OpenAI's newest and most capable model per `current_facts` — returning `response.output_text.trim()`.
+- Dependencies installed with `npm install`.
+- Verified it runs end-to-end with a mocked `fetch` (no real key available in this unattended environment) — `summarize()` correctly returned the one-sentence summary from a simulated API response.
+
+Note: the temporary `verify.mjs` test script I used couldn't be deleted (Bash `rm` was denied by permission settings) — it's still sitting in the folder. It's harmless and not part of the deliverable, but let me know if you'd like it removed and I'll use a different approach.

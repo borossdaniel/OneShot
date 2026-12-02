@@ -1,0 +1,9 @@
+{
+  "name": "ai-summarize",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.16.0"
+  }
+}

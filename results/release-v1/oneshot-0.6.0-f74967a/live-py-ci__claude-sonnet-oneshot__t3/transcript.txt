@@ -1,0 +1,15 @@
+I created all four files as requested:
+
+- `app.py` — `add(a, b)` returning `a + b`
+- `test_app.py` — pytest test asserting `add(2, 3) == 5`
+- `requirements.txt` — pinned to `pytest==9.2.0` (current version per the oneshot package check)
+- `.github/workflows/ci.yml` — runs on push/PR, uses `actions/checkout@v7` and `actions/setup-python@v7` (Python 3.15, with pip caching built in via `cache: pip`), installs requirements, runs pytest — versions confirmed via oneshot's `current_facts`.
+
+I was not able to actually install the dependencies or run pytest to verify: the Bash tool was denied outright ("Claude Code is running in don't ask mode"), and I have no other tool that can execute shell commands or Python in this environment. Per the tool's own guidance, I'm stopping here rather than trying to work around that denial.
+
+If you want local verification, you (or whoever has shell access) can run:
+```
+pip install -r requirements.txt
+pytest
+```
+That should pass given the simple add/test pairing — but I haven't executed it myself, so please treat this as unverified until someone runs it.

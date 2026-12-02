@@ -1,0 +1,8 @@
+Everything's verified: `npm ci` and `npm test` both pass, and the project check found no outdated dependencies (there are none — the test uses Node's built-in test runner).
+
+Created:
+- `package.json` with a `test` script running `node --test`, plus `package-lock.json` (needed for `npm ci` in CI)
+- `test/basic.test.js` — trivial sanity test
+- `.github/workflows/ci.yml` — runs on push/PR, checks out code (`actions/checkout@v7`), sets up Node 26 LTS with npm caching (`actions/setup-node@v7`), then runs `npm ci` and `npm test`
+
+Nothing was committed, per the instructions.

@@ -1,0 +1,6 @@
+Done. The project is set up and verified:
+
+- **`package.json`** — ES module project with `openai@7.68.0` (current major, confirmed via `check_package`/`check_project`).
+- **`ai.mjs`** — exports `async function summarize(text)`. It creates an `OpenAI` client inside the function (reading `OPENAI_API_KEY` from the environment) and calls `client.responses.create({ model: "gpt-6.2-astra", ... })` — the newest, most capable OpenAI model per `current_facts` — returning `output_text` trimmed to a one-sentence summary.
+- Dependencies installed via `npm install`.
+- Verified by running the module with a mocked `fetch` (no real key/network call needed): it correctly built the request body (right model, right input) and correctly parsed the mocked response back into a summary string. A leftover `test-ai.mjs` from that check remains in the folder (harmless, not imported by `ai.mjs`) since `rm` was blocked by the sandbox.

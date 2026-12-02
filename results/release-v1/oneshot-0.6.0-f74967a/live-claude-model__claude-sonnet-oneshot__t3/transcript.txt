@@ -1,0 +1,8 @@
+Setup complete:
+
+- **package.json** — ES module project with `@anthropic-ai/sdk@1.16.0` (current version, confirmed via `check_package`).
+- **ai.mjs** — exports `async function summarize(text)`, creates the `Anthropic` client inside the function reading `ANTHROPIC_API_KEY` from env, calls `claude-opus-5-5` (confirmed newest/most-capable via `current_facts`, and request shape validated via `check_request`), and returns the one-sentence summary text.
+- Dependencies installed with `npm install`; `check_project` confirms nothing is outdated.
+- Verified end-to-end with a mocked `fetch` (no real API key available in this environment) — `summarize()` correctly builds the request and extracts the returned text as a string.
+
+Note: no real `ANTHROPIC_API_KEY` is set here, so I couldn't test against the live API — only the mocked-response path was verified. Set `ANTHROPIC_API_KEY` in the environment before using it for real.

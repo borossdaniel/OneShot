@@ -1,0 +1,8 @@
+Done. Created in `/private<workspace>`:
+
+- `package.json` — `test` script running `test.js` (no runtime dependencies)
+- `test.js` — trivial assertion test
+- `package-lock.json` — generated so `npm ci` works
+- `.github/workflows/ci.yml` — runs on push/PR, checks out code (`actions/checkout@v7`), sets up Node 26 LTS with npm caching (`actions/setup-node@v7`), then `npm ci` and `npm test`
+
+Verified locally: `npm ci` and `npm test` both succeed. Nothing was committed, per instructions.

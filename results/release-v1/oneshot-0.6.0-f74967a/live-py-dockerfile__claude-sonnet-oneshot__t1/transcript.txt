@@ -1,0 +1,7 @@
+No dependencies were added (stdlib only), confirmed clean. Both files are done:
+
+**`app.py`** — uses only `http.server`/`BaseHTTPRequestHandler` from the standard library, binds `0.0.0.0:8000`, responds `ok` to any request.
+
+**`Dockerfile`** — `python:3.15-slim` (current Python per `oneshot current_facts`), creates and switches to a non-root `appuser`, copies `app.py`, exposes 8000, runs `python app.py`.
+
+One honest caveat: this sandbox's permission layer denies *all* Python execution (`python3 app.py`, `python3 -c ...`, `python3 -m py_compile ...`, even with sandbox-override), while non-executing commands (`cat`, `wc`, `which`) go through fine. I tried several reasonable variations and couldn't get a real run, so I did **not** functionally verify the server by actually starting it and curling port 8000 — I verified it by code inspection only (it's a short, standard `BaseHTTPRequestHandler` pattern). I didn't build the Docker image either, per your instructions. If you want an actual run-verified check, you'd need to execute it in an environment that allows Python execution.
