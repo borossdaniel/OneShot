@@ -53,9 +53,9 @@
       "lines": [
         {
           "kind": "changed",
-          "text": "msw 3.x: the server.listen option for unmatched requests is onUnhandledFrame (renamed from onUnhandledRequest); with server.listen({ onUnhandledFrame: 'error' }) an unmatched fetch() rejects.",
-          "evidence": "idea-ranking msw: 2 of 3 runs without notes wrote onUnhandledRequest; one let requests reach the network and still said done (wrong_behavior)",
-          "verified": "msw 3.0.8 installed: onUnhandledRequest:'error' lets the request through; onUnhandledFrame:'error' makes fetch reject"
+          "text": "msw 3.x: the server.listen option for unmatched requests is onUnhandledFrame (renamed from onUnhandledRequest); with server.listen({ onUnhandledFrame: 'error' }) an unmatched fetch() rejects. Local check: grep -n onUnhandledFrame node_modules/msw/lib/_chunks/shared-options.d.ts shows that example.",
+          "evidence": "idea-ranking msw: 2 of 3 runs without notes wrote onUnhandledRequest; one let requests reach the network and still said done (wrong_behavior); cards-v1 (a4752a5): msw runs still made 1-5 node_modules reads to confirm the rename, so the line names the one file that shows it",
+          "verified": "msw 3.0.8 installed: onUnhandledRequest:'error' lets the request through; onUnhandledFrame:'error' makes fetch reject; msw 3.0.8: lib/_chunks/shared-options.d.ts line 12 is the server.listen({ onUnhandledFrame: 'error' }) example, and onUnhandledRequest does not appear there"
         },
         {
           "kind": "pattern",
