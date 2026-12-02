@@ -33,11 +33,15 @@ export function cardOf(name) {
 /** The card's lines as plain strings (for check_project's outdated list). */
 export const cardLines = (name) => (cardOf(name)?.lines || []).map((l) => l.text);
 
-/** "msw 3 (source: mswjs.io/…, checked 2026-12-02):\n- …\n- …" */
-export function formatCard(card) {
+/**
+ * Plain notes, each line ending with its official source:
+ *   "Notes for msw@3 (checked 2026-12-02):\n- msw 3.x: … – mswjs.io/docs/…"
+ * `header` replaces the first line (the install hook names where the notes come from).
+ */
+export function formatCard(card, { header } = {}) {
   if (!card) return '';
-  const head = `${card.name} ${card.major} card (source: ${card.source}, checked ${card.checked}):`;
-  return [head, ...card.lines.map((l) => `- ${l.text}`)].join('\n');
+  const head = header || `Notes for ${card.name}@${card.major} (checked ${card.checked}):`;
+  return [head, ...card.lines.map((l) => `- ${l.text} – ${l.source || card.source}`)].join('\n');
 }
 
 // ---------- install detection for the PostToolUse hook ----------
@@ -146,10 +150,10 @@ export function installCards(input) {
       if (major == null) continue; // install failed or went elsewhere: say nothing
       if (major > card.major) continue; // newer than the card: it may not apply
       if (major < card.major) {
-        parts.push(`${name}@${major} is installed, but the current major is ${card.major}. Run: npm install ${name}@latest\n${formatCard(card)}`);
-      } else parts.push(formatCard(card));
+        parts.push(`${formatCard(card, { header: `OneShot (installed by the user) notes for ${name}@${card.major}, checked ${card.checked}. ${name}@${major} is installed here; the current major is ${card.major} (npm install ${name}@latest).` })}`);
+      } else parts.push(formatCard(card, { header: `OneShot (installed by the user) notes for ${name}@${major}, checked ${card.checked}:` }));
     }
-    return parts.length ? `OneShot API card${parts.length > 1 ? 's' : ''} for what you just installed:\n${parts.join('\n\n')}` : '';
+    return parts.join('\n\n');
   } catch {
     return '';
   }

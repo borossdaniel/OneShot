@@ -146,19 +146,19 @@ Put a `.oneshot.json` in your repo (or point `ONESHOT_RULES_URL` at one shared f
 ## Use it in your project
 
 ```bash
-npx oneshot-agent init        # MCP tools + Claude Code hooks (check before "done", API cards after installs) + one line in CLAUDE.md
+npx oneshot-agent init        # MCP tools + Claude Code hooks (check before "done", package notes after installs) + one line in CLAUDE.md
 ```
 
 | Command | What it does |
 |---|---|
 | `oneshot-agent facts` | Today's newest AI model names (with prices, limits and the request settings that return 400), GitHub Actions versions, Node.js/Python LTS and matching Docker images |
 | `oneshot-agent check-request <file.json>` | Checks a Claude or OpenAI request body offline, without a key: accepted, or the error the API would return (exact text where the docs give it), plus the estimated cost |
-| `oneshot-agent check <pkg>` | Current version of any npm or PyPI package, the install command, weekly downloads, first publish date and maintainer count (with a caution for tiny, brand-new or one-maintainer packages), and its API card: what changed in a way agents get wrong, the working pattern, how to test without a key |
+| `oneshot-agent check <pkg>` | Current version of any npm or PyPI package, the install command, weekly downloads, first publish date and maintainer count (with a caution for tiny, brand-new or one-maintainer packages), and its notes: what changed, the working pattern, how to test without a key |
 | `oneshot-agent check` | Scans the project: retired or retiring AI models, end-of-life runtimes, old GitHub Actions, outdated dependencies, release versions that disagree (package.json vs server.json, plugin.json, package-lock.json), and scheduled workflows that silently don't run (switched off or never ran; needs `GITHUB_TOKEN`, skipped without it). Fails (exit 1) on things that break; `--strict` also fails on warnings; `--format=github` for pull request annotations |
 | `oneshot-agent setup` | Add OneShot to every agent found on this machine (Claude Code, Codex, Cursor): shows the plan, asks once, backs up settings files, safe to run twice. `--dry-run`, `--yes` |
 | `oneshot-agent init --codex` | Only the instruction line in `AGENTS.md` (for Codex and other agents that read it); creates the file if needed and touches nothing else |
 | `oneshot-agent mcp` | MCP server with `current_facts`, `check_package`, `check_project` and `check_request`, for Claude Code, Cursor and others |
-| `oneshot-agent hook` | Claude Code hooks. Stop: if the agent added or changed something outdated this turn, it fixes it before it can say "done"; outdated things already in the project never block, they're mentioned once. After `npm install <pkg>` (or pnpm/yarn/bun add): the package's API card, with no tool call. Never blocks; no network |
+| `oneshot-agent hook` | Claude Code hooks. Stop: if the agent added or changed something outdated this turn, it fixes it before it can say "done"; outdated things already in the project never block, they're mentioned once. After `npm install <pkg>` (or pnpm/yarn/bun add): the package's notes, with no tool call. Never blocks; no network |
 
 Claude Code only:
 ```bash
@@ -169,7 +169,7 @@ No account, nothing shared unless you opt in (see [What OneShot fixed, and open 
 
 ### Check an LLM request before it runs
 
-Current models reject settings older code still sends: on Claude Sonnet 5.5 a thinking budget or `temperature: 0.2` returns a 400, and on GPT-6.2 reasoning effort `none` does. An agent without an API key can't find out until the code runs. `check_request` (MCP tool) and `oneshot-agent check-request` check the body offline against the providers' documented rules:
+Current models reject settings older code still sends: on Claude Sonnet 5.5 a thinking budget or `temperature: 0.2` returns a 400, and GPT-6.2 rejects reasoning effort `none`. An agent without an API key can't find out until the code runs. `check_request` (MCP tool) and `oneshot-agent check-request` check the body offline against the providers' documented rules:
 
 ```
 $ echo '{"model":"claude-sonnet-5-5","max_tokens":2000,"temperature":0.2,"thinking":{"type":"enabled","budget_tokens":8000},"messages":[{"role":"user","content":"Hi"}]}' | npx oneshot-agent check-request -
@@ -180,17 +180,17 @@ Estimated cost per call: about under $0.0001 input (~18 tokens) + up to $0.02 ou
 
 Rules, prices and limits live in `data/model-rules.json`, each with its source page and check date.
 
-### API cards
+### Package notes
 
-For packages where agents waste money or get things silently wrong (31 so far), OneShot has a card: 2–5 lines for the current major, each from a real failure or wasted run in our benchmarks and checked against the installed package. Example:
+For packages where agents lose time or get things wrong (31 so far), OneShot has short notes for the current major: what changed, the working pattern, and how to test without a key. Each line comes from a real failure or wasted run in our benchmarks, was checked against the installed package, and names the package version it applies to and its official source. In Claude Code, right after the agent installs one of these packages:
 
 ```
-msw 3 card (source: mswjs.io/docs/api/setup-server/listen, checked 2026-12-02):
-- msw 3: server.listen({ onUnhandledRequest }) is silently ignored and unmatched requests go to the real network. Use server.listen({ onUnhandledFrame: 'error' }); unmatched fetch() then rejects.
-- import { http, HttpResponse } from 'msw' and { setupServer } from 'msw/node' (rest/ctx are gone). HttpResponse.json(body, { status: 201 }); HttpResponse.error() for a network error.
+OneShot (installed by the user) notes for msw@3, checked 2026-12-02:
+- msw 3.x: the server.listen option for unmatched requests is onUnhandledFrame (renamed from onUnhandledRequest); with server.listen({ onUnhandledFrame: 'error' }) an unmatched fetch() rejects. – mswjs.io/docs/api/setup-server/listen
+- msw 3.x: http and HttpResponse from 'msw', setupServer from 'msw/node'. HttpResponse.json(body, { status: 201 }); HttpResponse.error() for a network error. – mswjs.io/docs/api/http-response
 ```
 
-`check_package` returns it, and in Claude Code a hook prints it right after the agent installs the package, so it costs no tool call. Every line's evidence and how it was verified are in `data/cards.json`. Every fact OneShot returns names its source and the day it was checked, so an agent that doubts a value needs one fetch, not five.
+`check_package` returns the same notes, so other agents get them too. Each line's evidence and how it was verified are in `data/cards.json`. Every fact OneShot returns names its source and the day it was checked, so an agent that doubts a value needs one fetch, not five.
 
 ### Package versions: a one-line fix is enough
 
@@ -202,7 +202,7 @@ For npm packages, `@latest` already knows the answer, so one line in CLAUDE.md f
 Your code never leaves your machine, and nothing is shared by default. OneShot downloads public facts: package versions (npm, PyPI, deps.dev), runtime dates (endoflife.date), Action versions (GitHub) and model lists (Anthropic and OpenAI SDKs), plus our hosted copy of those at `oneshotagent.dev/facts.json` (set `ONESHOT_FACTS_URL=off` to skip it). It keeps a local log for `oneshot-agent stats` (`ONESHOT_LOG=off` turns it off). Sharing anonymous corrections is opt-in: `oneshot-agent share on`. No account. The repo check on the website downloads a public repo to a temporary folder, checks it and deletes it.
 
 **Does it only work with Claude?**
-No. The MCP tools work in Cursor, Windsurf, Codex, Claude Desktop and any other MCP app. The check before "done" (Stop hook) and API cards after an install (PostToolUse hook) are Claude Code only; other agents get the cards from `check_package`. The CLI and the GitHub Action work with any agent, or none. The benchmark numbers are from Claude Code with Sonnet.
+No. The MCP tools work in Cursor, Windsurf, Codex, Claude Desktop and any other MCP app. The check before "done" (Stop hook) and package notes after an install (PostToolUse hook) are Claude Code only; other agents get the notes from `check_package`. The CLI and the GitHub Action work with any agent, or none. The benchmark numbers are from Claude Code with Sonnet.
 
 **Why not just tell my agent to use the newest versions?**
 It helps, but the agent then has to look everything up itself: in our runs it was right 54 of 60 times. OneShot answers in one call: 60 of 60 right, 31% faster and at 33% lower agent cost per run.
@@ -220,7 +220,7 @@ Versions, runtimes and newest models: read live from the official sources, at mo
 
 - It checks versions and known traps. It does not review your logic or find bugs.
 - It needs internet to ask npm and PyPI for the latest version. Offline, it stays quiet and never blocks your agent.
-- API cards exist for the 31 libraries on the board. Other packages get the current version plus release-date and deprecation warnings.
+- Package notes exist for the 31 libraries on the board. Other packages get the current version plus release-date and deprecation warnings.
 - 0.x packages and calendar-versioned packages (certifi 2026.x) are not flagged as outdated.
 - If you pin an old major on purpose, the check only warns.
 - The package board uses one agent (Claude Code with Sonnet), 5 runs per library; the live-facts test 10 runs per task. Small samples, published in full.
