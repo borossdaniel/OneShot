@@ -188,3 +188,12 @@ test('learning per agent: followed advice, tool calls and tool errors are logged
   assert.equal(U.toShared({ ...base, type: 'call', kind: 'tool', name: 'some_other_tool' }), null);
   assert.ok(U.toShared({ ...followed[0] }));
 });
+
+test('share ask without a terminal never waits and keeps sharing off', () => {
+  const home = mkdtempSync(join(tmpdir(), 'oneshot-ask-'));
+  const r = spawnSync(process.execPath, [new URL('../bin/oneshot.js', import.meta.url).pathname, 'share', 'ask'], { input: 'y\n', env: { ...process.env, ONESHOT_HOME: home }, encoding: 'utf8', timeout: 10_000 });
+  assert.equal(r.status, 0);
+  assert.match(r.stdout, /sharing stays off/);
+  const conf = JSON.parse(readFileSync(join(home, 'config.json'), 'utf8'));
+  assert.equal(conf.share, undefined);
+});

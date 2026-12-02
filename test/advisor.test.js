@@ -55,11 +55,51 @@ test('adviseOne gives the install command and warns about invented names', async
   assert.match(missing.advice, /not on npm/);
 });
 
-test('Stop hook blocks with a reason while a dependency is outdated', async () => {
+const hook = (dir, extra = {}) => stopHook(JSON.stringify({ cwd: dir, hook_event_name: 'Stop', stop_hook_active: false, ...extra }));
+const startSession = (dir) => stopHook(JSON.stringify({ cwd: dir, hook_event_name: 'SessionStart' }));
+
+test('Stop hook: an old dependency that was already there and not touched never blocks', async () => {
+  const dir = project({ dependencies: { commander: '^12.0.0', zod: '^4.0.0' } });
+  assert.equal((await startSession(dir)).code, 0);
+  const r = await hook(dir);
+  assert.equal(r.code, 0);
+  assert.match(JSON.parse(r.stdout).systemMessage, /already has 1 outdated .*commander \^12\.0\.0.*don't block/);
+  const again = await hook(dir); // mentioned once per project, then quiet
+  assert.equal(again.code, 0);
+  assert.equal(again.stdout, undefined);
+});
+
+test('Stop hook: a newly added old major blocks, and only that one is listed', async () => {
   const dir = project({ dependencies: { commander: '^12.0.0' } });
-  const r = await stopHook(JSON.stringify({ cwd: dir, stop_hook_active: false }));
+  await startSession(dir);
+  writeFileSync(join(dir, 'package.json'), JSON.stringify({ dependencies: { commander: '^12.0.0' }, devDependencies: { vitest: '^2.1.9' } }));
+  const r = await hook(dir);
   assert.equal(r.code, 2);
-  assert.match(r.message, /commander "\^12\.0\.0" → current is 15\.1\.0/);
+  assert.match(r.message, /vitest "\^2\.1\.9" → current is 5\.1\.2/);
+  assert.doesNotMatch(r.message, /commander/);
+  assert.match(r.message, /1 older outdated item is already in this project/);
+  assert.equal((await hook(dir, { stop_hook_active: true })).code, 0); // never loops
+  assert.equal((await hook(dir)).code, 0); // blocked once for it; the next turn doesn't block again
+});
+
+test('Stop hook: a version bumped to another old major blocks; bumping to current does not', async () => {
+  const dir = project({ dependencies: { commander: '^11.0.0', zod: '^3.0.0' } });
+  await startSession(dir);
+  writeFileSync(join(dir, 'package.json'), JSON.stringify({ dependencies: { commander: '^12.0.0', zod: '^4.0.0' } }));
+  const r = await hook(dir);
+  assert.equal(r.code, 2);
+  assert.match(r.message, /commander "\^12\.0\.0"/);
+  assert.doesNotMatch(r.message, /zod/);
+});
+
+test('Stop hook: without a session snapshot, the previous stop is the baseline', async () => {
+  const dir = project({ dependencies: { commander: '^12.0.0' } });
+  assert.equal((await hook(dir)).code, 0); // first time here: what's there is treated as already there
+  writeFileSync(join(dir, 'ai.mjs'), 'export const m = "claude-3-5-sonnet-20241022";\n');
+  const r = await hook(dir);
+  assert.equal(r.code, 2);
+  assert.match(r.message, /claude-3-5-sonnet-20241022/);
+  assert.doesNotMatch(r.message, /commander/);
 });
 
 test('Stop hook lets the agent stop when everything is current, or after it already blocked once', async () => {
