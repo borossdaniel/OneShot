@@ -24,8 +24,9 @@ Usage (for your project):
                                                       Today's AI model names, GitHub Actions versions,
                                                       Node/Python LTS and Docker images
   oneshot-agent stats [--days=30|--all] [--json]   What OneShot fixed on this machine (local log only)
-  oneshot-agent share on|off|status|preview         Opt in to share anonymous corrections with the public
-                                                      dataset at oneshotagent.dev/data (off by default)
+  oneshot-agent share on|off|status|preview|ask     Opt in to share anonymous corrections with the public
+                                                      dataset at oneshotagent.dev/data (off by default;
+                                                      'ask' asks once, y/N, and keeps it off without a terminal)
   oneshot-agent mcp                                 Run the MCP server (stdio)
   oneshot-agent hook                                Claude Code Stop hook (reads hook JSON on stdin)
 
@@ -274,7 +275,13 @@ async function askShare() {
   const { createInterface } = await import('node:readline/promises');
   const rl = createInterface({ input: process.stdin, output: process.stdout });
   try {
-    const a = (await rl.question(`\n${SHARE_TEXT}\nShare? [y/N] `)).trim().toLowerCase();
+    let a;
+    try {
+      a = (await rl.question(`\n${SHARE_TEXT}\nShare? [y/N] `)).trim().toLowerCase();
+    } catch {
+      console.log('\nSharing stays off. Turn it on any time: oneshot-agent share on'); // Ctrl+D or Ctrl+C: same as no
+      return;
+    }
     const on = a === 'y' || a === 'yes';
     saveConfig({ share: on, askedAt: new Date().toISOString() });
     console.log(on ? 'Thank you. Sharing is on. Turn it off any time: oneshot-agent share off' : 'Sharing stays off. Turn it on any time: oneshot-agent share on');
@@ -305,6 +312,20 @@ async function cmdShare(sub) {
     if (process.env.ONESHOT_SHARE) console.log(`Note: ONESHOT_SHARE=${process.env.ONESHOT_SHARE} is set and overrides this.`);
     return 0;
   }
+  if (sub === 'ask') {
+    // Used at the end of the one-line install. Asks once; without a terminal it never waits and keeps sharing off.
+    const s = shareState();
+    if (s !== null) {
+      console.log(`OneShot sharing is ${s ? 'on' : 'off'} (already chosen). Change it any time: oneshot-agent share ${s ? 'off' : 'on'}`);
+      return 0;
+    }
+    if (process.stdin.isTTY && process.stdout.isTTY) {
+      await askShare();
+      return 0;
+    }
+    console.log('No terminal to ask in, so sharing stays off. To help the open data later: npx oneshot-agent share on');
+    return 0;
+  }
   if (sub === 'preview') {
     const { events } = pendingShared();
     console.log(JSON.stringify({ v: 1, install: installHash(), client: VERSION, events: events.slice(0, 200) }, null, 2));
@@ -319,6 +340,6 @@ async function cmdShare(sub) {
     console.log('Commands: oneshot-agent share on | off | preview');
     return 0;
   }
-  console.error('Use: oneshot-agent share on | off | status | preview');
+  console.error('Use: oneshot-agent share on | off | status | preview | ask');
   return 2;
 }

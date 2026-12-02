@@ -51,11 +51,19 @@ Problems show up as annotations on the exact lines in the pull request. It fails
 
 ## Install
 
-**Claude Code plugin** (tools + the "check before done" hook + instructions). Paste in your terminal:
+**Claude Code plugin** (tools + the "check before done" hook + instructions). Paste this one line in your terminal:
 ```bash
-claude plugin marketplace add borossdaniel/OneShot && claude plugin install oneshot@oneshot
+claude plugin marketplace add borossdaniel/OneShot && claude plugin install oneshot@oneshot && npx -y oneshot-agent@latest share ask
 ```
-Already inside Claude Code? Type these one at a time: `/plugin marketplace add borossdaniel/OneShot`, then `/plugin install oneshot@oneshot`.
+The last part asks once whether to share anonymous corrections (default: no; without a terminal it doesn't ask and stays off).
+
+Inside Claude Code instead? Paste **one line at a time** and press Enter after each (both lines at once won't work):
+```
+/plugin marketplace add borossdaniel/OneShot
+```
+```
+/plugin install oneshot@oneshot
+```
 
 **Cursor:** [Add OneShot to Cursor](https://cursor.com/en/install-mcp?name=oneshot&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIm9uZXNob3QtYWdlbnRAMCIsIm1jcCJdfQ==) (one click), or add to your MCP settings:
 ```json
@@ -63,6 +71,8 @@ Already inside Claude Code? Type these one at a time: `/plugin marketplace add b
 ```
 
 **Any agent with MCP:** `npx -y oneshot-agent mcp` · **CLI only:** `npx oneshot-agent facts` / `npx oneshot-agent check`
+
+**Optional: help improve it.** `npx oneshot-agent share on` adds anonymous corrections to the [open data](https://oneshotagent.dev/data) on what agents get wrong. Off unless you turn it on.
 
 ## What OneShot fixed, and open data
 
