@@ -8,7 +8,7 @@
 ```bash
 claude plugin marketplace add borossdaniel/OneShot && claude plugin install oneshot@oneshot && npx -y oneshot-agent@latest share ask
 ```
-**GitHub Action:** add `- uses: borossdaniel/OneShot@v1` after `actions/checkout` ([full workflow](#on-every-pull-request-github-action)). Cursor and other agents: [Install](#install).
+**GitHub Action:** add `- uses: borossdaniel/OneShot@v1` after `actions/checkout` ([full workflow](#on-every-pull-request-github-action)). Codex, Cursor and other agents: [Install](#install).
 
 Agents write model names, GitHub Actions versions, Docker images and runtime versions from memory, and those go stale fast. We measured it with Claude Code (Sonnet) on 6 everyday tasks (newest Claude and OpenAI model, Node and Python CI, Node and Python Dockerfiles), 10 runs per task per setup, each run checked by a real test:
 
@@ -59,13 +59,13 @@ Problems show up as annotations on the exact lines in the pull request. It fails
 
 ## Install
 
-**Claude Code plugin** (tools + the "check before done" hook + instructions). Paste this one line in your terminal:
+**Terminal** (installs the Claude Code plugin: tools, the check before "done", and instructions). Paste this one line:
 ```bash
 claude plugin marketplace add borossdaniel/OneShot && claude plugin install oneshot@oneshot && npx -y oneshot-agent@latest share ask
 ```
 The last part asks once whether to share anonymous corrections (default: no; without a terminal it doesn't ask and stays off).
 
-Inside Claude Code instead? Paste **one line at a time** and press Enter after each (both lines at once won't work):
+**Inside Claude Code:** paste **one line at a time** and press Enter after each (both lines at once won't work):
 ```
 /plugin marketplace add borossdaniel/OneShot
 ```
@@ -73,12 +73,27 @@ Inside Claude Code instead? Paste **one line at a time** and press Enter after e
 /plugin install oneshot@oneshot
 ```
 
-**Cursor:** [Add OneShot to Cursor](https://cursor.com/en/install-mcp?name=oneshot&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIm9uZXNob3QtYWdlbnRAMCIsIm1jcCJdfQ==) (one click), or add to your MCP settings:
+**Codex:** add the tools:
+```bash
+codex mcp add oneshot -- npx -y oneshot-agent@0 mcp
+```
+Or add this to `~/.codex/config.toml`:
+```toml
+[mcp_servers.oneshot]
+command = "npx"
+args = ["-y", "oneshot-agent@0", "mcp"]
+```
+Optional: `npx oneshot-agent init` in your project adds the instruction line to `AGENTS.md`, which Codex reads (it also adds the Claude Code files). Codex gets the tools and the instructions; the check before "done" is Claude Code only, and the test numbers above are from Claude Code.
+
+**Cursor and other MCP apps:** [Add OneShot to Cursor](https://cursor.com/en/install-mcp?name=oneshot&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIm9uZXNob3QtYWdlbnRAMCIsIm1jcCJdfQ==) (one click), or add to your MCP settings:
 ```json
 { "mcpServers": { "oneshot": { "command": "npx", "args": ["-y", "oneshot-agent@0", "mcp"] } } }
 ```
+VS Code (Copilot agent mode) reads the same JSON from `.mcp.json` at the project root. Any other agent with MCP: `npx -y oneshot-agent mcp`.
 
-**Any agent with MCP:** `npx -y oneshot-agent mcp` · **CLI only:** `npx oneshot-agent facts` / `npx oneshot-agent check`
+**GitHub Action:** `- uses: borossdaniel/OneShot@v1` after `actions/checkout` ([full workflow](#on-every-pull-request-github-action)).
+
+**CLI only:** `npx oneshot-agent facts` (today's values) or `npx oneshot-agent check` (scan this project).
 
 **Optional: help improve it.** `npx oneshot-agent share on` adds anonymous corrections to the [open data](https://oneshotagent.dev/data) on what agents get wrong. Off unless you turn it on.
 
