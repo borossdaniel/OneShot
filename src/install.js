@@ -58,6 +58,15 @@ export function init(dir = process.cwd(), { local = false } = {}) {
   return done;
 }
 
+/** `init --codex`: only the instruction line in AGENTS.md (created if missing). Touches nothing else. */
+export function initAgents(dir = process.cwd()) {
+  const p = join(dir, 'AGENTS.md');
+  const cur = existsSync(p) ? readFileSync(p, 'utf8') : '';
+  if (cur.includes('oneshot check')) return [];
+  writeFileSync(p, (cur && !cur.endsWith('\n') ? cur + '\n' : cur) + (cur ? '\n' : '') + AGENT_LINE + '\n');
+  return [`AGENTS.md: one line on checking versions${cur ? '' : ' (new file)'}`];
+}
+
 // The hook only blocks for what changed since the last snapshot (taken at session start and at every
 // stop). Outdated things that were already in the project never block: an older project would
 // otherwise hit a wall after every message. They are mentioned once per project, without blocking.

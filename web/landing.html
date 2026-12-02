@@ -547,7 +547,7 @@ footer .inner { display: flex; flex-wrap: wrap; justify-content: space-between; 
             <button role="tab" id="tab-cli" aria-selected="false" data-k="cli">CLI</button>
           </div>
           <div class="winpanel" id="panel" role="tabpanel"></div>
-          <p class="optshare">Optional: help improve it with <code>npx oneshot-agent share on</code> (anonymous corrections for the <a href="/data">open data</a>; off unless you turn it on).</p>
+          <p class="optshare">Optional: help improve it with <code>npx -y oneshot-agent share on</code> (anonymous corrections for the <a href="/data">open data</a>; off unless you turn it on).</p>
         </div>
         <p class="compat">Free · no account · <a href="#check" class="trylink" data-scan>Try it on a public repo first →</a></p>
       </div>
@@ -703,7 +703,7 @@ footer .inner { display: flex; flex-wrap: wrap; justify-content: space-between; 
           <thead><tr><th>Package</th><th>Current</th><th>This major since</th><th>Risk for agents</th></tr></thead>
           <tbody id="covRows"></tbody>
         </table>
-        <div class="empty" id="covEmpty" hidden>Not in our top list yet. OneShot still checks it live: <code>npx oneshot-agent check &lt;name&gt;</code></div>
+        <div class="empty" id="covEmpty" hidden>Not in our top list yet. OneShot still checks it live: <code>npx -y oneshot-agent check &lt;name&gt;</code></div>
       </div>
       <div class="legend"><span id="covMeta"></span><button type="button" class="more" id="covMore">Show more</button></div>
     </div>
@@ -743,7 +743,7 @@ footer .inner { display: flex; flex-wrap: wrap; justify-content: space-between; 
       <details><summary>Does it only work with Claude?</summary><p>No. The tools work in any app that supports MCP: Cursor, Windsurf, Codex, Claude Desktop and more. The check before "done" is a Claude Code feature. The CLI and the GitHub Action work with any agent, or none. Our benchmark numbers come from Claude Code with Sonnet; other agents are next.</p></details>
       <details><summary>Why not just tell my agent "use the newest versions"?</summary><p id="faqWhy">It helps, but then the agent has to go and look everything up itself. In our test (60 runs each) that was right 54 of 60 times. OneShot hands it the answer in one call: 60 of 60 right, 31% faster and at 33% lower agent cost per run.</p></details>
       <details><summary>Will it change my code?</summary><p>Not by itself. It tells your agent what is current, and the agent writes the code. The GitHub Action only adds notes to pull requests. It fails the check when something will break (a retired model, a runtime with no security fixes); add <code>strict: true</code> to also fail on older versions.</p></details>
-      <details><summary>Where do the facts come from, and how fresh are they?</summary><p>From the official sources above, refreshed every 6 hours. Retirement dates come from the providers' deprecation pages. If something looks wrong, open an issue on GitHub and we fix it for everyone at once.</p></details>
+      <details><summary>Where do the facts come from, and how fresh are they?</summary><p>Versions, runtimes and newest models: read live from the official sources above, at most 6 hours old. Retirement dates: from the providers' deprecation pages, checked daily and updated after review. If something looks wrong, open an issue on GitHub and we fix it for everyone at once.</p></details>
       <details><summary>What does it cost?</summary><p>Nothing. It is free and open source (MIT). A paid team plan is planned (alerts before a model retires, one rule set for every repo). It isn't built yet; if you'd use it, <a href="https://github.com/borossdaniel/OneShot/issues/7" target="_blank" rel="noopener">tell us what you need</a>. The free tools stay free.</p></details>
     </div>
   </div>
@@ -779,14 +779,14 @@ const INSTALL = {
   claude: [{ kind: 'term', title: 'Claude Code', note: 'Paste one line, press Enter, then the next. Both at once won\'t work.',
     lines: [{ p: '> ', t: '/plugin marketplace add borossdaniel/OneShot' }, { p: '> ', t: '/plugin install oneshot@oneshot' }] }],
   codex: [{ kind: 'term', title: 'Terminal', lines: [
-      { p: '$ ', t: 'codex mcp add oneshot -- npx -y oneshot-agent@0 mcp', label: 'add the tools to Codex' },
-      { p: '$ ', t: 'npx oneshot-agent init', label: 'optional, in your project: the instruction line in AGENTS.md (also adds Claude Code files)' }],
-    hint: 'Codex gets the tools and the instructions. The check before "done" is Claude Code only, and our test numbers are from Claude Code.' }],
+      { p: '$ ', t: 'codex mcp add oneshot -- npx -y oneshot-agent@0 mcp', label: 'add the tools: run in your terminal' },
+      { p: '$ ', t: 'npx -y oneshot-agent@latest init --codex', label: "optional, the AGENTS.md line: in your project folder, in your terminal (Codex's sandbox blocks npm)" }],
+    hint: 'Codex gets the tools and instructions; the check before "done" is Claude Code only, and our numbers are from Claude Code. Codex asks before each tool call; choose Always allow for oneshot.' }],
   mcp: [{ kind: 'code', title: 'MCP settings (JSON)', lines: [{ t: '{\n  "mcpServers": {\n    "oneshot": { "command": "npx", "args": ["-y", "oneshot-agent@0", "mcp"] }\n  }\n}' }],
     hint: 'Cursor, Claude Desktop and other MCP apps. Also VS Code (Copilot agent mode): the same JSON in .mcp.json at the project root.', link: { href: 'https://cursor.com/en/install-mcp?name=oneshot&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIm9uZXNob3QtYWdlbnRAMCIsIm1jcCJdfQ==', text: 'Add to Cursor in one click' } }],
   ci: [{ kind: 'code', title: 'Workflow step', lines: [{ t: '- uses: borossdaniel/OneShot@v1' }],
     hint: 'Add as a step after actions/checkout. Flags retired models and end-of-life runtimes on the exact line of every pull request.', link: { href: 'https://github.com/borossdaniel/oneshot-demo/actions/workflows/oneshot.yml', text: 'See it on a demo repo' } }],
-  cli: [{ kind: 'term', title: 'Terminal', lines: [{ p: '$ ', t: 'npx oneshot-agent facts', label: "today's values" }, { p: '$ ', t: 'npx oneshot-agent check', label: 'scan this project' }],
+  cli: [{ kind: 'term', title: 'Terminal', lines: [{ p: '$ ', t: 'npx -y oneshot-agent facts', label: "today's values" }, { p: '$ ', t: 'npx -y oneshot-agent check', label: 'scan this project' }],
     hint: 'Run either one. No install, no account.' }],
 };
 const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -1231,7 +1231,7 @@ function renderWild() {
   } else {
     live.append('Next: live numbers from OneShot users who choose to share anonymous corrections. ');
   }
-  live.append('Add yours: ', el('code', null, 'npx oneshot-agent share on'));
+  live.append('Add yours: ', el('code', null, 'npx -y oneshot-agent share on'));
 }
 function loadWild() {
   if (wildLive) return;

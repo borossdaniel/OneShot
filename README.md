@@ -73,7 +73,7 @@ The last part asks once whether to share anonymous corrections (default: no; wit
 /plugin install oneshot@oneshot
 ```
 
-**Codex:** add the tools:
+**Codex:** add the tools (run in your terminal):
 ```bash
 codex mcp add oneshot -- npx -y oneshot-agent@0 mcp
 ```
@@ -83,7 +83,11 @@ Or add this to `~/.codex/config.toml`:
 command = "npx"
 args = ["-y", "oneshot-agent@0", "mcp"]
 ```
-Optional: `npx oneshot-agent init` in your project adds the instruction line to `AGENTS.md`, which Codex reads (it also adds the Claude Code files). Codex gets the tools and the instructions; the check before "done" is Claude Code only, and the test numbers above are from Claude Code.
+Optional, the instruction line in `AGENTS.md` (which Codex reads). Run it in your project folder, in your terminal, not inside Codex: Codex's sandbox blocks npm. It creates `AGENTS.md` if needed and touches nothing else:
+```bash
+npx -y oneshot-agent@latest init --codex
+```
+Codex gets the tools and the instructions; the check before "done" is Claude Code only, and the test numbers above are from Claude Code. Codex asks before each tool call; choose Always allow for oneshot.
 
 **Cursor and other MCP apps:** [Add OneShot to Cursor](https://cursor.com/en/install-mcp?name=oneshot&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIm9uZXNob3QtYWdlbnRAMCIsIm1jcCJdfQ==) (one click), or add to your MCP settings:
 ```json
@@ -137,6 +141,7 @@ npx oneshot-agent init        # MCP tools + a Claude Code Stop hook + one line i
 | `oneshot-agent facts` | Today's newest AI model names, GitHub Actions versions, Node.js/Python LTS and matching Docker images |
 | `oneshot-agent check <pkg>` | Current version of any npm or PyPI package, the install command, and known agent mistakes |
 | `oneshot-agent check` | Scans the project: retired or retiring AI models, end-of-life runtimes, old GitHub Actions, outdated dependencies. Fails (exit 1) on things that break; `--strict` also fails on warnings; `--format=github` for pull request annotations |
+| `oneshot-agent init --codex` | Only the instruction line in `AGENTS.md` (for Codex and other agents that read it); creates the file if needed and touches nothing else |
 | `oneshot-agent mcp` | MCP server with `current_facts`, `check_package` and `check_project`, for Claude Code, Cursor and others |
 | `oneshot-agent hook` | Claude Code Stop hook: if the agent added or changed something outdated this turn, it fixes it before it can say "done". Outdated things already in the project never block; they're mentioned once |
 
@@ -166,7 +171,7 @@ It helps, but the agent then has to look everything up itself: in our runs it wa
 No. It tells your agent what is current; the agent writes the code. The Action only annotates pull requests. It fails when something will break (a retired model, an end-of-life runtime); `strict: true` also fails on older versions.
 
 **How fresh are the facts?**
-Refreshed every 6 hours from the official sources. Retirement dates come from the providers' deprecation pages. Wrong or missing? Open an issue.
+Versions, runtimes and newest models: read live from the official sources, at most 6 hours old. Retirement dates: from the providers' deprecation pages, checked daily and updated after review (`data/retirements.json`). Wrong or missing? Open an issue.
 
 ## Limits
 
