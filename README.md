@@ -87,7 +87,7 @@ Optional, the instruction line in `AGENTS.md` (which Codex reads). Run it in you
 ```bash
 npx -y oneshot-agent@latest init --codex
 ```
-Codex gets the tools and the instructions; the check before "done" is Claude Code only, and the test numbers above are from Claude Code. Codex's docs don't say whether MCP servers get internet access; without it, OneShot answers from its built-in data.
+Codex gets the tools and the instructions; the check before "done" is Claude Code only, and the test numbers above are from Claude Code. Codex asks before each tool call; choose Always allow for oneshot.
 
 **Cursor and other MCP apps:** [Add OneShot to Cursor](https://cursor.com/en/install-mcp?name=oneshot&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIm9uZXNob3QtYWdlbnRAMCIsIm1jcCJdfQ==) (one click), or add to your MCP settings:
 ```json
@@ -171,7 +171,7 @@ It helps, but the agent then has to look everything up itself: in our runs it wa
 No. It tells your agent what is current; the agent writes the code. The Action only annotates pull requests. It fails when something will break (a retired model, an end-of-life runtime); `strict: true` also fails on older versions.
 
 **How fresh are the facts?**
-Refreshed every 6 hours from the official sources. Retirement dates come from the providers' deprecation pages. Wrong or missing? Open an issue.
+Versions, runtimes and newest models: read live from the official sources, at most 6 hours old. Retirement dates: from the providers' deprecation pages, checked daily and updated after review (`data/retirements.json`). Wrong or missing? Open an issue.
 
 ## Limits
 
