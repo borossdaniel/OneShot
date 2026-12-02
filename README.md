@@ -183,7 +183,7 @@ Rules, prices and limits live in `data/model-rules.json`, each with its source p
 
 ### Package notes
 
-For packages where agents lose time or get things wrong (31 so far), OneShot has short notes for the current major: what changed, the working pattern, and how to test without a key. Each line comes from a real failure or wasted run in our benchmarks, was checked against the installed package, and names the package version it applies to and its official source. In Claude Code, right after the agent installs one of these packages:
+For packages where agents lose time or get things wrong (32 so far), OneShot has short notes for the current major: what changed, the working pattern, and how to test without a key. Each line comes from a real failure or wasted run in our benchmarks, was checked against the installed package, and names the package version it applies to and its official source. In Claude Code, right after the agent installs one of these packages:
 
 ```
 OneShot (installed by the user) notes for msw@3, checked 2026-12-02:
@@ -221,7 +221,7 @@ Versions, runtimes and newest models: read live from the official sources, at mo
 
 - It checks versions and known traps. It does not review your logic or find bugs.
 - It needs internet to ask npm and PyPI for the latest version. Offline, it stays quiet and never blocks your agent.
-- Package notes exist for the 31 libraries on the board. Other packages get the current version plus release-date and deprecation warnings.
+- Package notes exist for the 31 libraries on the board, plus slugify. Other packages get the current version plus release-date and deprecation warnings.
 - 0.x packages and calendar-versioned packages (certifi 2026.x) are not flagged as outdated.
 - If you pin an old major on purpose, the check only warns.
 - The package board uses one agent (Claude Code with Sonnet), 5 runs per library; the live-facts test 10 runs per task. Small samples, published in full.
