@@ -30,6 +30,8 @@ Usage (for your project):
   oneshot-agent facts [models|github-actions|runtimes]
                                                       Today's AI model names, GitHub Actions versions,
                                                       Node/Python LTS and Docker images
+  oneshot-agent doctor [--measure] [--days=14]     What your Claude Code setup loads into every session,
+                                                      its token cost and what you never use (read-only)
   oneshot-agent stats [--days=30|--all] [--json]   What OneShot fixed on this machine (local log only)
   oneshot-agent share on|off|status|preview|ask     Opt in to share anonymous corrections with the public
                                                       dataset at oneshotagent.dev/data (off by default;
@@ -118,6 +120,7 @@ export async function main(argv) {
     if (shareState() === null && process.stdin.isTTY && process.stdout.isTTY && !rest.includes('--no-ask')) await askShare();
     return 0;
   }
+  if (cmd === 'doctor') return (await import('./doctor.js')).doctor(rest);
   if (cmd === 'stats') {
     const all = rest.includes('--all');
     const d = Number(rest.find((a) => a.startsWith('--days='))?.slice(7)) || 7;
