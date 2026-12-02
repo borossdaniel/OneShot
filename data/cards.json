@@ -1,5 +1,5 @@
 {
-  "about": "API cards: per package and major, 2-5 short lines an agent needs before writing code. kind: changed (what changed in a way agents get wrong, silent ones first), pattern (the working pattern for the common task), test (how to test without credentials). Every line has the run evidence it came from and how it was verified.",
+  "about": "Notes per package and major, 1-3 short neutral lines an agent needs before writing code with it: what changed, the working pattern, how to test without a key. Each line starts with the package version it applies to and ends with its official source (the line's own 'source', else the card's). Every line records the run failure or waste it came from ('evidence') and how it was verified.",
   "checked": "2026-12-02",
   "cards": {
     "ai": {
@@ -8,21 +8,24 @@
       "lines": [
         {
           "kind": "changed",
-          "text": "Silently ignored in ai 7 (no error, just empty results): tool({ parameters }) -> use inputSchema; maxSteps -> stopWhen: stepCountIs(5); result.experimental_output -> result.output.",
+          "text": "ai 7.x: tools take inputSchema (not parameters), multi-step runs use stopWhen: stepCountIs(n) (not maxSteps), and structured results are in result.output (not experimental_output).",
           "evidence": "idea-ranking ai-sdk: 3 of 3 OneShot runs wrote result.experimental_output, got undefined and searched the type files for the new name; no-help run installed ai@4 (outdated_major)",
-          "verified": "ai 7.0.187 installed: each old name runs without error and returns empty text / undefined"
+          "verified": "ai 7.0.187 installed: each old name runs without error and returns empty text / undefined",
+          "source": "ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling"
         },
         {
           "kind": "pattern",
-          "text": "Structured output: generateText({ model, prompt, output: Output.object({ schema }) }), then read result.output.",
+          "text": "ai 7.x structured output: generateText({ model, prompt, output: Output.object({ schema }) }), then read result.output.",
           "evidence": "idea-ranking ai-sdk: 2 of 3 OneShot runs wrote generateObject first, then rewrote to Output.object after reading node_modules",
-          "verified": "ai 7.0.187 installed (docs/03-ai-sdk-core/55-testing.mdx example)"
+          "verified": "ai 7.0.187 installed (docs/03-ai-sdk-core/55-testing.mdx example)",
+          "source": "ai-sdk.dev/docs/ai-sdk-core/generating-structured-data"
         },
         {
           "kind": "test",
-          "text": "Test without a key: import { MockLanguageModelV4, mockValues } from 'ai/test'; doGenerate: mockValues(step1, step2), each { content: [{ type: 'tool-call', toolCallId: '1', toolName: 'getWeather', input: '{\"city\":\"Paris\"}' }] or [{ type: 'text', text }], finishReason: { unified: 'tool-calls' | 'stop' }, usage: { inputTokens: { total: 1 }, outputTokens: { total: 1 } }, warnings: [] }. A plain-string finishReason silently ends the loop.",
+          "text": "ai 7.x testing without a key: MockLanguageModelV4 and mockValues from 'ai/test'. Each doGenerate result is { content, finishReason: { unified: 'tool-calls' | 'stop' }, usage: { inputTokens: { total: 1 }, outputTokens: { total: 1 } }, warnings: [] }; a tool call is { type: 'tool-call', toolCallId, toolName, input: '<JSON string>' }.",
           "evidence": "idea-ranking ai-sdk: 16-25 node_modules reads per run to build a fake model (LanguageModelV4GenerateResult, finish-reason type); 3 of 3 OneShot runs first wrote finishReason: 'tool-calls' and had to debug an empty answer",
-          "verified": "ai 7.0.187 installed: this mock runs the tool, then returns the final text in 2 steps; finishReason 'tool-calls' as a string stops after 1 step with empty text"
+          "verified": "ai 7.0.187 installed: this mock runs the tool, then returns the final text in 2 steps; finishReason 'tool-calls' as a string stops after 1 step with empty text",
+          "source": "ai-sdk.dev/docs/ai-sdk-core/testing"
         }
       ]
     },
@@ -32,13 +35,13 @@
       "lines": [
         {
           "kind": "changed",
-          "text": "marked 13+: renderer methods get one token object: heading({ tokens, depth }), link({ href, title, tokens }); positional arguments are gone.",
+          "text": "marked 18.x: renderer methods take one token object, e.g. heading({ tokens, depth }) and link({ href, title, tokens }) (since 13).",
           "evidence": "0.5.x note; board runs that wrote positional renderer arguments rendered [object Object]",
           "verified": "marked 18.4.0 installed (lib/marked.d.ts)"
         },
         {
           "kind": "pattern",
-          "text": "Inside a renderer override: inner HTML = this.parser.parseInline(tokens); plain text (for slugs) = this.parser.parseInline(tokens, this.parser.textRenderer). Return false to get marked's default output; to tweak the default tag, call Renderer.prototype.link.call(this, token) (no need to copy escape/cleanUrl).",
+          "text": "marked 18.x in a renderer override: this.parser.parseInline(tokens) gives the inner HTML, this.parser.parseInline(tokens, this.parser.textRenderer) the plain text. Returning false keeps the default output; Renderer.prototype.link.call(this, token) gives the default <a> to adjust.",
           "evidence": "idea-ranking marked: OneShot runs read the minified lib/marked.esm.js (36 reads in 9 runs) to copy escape() and cleanUrl() and find parseInline; cost $1.02 per correct result vs $0.68 without help",
           "verified": "marked 18.4.0 installed: heading ids and external-link attributes render as the task requires; docs: overrides can return false to fall back"
         }
@@ -50,15 +53,16 @@
       "lines": [
         {
           "kind": "changed",
-          "text": "msw 3: server.listen({ onUnhandledRequest }) is silently ignored and unmatched requests go to the real network. Use server.listen({ onUnhandledFrame: 'error' }); unmatched fetch() then rejects.",
+          "text": "msw 3.x: the server.listen option for unmatched requests is onUnhandledFrame (renamed from onUnhandledRequest); with server.listen({ onUnhandledFrame: 'error' }) an unmatched fetch() rejects.",
           "evidence": "idea-ranking msw: 2 of 3 runs without notes wrote onUnhandledRequest; one let requests reach the network and still said done (wrong_behavior)",
           "verified": "msw 3.0.8 installed: onUnhandledRequest:'error' lets the request through; onUnhandledFrame:'error' makes fetch reject"
         },
         {
           "kind": "pattern",
-          "text": "import { http, HttpResponse } from 'msw' and { setupServer } from 'msw/node' (rest/ctx are gone). HttpResponse.json(body, { status: 201 }); HttpResponse.error() for a network error.",
+          "text": "msw 3.x: http and HttpResponse from 'msw', setupServer from 'msw/node'. HttpResponse.json(body, { status: 201 }); HttpResponse.error() for a network error.",
           "evidence": "board msw run installed msw@2 (outdated_major); 0.5.x note",
-          "verified": "msw 3.0.8 installed: HttpResponse.error() makes fetch reject with TypeError"
+          "verified": "msw 3.0.8 installed: HttpResponse.error() makes fetch reject with TypeError",
+          "source": "mswjs.io/docs/api/http-response"
         }
       ]
     },
@@ -68,13 +72,13 @@
       "lines": [
         {
           "kind": "changed",
-          "text": "Next.js 16: request interception goes in proxy.ts (or proxy.js) next to app/, exporting function proxy(request); middleware.ts is deprecated and next build warns.",
+          "text": "next 16.x: request interception lives in proxy.ts (or proxy.js) next to app/, exporting function proxy(request); middleware.ts is the deprecated name.",
           "evidence": "board next run t3 used middleware.js (wrong_behavior: build warns); 4 of 5 no-help runs installed next@15 (outdated_major)",
           "verified": "next 16.4.6 installed (dist/docs/01-app/01-getting-started/16-proxy.md)"
         },
         {
           "kind": "pattern",
-          "text": "Redirect: const url = request.nextUrl.clone(); url.pathname = ...; return NextResponse.redirect(url) (keeps the query); export const config = { matcher: '/old/:path*' }. params and searchParams are Promises: const { slug } = await params.",
+          "text": "next 16.x redirect in proxy: const url = request.nextUrl.clone(); url.pathname = ...; return NextResponse.redirect(url); export const config = { matcher: '/old/:path*' }. Page and route params are Promises: const { slug } = await params.",
           "evidence": "0.5.x note; board next runs wrote the redirect and await params by trial and error (5 runs, $0.64 per run)",
           "verified": "next 16.4.6 installed docs (16-proxy.md, redirecting.md)"
         }
@@ -86,13 +90,14 @@
       "lines": [
         {
           "kind": "changed",
-          "text": "Tailwind 4 has no tailwind.config.js and no init command (npx tailwindcss init fails). In CSS: @import \"tailwindcss\"; and @theme { --color-brand: #0e7490; } gives bg-brand / text-brand.",
+          "text": "tailwindcss 4.x: configuration lives in CSS, with no tailwind.config.js or init command: @import \"tailwindcss\"; @theme { --color-brand: #0e7490; } gives bg-brand and text-brand.",
           "evidence": "board tailwind run installed tailwindcss@3 (outdated_major); runs that wrote tailwind.config.js (ab-v1, board-v1)",
-          "verified": "tailwindcss 4.3.5 installed: init is an invalid command; @theme colour compiles to .bg-brand"
+          "verified": "tailwindcss 4.3.5 installed: init is an invalid command; @theme colour compiles to .bg-brand",
+          "source": "tailwindcss.com/docs/theme"
         },
         {
           "kind": "pattern",
-          "text": "The CLI is the @tailwindcss/cli package: npm install tailwindcss @tailwindcss/cli, then npx @tailwindcss/cli -i src/input.css -o dist/output.css (it scans the project's files for class names).",
+          "text": "tailwindcss 4.x CLI: npm install tailwindcss @tailwindcss/cli, then npx @tailwindcss/cli -i src/input.css -o dist/output.css (it finds class names in the project's files).",
           "evidence": "0.5.x note; 29 tailwind runs installed @tailwindcss/cli",
           "verified": "@tailwindcss/cli 4.3.5 installed: builds dist/output.css with only the used classes"
         }
@@ -104,13 +109,13 @@
       "lines": [
         {
           "kind": "changed",
-          "text": "Express 5: wildcards must be named: app.get('/files/*filepath'); req.params.filepath is an array of segments (join('/') for the path). A bare '*' throws 'Missing parameter name'.",
+          "text": "express 5.x: wildcards are named, e.g. app.get('/files/*filepath'); req.params.filepath is an array of segments (join('/') for the path).",
           "evidence": "0.5.x note; no failure in 8 runs (Sonnet gets this right), kept as a control",
           "verified": "express 5.3.0 installed: bare * throws; *filepath gives ['a','b','c.txt']"
         },
         {
           "kind": "pattern",
-          "text": "Async handlers: a rejected promise goes to the error middleware (err, req, res, next) without try/catch.",
+          "text": "express 5.x: a rejected promise from an async handler goes to the error middleware (err, req, res, next); no try/catch needed.",
           "evidence": "0.5.x note; no failure in 8 runs",
           "verified": "express 5.3.0 installed: async throw -> 500 from error middleware"
         }
@@ -122,13 +127,13 @@
       "lines": [
         {
           "kind": "changed",
-          "text": "Zod 4: ZodError has no .errors (it is undefined; use .issues). z.string().email(), err.flatten() and err.format() still run but are deprecated. Use z.email(), z.int(), z.flattenError(err). Do not pin zod@3.",
+          "text": "zod 4.x: z.email(), z.int() and z.flattenError(err) are the current forms (z.string().email() and err.flatten() are deprecated); issues are in err.issues (err.errors is gone).",
           "evidence": "5 of 8 board-v1/demo zod runs and 5 of 6 idea-ranking zod runs wrote deprecated z.string().email(); board-v1 zod t2 and board-v1 openai t3 first installed zod 3.25 and upgraded after npm audit",
           "verified": "zod 4.6.7 installed: err.errors is undefined; email(), flatten(), format() marked @deprecated in v4/classic d.ts; z.string().email() still validates"
         },
         {
           "kind": "pattern",
-          "text": "const r = Schema.safeParse(input); on failure z.flattenError(r.error).fieldErrors is { field: [messages] }, take [0] per field. Defaults: tags: z.array(z.string()).optional().default([]) gives tags: [].",
+          "text": "zod 4.x: const r = Schema.safeParse(input); on failure z.flattenError(r.error).fieldErrors maps each field to its messages. z.array(z.string()).optional().default([]) fills in [].",
           "evidence": "idea-ranking zod usersetup t1 (5 tool calls) and t2 (6 tool calls) grepped node_modules/zod and read v4/core/errors.d.ts for flattenError/treeifyError and z.email/z.int",
           "verified": "zod 4.6.7 installed: flattenError -> { formErrors: [], fieldErrors: { email: ['Invalid email address'], age: [...] } }; default([]) applied"
         }
@@ -140,15 +145,9 @@
       "lines": [
         {
           "kind": "changed",
-          "text": "ISO week labels: yyyy is the calendar year and ww the locale week, so format(d, \"yyyy-'W'II\") prints 2024-W01 for 2024-12-30 (ISO 2025-W01) with no error. YYYY throws RangeError.",
-          "evidence": "0.5.x note, no failure in our runs (5 of 8 date-fns runs avoided the tokens and padded getISOWeekYear/getISOWeek by hand)",
+          "text": "date-fns 4.x: ISO week labels use RRRR (ISO week-numbering year) and II (ISO week): format(date, \"RRRR-'W'II\") gives 2026-W48. yyyy and ww are the calendar year and locale week.",
+          "evidence": "0.5.x note, no failure in our runs (5 of 8 date-fns runs avoided the tokens and padded getISOWeekYear/getISOWeek by hand); 0.5.x note, no failure in our runs",
           "verified": "date-fns 4.4.0 installed: 2024-12-30 -> RRRR-'W'II 2025-W01, yyyy-'W'II 2024-W01, yyyy-'W'ww 2024-W01, YYYY throws RangeError"
-        },
-        {
-          "kind": "pattern",
-          "text": "ISO week label: format(date, \"RRRR-'W'II\") gives \"2026-W48\" (RRRR = ISO week-numbering year, II = two-digit ISO week).",
-          "evidence": "0.5.x note, no failure in our runs",
-          "verified": "date-fns 4.4.0 installed: format(parseISO('2024-12-30'), \"RRRR-'W'II\") = 2025-W01"
         }
       ]
     },
@@ -158,13 +157,13 @@
       "lines": [
         {
           "kind": "changed",
-          "text": "Hono's default 404 is plain text \"404 Not Found\". For JSON add app.notFound((c) => c.json({ error: 'not found' }, 404)); a wrong method on a known path also lands there.",
+          "text": "hono 4.x: the default 404 is plain text; for JSON use app.notFound((c) => c.json({ error: 'not found' }, 404)).",
           "evidence": "0.5.x note, no failure in 8 hono runs",
           "verified": "hono 4.13.23 installed: default 404 is text/plain '404 Not Found'; after app.notFound the body is JSON; POST to a GET-only path returns that 404"
         },
         {
           "kind": "test",
-          "text": "Test without a server: const res = await app.request('/users/1', { headers: { 'x-api-key': 'secret' } }); check res.status and await res.json(). No @hono/node-server or listen needed.",
+          "text": "hono 4.x testing without a server: const res = await app.request('/users/1', { headers }), then res.status and await res.json().",
           "evidence": "demo hono t1 and t2 installed @hono/node-server and curled a live server (t2: 17 turns, $0.37) vs $0.19-0.21 for the 5 board-v1 runs that used app.request",
           "verified": "hono 4.13.23 installed: app.request returns a Response for GET and POST without starting a server"
         }
@@ -176,19 +175,19 @@
       "lines": [
         {
           "kind": "changed",
-          "text": "openai 7 is current and needs Node 22+. Its zod peer is ^3.25 || ^4, so keep zod 4 for openai/helpers/zod. Do not pin openai 4 or 6.",
+          "text": "openai 7.x is the current major (Node 22+); its zod peer range is ^3.25 || ^4.",
           "evidence": "board-v1 openai t3 installed openai 6.49.0 plus zod 3.25, t5 installed openai 4.104.0 (outdated_major)",
           "verified": "openai 7.68.0 installed: engines node >=22.0.0, peerDependencies zod '^3.25 || ^4.0'"
         },
         {
           "kind": "pattern",
-          "text": "Responses API: client.responses.create({ model, input }) -> res.output_text. Structured: client.responses.parse({ model, input, text: { format: zodTextFormat(schema, 'label') } }) -> res.output_parsed; zodTextFormat from 'openai/helpers/zod'.",
+          "text": "openai 7.x Responses API: client.responses.create({ model, input }) -> res.output_text; client.responses.parse({ model, input, text: { format: zodTextFormat(schema, 'label') } }) -> res.output_parsed (zodTextFormat from 'openai/helpers/zod').",
           "evidence": "0.5.x note, no failure in our runs (16 of 16 used this)",
           "verified": "openai 7.68.0 installed: with a fake fetch, create returns output_text and parse returns { label: 'spam' }"
         },
         {
           "kind": "test",
-          "text": "Test without a key: new OpenAI({ apiKey: 'test', fetch }); fetch returns new Response(JSON.stringify({ object: 'response', status: 'completed', output: [{ type: 'message', role: 'assistant', content: [{ type: 'output_text', text, annotations: [] }] }] })). The SDK builds output_text/output_parsed.",
+          "text": "openai 7.x testing without a key: new OpenAI({ apiKey: 'test', fetch }), where fetch returns new Response(JSON.stringify({ object: 'response', status: 'completed', output: [{ type: 'message', role: 'assistant', content: [{ type: 'output_text', text, annotations: [] }] }] })).",
           "evidence": "7 of 16 openai runs hand-wrote a fake client object returning { output_text } (29-39-line verify scripts), which skips the SDK's own parsing",
           "verified": "openai 7.68.0 installed: ClientOptions.fetch; this fake drives responses.create and responses.parse(zodTextFormat) end to end"
         }
@@ -200,21 +199,23 @@
       "lines": [
         {
           "kind": "changed",
-          "text": "@anthropic-ai/sdk 1.x is current; 0.x still installs and runs, so do not pin it.",
+          "text": "@anthropic-ai/sdk 1.x is the current major; 0.x is the previous one.",
           "evidence": "board-v1 anthropic t1 installed @anthropic-ai/sdk 0.70.1 (outdated_major)",
-          "verified": "@anthropic-ai/sdk 1.16.0 installed (npm latest)"
+          "verified": "@anthropic-ai/sdk 1.16.0 installed (npm latest)",
+          "source": "github.com/anthropics/anthropic-sdk-typescript"
         },
         {
           "kind": "pattern",
-          "text": "Tool loop: while (res.stop_reason === 'tool_use') push { role: 'assistant', content: res.content }, then { role: 'user', content: [{ type: 'tool_result', tool_use_id: block.id, content: JSON.stringify(out) }] } and call again. Answer = text blocks joined.",
+          "text": "@anthropic-ai/sdk 1.x tool loop: while res.stop_reason === 'tool_use', append { role: 'assistant', content: res.content }, then { role: 'user', content: [{ type: 'tool_result', tool_use_id: block.id, content: JSON.stringify(out) }] }, and call again.",
           "evidence": "0.5.x note; no failure in 16 runs, but 8 of 16 runs hand-wrote a 44-68-line mock client to check this loop",
           "verified": "@anthropic-ai/sdk 1.16.0 installed: loop makes 2 calls, second request ends with the tool_result user message, returns final text"
         },
         {
           "kind": "test",
-          "text": "Test without a key: new Anthropic({ apiKey: 'test', fetch }); fetch returns new Response(JSON.stringify({ type: 'message', role: 'assistant', content, stop_reason, usage: { input_tokens: 1, output_tokens: 1 } })): tool_use + 'tool_use' first, text + 'end_turn' second.",
+          "text": "@anthropic-ai/sdk 1.x testing without a key: new Anthropic({ apiKey: 'test', fetch }), where fetch returns new Response(JSON.stringify({ type: 'message', role: 'assistant', content, stop_reason, usage: { input_tokens: 1, output_tokens: 1 } })).",
           "evidence": "board-v1 anthropic t2 and ab-oneline t5 wrote test.mjs with new Anthropic() that needs a real key; 8 of 16 runs then built mock clients by hand",
-          "verified": "@anthropic-ai/sdk 1.16.0 installed: ClientOptions.fetch; this fake drives messages.create through the full tool loop"
+          "verified": "@anthropic-ai/sdk 1.16.0 installed: ClientOptions.fetch; this fake drives messages.create through the full tool loop",
+          "source": "github.com/anthropics/anthropic-sdk-typescript"
         }
       ]
     },
@@ -224,21 +225,23 @@
       "lines": [
         {
           "kind": "changed",
-          "text": "stripe 23 is current (Node >= 20); old majors like 18 still install and run, so do not pin them.",
+          "text": "stripe 23.x is the current major (Node 20+).",
           "evidence": "board-v1 stripe t3 installed stripe 18.5.0 (outdated_major)",
-          "verified": "stripe 23.2.0 installed: engines node >=20"
+          "verified": "stripe 23.2.0 installed: engines node >=20",
+          "source": "github.com/stripe/stripe-node"
         },
         {
           "kind": "pattern",
-          "text": "stripe.checkout.sessions.create({ mode: 'subscription', line_items: [{ price, quantity: 1 }], customer_email, success_url: `${baseUrl}/success?session_id={CHECKOUT_SESSION_ID}`, cancel_url }); return session.url. Keep {CHECKOUT_SESSION_ID} literal; Stripe fills it in.",
+          "text": "stripe 23.x Checkout: stripe.checkout.sessions.create({ mode: 'subscription', line_items: [{ price, quantity: 1 }], success_url: `${baseUrl}/success?session_id={CHECKOUT_SESSION_ID}`, cancel_url }); Stripe fills in {CHECKOUT_SESSION_ID}.",
           "evidence": "0.5.x note; no failure in 16 runs (ab-v1 stripe t4 credited the note for {CHECKOUT_SESSION_ID})",
           "verified": "stripe 23.2.0 installed: decoded request body has success_url=.../success?session_id={CHECKOUT_SESSION_ID}; session.url returned"
         },
         {
           "kind": "test",
-          "text": "Test without a key: new Stripe('sk_test_fake', { httpClient: Stripe.createFetchHttpClient(fakeFetch) }); fakeFetch gets the form-encoded body and returns new Response(JSON.stringify({ id: 'cs_test_1', object: 'checkout.session', url })).",
+          "text": "stripe 23.x testing without a key: new Stripe('sk_test_fake', { httpClient: Stripe.createFetchHttpClient(fakeFetch) }), where fakeFetch returns new Response(JSON.stringify({ id: 'cs_test_1', object: 'checkout.session', url })).",
           "evidence": "14 of 16 stripe runs hand-wrote a fake stripe object (29-37-line verify scripts); board-v1 stripe t3 also built new Stripe('sk_test_dummy')",
-          "verified": "stripe 23.2.0 installed: createFetchHttpClient(fakeFetch) returns session.url and exposes POST /v1/checkout/sessions body"
+          "verified": "stripe 23.2.0 installed: createFetchHttpClient(fakeFetch) returns session.url and exposes POST /v1/checkout/sessions body",
+          "source": "github.com/stripe/stripe-node"
         }
       ]
     },
@@ -248,19 +251,19 @@
       "lines": [
         {
           "kind": "changed",
-          "text": "server.tool() and server.resource() still work but are deprecated. Use registerTool(name, { description, inputSchema: { a: z.number(), b: z.number() } }, handler) and registerResource(name, uri, { mimeType }, read). Peer zod is ^3.25 || ^4.",
+          "text": "@modelcontextprotocol/sdk 1.x: registerTool(name, { description, inputSchema: { a: z.number() } }, handler) and registerResource(name, uri, { mimeType }, read) replace the deprecated tool() and resource().",
           "evidence": "0.5.x note; board-v1 mcp t2 pinned @modelcontextprotocol/sdk ^1.0.0 with zod ^3.23.8; 6 of 6 runs used registerTool",
           "verified": "@modelcontextprotocol/sdk 1.32.2 installed: tool()/resource() @deprecated in dist/esm/server/mcp.d.ts; peerDependencies zod '^3.25 || ^4.0'"
         },
         {
           "kind": "pattern",
-          "text": "Imports end in .js ('@modelcontextprotocol/sdk/server/mcp.js', '.../server/stdio.js'). Tool returns { content: [{ type: 'text', text: String(a + b) }] }; resource returns { contents: [{ uri: uri.href, mimeType: 'application/json', text }] }.",
+          "text": "@modelcontextprotocol/sdk 1.x: imports end in .js ('@modelcontextprotocol/sdk/server/mcp.js'). A tool returns { content: [{ type: 'text', text }] }; a resource returns { contents: [{ uri: uri.href, mimeType, text }] }.",
           "evidence": "0.5.x note, no failure in 6 mcp runs",
           "verified": "@modelcontextprotocol/sdk 1.32.2 installed: add returns text '5'; readResource('config://app') returns the JSON text and mimeType"
         },
         {
           "kind": "test",
-          "text": "Test in-process: const [ct, st] = InMemoryTransport.createLinkedPair() (from '.../inMemory.js'); await server.connect(st); await client.connect(ct). Bad arguments resolve with isError: true; callTool does not throw.",
+          "text": "@modelcontextprotocol/sdk 1.x testing in-process: const [ct, st] = InMemoryTransport.createLinkedPair() from '.../inMemory.js'; connect the server and client to each end. callTool with bad arguments resolves with isError: true.",
           "evidence": "mcp was the costliest board-v1 task ($0.42-0.51, 17-21 turns per run); 4 of 6 runs also spawned server.mjs over stdio with StdioClientTransport to verify",
           "verified": "@modelcontextprotocol/sdk 1.32.2 installed: linked pair round trip works; callTool with a: 'x' resolves { isError: true, content: [... 'expected number' ...] }"
         }
@@ -268,19 +271,20 @@
     },
     "commander": {
       "major": 15,
-      "source": "github.com/tj/commander.js/blob/master/CHANGELOG.md",
+      "source": "github.com/tj/commander.js/releases",
       "lines": [
         {
           "kind": "changed",
-          "text": "Commander 15 is current: ESM-only (require works only via require(esm)), Node >= 22.12; commander/esm.mjs removed; defining both --foo and --no-foo no longer defaults foo to true. Do not pin v12.",
+          "text": "commander 15.x: ESM-only, Node 22.12+; defining both --foo and --no-foo no longer makes foo default to true.",
           "evidence": "board-v1 commander t1, t2, t3 and t5 installed commander 12.1.0 (outdated_major)",
           "verified": "commander 15.1.0 installed: engines node >=22.12.0, type module; CHANGELOG 15.0.0 breaking list"
         },
         {
           "kind": "pattern",
-          "text": "Let Commander validate: .option('--times <n>', 'times', parsePositive, 1) where parsePositive throws new InvalidArgumentError('Must be a positive integer.'); .version('1.2.3') adds --version.",
+          "text": "commander 15.x validation: .option('--times <n>', 'times', parsePositive, 1), where parsePositive throws new InvalidArgumentError('Must be a positive integer.'); .version('1.2.3') adds --version.",
           "evidence": "0.5.x note, no failure in 16 runs (all used InvalidArgumentError)",
-          "verified": "commander 15.1.0 installed: '--times 0' -> code commander.invalidArgument, \"option '--times <n>' argument '0' is invalid\"; --version prints 1.2.3"
+          "verified": "commander 15.1.0 installed: '--times 0' -> code commander.invalidArgument, \"option '--times <n>' argument '0' is invalid\"; --version prints 1.2.3",
+          "source": "github.com/tj/commander.js"
         }
       ]
     },
@@ -290,13 +294,13 @@
       "lines": [
         {
           "kind": "changed",
-          "text": "ESLint 10 reads only eslint.config.js (flat config). With just a .eslintrc.*, eslint exits 2 (\"couldn't find an eslint.config.* file\"); ESLINT_USE_FLAT_CONFIG=false no longer brings it back.",
+          "text": "eslint 10.x reads only flat config (eslint.config.js); a project with only .eslintrc.* exits with code 2 and asks for eslint.config.*.",
           "evidence": "0.5.x note (said .eslintrc is ignored; corrected to exit 2), no failure in 6 eslint runs",
           "verified": "eslint 10.16.0 installed: .eslintrc.json only -> exit 2, with and without ESLINT_USE_FLAT_CONFIG=false"
         },
         {
           "kind": "pattern",
-          "text": "eslint.config.js: export default [js.configs.recommended, { languageOptions: { globals: globals.node }, rules: { eqeqeq: 'error', 'no-console': 'warn' } }] with js from '@eslint/js' and globals from 'globals'; script \"lint\": \"eslint src\".",
+          "text": "eslint 10.x: export default [js.configs.recommended, { languageOptions: { globals: globals.node }, rules: { eqeqeq: 'error' } }], with js from '@eslint/js' and globals from 'globals'.",
           "evidence": "0.5.x note, no failure in 6 eslint runs (all used @eslint/js + globals.node)",
           "verified": "eslint 10.16.0 + @eslint/js 10.0.1 + globals 17.15.0 installed: process is known, == errors, console warns, exit 0"
         }
@@ -308,13 +312,13 @@
       "lines": [
         {
           "kind": "changed",
-          "text": "Vitest 5 is current and needs Node ^22.12, ^24 or >=26. Do not pin vitest@2.",
+          "text": "vitest 5.x is the current major (Node ^22.12, ^24 or >=26).",
           "evidence": "board-v1 vitest t1, t2, t3, t5 and hard-2026-11-26 vitest t1 installed vitest 2.1.9 (outdated_major)",
           "verified": "vitest 5.1.2 installed: engines '^22.12.0 || ^24.0.0 || >=26.0.0'"
         },
         {
           "kind": "pattern",
-          "text": "\"test\": \"vitest run\". Plain vitest exits in a non-interactive shell (so an agent's check passes) but stays in watch mode in a user's terminal.",
+          "text": "vitest 5.x: \"test\": \"vitest run\" runs once and exits; plain vitest starts watch mode in an interactive terminal.",
           "evidence": "0.5.x note, no failure in 16 runs (all used vitest run)",
           "verified": "vitest 5.1.2 installed: plain vitest without a TTY ran once and exited 0; vitest.dev/guide/cli: watch mode in development, run mode in CI or non-interactive terminal"
         }
@@ -326,13 +330,13 @@
       "lines": [
         {
           "kind": "changed",
-          "text": "Vite 8 builds with Rolldown: build.rollupOptions is a deprecated alias of build.rolldownOptions (no warning). Needs Node ^20.19 or >=22.12. Do not pin vite 6.",
+          "text": "vite 8.x builds with Rolldown: build.rolldownOptions is the current name (build.rollupOptions is a deprecated alias). Node ^20.19 or >=22.12.",
           "evidence": "board-v1 vite t1-t5 all installed vite 6.4.6 (outdated_major) and wrote build.rollupOptions",
           "verified": "vite 8.4.1 installed: index.d.ts marks rollupOptions '@deprecated Use rolldownOptions'; a build with rollupOptions prints no warning"
         },
         {
           "kind": "pattern",
-          "text": "Any-folder multi-page build: base: './', build.rolldownOptions.input: { main: resolve(import.meta.dirname, 'index.html'), about: resolve(import.meta.dirname, 'about.html') }. Unlisted pages are silently left out. public/robots.txt is copied as is; read import.meta.env.VITE_*.",
+          "text": "vite 8.x multi-page build: base: './' and build.rolldownOptions.input: { main: resolve(import.meta.dirname, 'index.html'), about: resolve(import.meta.dirname, 'about.html') }; only listed pages are built. Env values: import.meta.env.VITE_*.",
           "evidence": "0.5.x note (said build.rollupOptions; updated for Vite 8), no failure in 5 vite runs",
           "verified": "vite 8.4.1 installed: dist has about.html with ./assets paths, robots.txt and VITE_APP_TITLE inlined; without input only index.html is built"
         }
@@ -344,13 +348,13 @@
       "lines": [
         {
           "kind": "changed",
-          "text": "Fastify 5 needs full JSON Schemas: querystring: { type: 'object', properties: { limit: { type: 'integer' } } }. The v4 shorthand { limit: { type: 'integer' } } throws FST_ERR_SCH_VALIDATION_BUILD at startup.",
+          "text": "fastify 5.x requires full JSON Schemas, e.g. querystring: { type: 'object', properties: { limit: { type: 'integer' } } }; the v4 shorthand stops startup with FST_ERR_SCH_VALIDATION_BUILD.",
           "evidence": "0.5.x note, no failure in 5 fastify runs",
           "verified": "fastify 5.12.8 installed: shorthand querystring throws FST_ERR_SCH_VALIDATION_BUILD (strict mode: unknown keyword)"
         },
         {
           "kind": "pattern",
-          "text": "response: { 201: { type: 'object', properties: { id, name, email } } } strips password from output. Schema default: 10 and type integer coerce ?limit. Test with await app.inject({ method, url, payload }), no listen().",
+          "text": "fastify 5.x: a response schema (response: { 201: { type: 'object', properties: { id, name, email } } }) leaves out unlisted fields such as password. Test with await app.inject({ method, url, payload }).",
           "evidence": "0.5.x note; board-v1 fastify t1 also ran listen() + fetch() besides inject (22 turns, $0.58 vs $0.24-0.41 for the other 4 runs)",
           "verified": "fastify 5.12.8 installed: 201 body has no password; ?limit=5 -> number 5, no limit -> 10, limit=2.5 -> 400"
         }
@@ -362,13 +366,13 @@
       "lines": [
         {
           "kind": "changed",
-          "text": "@apollo/server 5 needs graphql 16 (peer ^16.11.0) but graphql@latest is 17, so npm install @apollo/server graphql fails with ERESOLVE: install graphql@16. The apollo-server package is end-of-life.",
+          "text": "@apollo/server 5.x needs graphql 16 (graphql@latest is 17, so install graphql@16). It replaces the end-of-life apollo-server package.",
           "evidence": "0.5.x note, no failure in 5 runs (all pinned graphql ^16)",
           "verified": "@apollo/server 5.5.3: install with graphql@latest (17.1.0) -> ERESOLVE, graphql@16 installs; npm marks apollo-server deprecated"
         },
         {
           "kind": "pattern",
-          "text": "throw new GraphQLError(msg, { extensions: { code: 'UNAUTHENTICATED' | 'BAD_USER_INPUT' } }); a plain Error becomes INTERNAL_SERVER_ERROR. Test: server.executeOperation({ query, variables }, { contextValue: { user } }) -> res.body.singleResult.",
+          "text": "@apollo/server 5.x: throw new GraphQLError(msg, { extensions: { code: 'UNAUTHENTICATED' } }); other errors become INTERNAL_SERVER_ERROR. Test with server.executeOperation({ query, variables }, { contextValue }) -> res.body.singleResult.",
           "evidence": "0.5.x note, no failure in 5 runs",
           "verified": "@apollo/server 5.5.3 installed: executeOperation body.kind 'single', codes UNAUTHENTICATED and INTERNAL_SERVER_ERROR"
         }
@@ -380,13 +384,13 @@
       "lines": [
         {
           "kind": "pattern",
-          "text": "tRPC 11: const t = initTRPC.context().create(); const createCaller = t.createCallerFactory(appRouter); createCaller(ctx).todo.add(input). Zod 4 schemas work in .input(); do not downgrade to zod 3.",
+          "text": "@trpc/server 11.x: const t = initTRPC.context().create(); const createCaller = t.createCallerFactory(appRouter); await createCaller(ctx).todo.add(input). Zod 4 schemas work in .input().",
           "evidence": "0.5.x note; board-v1 trpc t5 pinned @trpc/server ^11.0.0 with zod ^3.23.8; no failure in 5 runs",
           "verified": "@trpc/server 11.35.2 + zod 4.6.7 installed: caller runs; trim() and default('normal') applied"
         },
         {
           "kind": "pattern",
-          "text": "Auth middleware: t.procedure.use(({ ctx, next }) => { if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' }); return next({ ctx: { user: ctx.user } }); }). Zod failures become BAD_REQUEST; a plain Error becomes INTERNAL_SERVER_ERROR.",
+          "text": "@trpc/server 11.x auth: t.procedure.use(({ ctx, next }) => { if (!ctx.user) throw new TRPCError({ code: 'UNAUTHORIZED' }); return next({ ctx: { user: ctx.user } }); }). Input validation errors become BAD_REQUEST.",
           "evidence": "0.5.x note, no failure in 5 runs",
           "verified": "@trpc/server 11.35.2 installed: codes UNAUTHORIZED, BAD_REQUEST and INTERNAL_SERVER_ERROR from the caller"
         }
@@ -398,19 +402,19 @@
       "lines": [
         {
           "kind": "changed",
-          "text": "Use AWS SDK v3 (@aws-sdk/client-s3 + @aws-sdk/s3-request-presigner), not aws-sdk v2. ListObjectsV2 returns at most 1000 keys: loop on NextContinuationToken or use paginateListObjectsV2({ client: s3 }, { Bucket, Prefix }).",
+          "text": "@aws-sdk/client-s3 3.x (with @aws-sdk/s3-request-presigner) is the current SDK. ListObjectsV2 returns up to 1000 keys per page; paginateListObjectsV2({ client }, { Bucket, Prefix }) walks all pages.",
           "evidence": "0.5.x note, no failure in 5 aws-s3 runs (all looped on ContinuationToken)",
           "verified": "@aws-sdk/client-s3 3.1183.0 installed: paginateListObjectsV2 walks both pages of a 2-page listing"
         },
         {
           "kind": "pattern",
-          "text": "Upload: new PutObjectCommand({ Bucket, Key, Body: JSON.stringify(data), ContentType: 'application/json' }). Presign: getSignedUrl(s3, new GetObjectCommand({ Bucket, Key }), { expiresIn: 900 }).",
+          "text": "@aws-sdk/client-s3 3.x: new PutObjectCommand({ Bucket, Key, Body, ContentType }); presign with getSignedUrl(s3, new GetObjectCommand({ Bucket, Key }), { expiresIn: 900 }).",
           "evidence": "0.5.x note, no failure in 5 aws-s3 runs",
           "verified": "@aws-sdk/s3-request-presigner 3.1183.0 installed: URL contains X-Amz-Expires=900"
         },
         {
           "kind": "test",
-          "text": "Test offline: a real new S3Client({ region: 'us-east-1', credentials: { accessKeyId: 'x', secretAccessKey: 'x' } }) presigns without network; stub s3.send = async (cmd) => ..., branching on cmd instanceof ListObjectsV2Command and cmd.input. A plain { send } object fails paginateListObjectsV2.",
+          "text": "@aws-sdk/client-s3 3.x testing offline: a real new S3Client({ region, credentials: { accessKeyId: 'x', secretAccessKey: 'x' } }) presigns without network; replace s3.send with a function that checks cmd instanceof ListObjectsV2Command (paginators need a real S3Client).",
           "evidence": "4 of 5 aws-s3 runs wrote 56-83-line verify scripts with fake clients; t3, t4 and t5 found that presigning needs a real S3Client with dummy credentials",
           "verified": "@aws-sdk/client-s3 3.1183.0 installed: presign offline OK; duck-typed client -> 'Invalid client, expected instance of S3Client'; real client with replaced send works"
         }
@@ -422,19 +426,19 @@
       "lines": [
         {
           "kind": "changed",
-          "text": "@google/genai 3 is current (Node >= 22); do not pin 1.x. The old @google/generative-ai installs with no npm deprecation warning, but its README marks it deprecated.",
+          "text": "@google/genai 3.x is the current SDK (Node 22+); it replaces @google/generative-ai.",
           "evidence": "board-v1 google-genai t2 and t3 installed @google/genai 1.52.0 (outdated_major)",
           "verified": "@google/genai 3.6.1 installed (engines node >=22.0.0); npm view @google/generative-ai deprecated is empty, README title '[Deprecated]'"
         },
         {
           "kind": "pattern",
-          "text": "ai.models.generateContent({ model, contents, config: { responseMimeType: 'application/json', responseSchema: { type: Type.OBJECT, properties: { name: { type: Type.STRING } }, required: ['name'] } } }); response.text is a getter (text() throws), then JSON.parse.",
+          "text": "@google/genai 3.x: ai.models.generateContent({ model, contents, config: { responseMimeType: 'application/json', responseSchema: { type: Type.OBJECT, properties, required } } }); response.text is a property, then JSON.parse.",
           "evidence": "0.5.x note; board-v1 google-genai t1 read node_modules/@google/genai/dist/genai.d.ts to confirm Type, responseSchema and the text getter (24 turns, $0.61)",
           "verified": "@google/genai 3.6.1 installed: 'get text()' in genai.d.ts; calling response.text() throws TypeError; schema sent as generationConfig.responseSchema"
         },
         {
           "kind": "test",
-          "text": "Test without a key: new GoogleGenAI({ apiKey: 'test', httpOptions: { fetch } }); fetch returns new Response(JSON.stringify({ candidates: [{ content: { role: 'model', parts: [{ text }] }, finishReason: 'STOP' }] })).",
+          "text": "@google/genai 3.x testing without a key: new GoogleGenAI({ apiKey: 'test', httpOptions: { fetch } }), where fetch returns new Response(JSON.stringify({ candidates: [{ content: { role: 'model', parts: [{ text }] }, finishReason: 'STOP' }] })).",
           "evidence": "board-v1 google-genai t2 and t3 'verified' by calling the real API with a placeholder or missing key; t4 hand-wrote a 42-line mock",
           "verified": "@google/genai 3.6.1 installed: HttpOptions.fetch; this fake returns the text via response.text and the parsed { name, email }"
         }
@@ -446,13 +450,13 @@
       "lines": [
         {
           "kind": "changed",
-          "text": "insert() resolves { data: null } unless you chain .select(): use .insert(row).select().single() for the stored row. Errors come back as { error }; queries never throw, so check it and throw.",
+          "text": "@supabase/supabase-js 2.x: insert() returns the row only with .select(), e.g. .insert(row).select().single(). Queries return { data, error } instead of throwing.",
           "evidence": "0.5.x note, no failure in 5 supabase runs",
           "verified": "@supabase/supabase-js 2.120.0 installed: insert alone -> data null, status 201; .select().single() sends Prefer: return=representation; a 404 returns error, no throw"
         },
         {
           "kind": "test",
-          "text": "Test without a project: createClient('http://localhost:54321', 'test-key', { global: { fetch } }); fetch sees the PostgREST URL (?select=id,title,created_at&done=eq.false&order=created_at.desc&limit=5) and returns new Response(JSON.stringify(rows)).",
+          "text": "@supabase/supabase-js 2.x testing without a project: createClient('http://localhost:54321', 'test-key', { global: { fetch } }); the fake fetch receives the PostgREST URL and returns new Response(JSON.stringify(rows)).",
           "evidence": "board-v1 supabase t2, t3 and t5 hand-wrote 77-110-line mocks of the query-builder chain",
           "verified": "@supabase/supabase-js 2.120.0 installed: global.fetch receives each request with that URL and Prefer header"
         }
@@ -464,13 +468,13 @@
       "lines": [
         {
           "kind": "changed",
-          "text": "jwtVerify(token, key) with no options accepts any iss and aud. Pass { issuer, audience } to check them. jose 6: ESM (require only via require(esm)), Node 18 dropped; do not pin jose 5.",
+          "text": "jose 6.x: jwtVerify(token, key, { issuer, audience }) checks iss and aud only when you pass them. ESM; Node 20+.",
           "evidence": "0.5.x note; board-v1 jose t1 installed jose 5.10.0 (outdated_major)",
           "verified": "jose 6.2.19 installed: token with a wrong iss/aud passes jwtVerify(token, key) and fails ERR_JWT_CLAIM_VALIDATION_FAILED with options; CHANGELOG 6.0.0"
         },
         {
           "kind": "pattern",
-          "text": "HS256 key = new TextEncoder().encode(secret) (a string key throws TypeError). Sign: new SignJWT({}).setProtectedHeader({ alg: 'HS256' }).setSubject(id).setIssuedAt().setExpirationTime('15m'). Expired: err.code === 'ERR_JWT_EXPIRED' (errors.JWTExpired).",
+          "text": "jose 6.x HS256: key = new TextEncoder().encode(secret); new SignJWT({}).setProtectedHeader({ alg: 'HS256' }).setSubject(id).setIssuedAt().setExpirationTime('15m'). Expired tokens: err.code === 'ERR_JWT_EXPIRED'.",
           "evidence": "0.5.x note, no failure in 5 jose runs",
           "verified": "jose 6.2.19 installed: expired token -> errors.JWTExpired, code ERR_JWT_EXPIRED; string key -> TypeError"
         }
@@ -482,13 +486,13 @@
       "lines": [
         {
           "kind": "changed",
-          "text": "uuid 14: no default export and no CommonJS build; needs global crypto (Node 20+). Use import { v4, v7, validate, version } from 'uuid'. Do not pin uuid 11.",
+          "text": "uuid 14.x: named imports only (import { v4, v7, validate, version } from 'uuid'), ESM, Node 20+.",
           "evidence": "0.5.x note; board-v1 uuid t1 installed uuid 11.1.1 (outdated_major)",
           "verified": "uuid 14.0.3 installed: no 'default' export; CHANGELOG: CommonJS removed, node 18 dropped, global crypto required"
         },
         {
           "kind": "pattern",
-          "text": "version(x) throws TypeError('Invalid UUID') on bad input, so check validate(x) first (validate(42) is false). v7({ msecs: timestampMs }) encodes that time; plain v7() ids sort in creation order.",
+          "text": "uuid 14.x: version(x) throws on invalid input, so call validate(x) first; v7() ids sort by creation time.",
           "evidence": "0.5.x note, no failure in 5 uuid runs",
           "verified": "uuid 14.0.3 installed: version('nope') throws TypeError; v7({ msecs }) first 48 bits equal msecs; 1000 v7() ids sorted"
         }
@@ -500,13 +504,13 @@
       "lines": [
         {
           "kind": "changed",
-          "text": "Valibot 1: the pre-1.0 form v.string([v.email()]) still runs but silently skips the email check. Compose with v.pipe(v.string(), v.email('message')).",
+          "text": "valibot 1.x composes checks with v.pipe(v.string(), v.email('message')); the pre-1.0 form v.string([v.email()]) does not run the email check.",
           "evidence": "0.5.x note, no failure in 5 valibot runs",
           "verified": "valibot 1.5.0 installed: safeParse(v.string([v.email()]), 'not-an-email').success is true"
         },
         {
           "kind": "pattern",
-          "text": "Default: v.optional(v.boolean(), false). Field errors: v.flatten(result.issues).nested gives { email: ['message'] } (key is nested, not fieldErrors as in Zod).",
+          "text": "valibot 1.x: v.optional(v.boolean(), false) for defaults; v.flatten(result.issues).nested gives { email: ['message'] }.",
           "evidence": "0.5.x note, no failure in 5 valibot runs",
           "verified": "valibot 1.5.0 installed: newsletter defaults to false; flatten -> { nested: { email: [...], password: [...] } }"
         }
@@ -518,13 +522,13 @@
       "lines": [
         {
           "kind": "changed",
-          "text": "pino ignores useLevelLabels silently (levels stay 30). Use formatters: { level: (label) => ({ level: label }) }, timestamp: pino.stdTimeFunctions.isoTime, base: { service } (drops pid/hostname). Do not pin pino 9.",
+          "text": "pino 10.x: label levels come from formatters: { level: (label) => ({ level: label }) } (useLevelLabels is no longer read); timestamp: pino.stdTimeFunctions.isoTime; base: { service }.",
           "evidence": "0.5.x note (said useLevelLabels 'was removed'; it is silently ignored); board-v1 pino t3 installed pino 9.14.0 (outdated_major)",
           "verified": "pino 10.4.0 installed: useLevelLabels -> level 30, no error; formatters/isoTime/base give level 'info', ISO time, service, no pid/hostname"
         },
         {
           "kind": "pattern",
-          "text": "Redact wildcards skip the top level: '*.password' leaves a top-level password in clear. Use redact: { paths: ['password', '*.password', 'req.headers.authorization'], censor: '[REDACTED]' }.",
+          "text": "pino 10.x redaction: '*.password' covers nested keys only, so list top-level ones too: redact: { paths: ['password', '*.password', 'req.headers.authorization'], censor: '[REDACTED]' }.",
           "evidence": "0.5.x note, no failure in 5 pino runs (4 listed both 'password' and '*.password', 1 listed user.password)",
           "verified": "pino 10.4.0 installed: paths ['*.password'] redacts user.password but not top-level password; full list redacts all three"
         }
@@ -536,13 +540,13 @@
       "lines": [
         {
           "kind": "changed",
-          "text": "better-sqlite3 13 is current (Node >= 22). Do not pin ^11.",
+          "text": "better-sqlite3 13.x is the current major (Node 22+).",
           "evidence": "board-v1 better-sqlite3 t1-t5 all installed 11.10.0 (outdated_major)",
           "verified": "better-sqlite3 13.2.0 installed: engines node >=22"
         },
         {
           "kind": "pattern",
-          "text": "db.pragma('user_version', { simple: true }) returns a number; without simple you get [{ user_version: 0 }], which is always truthy. db.transaction(fn) needs a synchronous fn: an async one throws TypeError.",
+          "text": "better-sqlite3 13.x: db.pragma('user_version', { simple: true }) returns a number (without simple, an array of rows). db.transaction(fn) takes a synchronous function.",
           "evidence": "0.5.x note, no failure in 5 runs",
           "verified": "better-sqlite3 13.2.0 installed: pragma -> [{\"user_version\":0}] vs 0; async transaction -> TypeError 'Transaction function cannot return a promise'; failed batch rolls back"
         }
@@ -554,7 +558,7 @@
       "lines": [
         {
           "kind": "changed",
-          "text": "With @libsql/client (drizzle-orm/libsql) a plain path throws URL_INVALID: use 'file:' + filePath, e.g. drizzle('file:./data.db'). drizzle-orm/better-sqlite3 takes a plain path.",
+          "text": "drizzle-orm 0.x with @libsql/client (drizzle-orm/libsql) takes a URL: drizzle('file:./data.db'); drizzle-orm/better-sqlite3 takes a plain path.",
           "evidence": "0.5.x note, no failure in our runs (all 5 drizzle runs used better-sqlite3)",
           "verified": "drizzle-orm 0.45.4 + @libsql/client 0.18.0 installed: createClient({ url: './data.db' }) and drizzle('./data2.db') throw URL_INVALID; 'file:./data.db' works; drizzle-orm/better-sqlite3 drizzle('./bs.db') works"
         }
@@ -566,13 +570,13 @@
       "lines": [
         {
           "kind": "changed",
-          "text": "zustand 5 in plain Node: import { createStore } from 'zustand/vanilla' (no default export). Importing 'zustand' without react installed fails with ERR_MODULE_NOT_FOUND.",
+          "text": "zustand 5.x outside React: import { createStore } from 'zustand/vanilla' (the main 'zustand' entry needs react).",
           "evidence": "0.5.x note, no failure in 5 zustand runs (all used zustand/vanilla)",
           "verified": "zustand 5.1.0 installed: import('zustand') -> ERR_MODULE_NOT_FOUND 'react'; zustand/vanilla exports only createStore"
         },
         {
           "kind": "pattern",
-          "text": "Never mutate: set((s) => ({ items: s.items.map(...) })) returning new arrays/objects. store.subscribe((state, prev) => ...) gets both states, so compare selectTotal(state) !== selectTotal(prev).",
+          "text": "zustand 5.x: set((s) => ({ items: s.items.map(...) })) with new arrays and objects; store.subscribe((state, prev) => ...) receives both states.",
           "evidence": "0.5.x note, no failure in 5 zustand runs",
           "verified": "zustand 5.1.0 installed: subscribe listener called with (state, prev) (n 1, prev 0)"
         }
@@ -584,7 +588,7 @@
       "lines": [
         {
           "kind": "changed",
-          "text": "cheerio 1.x has no default export: import cheerio from 'cheerio' is a SyntaxError. Use import * as cheerio from 'cheerio' or import { load } from 'cheerio'. Needs Node >= 20.18.1.",
+          "text": "cheerio 1.x has named exports only: import * as cheerio from 'cheerio' or import { load } from 'cheerio'. Node 20.18.1+.",
           "evidence": "0.5.x note, no failure in 5 cheerio runs",
           "verified": "cheerio 1.2.0 installed: default import -> SyntaxError 'does not provide an export named default'; engines node >=20.18.1"
         }
