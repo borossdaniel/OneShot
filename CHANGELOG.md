@@ -29,4 +29,5 @@ One release for four features that were built and measured separately as preview
 - Measured on a real setup: it named the one plugin responsible; turning only that plugin off removed 70–100% of the extra tokens (50–55K → 38–42K prompt tokens per turn on Sonnet, clean Claude Code 37.8K). `results/doctor-v1/`.
 
 ### Other
+- Package exports for programmatic use: `oneshot-agent/advisor`, `/livefacts`, `/cards`, `/requests`, `/repohealth` and `/package.json` (used by the hosted API instead of internal file paths).
 - New package note: slugify (`strict: true` removes `!` and other punctuation), from failures in the package-trust runs.

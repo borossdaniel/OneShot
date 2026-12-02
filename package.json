@@ -10,7 +10,13 @@
   "exports": {
     ".": "./src/runner.js",
     "./check": "./src/check-helpers.js",
-    "./report": "./src/report.js"
+    "./report": "./src/report.js",
+    "./advisor": "./src/advisor.js",
+    "./livefacts": "./src/livefacts.js",
+    "./cards": "./src/cards.js",
+    "./requests": "./src/requests.js",
+    "./repohealth": "./src/repohealth.js",
+    "./package.json": "./package.json"
   },
   "files": [
     "action.yml",
