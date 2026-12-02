@@ -33,6 +33,8 @@ Without help, agents wrote `claude-opus-4-8` (10 of 10 runs), `actions/checkout@
 | Repo health | Stopped scheduled workflows and release version mismatches | 200 public repos: **8/8** stopped workflows and **2/2** version mismatches flagged, no false alarms |
 | `oneshot-agent doctor` | What your Claude Code setup loads every session and what it costs | Named the one plugin behind the overhead; turning it off removed **70–100%** of the extra tokens. It shows the cost; it is not a dollar saving (a task got 16% cheaper) |
 
+This release, re-checked on the six everyday tasks above (3 runs each): **18 of 18** correct at $0.34 and 60 s per correct result, against $0.51 and 85 s (90% correct) for telling the agent to look things up.
+
 Package trust (downloads, age, maintainers in `check_package`) is off by default: in our runs agents read the caution and installed the tiny package anyway. `ONESHOT_TRUST=on` turns it on.
 
 Measured with Claude Code (Sonnet) on OneShot's own benchmark tasks with hidden tests, 3–10 runs per setup, Dec 2026. Your results will vary; per-task differences under about 30% are noise. Details, caveats and switches in [CHANGELOG.md](CHANGELOG.md); raw runs on the `idea-ranking` branch.
