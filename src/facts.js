@@ -39,6 +39,7 @@ export async function packageFacts(name, system = 'npm', { now = Date.now() } = 
     for (const v of stable) { const mj = majorOf(v.v); if (!firstOfMajor.has(mj) || v.at < firstOfMajor.get(mj)) firstOfMajor.set(mj, v.at); }
     const majorsIn2y = [...firstOfMajor.values()].filter((at) => monthsBetween(at, now) <= 24).length;
     const ageMonths = Math.round(monthsBetween(majorSince, now));
+    const firstAt = Math.min(...versions.map((v) => v.at));
     return {
       name,
       system,
@@ -46,6 +47,7 @@ export async function packageFacts(name, system = 'npm', { now = Date.now() } = 
       latest: latest.v,
       major,
       majorSince: new Date(majorSince).toISOString().slice(0, 10),
+      firstPublished: Number.isFinite(firstAt) ? new Date(firstAt).toISOString().slice(0, 10) : null,
       majorAgeMonths: ageMonths,
       previous: prev ? prev.v : null,
       majorsIn2y,

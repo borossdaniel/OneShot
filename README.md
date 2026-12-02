@@ -153,8 +153,8 @@ npx oneshot-agent init        # MCP tools + Claude Code hooks (check before "don
 |---|---|
 | `oneshot-agent facts` | Today's newest AI model names (with prices, limits and the request settings that return 400), GitHub Actions versions, Node.js/Python LTS and matching Docker images |
 | `oneshot-agent check-request <file.json>` | Checks a Claude or OpenAI request body offline, without a key: accepted, or the error the API would return (exact text where the docs give it), plus the estimated cost |
-| `oneshot-agent check <pkg>` | Current version of any npm or PyPI package, the install command, and its API card: what changed in a way agents get wrong, the working pattern, how to test without a key |
-| `oneshot-agent check` | Scans the project: retired or retiring AI models, end-of-life runtimes, old GitHub Actions, outdated dependencies. Fails (exit 1) on things that break; `--strict` also fails on warnings; `--format=github` for pull request annotations |
+| `oneshot-agent check <pkg>` | Current version of any npm or PyPI package, the install command, weekly downloads, first publish date and maintainer count (with a caution for tiny, brand-new or one-maintainer packages), and its API card: what changed in a way agents get wrong, the working pattern, how to test without a key |
+| `oneshot-agent check` | Scans the project: retired or retiring AI models, end-of-life runtimes, old GitHub Actions, outdated dependencies, release versions that disagree (package.json vs server.json, plugin.json, package-lock.json), and scheduled workflows that silently don't run (switched off or never ran; needs `GITHUB_TOKEN`, skipped without it). Fails (exit 1) on things that break; `--strict` also fails on warnings; `--format=github` for pull request annotations |
 | `oneshot-agent setup` | Add OneShot to every agent found on this machine (Claude Code, Codex, Cursor): shows the plan, asks once, backs up settings files, safe to run twice. `--dry-run`, `--yes` |
 | `oneshot-agent init --codex` | Only the instruction line in `AGENTS.md` (for Codex and other agents that read it); creates the file if needed and touches nothing else |
 | `oneshot-agent mcp` | MCP server with `current_facts`, `check_package`, `check_project` and `check_request`, for Claude Code, Cursor and others |
@@ -209,6 +209,9 @@ It helps, but the agent then has to look everything up itself: in our runs it wa
 
 **Will it change my code?**
 No. It tells your agent what is current; the agent writes the code. The Action only annotates pull requests. It fails when something will break (a retired model, an end-of-life runtime); `strict: true` also fails on older versions.
+
+**What does the scheduled-workflow check need?**
+The GitHub API and a token: `GITHUB_TOKEN` or `GH_TOKEN` locally (`GITHUB_TOKEN=$(gh auth token) npx oneshot-agent check`). In the GitHub Action it uses the job token; give the job `permissions: actions: read`. Without a token, or offline, it is skipped and says so. GitHub switches scheduled workflows off after 60 days without repository activity, without failing anything; in a scan of 200 public repos, 1 in 6 of those with a schedule had one that never runs.
 
 **How fresh are the facts?**
 Versions, runtimes and newest models: read live from the official sources, at most 6 hours old. Retirement dates: from the providers' deprecation pages, checked daily and updated after review (`data/retirements.json`). Wrong or missing? Open an issue.

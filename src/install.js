@@ -167,7 +167,7 @@ export async function stopHook(stdinText) {
   }
   if (input.stop_hook_active) return { code: 0, message: '' }; // already blocked once this turn: don't loop
   try {
-    const rep = await checkProject(dir);
+    const rep = await checkProject(dir, { workflows: false }); // the hook stays local: no GitHub API on every stop
     const { recordCheck, flush } = await import('./usage.js');
     recordCheck(dir, rep, { tool: 'hook' });
     await flush({ timeoutMs: 2000 }).catch(() => {});

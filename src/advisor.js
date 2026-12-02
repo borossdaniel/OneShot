@@ -8,6 +8,7 @@ import { describeFacts, packageFacts } from './facts.js';
 import { loadHosted, scanProjectFacts } from './livefacts.js';
 import { loadRules, packageProblems } from './rules.js';
 import { cardLines, cardOf, formatCard } from './cards.js';
+import { describeTrust, packageTrust, releaseVersionFacts, scheduledWorkflowFacts } from './repohealth.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const REGISTRY = () => (process.env.ONESHOT_REGISTRY || 'https://registry.npmjs.org').replace(/\/$/, '');
@@ -131,7 +132,7 @@ export async function adviseOne(name, system = 'npm') {
     if (field) lines.push(field);
     return { package: name, system, exists: true, latest, latestMajor: majorOf(latest), install: `pip install --upgrade "${name}"`, facts, notes: [], advice: lines.join('\n') };
   }
-  const [latest, facts] = await Promise.all([latestVersion(name), safeFacts(name, 'npm')]);
+  const [latest, facts, trust0] = await Promise.all([latestVersion(name), safeFacts(name, 'npm'), packageTrust(name).catch(() => null)]);
   if (!latest) {
     return { package: name, exists: false, advice: `"${name}" is not on npm. Check the name: agents sometimes invent package names.` };
   }
@@ -140,13 +141,15 @@ export async function adviseOne(name, system = 'npm') {
   const notes = cardLines(name);
   const lines = [`Current version: ${name}@${latest} (major ${majorOf(latest)}; source: ${host(REGISTRY())}, checked ${today()}). Install with: npm install ${name}@latest`];
   lines.push(...withSource(describeFacts(facts)));
+  const trust = trust0 && { ...trust0, firstPublished: facts?.firstPublished || null };
+  lines.push(...describeTrust(trust, { today: today() }));
   if (board?.old) {
     lines.push(`On the OneShot board, ${board.old} of ${board.runs} agent runs installed an outdated major (${board.oldVersions.join(', ')}). Do not write a version from memory. (source: oneshotagent.dev benchmark)`);
   }
   if (card && card.major === majorOf(latest)) lines.push(formatCard(card)); // a card for another major could mislead
   const field = await fieldLine('npm', name);
   if (field) lines.push(field);
-  return { package: name, system: 'npm', exists: true, latest, latestMajor: majorOf(latest), install: `npm install ${name}@latest`, facts, notes, board, advice: lines.join('\n') };
+  return { package: name, system: 'npm', exists: true, latest, latestMajor: majorOf(latest), install: `npm install ${name}@latest`, facts, notes, board, trust, advice: lines.join('\n') };
 }
 
 /**
@@ -212,7 +215,7 @@ export function readDependencySpecs(dir = process.cwd()) {
   return out;
 }
 
-export async function checkProject(dir = process.cwd()) {
+export async function checkProject(dir = process.cwd(), { workflows = true } = {}) {
   const pj = join(dir, 'package.json');
   const npmDeps = existsSync(pj) ? (({ dependencies, devDependencies }) => ({ ...(dependencies || {}), ...(devDependencies || {}) }))(readJson(pj, {})) : {};
   const pyDeps = readPythonDeps(dir);
@@ -220,8 +223,15 @@ export async function checkProject(dir = process.cwd()) {
   const skip = ignoreMatcher(rules?.ignore);
   const facts = (await scanProjectFacts(dir).catch(() => [])).filter((f) => !f.file || !skip(f.file));
   facts.push(...packageProblems(rules, npmDeps, declaredMajor));
+  facts.push(...releaseVersionFacts(dir).filter((f) => !skip(f.file)));
+  let workflowsSkipped = null;
+  if (workflows) {
+    const wf = await scheduledWorkflowFacts(dir).catch((e) => ({ facts: [], skipped: e.message }));
+    facts.push(...wf.facts.filter((f) => !skip(f.file)));
+    if (wf.skipped && !/^(no scheduled workflows|switched off)$/.test(wf.skipped)) workflowsSkipped = wf.skipped;
+  }
   const found = existsSync(pj) || Object.keys(pyDeps).length > 0 || facts.length > 0;
-  if (!found) return { dir, found: false, outdated: [], checked: [], skipped: [], facts };
+  if (!found) return { dir, found: false, outdated: [], checked: [], skipped: [], facts, workflowsSkipped };
   const checked = [];
   const skipped = [];
   const outdated = [];
@@ -246,13 +256,14 @@ export async function checkProject(dir = process.cwd()) {
     if (behind) outdated.push({ ...entry, behind: latestMajor - declared, notes: system === 'npm' ? cardLines(name) : [] });
   }));
   outdated.sort((a, b) => b.behind - a.behind || a.name.localeCompare(b.name));
-  return { dir, found, outdated, checked, skipped, facts };
+  return { dir, found, outdated, checked, skipped, facts, workflowsSkipped };
 }
 
 export function formatProjectReport(rep) {
   if (!rep.found) return 'No package.json, requirements.txt or pyproject.toml here, nothing to check.';
   const facts = rep.facts || [];
-  if (!rep.outdated.length && !facts.length) return `All ${rep.checked.length} dependencies are on their current major version.`;
+  const wfNote = rep.workflowsSkipped ? `\n(Scheduled workflows not checked: ${rep.workflowsSkipped}.)` : '';
+  if (!rep.outdated.length && !facts.length) return `All ${rep.checked.length} dependencies are on their current major version.${wfNote}`;
   const lines = [];
   if (facts.length) {
     const errors = facts.filter((f) => f.level === 'error');
@@ -266,7 +277,7 @@ export function formatProjectReport(rep) {
       for (const f of warnings) lines.push(`  ! ${f.file}${f.line ? `:${f.line}` : ''}: ${f.message || `${f.found} → ${f.fix}`}`);
     }
   }
-  if (!rep.outdated.length) return lines.join('\n');
+  if (!rep.outdated.length) return lines.join('\n') + wfNote;
   lines.push(`${rep.outdated.length} dependenc${rep.outdated.length === 1 ? 'y is' : 'ies are'} on an outdated major version:`);
   for (const o of rep.outdated) {
     lines.push(`  - ${o.name} "${o.range}" → current is ${o.latest} (${o.behind} major${o.behind > 1 ? 's' : ''} behind)`);
@@ -277,5 +288,5 @@ export function formatProjectReport(rep) {
   if (npmOld.length) lines.push(`Fix: npm install ${npmOld.map((o) => `${o.name}@latest`).join(' ')}`);
   if (pyOld.length) lines.push(`Fix: pip install --upgrade ${pyOld.map((o) => `"${o.name}"`).join(' ')}  (and raise the version limit in requirements.txt / pyproject.toml)`);
   lines.push('Then update the code for the new major and run the checks again.');
-  return lines.join('\n');
+  return lines.join('\n') + wfNote;
 }
