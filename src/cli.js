@@ -18,6 +18,9 @@ Usage (for your project):
                                                       (npm by default; --pypi or pypi:<name> for Python);
                                                       with no names, check this project's package.json,
                                                       requirements.txt and pyproject.toml
+  oneshot-agent setup [--yes] [--dry-run]           Add OneShot to every agent found on this machine
+                                                      (Claude Code, Codex, Cursor); shows the plan and
+                                                      asks first; safe to run twice
   oneshot-agent init [--local] [--rules]            Add OneShot to this project (MCP tools, Claude Code
                                                       Stop hook, one line in CLAUDE.md)
   oneshot-agent init --codex                        Only the instruction line in AGENTS.md (for Codex and
@@ -70,6 +73,11 @@ export async function main(argv) {
     const f = await currentFacts(rest.find((a) => !a.startsWith('--')) || 'all');
     console.log(rest.includes('--json') ? JSON.stringify(f, null, 2) : formatFacts(f));
     return 0;
+  }
+  if (cmd === 'setup') {
+    const { setup } = await import('./setup.js');
+    const tty = Boolean(process.stdin.isTTY && process.stdout.isTTY);
+    return setup(rest, { tty, afterApply: async () => { if (tty && shareState() === null) await askShare(); } });
   }
   if (cmd === 'init') {
     if (rest.includes('--rules')) {
