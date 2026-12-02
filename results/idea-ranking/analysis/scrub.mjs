@@ -1,7 +1,7 @@
 // Remove local details from published raw data: the machine's user name and home folder, temp and
 // scratch folder paths, and e-mail addresses (npm maintainer data printed by `npm view`).
-// Usage: node results/idea-ranking/analysis/scrub.mjs results/idea-ranking
-import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+// Usage: node results/idea-ranking/analysis/scrub.mjs <results folder>   (e.g. results/idea-ranking, results/cards-v1)
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { homedir, userInfo } from 'node:os';
 import { join } from 'node:path';
 
@@ -35,6 +35,6 @@ function walk(d) {
     }
   }
 }
-walk(join(root, 'raw'));
-walk(join(root, 'raw-invalid'));
+for (const sub of ['raw', 'raw-invalid']) if (existsSync(join(root, sub))) walk(join(root, sub));
+if (!existsSync(join(root, 'raw'))) walk(root); // any other results folder: scrub all of it
 console.log(`scrubbed ${changed} of ${files} files`);

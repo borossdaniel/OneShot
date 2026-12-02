@@ -1,0 +1,5 @@
+All tests pass and unmatched/real-network requests correctly error out instead of hitting the network. Setup complete:
+
+- `package.json` — ES modules, `msw@3.0.8` installed
+- `solution.mjs` — exports `startMocking()`, which builds a `setupServer` with handlers for the 4 endpoints and starts it with `onUnhandledFrame: 'error'` (any unmatched request throws rather than hitting the real network); it's not started on import
+- `test.mjs` — verifies all cases: product lookup (incl. 404 for id `0`), search, order creation/validation with incrementing `ord_n` ids, the `/health` network error, and that unmatched routes/domains reject instead of reaching the network

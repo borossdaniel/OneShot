@@ -44,14 +44,19 @@ export async function runCheck(task, ws) {
  * One trial: fresh empty folder -> agent -> hidden check -> result record.
  * Files the agent produced are copied next to the result so anyone can audit it.
  */
-export async function runTrial({ task, agent, model, trial, outDir, fixture, maxBudgetUsd, keep = false, log = () => {}, variant = null }) {
+export async function runTrial({ task, agent, model, trial, outDir, fixture, maxBudgetUsd, keep = false, log = () => {}, variant = null, addon = null }) {
   const adapter = agents[agent];
   if (!adapter) throw new Error(`unknown agent "${agent}" (known: ${Object.keys(agents).join(', ')})`);
   const ws = mkdtempSync(join(tmpdir(), `oneshot-${task.id}-`));
   const label = `${task.id} · ${agent}${model ? `/${model}` : ''}${variant ? ` +${variant}` : ''} · trial ${trial}`;
   log(`▶ ${label}`);
   if (String(variant || '').startsWith('oneshot')) {
-    init(ws, { local: true }); // the add-on, installed the way a developer would
+    if (addon) {
+      // A different OneShot checkout is the add-on under test: install it with ITS OWN init,
+      // so new hooks or files of that version are set up exactly as a developer would get them.
+      const r = await run(process.execPath, [join(addon, 'bin', 'oneshot.js'), 'init', '--local', '--no-ask'], { cwd: ws, timeoutMs: 60_000, env: BENCH_ENV });
+      if (r.code !== 0) throw new Error(`addon init failed: ${(r.stderr || r.stdout).slice(0, 300)}`);
+    } else init(ws, { local: true }); // the add-on, installed the way a developer would
     const env = { ...BENCH_ENV, ...(VARIANT_ENV[variant] || {}) };
     const mcpPath = join(ws, '.mcp.json');
     const mcp = JSON.parse(readFileSync(mcpPath, 'utf8'));
@@ -67,7 +72,7 @@ export async function runTrial({ task, agent, model, trial, outDir, fixture, max
 
   let a;
   try {
-    a = await adapter({ prompt: task.prompt, ws, timeoutMs: task.timeoutSec * 1000, model, fixture, maxBudgetUsd, variant });
+    a = await adapter({ prompt: task.prompt, ws, timeoutMs: task.timeoutSec * 1000, model, fixture, maxBudgetUsd, variant, disallowedTools: task.disallowedTools });
   } catch (err) {
     a = { exitCode: 127, timedOut: false, durationMs: 0, transcript: String(err), costUsd: null, turns: null, agentError: 'adapter_failed', model };
   }
@@ -93,6 +98,7 @@ export async function runTrial({ task, agent, model, trial, outDir, fixture, max
 
   const result = {
     oneshot: VERSION,
+    addon: addon ? addonInfo(addon) : null,
     task: task.id,
     taskName: task.name,
     package: task.package ?? null,
@@ -156,7 +162,7 @@ export function trialDirName(task, agent, model, trial, variant = null) {
  * resumed after a usage limit). `parallel` trials run at once. If the agent becomes
  * unavailable, no new trials start, running ones finish, and the error is thrown.
  */
-export async function runAll({ tasks, agent, model, trials, outDir, fixture, maxBudgetUsd, keep, log = () => {}, parallel = 1, variant = null }) {
+export async function runAll({ tasks, agent, model, trials, outDir, fixture, maxBudgetUsd, keep, log = () => {}, parallel = 1, variant = null, addon = null }) {
   const jobs = [];
   let skipped = 0;
   for (const task of tasks) {
@@ -173,7 +179,7 @@ export async function runAll({ tasks, agent, model, trials, outDir, fixture, max
     while (!stop && next < jobs.length) {
       const { task, trial } = jobs[next++];
       try {
-        results.push(await runTrial({ task, agent, model, trial, outDir, fixture, maxBudgetUsd, keep, log, variant }));
+        results.push(await runTrial({ task, agent, model, trial, outDir, fixture, maxBudgetUsd, keep, log, variant, addon }));
       } catch (err) {
         if (err instanceof AgentUnavailableError) stop = err;
         else throw err;
@@ -187,6 +193,25 @@ export async function runAll({ tasks, agent, model, trials, outDir, fixture, max
     throw stop;
   }
   return results;
+}
+
+/** Version and commit of an add-on checkout, recorded with every result. */
+export function addonInfo(dir) {
+  let version = null;
+  try {
+    version = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')).version;
+  } catch {
+    /* not a package */
+  }
+  let commit = null;
+  try {
+    const head = readFileSync(join(dir, '.git'), 'utf8').trim();
+    const gitDir = head.startsWith('gitdir:') ? resolve(dir, head.slice(7).trim()) : join(dir, '.git');
+    commit = readFileSync(join(gitDir, 'HEAD'), 'utf8').trim().slice(0, 12);
+  } catch {
+    /* not a git worktree */
+  }
+  return { version, commit };
 }
 
 function readInstalledVersion(ws, pkg) {

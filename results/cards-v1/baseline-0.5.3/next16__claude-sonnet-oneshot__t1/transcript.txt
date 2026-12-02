@@ -1,0 +1,14 @@
+The Next.js 16 app is set up and verified. Summary:
+
+**Structure** (`/private<workspace>`):
+- `package.json` — `next@16.4.6`, `react@19.3.1`, `react-dom@19.3.1` (versions confirmed via oneshot's `check_package`), with `dev`/`build`/`start` scripts
+- `app/layout.js`, `app/page.js` — minimal App Router boilerplate
+- `app/api/users/[id]/route.js` — `GET` handler returning `{ "id": "<id>" }`
+- `proxy.js` — root-level request interceptor. In **Next.js 16, `middleware.js` was renamed to `proxy.js`** and the exported function must be named/default-exported as `proxy` (confirmed from the official Next.js 16 blog post, not from memory). It redirects any `/old/...` path to `/new/...`, preserving the query string via `request.nextUrl.clone()`.
+
+**Verification** (without running `next dev/build/start`):
+- `npm install` completed cleanly, 0 vulnerabilities.
+- `mcp__oneshot__check_project` confirms all 3 dependencies are on current majors.
+- Wrote a temporary Node script that directly imported the real `route.js` and `proxy.js` modules and exercised them with `NextRequest`/`NextResponse`: confirmed `GET /api/users/42` → `{"id":"42"}`, `/old/docs/intro?x=1` → 307 redirect to `/new/docs/intro?x=1`, and non-`/old/` paths pass through unchanged.
+
+One note: this sandbox blocks `rm`/`mv`, so two harmless leftover dotfiles from that verification (`.verify.mjs`, `.verify-loader.mjs`) remain in the project root — I've emptied them to a one-line comment; delete them manually if you want a fully clean tree. They aren't referenced by the app and won't affect `dev`/`build`/`start`.

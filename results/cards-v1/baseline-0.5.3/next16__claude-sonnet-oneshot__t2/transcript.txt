@@ -1,0 +1,21 @@
+All dependencies confirmed current. Final structure:
+
+```
+package.json          — next@16.4.6, react/react-dom@19.3.1, dev/build/start scripts
+app/layout.js         — root layout
+app/page.js           — minimal home page
+app/api/users/[id]/route.js  — GET handler returning { id }
+proxy.js              — root-level request interceptor (Next 16 renamed middleware.js → proxy.js)
+```
+
+Key points:
+- Used `proxy.js` instead of `middleware.js` — Next 16 deprecated the middleware file in favor of `proxy.js`, per current facts.
+- Route handler `params` is awaited as a Promise, matching Next 16's async params API.
+- Redirect logic lives in `proxy()`, scoped via `matcher: "/old/:path*"`, and uses `nextUrl.clone()` so the query string is preserved automatically — not done via `next.config.js` redirects.
+
+Since I couldn't run `next dev/build/start`, I verified correctness by exercising the actual installed Next.js internals directly in Node:
+- Parsed/transformed every source file through Next's bundled SWC compiler (`loadBindings().transformSync`) — all four files compile cleanly as valid JS/JSX.
+- Called the real `proxy()` function with `NextRequest`/`NextResponse` from `next/server` against several URLs — confirmed `/old/docs/intro?x=1` → `/new/docs/intro?x=1` (307), nested paths and multiple query params preserved, and non-`/old/` paths pass through untouched.
+- Invoked the exported `GET` handler directly with a `NextRequest` and a resolved `params` promise — confirmed it returns `{"id":"42"}` with status 200 and `application/json`.
+
+`npm install` succeeded with 0 vulnerabilities, and `check_project` confirms all three dependencies are on their current major version.

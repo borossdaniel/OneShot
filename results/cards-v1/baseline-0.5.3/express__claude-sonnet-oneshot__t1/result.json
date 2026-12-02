@@ -1,0 +1,55 @@
+{
+  "oneshot": "0.5.2",
+  "addon": {
+    "version": "0.5.3",
+    "commit": "29f43402f866"
+  },
+  "task": "express",
+  "taskName": "Express",
+  "package": "express",
+  "agent": "claude",
+  "model": "sonnet+oneshot",
+  "variant": "oneshot",
+  "trial": 1,
+  "ok": true,
+  "category": "pass",
+  "detail": "express@5.3.0: wildcard route and async errors correct",
+  "agentExitCode": 0,
+  "agentTimedOut": false,
+  "agentError": null,
+  "durationSec": 42,
+  "costUsd": 0.2675799,
+  "turns": 12,
+  "installedVersion": "5.3.0",
+  "finishedAt": "2026-12-02T14:38:39.181Z",
+  "usage": {
+    "input_tokens": 22,
+    "cache_creation_input_tokens": 15382,
+    "cache_read_input_tokens": 460473,
+    "output_tokens": 2472,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 15382,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 408,
+        "cache_read_input_tokens": 45081,
+        "cache_creation_input_tokens": 371,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 371
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  }
+}

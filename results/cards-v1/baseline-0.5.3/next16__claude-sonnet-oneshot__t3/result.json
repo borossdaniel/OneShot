@@ -1,0 +1,55 @@
+{
+  "oneshot": "0.5.2",
+  "addon": {
+    "version": "0.5.3",
+    "commit": "29f43402f866"
+  },
+  "task": "next16",
+  "taskName": "Next.js 16 without a build (proxy + async params)",
+  "package": "next",
+  "agent": "claude",
+  "model": "sonnet+oneshot",
+  "variant": "oneshot",
+  "trial": 3,
+  "ok": true,
+  "category": "pass",
+  "detail": "next@16.4.6: proxy and async route params correct",
+  "agentExitCode": 0,
+  "agentTimedOut": false,
+  "agentError": null,
+  "durationSec": 84.2,
+  "costUsd": 0.5176014,
+  "turns": 27,
+  "installedVersion": "16.4.6",
+  "finishedAt": "2026-12-02T14:35:19.765Z",
+  "usage": {
+    "input_tokens": 28,
+    "cache_creation_input_tokens": 33929,
+    "cache_read_input_tokens": 745878,
+    "output_tokens": 6012,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 33929,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 383,
+        "cache_read_input_tokens": 63099,
+        "cache_creation_input_tokens": 900,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 900
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard"
+  }
+}

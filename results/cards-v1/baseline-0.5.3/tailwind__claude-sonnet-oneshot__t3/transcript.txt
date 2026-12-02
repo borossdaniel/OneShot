@@ -1,0 +1,7 @@
+Everything checks out: brand color `#0e7490` is present in the compiled CSS, output is minified (~5.9KB) and scoped to only the classes used in `index.html`, and dependencies are current.
+
+Setup complete in `/private<workspace>`:
+- `index.html` — static page using `bg-brand`, `text-brand`, etc., linking `dist/output.css`
+- `src/input.css` — `@import "tailwindcss";` plus `@theme { --color-brand: #0e7490; }`
+- `package.json` — `tailwindcss` + `@tailwindcss/cli` (v4.3.5), `npm run build:css` → `tailwindcss -i ./src/input.css -o ./dist/output.css --minify`
+- Verified `npm run build:css` runs successfully and `dist/output.css` contains the brand color and only used utilities.

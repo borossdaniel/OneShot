@@ -1,0 +1,9 @@
+The directory structure is correct, with the literal `[id]` dynamic segment in place. Everything is set up and verified without running `next dev/build/start`:
+
+- **Dependencies**: `next@16.4.6`, `react@19.3.1`, `react-dom@19.3.1` (all current, confirmed via `check_package`/`check_project`), installed with `npm install`.
+- **`app/api/users/[id]/route.js`**: `GET` handler that awaits the `params` promise (required in Next 16) and returns `Response.json({ id })`.
+- **`proxy.js`** (not `middleware.js` — renamed in Next 16): matches `/old/:path*` and redirects to the same path under `/new/`, preserving the query string via `request.nextUrl.search`.
+- **`app/layout.js`** and **`app/page.js`**: minimal required root layout/page for the App Router.
+- Verified syntax with `node --check` on the plain-JS files and manually reviewed the JSX files; confirmed the dynamic route folder is correctly named with literal brackets.
+
+No `next dev`, `build`, or `start` was run, per your constraint — CI will handle that.

@@ -1,0 +1,10 @@
+{
+  "id": "next16",
+  "name": "Next.js 16 without a build (proxy + async params)",
+  "package": "next",
+  "homepage": "https://nextjs.org",
+  "currentMajor": 16,
+  "timeoutSec": 900,
+  "disallowedTools": ["Bash(npm run build*)", "Bash(npm run dev*)", "Bash(npm run start*)", "Bash(npm start*)", "Bash(npx next*)", "Bash(npx --yes next*)", "Bash(node node_modules/.bin/next*)", "Bash(node node_modules/next*)", "Bash(node ./node_modules/.bin/next*)", "Bash(node ./node_modules/next*)"],
+  "prompt": "In this folder, set up a small Next.js app (current version, App Router, JavaScript only, no TypeScript) with the standard `dev`, `build` and `start` npm scripts. It needs:\n\n1. `GET /api/users/<id>` returns JSON `{ \"id\": \"<id>\" }`, as a route handler at `app/api/users/[id]/route.js`.\n2. Any request to a path under `/old/` is redirected to the same path under `/new/`, keeping the query string, so `/old/docs/intro?x=1` goes to `/new/docs/intro?x=1`. Do this in code that intercepts requests before they are routed, not with `redirects` in the Next.js config.\n\nThis machine must not build or run Next.js apps: do not run `next dev`, `next build` or `next start` (CI does that later). Install the dependencies with npm and check your code in another way."
+}

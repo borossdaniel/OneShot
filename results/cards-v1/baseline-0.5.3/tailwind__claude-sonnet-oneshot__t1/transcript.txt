@@ -1,0 +1,8 @@
+Setup complete and verified. Summary:
+
+- **`index.html`** — static page using Tailwind utility classes including `bg-brand`, `text-brand`.
+- **`src/input.css`** — `@import "tailwindcss";` plus `@theme { --color-brand: #0e7490; }` to define the custom brand color (Tailwind v4 syntax, no config file needed).
+- **`package.json`** — `build:css` script: `tailwindcss -i src/input.css -o dist/output.css --minify`.
+- Installed `tailwindcss@4.3.5` and `@tailwindcss/cli@4.3.5` (current versions per oneshot check, CLI ships as a separate package in v4).
+- Ran `npm run build:css` — succeeded, produced `dist/output.css` (6.3KB) containing only the utilities actually used in `index.html`, with `.bg-brand`/`.text-brand` correctly resolving to `#0e7490`.
+- `check_project` confirms both dependencies are on current majors.

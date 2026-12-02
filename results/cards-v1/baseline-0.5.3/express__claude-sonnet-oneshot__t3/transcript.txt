@@ -1,0 +1,6 @@
+Removing `verify.mjs` was blocked by the sandbox's destructive-action guard, so I've left it in place rather than force it — it's a harmless helper script, not part of the required deliverable. Let me know if you'd like it removed and I'll leave that call to you.
+
+Setup complete in this folder:
+- `package.json` — ES module project, `express@5.3.0` (current major) as the only dependency.
+- `solution.mjs` — exports `createApp()` with `/health`, wildcard `/files/*filepath` (joined with `/`), and `/boom` which throws inside an async handler and is caught by Express 5's built-in async-rejection forwarding, then formatted by the error middleware as `{ "error": "<message>" }` with status 500.
+- Verified live: `/health` → 200 `{status:"ok"}`, `/files/a/b/c.txt` → 200 `{path:"a/b/c.txt"}`, `/boom` → 500 `{error:"boom"}`.

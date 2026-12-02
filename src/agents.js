@@ -46,7 +46,7 @@ export async function preflight(agent) {
 
 export const agents = {
   /** Claude Code CLI (`claude -p`). Uses whatever login the machine already has. */
-  async claude({ prompt, ws, timeoutMs, model, maxBudgetUsd, variant }) {
+  async claude({ prompt, ws, timeoutMs, model, maxBudgetUsd, variant, disallowedTools }) {
     const args = [
       '-p', `${prompt}\n\n${SYSTEM_NOTE}`,
       // stream-json keeps every tool call, so transcripts can be mined for loops and errors.
@@ -61,6 +61,8 @@ export const agents = {
     if (variant !== 'usersetup') args.push('--setting-sources', 'project', '--strict-mcp-config');
     if (model) args.push('--model', model);
     if (maxBudgetUsd) args.push('--max-budget-usd', String(maxBudgetUsd));
+    // A task can forbid commands outright (e.g. no local `next build`); deny rules beat the allow-list.
+    if (disallowedTools?.length) args.push('--disallowedTools', ...disallowedTools);
     if (String(variant || '').startsWith('oneshot') && existsSync(join(ws, '.mcp.json'))) {
       // Exactly what `oneshot init` set up in the project: its MCP tools (plus its Stop hook,
       // which loads from the project's .claude/settings.json).
