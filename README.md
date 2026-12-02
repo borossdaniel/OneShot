@@ -117,7 +117,7 @@ Not on npm yet? Run it from GitHub: `npx github:borossdaniel/OneShot facts`
 | `oneshot-agent check <pkg>` | Current version of any npm or PyPI package, the install command, and known agent mistakes |
 | `oneshot-agent check` | Scans the project: retired or retiring AI models, end-of-life runtimes, old GitHub Actions, outdated dependencies. Fails (exit 1) on things that break; `--strict` also fails on warnings; `--format=github` for pull request annotations |
 | `oneshot-agent mcp` | MCP server with `current_facts`, `check_package` and `check_project`, for Claude Code, Cursor and others |
-| `oneshot-agent hook` | Claude Code Stop hook: if anything is outdated, the agent fixes it before it can say "done" |
+| `oneshot-agent hook` | Claude Code Stop hook: if the agent added or changed something outdated this turn, it fixes it before it can say "done". Outdated things already in the project never block; they're mentioned once |
 
 Claude Code only:
 ```bash

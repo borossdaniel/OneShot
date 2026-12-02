@@ -192,6 +192,16 @@ export function ignoreMatcher(list) {
 }
 
 /** Compare every dependency (package.json, requirements.txt, pyproject.toml) with the latest major. */
+/** The dependencies as written, read from disk only (no network): { 'npm:name': range, 'pypi:name': range }. */
+export function readDependencySpecs(dir = process.cwd()) {
+  const pj = join(dir, 'package.json');
+  const npmDeps = existsSync(pj) ? (({ dependencies, devDependencies }) => ({ ...(dependencies || {}), ...(devDependencies || {}) }))(readJson(pj, {})) : {};
+  const out = {};
+  for (const [n, r] of Object.entries(npmDeps)) out[`npm:${n}`] = r;
+  for (const [n, r] of Object.entries(readPythonDeps(dir))) out[`pypi:${n}`] = r;
+  return out;
+}
+
 export async function checkProject(dir = process.cwd()) {
   const pj = join(dir, 'package.json');
   const npmDeps = existsSync(pj) ? (({ dependencies, devDependencies }) => ({ ...(dependencies || {}), ...(devDependencies || {}) }))(readJson(pj, {})) : {};

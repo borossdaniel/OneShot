@@ -102,6 +102,7 @@ export async function main(argv) {
     for await (const c of process.stdin) chunks.push(c);
     const r = await stopHook(Buffer.concat(chunks).toString('utf8'));
     if (r.message) process.stderr.write(r.message + '\n');
+    if (r.stdout) process.stdout.write(r.stdout + '\n');
     return r.code;
   }
   if (cmd === 'run') return cmdRun(rest);

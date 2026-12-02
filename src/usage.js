@@ -25,6 +25,7 @@ const VERSION = (() => {
 })();
 
 const HOME = () => process.env.ONESHOT_HOME || join(homedir(), '.oneshot');
+export const oneshotHome = HOME;
 const LOG = () => join(HOME(), 'events.jsonl');
 const CONF = () => join(HOME(), 'config.json');
 const PROJ = () => join(HOME(), 'projects.json');
