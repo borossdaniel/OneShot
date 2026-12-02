@@ -20,7 +20,7 @@ const body = src.slice(cut);
 
 const title = 'OneShot: your AI agent, current on the first try';
 const desc = 'Coding agents install outdated libraries and write old model names, CI and Docker versions from memory. OneShot gives your agent today\'s values so it gets it right in one shot. Free.';
-const favicon = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><rect width="26" height="26" rx="6" fill="#060606"/><circle cx="13" cy="13" r="9" fill="none" stroke="#ff4f1f" stroke-width="3"/><circle cx="13" cy="13" r="3.5" fill="#ff4f1f"/></svg>');
+const favicon = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><rect width="26" height="26" rx="6" fill="#161412"/><circle cx="13" cy="13" r="9" fill="none" stroke="#ff4f1f" stroke-width="3"/><circle cx="13" cy="13" r="3.5" fill="#ff4f1f"/></svg>');
 
 // One canonical host: www (the apex redirects there).
 const SITE = 'https://www.oneshotagent.dev';
@@ -42,7 +42,7 @@ function shareTags({ title, desc, path, noindex }) {
     `<meta name="twitter:title" content="${esc(title)}">`,
     `<meta name="twitter:description" content="${esc(desc)}">`,
     `<meta name="twitter:image" content="${SITE}/og.png">`,
-    '<meta name="theme-color" content="#060606">',
+    '<meta name="theme-color" content="#ffffff">',
     `<link rel="icon" href="${favicon}" type="image/svg+xml">`,
     '<link rel="alternate icon" href="/favicon.ico" sizes="32x32">',
     '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
@@ -79,7 +79,7 @@ cpSync(join(here, 'fonts'), join(out, 'fonts'), { recursive: true });
 for (const f of readdirSync(join(here, 'static'))) copyFileSync(join(here, 'static', f), join(out, f));
 
 // Small pages (privacy, imprint, terms, 404): body fragments in web/pages, one shared look.
-const PAGE_CSS = `:root { color-scheme: dark; --bg: #060606; --fg: #f5f3ef; --muted: #8f8b85; --line: #262626; --signal: #ff4f1f; }
+const PAGE_CSS = `:root { color-scheme: light; --bg: #ffffff; --fg: #161412; --muted: #625e58; --line: #e7e4df; --signal: #c2390f; --wash: #f5f5f4; }
 html, body { margin: 0; }
 body { background: var(--bg); color: var(--fg); font: 16px/1.65 "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; padding: max(28px, env(safe-area-inset-top)) 20px max(48px, env(safe-area-inset-bottom)); }
 main { max-width: 680px; margin: 0 auto; }
@@ -88,14 +88,14 @@ a { color: var(--signal); text-underline-offset: 3px; }
 h1 { font: 800 clamp(34px, 7vw, 52px)/1.05 "Archivo", "Arial Black", system-ui, sans-serif; letter-spacing: -0.02em; margin: 36px 0 10px; }
 h2 { font: 700 20px/1.3 "Archivo", system-ui, sans-serif; margin: 36px 0 8px; }
 .lead { color: var(--muted); margin: 0 0 8px; }
-.short { border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; margin: 24px 0; background: #111; }
+.short { border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; margin: 24px 0; background: var(--wash); }
 .short ul { margin: 0; padding-left: 20px; }
-code { font: 14px "IBM Plex Mono", ui-monospace, Menlo, monospace; background: #1a1a1a; padding: 2px 6px; border-radius: 5px; overflow-wrap: anywhere; }
-.facts { display: grid; grid-template-columns: minmax(0, 220px) 1fr; gap: 10px 20px; margin: 28px 0; padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: #111; }
+code { font: 14px "IBM Plex Mono", ui-monospace, Menlo, monospace; background: var(--wash); padding: 2px 6px; border-radius: 5px; overflow-wrap: anywhere; }
+.facts { display: grid; grid-template-columns: minmax(0, 220px) 1fr; gap: 10px 20px; margin: 28px 0; padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--wash); }
 .facts dt { color: var(--muted); }
 .facts dd { margin: 0; }
 @media (max-width: 520px) { .facts { grid-template-columns: 1fr; gap: 2px; } .facts dd { margin-bottom: 12px; } }
-.btn { display: inline-block; margin-top: 12px; padding: 12px 20px; border-radius: 999px; background: var(--signal); color: #0a0a0a; font-weight: 600; text-decoration: none; }
+.btn { display: inline-block; margin-top: 12px; padding: 12px 20px; border-radius: 999px; background: #ff4f1f; color: #160700; font-weight: 600; text-decoration: none; }
 footer { color: var(--muted); font-size: 14px; margin-top: 48px; border-top: 1px solid var(--line); padding-top: 16px; }
 footer a { color: inherit; }`;
 const sitemap = ['/'];
