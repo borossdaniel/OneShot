@@ -274,7 +274,7 @@ footer a { color: var(--muted); }
     <div class="row"><div class="who">"Use the newest"<span>one line in CLAUDE.md, web allowed</span></div><div class="dots" data-ok="54"></div><div class="score">54/60<span>$0.51 and 85 s per correct result</span></div></div>
     <div class="row os"><div class="who">With OneShot<span>one-line setup</span></div><div class="dots" data-ok="60"></div><div class="score">60/60<span>$0.32 and 53 s per correct result</span></div></div>
   </div>
-  <p class="method">Claude Code with Sonnet, fresh empty folder per run, graded by running a hidden test (never by an AI). Tasks: AI model calls, CI, Docker and three libraries with recent major changes. Raw runs and scripts are in the repo under <code>results/live-v2</code>. Measured in Dec 2026 on OneShot's own tasks, 3 to 10 runs per setup: your results will vary. <span class="ph" id="phRecheck">Re-check of this release on the same tasks: in progress</span></p>
+  <p class="method">Claude Code with Sonnet, fresh empty folder per run, graded by running a hidden test (never by an AI). Tasks: AI model calls, CI, Docker and three libraries with recent major changes. Raw runs and scripts are in the repo under <code>results/live-v2</code>. Measured in Dec 2026 on OneShot's own tasks, 3 to 10 runs per setup: your results will vary. Re-checked on this release, 3 runs per task: 18 of 18 correct at $0.34 and 60 s per correct result.</p>
 </div>
 
 <section class="rule" id="features" aria-labelledby="f1">
@@ -455,7 +455,7 @@ Estimated cost per call: up to $0.02 at $2 / $10 per MTok.
   <div class="wrap faq">
     <div><h2 id="faqTitle">Questions.</h2></div>
     <div>
-      <details><summary>Why not just tell my agent "use the newest versions"?</summary><p>It helps a lot, but then the agent looks everything up itself. In our test that line got 54 of 60 runs right at $0.51 and 85 s per correct result. OneShot hands over the answer: 60 of 60, at $0.32 and 53 s.</p></details>
+      <details><summary>Why not just tell my agent "use the newest versions"?</summary><p>It helps a lot, but then the agent looks everything up itself. In our test that line got 54 of 60 runs right at $0.51 and 85 s per correct result. OneShot hands over the answer: 60 of 60, at $0.32 and 53 s. Re-checked on this release: 18 of 18, at $0.34 and 60 s.</p></details>
       <details><summary>Does it only work with Claude?</summary><p>No. The tools work in any app that supports MCP: Cursor, Windsurf, Codex, Claude Desktop and VS Code. The notes right after an install and the check before "done" use Claude Code hooks; other agents get the same notes when they call <code>check_package</code>. The CLI and the GitHub Action work with any agent, or none. Our numbers come from Claude Code with Sonnet.</p></details>
       <details><summary>Will it change my code?</summary><p>No. It tells your agent what is current, and the agent writes the code. <code>doctor</code> only reports. The GitHub Action adds notes to pull requests and fails the check only when something will break, such as a retired model.</p></details>
       <details><summary>Where do the facts come from, and how fresh are they?</summary><p>Versions, runtimes and newest models are read live from the official sources, at most 6 hours old. Model rules and retirement dates come from the providers' docs and deprecation pages, with the date they were checked on every line. If something looks wrong, open an issue on GitHub and it is fixed for everyone at once.</p></details>
