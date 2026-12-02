@@ -26,7 +26,8 @@ export function providerOf(body = {}, provider) {
 
 function problem(provider, key, vars = {}, status = 400, type = 'invalid_request_error') {
   const m = modelRules()[provider].messages[key];
-  return { status, type, message: fill(m.message, vars), exact: !!m.exact, source: m.source };
+  // status null: the docs say the API rejects the request but don't give the status code.
+  return { status: m.status === null ? null : status, type: m.status === null ? null : type, message: fill(m.message, vars), exact: !!m.exact, source: m.source };
 }
 
 function checkAnthropic(body) {
@@ -136,7 +137,8 @@ function formatResult(prov, model, errors, cost, status) {
   if (!errors.length) lines.push(`Accepted: this ${prov === 'anthropic' ? 'Claude' : 'OpenAI'} request passes every documented rule for ${model}.`);
   else {
     const [first, ...rest] = errors;
-    lines.push(`Would fail: HTTP ${first.status} ${first.type}: ${first.message}${first.exact ? ' (exact API text, from the docs)' : ' (the docs give the rule, not the exact text)'}`);
+    const head = first.status == null ? 'Would be rejected' : `Would fail: HTTP ${first.status} ${first.type}`;
+    lines.push(`${head}: ${first.message}${first.exact ? ' (exact API text, from the docs)' : ' (the docs give the rule, not the exact text)'}`);
     for (const e of rest) lines.push(`Also: ${e.message}`);
   }
   if (status?.state === 'retiring') lines.push(`Note: ${status.message}`);
@@ -161,7 +163,7 @@ export function modelDetailLines() {
   ];
   const o = R.openai;
   const om = Object.entries(o.models).map(([id, m]) => `${id} $${m.in}/$${m.out}`);
-  lines.push(`Model details, openai: per MTok in/out ${om.join(', ')} (over 272K input: input x2, output x1.5); 1.05M context, 128K max output. reasoning effort "none" returns 400; omit temperature, top_p, logprobs, top_logprobs; tool calling needs the Responses API. (source: ${o.sources.models}, ${o.sources.latest}, checked ${R.checked})`);
+  lines.push(`Model details, openai: per MTok in/out ${om.join(', ')} (over 272K input: input x2, output x1.5); 1.05M context, 128K max output. reasoning effort "none" is rejected (use low or higher); omit temperature, top_p, logprobs, top_logprobs; tool calling needs the Responses API. (source: ${o.sources.models}, ${o.sources.latest}, checked ${R.checked})`);
   if (!/^(off|0|false|no)$/i.test(process.env.ONESHOT_CHECK_REQUEST || '')) lines.push('To check a request body offline (exact error and cost, no key): the check_request tool.');
   return lines;
 }
