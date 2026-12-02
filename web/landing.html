@@ -234,6 +234,7 @@ ul.whylist b { color: var(--fg); font-weight: 600; }
 .heroinstall small { padding: 0 18px 14px; }
 .proofgrid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: stretch; }
 .proofgrid > * { min-width: 0; }
+.abcost { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
 .costs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .costs span { font: 500 12.5px var(--font-mono); padding: 7px 10px; border-radius: 999px; background: var(--signal-soft); color: var(--signal); }
 .howgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
@@ -526,7 +527,7 @@ footer .inner { display: flex; flex-wrap: wrap; justify-content: space-between; 
     <header class="hero" id="top">
       <div>
         <h1>Right the <span style="display:inline">first time.</span></h1>
-        <p class="lede">OneShot gives your agent today's values: <b>right 60 of 60 times, 31% faster and 33% cheaper than making it look things up.</b> Free.</p>
+        <p class="lede">OneShot gives your agent today's values: <b>right 60 of 60 times, 31% faster and at 33% lower agent cost than making it look things up.</b> OneShot itself is free.</p>
         <div class="box heroinstall" id="install">
           <div class="tabs" role="tablist" aria-label="Where to add OneShot">
             <button role="tab" id="tab-plugin" aria-selected="true" data-k="plugin">Claude Code</button>
@@ -560,7 +561,7 @@ footer .inner { display: flex; flex-wrap: wrap; justify-content: space-between; 
       <div class="stat good"><b id="s-os">60/60</b><span>right with OneShot</span></div>
       <div class="stat hot"><b id="s-none">17/60</b><span>right when you just ask</span></div>
       <div class="stat"><b id="s-line">31%</b><span>faster than telling your agent to look things up</span></div>
-      <div class="stat"><b id="s-cost">33%</b><span>cheaper per run than looking things up</span></div>
+      <div class="stat"><b id="s-cost">33%</b><span>lower agent cost per run than looking things up</span></div>
       <div class="stat"><b id="s-cov">1,467</b><span>packages covered, plus models, CI and Docker</span></div>
     </div>
   </div>
@@ -587,7 +588,8 @@ footer .inner { display: flex; flex-wrap: wrap; justify-content: space-between; 
           <button type="button" id="ab-os" aria-pressed="false">With OneShot</button>
         </div>
         <div class="abgrid" id="abgrid" aria-live="polite"></div>
-        <div class="abnums"><div><b id="ab-right">17</b><span>right</span></div><div><b id="ab-wrong">43</b><span>written from memory</span></div><div><b id="ab-time">61 s</b><span>median time</span></div><div><b id="ab-cost">$0.33</b><span>median cost</span></div></div>
+        <div class="abnums"><div><b id="ab-right">17</b><span>right</span></div><div><b id="ab-wrong">43</b><span>written from memory</span></div><div><b id="ab-time">61 s</b><span>median time</span></div><div><b id="ab-cost">$0.33</b><span>median agent cost</span></div></div>
+        <p class="abcost">Cost is what Claude Code itself spent on each run. OneShot is free.</p>
         <p class="abnote" id="abNote"></p>
       </div>
       <div class="limits">
@@ -626,7 +628,7 @@ footer .inner { display: flex; flex-wrap: wrap; justify-content: space-between; 
     <div class="kicker">The data</div>
     <div class="xtabs" role="tablist" aria-label="Explore the data">
       <button role="tab" id="x-board" aria-selected="true" aria-controls="board">Leaderboard <span>31</span></button>
-      <button role="tab" id="x-wild" aria-selected="false" aria-controls="wild">In the wild <span id="wildN">199 repos</span></button>
+      <button role="tab" id="x-wild" aria-selected="false" aria-controls="wild">In the wild <span id="wildN">200 repos</span></button>
       <button role="tab" id="x-every" aria-selected="false" aria-controls="every">Every package <span>1,467</span></button>
       <button role="tab" id="x-method" aria-selected="false" aria-controls="method">How we test</button>
     </div>
@@ -646,7 +648,7 @@ footer .inner { display: flex; flex-wrap: wrap; justify-content: space-between; 
       </div>
       <div class="table">
         <table>
-          <thead><tr><th>Library</th><th>Worked first try</th><th>Outdated install</th><th>Median time</th><th>Agent cost</th></tr></thead>
+          <thead><tr><th>Library</th><th>Worked first try</th><th>Outdated install</th><th>Median time</th><th title="What Claude Code itself spent per run (median). OneShot is free.">Agent cost per run</th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
         <div class="empty" id="empty" hidden>No library matches. Tell us which one to test next.</div>
@@ -731,7 +733,7 @@ footer .inner { display: flex; flex-wrap: wrap; justify-content: space-between; 
     <div class="faqs">
       <details><summary>Does it track me or send my code anywhere?</summary><p>Your code never leaves your machine, and nothing is shared by default. OneShot downloads public facts (package versions from npm and PyPI, runtime dates from endoflife.date, Action versions from GitHub, model lists from Anthropic and OpenAI) and keeps a local log so <code>oneshot-agent stats</code> can show what it fixed for you. If you <em>choose</em> to share (<code>oneshot-agent share on</code>), it sends anonymous notes like "zod 3 written, 4 is current, fixed": public names and version numbers only, no code, paths or repo names. Everything shared is public on <a href="/data">/data</a>. <code>oneshot-agent share preview</code> shows exactly what would be sent.</p></details>
       <details><summary>Does it only work with Claude?</summary><p>No. The tools work in any app that supports MCP: Cursor, Windsurf, Codex, Claude Desktop and more. The check before "done" is a Claude Code feature. The CLI and the GitHub Action work with any agent, or none. Our benchmark numbers come from Claude Code with Sonnet; other agents are next.</p></details>
-      <details><summary>Why not just tell my agent "use the newest versions"?</summary><p id="faqWhy">It helps, but then the agent has to go and look everything up itself. In our test (60 runs each) that was right 54 of 60 times. OneShot hands it the answer in one call: 60 of 60 right, 31% faster and 33% cheaper per run.</p></details>
+      <details><summary>Why not just tell my agent "use the newest versions"?</summary><p id="faqWhy">It helps, but then the agent has to go and look everything up itself. In our test (60 runs each) that was right 54 of 60 times. OneShot hands it the answer in one call: 60 of 60 right, 31% faster and at 33% lower agent cost per run.</p></details>
       <details><summary>Will it change my code?</summary><p>Not by itself. It tells your agent what is current, and the agent writes the code. The GitHub Action only adds notes to pull requests. It fails the check when something will break (a retired model, a runtime with no security fixes); add <code>strict: true</code> to also fail on older versions.</p></details>
       <details><summary>Where do the facts come from, and how fresh are they?</summary><p>From the official sources above, refreshed every 6 hours. Retirement dates come from the providers' deprecation pages. If something looks wrong, open an issue on GitHub and we fix it for everyone at once.</p></details>
       <details><summary>What does it cost?</summary><p>Nothing. It is free and open source (MIT). A paid team plan is planned (alerts before a model retires, one rule set for every repo). It isn't built yet; if you'd use it, <a href="https://github.com/borossdaniel/OneShot/issues/7" target="_blank" rel="noopener">tell us what you need</a>. The free tools stay free.</p></details>
@@ -1030,7 +1032,7 @@ function renderFindings() {
   });
   const ratio = bySec[0].medianSec / DATA.totals.medianSec;
   document.getElementById('f4-title').textContent = `${bySec[0].name} takes agents ${ratio.toFixed(1)}× longer`;
-  document.getElementById('f4-body').textContent = `Median ${Math.round(bySec[0].medianSec)} s and $${bySec[0].medianCost.toFixed(2)} per task, against ${Math.round(DATA.totals.medianSec)} s and $${DATA.totals.medianCost.toFixed(2)} for a typical library. Passing isn't the whole story.`;
+  document.getElementById('f4-body').textContent = `Median ${Math.round(bySec[0].medianSec)} s and $${bySec[0].medianCost.toFixed(2)} of agent cost per task, against ${Math.round(DATA.totals.medianSec)} s and $${DATA.totals.medianCost.toFixed(2)} for a typical library. Passing isn't the whole story.`;
 }
 
 let openRow = null;
@@ -1101,7 +1103,7 @@ function renderAB(animate) {
   tween('ab-cost', side.medianCost, (x) => '$' + x.toFixed(2));
   const notes = {
     none: 'Left alone, the agent writes what it remembers: last year\'s AI model, last year\'s CI actions, older Node and Python images.',
-    line: `Told to use the newest, it goes searching: right ${L.line.correct} of ${L.line.runs}, but slow. OneShot does the same job ${Math.round(100 * (1 - L.oneshot.medianSec / L.line.medianSec))}% faster and ${Math.round(100 * (1 - L.oneshot.medianCost / L.line.medianCost))}% cheaper, and this way was still wrong ${L.line.runs - L.line.correct} times.`,
+    line: `Told to use the newest, it goes searching: right ${L.line.correct} of ${L.line.runs}, but slow. OneShot does the same job ${Math.round(100 * (1 - L.oneshot.medianSec / L.line.medianSec))}% faster and at ${Math.round(100 * (1 - L.oneshot.medianCost / L.line.medianCost))}% lower agent cost, and this way was still wrong ${L.line.runs - L.line.correct} times.`,
     oneshot: 'With OneShot it asks once and gets today\'s values: right every time, and no slower or more expensive than just asking.',
   };
   document.getElementById('abNote').textContent = notes[abMode];
@@ -1212,7 +1214,7 @@ function loadWild() {
 loadWild(); // small and cached for 10 minutes; feeds the live line and the leaderboard's field notes
 renderWild();
 // The weekly scan may be newer than the copy built into the page.
-fetch('/field.json').then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.repos && j.scannedAt > (FIELD?.scannedAt || '')) { FIELD = j; renderWild(); } }).catch(() => {});
+fetch('/field.json').then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.repos && j.scannedAt >= (FIELD?.scannedAt || '')) { FIELD = j; renderWild(); } }).catch(() => {});
 
 let covLoading = null;
 function loadCoverage() {
