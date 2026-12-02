@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { describeFacts, packageFacts } from './facts.js';
 import { loadHosted, scanProjectFacts } from './livefacts.js';
 import { loadRules, packageProblems } from './rules.js';
+import { cardLines, cardOf, formatCard } from './cards.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const REGISTRY = () => (process.env.ONESHOT_REGISTRY || 'https://registry.npmjs.org').replace(/\/$/, '');
@@ -18,10 +19,11 @@ function readJson(p, fallback) {
     return fallback;
   }
 }
-const NOTES = /^(off|0|false|no)$/i.test(process.env.ONESHOT_NOTES || '') ? {} : readJson(join(here, '..', 'data', 'notes.json'), {});
 const BOARD = readJson(join(here, '..', 'data', 'board.json'), {});
 
 const cache = new Map();
+const today = () => process.env.ONESHOT_TODAY || new Date().toISOString().slice(0, 10);
+const host = (u) => String(u).replace(/^https?:\/\//, '').replace(/\/$/, '');
 
 /** Latest published version of a package, from the npm registry (dist-tags.latest). */
 export async function latestVersion(name) {
@@ -91,6 +93,12 @@ export function parseTarget(arg, system = 'npm') {
   return [system, arg];
 }
 
+/** deps.dev lines get one short source note. */
+function withSource(lines) {
+  if (!lines?.length) return [];
+  return [...lines.slice(0, -1), `${lines[lines.length - 1]} (source: ${host(process.env.ONESHOT_DEPSDEV || 'deps.dev')}, checked ${today()})`];
+}
+
 async function safeFacts(name, system) {
   try {
     return await packageFacts(name, system);
@@ -104,7 +112,8 @@ async function fieldLine(system, name) {
   try {
     const m = (await loadHosted())?.agentMistakes?.[`${system}:${name}`];
     if (!m?.machines || !m.wrote) return null;
-    return `Agents of OneShot users wrote ${name} ${system === 'pypi' ? '' : 'major '}${m.wrote} on ${m.machines} machines${m.current ? ` (current major: ${m.current})` : ''}. Don't repeat it: use the current major.`;
+    const hosted = await loadHosted();
+    return `Agents of OneShot users wrote ${name} ${system === 'pypi' ? '' : 'major '}${m.wrote} on ${m.machines} machines${m.current ? ` (current major: ${m.current})` : ''}. Don't repeat it: use the current major. (source: oneshotagent.dev/facts.json, checked ${String(hosted?.generatedAt || today()).slice(0, 10)})`;
   } catch {
     return null;
   }
@@ -116,8 +125,8 @@ export async function adviseOne(name, system = 'npm') {
     const latest = await latestPyPI(name);
     if (!latest) return { package: name, system, exists: false, advice: `"${name}" is not on PyPI. Check the name: agents sometimes invent package names.` };
     const facts = await safeFacts(name, 'pypi');
-    const lines = [`Current version: ${name}==${latest} (major ${majorOf(latest)}). Install with: pip install --upgrade "${name}"  (or: uv add ${name})`];
-    lines.push(...(describeFacts(facts) || []));
+    const lines = [`Current version: ${name}==${latest} (major ${majorOf(latest)}; source: ${host(process.env.ONESHOT_PYPI || 'pypi.org')}, checked ${today()}). Install with: pip install --upgrade "${name}"  (or: uv add ${name})`];
+    lines.push(...withSource(describeFacts(facts)));
     const field = await fieldLine('pypi', name);
     if (field) lines.push(field);
     return { package: name, system, exists: true, latest, latestMajor: majorOf(latest), install: `pip install --upgrade "${name}"`, facts, notes: [], advice: lines.join('\n') };
@@ -127,13 +136,14 @@ export async function adviseOne(name, system = 'npm') {
     return { package: name, exists: false, advice: `"${name}" is not on npm. Check the name: agents sometimes invent package names.` };
   }
   const board = BOARD[name] || null;
-  const notes = NOTES[name] || [];
-  const lines = [`Current version: ${name}@${latest} (major ${majorOf(latest)}). Install with: npm install ${name}@latest`];
-  lines.push(...(describeFacts(facts) || []));
+  const card = cardOf(name);
+  const notes = cardLines(name);
+  const lines = [`Current version: ${name}@${latest} (major ${majorOf(latest)}; source: ${host(REGISTRY())}, checked ${today()}). Install with: npm install ${name}@latest`];
+  lines.push(...withSource(describeFacts(facts)));
   if (board?.old) {
-    lines.push(`On the OneShot board, ${board.old} of ${board.runs} agent runs installed an outdated major (${board.oldVersions.join(', ')}). Do not write a version from memory.`);
+    lines.push(`On the OneShot board, ${board.old} of ${board.runs} agent runs installed an outdated major (${board.oldVersions.join(', ')}). Do not write a version from memory. (source: oneshotagent.dev benchmark)`);
   }
-  lines.push(...notes);
+  if (card && card.major === majorOf(latest)) lines.push(formatCard(card)); // a card for another major could mislead
   const field = await fieldLine('npm', name);
   if (field) lines.push(field);
   return { package: name, system: 'npm', exists: true, latest, latestMajor: majorOf(latest), install: `npm install ${name}@latest`, facts, notes, board, advice: lines.join('\n') };
@@ -233,7 +243,7 @@ export async function checkProject(dir = process.cwd()) {
     checked.push(entry);
     // 0.x packages break on minor versions; compare the minor there.
     const behind = latestMajor === 0 ? false : declared < latestMajor;
-    if (behind) outdated.push({ ...entry, behind: latestMajor - declared, notes: system === 'npm' ? NOTES[name] || [] : [] });
+    if (behind) outdated.push({ ...entry, behind: latestMajor - declared, notes: system === 'npm' ? cardLines(name) : [] });
   }));
   outdated.sort((a, b) => b.behind - a.behind || a.name.localeCompare(b.name));
   return { dir, found, outdated, checked, skipped, facts };

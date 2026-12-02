@@ -28,7 +28,7 @@ const wilson = (k, n, z = 1.96) => {
   const c = (p + (z * z) / (2 * n)) / d, h = (z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n))) / d;
   return [round(Math.max(0, c - h), 3), round(Math.min(1, c + h), 3)];
 };
-const notes = JSON.parse(readFileSync(join(here, '..', 'data', 'notes.json'), 'utf8'));
+const cards = JSON.parse(readFileSync(join(here, '..', 'data', 'cards.json'), 'utf8')).cards || {};
 
 const tasks = loadTasks(tasksDir).filter((t) => t.kind !== 'live-fact'); // live-fact tasks are their own experiment
 const allRuns = collectResults(resultsDir).filter((r) => r.agent !== 'fake');
@@ -57,7 +57,7 @@ const rows = tasks.map((task) => {
     medianCost: round(median(rs.map((r) => r.costUsd))),
     passCI: wilson(ok, rs.length),
     oldCI: wilson(old.length, rs.length),
-    notes: notes[task.package] || [],
+    notes: (cards[task.package]?.lines || []).map((l) => l.text),
     lastRun: rs.map((r) => r.finishedAt).sort().pop() || null,
   };
 });

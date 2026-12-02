@@ -6,5 +6,6 @@
     "claude-sonnet-5-5: $2 / $10 per MTok, 1M context, 128K max output.",
     "claude-haiku-5-5: $0.10 / $0.50 per MTok (prompts up to 100K tokens), 1M context, 128K max output.",
     "On these models thinking is adaptive: send thinking {type:'adaptive'} or omit it; thinking {type:'enabled', budget_tokens} returns 400. Control depth with output_config: {effort: 'low'|'medium'|'high'|'xhigh'|'max'}. temperature/top_p/top_k other than the default return 400: leave them out. Forced tool_choice any/tool returns 400 on Opus 5.5 and Sonnet 5.5."
-  ]
+  ],
+  "sourceUrl": "platform.claude.com/docs/en/about-claude/models/overview"
 }

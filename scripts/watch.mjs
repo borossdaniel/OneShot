@@ -79,12 +79,12 @@ export function modelProposals(models = read('models.json'), hosted = null) {
   return out;
 }
 
-export function sharedProposals(shared, notes = read('notes.json')) {
+export function sharedProposals(shared, notes = read('cards.json').cards || {}) {
   const out = [];
   if (!shared?.live) return out;
   for (const it of shared.items || []) {
     if (it.kind === 'package' && it.system === 'npm' && !notes[it.name]) {
-      out.push({ type: 'agent-mistake-note', name: it.name, detail: `Agents wrote ${it.name} major ${it.wroteMost} (current ${it.current}) on ${it.machines} machines. Add a "known agent mistake" note to data/notes.json.` });
+      out.push({ type: 'agent-mistake-note', name: it.name, detail: `Agents wrote ${it.name} major ${it.wroteMost} (current ${it.current}) on ${it.machines} machines. Add an API card for it to data/cards.json (each line from a real failure).` });
     }
     if (it.machines >= 5 && it.fixedOn === 0) {
       out.push({ type: 'possible-false-positive', name: it.name, detail: `${it.name} ${it.wroteMost ?? ''} was flagged on ${it.machines} machines and never fixed. A false positive, or kept on purpose? Check the rule.` });

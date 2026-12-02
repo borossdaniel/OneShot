@@ -21,6 +21,18 @@
           }
         ]
       }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'i=$(cat); case \"$i\" in *\"npm i\"*|*\"npm add\"*|*\"yarn add\"*|*\"bun add\"*) printf \"%s\" \"$i\" | npx -y oneshot-agent@0 hook;; esac; exit 0'",
+            "timeout": 15
+          }
+        ]
+      }
     ]
   }
 }

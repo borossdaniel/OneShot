@@ -1,8 +1,9 @@
 // `oneshot init`: add OneShot to a project for Claude Code (and other agents):
 //   .mcp.json             -> the check_package / check_project tools
-//   .claude/settings.json -> a Stop hook that blocks "done" when this turn added an outdated dependency or value
+//   .claude/settings.json -> a Stop hook that blocks "done" when this turn added an outdated dependency or value,
+//                            and a PostToolUse hook that shows the API card of a package right after it's installed
 //   CLAUDE.md / AGENTS.md -> one line telling any agent to check versions first
-// `oneshot hook`: the Stop hook itself.
+// `oneshot hook`: the hooks themselves (Stop, SessionStart, PostToolUse).
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { scanProjectFacts } from './livefacts.js';
@@ -14,6 +15,11 @@ const BIN = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'onesh
 export const agentLine = (checkCmd = 'npx oneshot-agent check') =>
   `Before adding or upgrading a dependency, run \`${checkCmd} <package>\` (or the oneshot check_package tool) and install the version it reports. Before writing AI model names, GitHub Actions versions, Node/Python versions or Docker base images, use the oneshot current_facts tool (or \`${checkCmd.replace(/ check$/, ' facts')}\`). Never write these from memory.`;
 export const AGENT_LINE = agentLine();
+
+// PostToolUse runs after every Bash command, so a tiny shell filter decides first: only commands that
+// look like an install start OneShot at all (no npx start-up cost on ls, cat, node ...). Always exits 0.
+export const installHookCommand = (inner) =>
+  `sh -c 'i=$(cat); case "$i" in *"npm i"*|*"npm add"*|*"yarn add"*|*"bun add"*) printf "%s" "$i" | ${inner};; esac; exit 0'`;
 
 function readJson(p) {
   try {
@@ -44,8 +50,10 @@ export function init(dir = process.cwd(), { local = false } = {}) {
   if (!JSON.stringify(stop).includes('oneshot')) stop.push({ hooks: [{ type: 'command', command: hookCmd, timeout: 30 }] });
   const start = (settings.hooks.SessionStart = settings.hooks.SessionStart || []);
   if (!JSON.stringify(start).includes('oneshot')) start.push({ hooks: [{ type: 'command', command: hookCmd, timeout: 15 }] });
+  const post = (settings.hooks.PostToolUse = settings.hooks.PostToolUse || []);
+  if (!JSON.stringify(post).includes('oneshot')) post.push({ matcher: 'Bash', hooks: [{ type: 'command', command: installHookCommand(hookCmd), timeout: 15 }] });
   writeFileSync(setPath, JSON.stringify(settings, null, 2) + '\n');
-  done.push('.claude/settings.json: Stop hook that catches outdated versions the agent adds (older ones never block)');
+  done.push('.claude/settings.json: Stop hook that catches outdated versions the agent adds (older ones never block), and API cards right after an install');
 
   for (const f of ['CLAUDE.md', 'AGENTS.md']) {
     const p = join(dir, f);
@@ -136,6 +144,22 @@ export async function stopHook(stdinText) {
     /* no input */
   }
   const dir = resolve(input.cwd || process.cwd());
+  if (input.hook_event_name === 'PostToolUse') {
+    // API cards for what was just installed. Read from disk only; never blocks, silent on any problem.
+    try {
+      const { installCards } = await import('./cards.js');
+      const additionalContext = installCards(input);
+      if (!additionalContext) return { code: 0, message: '' };
+      try {
+        (await import('./usage.js')).record('call', { kind: 'tool', name: 'install_card', tool: 'hook', agent: 'claude-code' });
+      } catch {
+        /* fine */
+      }
+      return { code: 0, message: '', stdout: JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext } }) };
+    } catch {
+      return { code: 0, message: '' };
+    }
+  }
   try {
     if (input.hook_event_name === 'SessionStart') return await sessionStart(dir);
   } catch {

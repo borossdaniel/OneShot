@@ -48,6 +48,12 @@ async function cached(key, fn) {
   writeCache(c2);
   return value;
 }
+/** Day a cached value was fetched (YYYY-MM-DD), or today. */
+function checkedOn(key) {
+  const at = readCache()[key]?.at;
+  return at ? new Date(at).toISOString().slice(0, 10) : today();
+}
+
 async function getJson(url) {
   const headers = { accept: 'application/json', 'user-agent': 'oneshot-agent' };
   // In GitHub Actions, use the job token so GitHub's API limit (60/hour without it) isn't hit.
@@ -178,40 +184,56 @@ export async function currentFacts(topic = 'all', dir = process.cwd()) {
   if (want('runtimes')) out.runtimes = await runtimes().catch((e) => (errors.push(e.message), null));
   if (want('github-actions')) out.actions = await actions().catch((e) => (errors.push(e.message), null));
   out.rules = await loadRules(dir);
+  // When each value was checked: the hosted file's build time, or when this machine fetched it.
+  const hostedDay = HOSTED?.generatedAt ? String(HOSTED.generatedAt).slice(0, 10) : null;
+  out.checked = {
+    models: hostedDay && HOSTED?.models?.providers ? hostedDay : out.models?.checkedAt || today(),
+    runtimes: hostedDay && HOSTED?.runtimes?.node?.ltsMajor ? hostedDay : checkedOn('runtimes'),
+    actions: hostedDay && HOSTED?.actions ? hostedDay : checkedOn('actions'),
+  };
   return { ...out, errors };
 }
 
+const MODEL_SOURCES = {
+  anthropic: '@anthropic-ai/sdk model list on npm; docs: platform.claude.com/docs/en/about-claude/models/overview',
+  openai: 'openai SDK model list on npm; docs: developers.openai.com/api/docs/models',
+};
+
 export function formatFacts(f) {
-  const lines = [`Current facts (${today()}). Use these instead of values from memory.`];
+  const lines = [`Current facts (${today()}). Use these instead of values from memory. Each line names its source; one fetch of it settles any doubt.`];
+  const ck = f.checked || {};
+  const src = (s, day) => ` (source: ${s}, checked ${day || today()})`;
   if (f.models?.providers) {
     for (const [prov, m] of Object.entries(f.models.providers)) {
-      lines.push(`AI models, ${prov}: newest ${m.newest.join(', ')}${m.notes ? `. ${m.notes}` : ''} Outdated: ${m.outdatedExamples.join(', ')}.`);
+      lines.push(`AI models, ${prov}: newest ${m.newest.join(', ')}${m.notes ? `. ${m.notes}` : ''} Outdated: ${m.outdatedExamples.join(', ')}.${src(MODEL_SOURCES[prov] || 'the provider\'s SDK model list on npm', ck.models)}`);
     }
   }
   if (/^(on|1|true|yes)$/i.test(process.env.ONESHOT_MODEL_DETAILS || '')) {
     try {
       const d = JSON.parse(readFileSync(new URL('../data/model-details.json', import.meta.url), 'utf8'));
-      lines.push(`Model details, anthropic (checked ${d.checked}): ${d.anthropic.join(' ')}`);
+      lines.push(`Model details, anthropic: ${d.anthropic.join(' ')}${src(d.sourceUrl || d.source, d.checked)}`);
     } catch {
       /* optional data file */
     }
   }
   if (f.runtimes?.node?.ltsMajor) {
     const n = f.runtimes.node;
-    lines.push(`Node.js: current LTS is ${n.ltsMajor} (${n.ltsVersion}). Docker: ${n.docker}. GitHub Actions setup-node: ${n.githubActions}.`);
+    lines.push(`Node.js: current LTS is ${n.ltsMajor} (${n.ltsVersion}). Docker: ${n.docker}. GitHub Actions setup-node: ${n.githubActions}.${src('endoflife.date/nodejs', ck.runtimes)}`);
   }
   if (f.runtimes?.python?.latest) {
     const p = f.runtimes.python;
-    lines.push(`Python: latest is ${p.latest} (${p.latestVersion}); supported ${p.supported.join(', ')}. Docker: ${p.docker}.`);
+    lines.push(`Python: latest is ${p.latest} (${p.latestVersion}); supported ${p.supported.join(', ')}. Docker: ${p.docker}.${src('endoflife.date/python', ck.runtimes)}`);
   }
   if (f.actions && Object.keys(f.actions).length) {
-    lines.push(`GitHub Actions (use these majors): ${Object.entries(f.actions).map(([a, v]) => `${a}@v${v}`).join(', ')}.`);
+    lines.push(`GitHub Actions (use these majors): ${Object.entries(f.actions).map(([a, v]) => `${a}@v${v}`).join(', ')}.${src('github.com/<owner>/<action>/releases/latest', ck.actions)}`);
   }
-  const soon = retirements().models
+  const ret = retirements();
+  const soon = ret.models
     .filter((r) => !r.alias && daysUntil(r.retires) > 0 && daysUntil(r.retires) <= 120)
     .sort((a, b) => a.retires.localeCompare(b.retires));
   if (soon.length) {
-    lines.push(`Retiring soon (don't use; requests will fail after the date): ${soon.slice(0, 10).map((r) => `${r.model} on ${r.retires} → ${r.replacement}`).join('; ')}.`);
+    const used = [...new Set(soon.slice(0, 10).map((r) => r.provider))].map((p) => String(ret.sources?.[p] || '').replace(/^https?:\/\//, '')).filter(Boolean);
+    lines.push(`Retiring soon (don't use; requests will fail after the date): ${soon.slice(0, 10).map((r) => `${r.model} on ${r.retires} → ${r.replacement}`).join('; ')}.${used.length ? src(used.join(' and '), ret.checkedAt) : ''}`);
   }
   if (f.errors?.length) lines.push(`(Some sources were unreachable: ${f.errors.join('; ')})`);
   const team = formatRules(f.rules);
