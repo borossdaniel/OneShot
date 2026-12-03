@@ -1587,7 +1587,8 @@ __FOOTER__
     terminal: { title: 'Terminal', cmds: [{ t: 'npx -y qurren@latest setup' }],
       hint: 'One line for every agent: Claude Code, Codex, Cursor. Then one question about sharing (default: no).' },
     team: { title: 'Hosted MCP, with your API key', cmds: [
-        { t: 'export QURREN_API_KEY=qk_live_your_key', l: 'Your key, from the dashboard (keep it in the environment, not in a file)' },
+        { t: 'npx -y qurren@latest setup --key qk_live_your_key', l: 'Every agent on this machine at once (Claude Code, Cursor, Codex). Undo: setup --remove' },
+        { t: 'export QURREN_API_KEY=qk_live_your_key', l: 'Or by hand: your key in the environment, not in a file' },
         { t: 'claude mcp add --transport http qurren https://api.qurren.com/mcp \\\n  --header "Authorization: Bearer $QURREN_API_KEY"', l: 'Claude Code' },
         { t: '{\n  "mcpServers": {\n    "qurren": {\n      "url": "https://api.qurren.com/mcp",\n      "headers": { "Authorization": "Bearer ${env:QURREN_API_KEY}" }\n    }\n  }\n}', l: 'Cursor and other MCP apps (mcp.json)' }],
       cta: { href: '__APP_URL__/sign-up', text: 'Get a free key (__FREE_CALLS__ calls a month)' },
