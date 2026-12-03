@@ -23,7 +23,8 @@ const desc = 'Coding agents install outdated libraries and write old model names
 // The logo mark lives in one file (web/brand/mark.svg); see web/brand/README.md to swap it.
 const MARK_SVG = readFileSync(join(here, 'brand', 'mark.svg'), 'utf8').trim();
 const mark = (size, cls = 'mark') => MARK_SVG.replace('<svg ', `<svg class="${cls}" width="${size}" height="${size}" aria-hidden="true" focusable="false" `);
-const favicon = 'data:image/svg+xml,' + encodeURIComponent(MARK_SVG);
+// Tab icon: the mark in white on a near-black rounded square (favicon.svg, thicker stroke so it reads at 16 px).
+const favicon = 'data:image/svg+xml,' + encodeURIComponent(readFileSync(join(here, 'brand', 'favicon.svg'), 'utf8').trim());
 
 // One canonical host: www (the apex redirects there).
 const SITE = 'https://www.qurren.com';
@@ -94,7 +95,7 @@ ${shareTags({ title, desc, path: '/', themeColor: THEME === 'dark' ? '#0b0b0a' :
 </head>
 <body>
 ${body
-  .replaceAll('__MARK__', mark(26))
+  .replaceAll('__MARK__', mark(24))
   .replaceAll('__APP_URL__', APP_URL)
   .replace(/__[A-Z0-9_]+__/g, (m) => PRICE[m] ?? m)
   .replace('<script type="application/json" id="field">{}</script>', () => `<script type="application/json" id="field">${fieldJson}</script>`)
@@ -111,7 +112,7 @@ const teamsTitle = 'Qurren API: current facts for products built on agents';
 const teamsDesc = 'Today\'s AI models, package versions, GitHub Actions and runtimes over HTTPS, with a source and date on every value, plus one check before an agent says done. 100 calls free, then __PRICE__ per call. Hosted in the EU.';
 const teamsBody = readFileSync(join(here, 'teams.html'), 'utf8').replace(/^<!--[\s\S]*?-->\n/, '')
   .replace('{{CHECKED}}', teamsArt.checked).replace('{{STALE}}', teamsArt.stale).replace('{{BILL}}', teamsArt.bill)
-  .replaceAll('__MARK__', mark(26))
+  .replaceAll('__MARK__', mark(24))
   .replaceAll('__APP_URL__', APP_URL);
 writeFileSync(join(out, 'teams.html'), `<!doctype html>
 <html lang="en" data-theme="${THEME}">
@@ -173,7 +174,7 @@ ${shareTags({ title: t, desc: meta.desc, path, noindex: meta.noindex })}
 </head>
 <body>
 <main>
-<a class="home" href="/">${mark(18)}Qurren</a>
+<a class="home" href="/">${mark(20)}Qurren</a>
 ${src.replace(/^<!--.*?-->\n/, '')}
 <footer>Qurren · open source, MIT · <a href="/">Home</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/imprint">Imprint</a></footer>
 </main>
