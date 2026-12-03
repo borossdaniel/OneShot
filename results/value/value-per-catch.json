@@ -1,0 +1,186 @@
+[
+  {
+    "type": "retired_model",
+    "tasks": [
+      "live-claude-model",
+      "live-openai-model"
+    ],
+    "cost_usd": 0.26,
+    "cost_range": [
+      0.26,
+      0.26
+    ],
+    "seconds": 46,
+    "seconds_range": [
+      45,
+      47
+    ],
+    "turns": 9.8,
+    "turns_range": [
+      8.4,
+      11.2
+    ],
+    "wrong_share_without": 0.6,
+    "wrong_without": "12/20",
+    "wrong_with_qurren": "0/20",
+    "wasted_run_cost_median": 0.27,
+    "n": 40,
+    "n_no_help": 20,
+    "n_qurren": 20,
+    "confidence": "high"
+  },
+  {
+    "type": "old_github_action",
+    "tasks": [
+      "live-gh-actions"
+    ],
+    "cost_usd": 0.24,
+    "cost_range": [
+      0.24,
+      0.24
+    ],
+    "seconds": 35,
+    "seconds_range": [
+      35,
+      35
+    ],
+    "turns": 10.4,
+    "turns_range": [
+      10.4,
+      10.4
+    ],
+    "wrong_share_without": 1,
+    "wrong_without": "10/10",
+    "wrong_with_qurren": "0/10",
+    "wasted_run_cost_median": 0.24,
+    "n": 20,
+    "n_no_help": 10,
+    "n_qurren": 10,
+    "confidence": "medium"
+  },
+  {
+    "type": "eol_runtime_or_docker_base",
+    "tasks": [
+      "live-dockerfile",
+      "live-py-dockerfile"
+    ],
+    "cost_usd": 0.26,
+    "cost_range": [
+      0.17,
+      0.36
+    ],
+    "seconds": 57,
+    "seconds_range": [
+      30,
+      84
+    ],
+    "turns": 7.4,
+    "turns_range": [
+      7.2,
+      7.6
+    ],
+    "wrong_share_without": 0.55,
+    "wrong_without": "11/20",
+    "wrong_with_qurren": "0/20",
+    "wasted_run_cost_median": 0.33,
+    "n": 40,
+    "n_no_help": 20,
+    "n_qurren": 20,
+    "confidence": "high"
+  },
+  {
+    "type": "outdated_package_major",
+    "tasks": [
+      "anthropic",
+      "commander",
+      "openai",
+      "stripe",
+      "tailwind",
+      "vitest"
+    ],
+    "cost_usd": 0.13,
+    "cost_range": [
+      0.01,
+      0.26
+    ],
+    "seconds": 26,
+    "seconds_range": [
+      0,
+      46
+    ],
+    "turns": 4.1,
+    "turns_range": [
+      -1.1,
+      11.4
+    ],
+    "wrong_share_without": 0.43,
+    "wrong_without": "13/30",
+    "wrong_with_qurren": "1/30",
+    "wasted_run_cost_median": 0.31,
+    "n": 60,
+    "n_no_help": 30,
+    "n_qurren": 30,
+    "confidence": "high"
+  },
+  {
+    "type": "wrong_api_pattern",
+    "tasks": [
+      "ai-sdk",
+      "marked",
+      "msw"
+    ],
+    "cost_usd": 0.38,
+    "cost_range": [
+      0.27,
+      0.91
+    ],
+    "seconds": 76,
+    "seconds_range": [
+      47,
+      144
+    ],
+    "turns": 10.7,
+    "turns_range": [
+      6.7,
+      28.3
+    ],
+    "wrong_share_without": 0.11,
+    "wrong_without": "1/9",
+    "wrong_with_qurren": "0/9",
+    "wasted_run_cost_median": 0.38,
+    "n": 18,
+    "n_no_help": 9,
+    "n_qurren": 9,
+    "confidence": "medium"
+  },
+  {
+    "type": "bad_request_parameter",
+    "tasks": [
+      "model-thinking",
+      "model-openai"
+    ],
+    "cost_usd": 0.82,
+    "cost_range": [
+      0.69,
+      0.94
+    ],
+    "seconds": 100,
+    "seconds_range": [
+      89,
+      111
+    ],
+    "turns": 13.7,
+    "turns_range": [
+      5,
+      22.3
+    ],
+    "wrong_share_without": 0.38,
+    "wrong_without": "3/8",
+    "wrong_with_qurren": "0/8",
+    "wasted_run_cost_median": 0.75,
+    "n": 16,
+    "n_no_help": 8,
+    "n_qurren": 8,
+    "confidence": "low"
+  }
+]
