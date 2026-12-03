@@ -191,14 +191,15 @@ section { padding-block: var(--sec); }
 /* Big numbers: no help → OneShot */
 .big { border-top: 1px solid var(--line); }
 .bigrows { margin-top: clamp(40px, 5vw, 72px); border-top: 1px solid var(--line); }
-.bigrow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px 40px; padding: clamp(22px, 3vw, 36px) 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.bigrow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px 40px; padding: clamp(24px, 3vw, 40px) 0; border-bottom: 1px solid var(--line); align-items: center; }
 @media (min-width: 960px) { .bigrow { grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); } }
 .bigrow .what { color: var(--muted); font-size: 15px; }
 .bigrow .what b { display: block; color: var(--ink); font: 600 17px/1.3 var(--font-body); margin-bottom: 4px; }
 .fromto { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 clamp(14px, 2vw, 32px); font-family: var(--font-display); font-stretch: 112%; font-weight: 700; letter-spacing: -0.045em; line-height: .95; font-variant-numeric: tabular-nums; }
-.fromto .from { font-size: clamp(36px, 5vw, 76px); color: var(--faint); text-decoration: line-through; text-decoration-thickness: 3px; text-decoration-color: color-mix(in srgb, var(--faint) 70%, transparent); }
-.fromto .arrow { font-size: clamp(28px, 3vw, 44px); color: var(--faint); font-weight: 400; }
-.fromto .to { font-size: clamp(56px, 8.6vw, 136px); color: var(--ink); }
+.fromto { --fs: clamp(44px, 6.6vw, 104px); }
+.fromto .from { font-size: var(--fs); color: var(--faint); text-decoration: line-through; text-decoration-thickness: 3px; text-decoration-color: color-mix(in srgb, var(--faint) 70%, transparent); }
+.fromto .arrow { font-size: calc(var(--fs) * .5); color: var(--faint); font-weight: 400; transform: translateY(-.12em); }
+.fromto .to { font-size: var(--fs); color: var(--ink); min-width: 4.2ch; }
 .fromto .to.hot { color: var(--signal); }
 .bignote { margin-top: 28px; display: grid; gap: 10px; max-width: 64em; color: var(--muted); font-size: 15px; }
 .bignote b { color: var(--ink); font-weight: 600; }
@@ -226,7 +227,7 @@ section { padding-block: var(--sec); }
 /* Three moments: technical line drawings, hairline columns */
 .trio { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: clamp(48px, 6vw, 88px); border-top: 1px solid var(--line); }
 @media (min-width: 900px) { .trio { grid-template-columns: repeat(3, minmax(0, 1fr)); } .trio > * + * { border-left: 1px solid var(--line); } }
-.trio > a { display: block; padding: 28px 28px 8px; color: inherit; text-decoration: none; transition: background .3s; }
+.trio > a { display: flex; flex-direction: column; padding: 28px; color: inherit; text-decoration: none; transition: background .3s; }
 @media (max-width: 899px) { .trio > a { padding-inline: 0; } .trio > a + a { border-top: 1px solid var(--line); } }
 .trio > a:hover { background: var(--wash); }
 .art { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; margin: 12px 0 20px; overflow: visible; }
@@ -240,7 +241,7 @@ section { padding-block: var(--sec); }
 .art .dash { stroke-dasharray: 3 3; }
 .art .acc { stroke: var(--signal); }
 .trio h3 { margin: 10px 0 6px; }
-.trio p { margin: 0 0 22px; color: var(--muted); font-size: 15.5px; max-width: 26em; }
+.trio p { margin: 0 0 22px; color: var(--muted); font-size: 15.5px; max-width: 26em; flex: 1; }
 .trio .go { font-size: 14px; font-weight: 600; color: var(--signal-text); display: inline-flex; gap: 6px; align-items: center; }
 .trio .go svg { transition: transform .25s var(--ease); }
 .trio > a:hover .go svg { transform: translateX(4px); }
@@ -598,6 +599,30 @@ tr.detail ul { margin: 0; padding-left: 18px; }
 .cmd .copy:hover { border-color: var(--term-fg); }
 .hint { font-size: 14.5px; color: var(--muted); margin: 14px 2px 0; }
 
+/* Install window: opens from the button that was clicked (a bottom sheet on phones). */
+.pop-shade { position: fixed; inset: 0; z-index: 60; background: rgba(10, 9, 8, 0); transition: background .3s; }
+.pop-shade.on { background: rgba(10, 9, 8, .18); }
+:root[data-theme="dark"] .pop-shade.on { background: rgba(0, 0, 0, .45); }
+.pop { position: fixed; z-index: 61; width: min(660px, calc(100vw - 32px)); background: var(--raise); color: var(--ink); border: 1px solid var(--line-2); border-radius: 20px; box-shadow: var(--frame-shadow), 0 24px 60px -20px rgba(0, 0, 0, .35); padding: 18px; opacity: 0; transform: translateY(-8px) scale(.96); transform-origin: var(--ox, 0) var(--oy, 0); transition: opacity .22s var(--ease), transform .32s cubic-bezier(.2, .9, .25, 1.05); }
+.pop.on { opacity: 1; transform: none; }
+.pop[hidden] { display: none; }
+.pop-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 2px 2px 14px; }
+.pop-head h2 { font-size: 22px; letter-spacing: -0.02em; line-height: 1.2; }
+.pop-close { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line-2); background: transparent; color: var(--ink); cursor: pointer; display: grid; place-items: center; flex: none; transition: border-color .2s, transform .25s var(--ease); }
+.pop-close:hover { border-color: var(--ink); transform: rotate(90deg); }
+.pop .pills { margin-bottom: 12px; }
+.pop .pills button { padding: 8px 12px; font-size: 14px; }
+.pop .panel { box-shadow: none; min-height: 0; padding: 16px 18px; }
+.pop .hint { margin: 12px 2px 2px; font-size: 14px; }
+.pop .panel .cmd { animation: none; }
+@media (prefers-reduced-motion: no-preference) { .pop .panel.swap .cmd { animation: cmdin .3s var(--ease) both; } @keyframes cmdin { from { opacity: 0; transform: translateY(-4px); } } }
+@media (max-width: 640px) {
+  .pop { left: 0 !important; right: 0; top: auto !important; bottom: 0; width: 100%; border-radius: 22px 22px 0 0; padding: 16px 16px max(20px, env(safe-area-inset-bottom)); transform: translateY(100%); transform-origin: 50% 100%; max-height: 88vh; overflow-y: auto; }
+  .pop.on { transform: none; }
+  .pop::before { content: ""; display: block; width: 40px; height: 4px; border-radius: 999px; background: var(--line-2); margin: 0 auto 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .pop, .pop-shade { transition: opacity .15s linear; transform: none !important; } }
+
 /* FAQ */
 .faq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 @media (min-width: 980px) { .faq { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 72px; } }
@@ -677,7 +702,7 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
     <div class="bigrows">
       <div class="bigrow" data-r><div class="what"><b>Agent cost per correct result</b>No help, then OneShot 0.6.0</div><div class="fromto"><span class="from">$1.32</span><span class="arrow">→</span><span class="to hot" data-tick="0.34" data-fmt="usd">$0.34</span></div></div>
       <div class="bigrow" data-r><div class="what"><b>Time per correct result</b>No help, then OneShot 0.6.0</div><div class="fromto"><span class="from">243 s</span><span class="arrow">→</span><span class="to" data-tick="60" data-fmt="s">60 s</span></div></div>
-      <div class="bigrow" data-r><div class="what"><b>Runs that passed the hidden test</b>No help, then OneShot 0.6.0</div><div class="fromto"><span class="from">17/60</span><span class="arrow">→</span><span class="to" data-tick="18" data-fmt="of18">18/18</span></div></div>
+      <div class="bigrow" data-r><div class="what"><b>Runs that passed the hidden test</b>No help: 17 of 60. OneShot 0.6.0: 18 of 18.</div><div class="fromto"><span class="from">28%</span><span class="arrow">→</span><span class="to" data-tick="100" data-fmt="pct">100%</span></div></div>
     </div>
     <div class="bignote" data-r>
       <p style="margin:0">Against telling the agent to look things up (one line in CLAUDE.md, web allowed): <b>100% vs 90% correct, 33% lower cost per correct result ($0.34 vs $0.51) and 29% less time (60 s vs 85 s)</b>.</p>
@@ -1114,6 +1139,14 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
 </section>
 </main>
 
+<div class="pop-shade" id="popShade" hidden></div>
+<div class="pop" id="pop" role="dialog" aria-modal="true" aria-labelledby="popTitle" hidden>
+  <div class="pop-head"><h2 id="popTitle">Install OneShot</h2><button type="button" class="pop-close" id="popClose" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div>
+  <div class="pills" role="tablist" aria-label="Where to install" id="popTabs"></div>
+  <div class="panel" id="popPanel" role="tabpanel"></div>
+  <p class="hint" id="popHint"></p>
+</div>
+
 <footer>
   <div class="wrap">
     <span>OneShot is open source under the MIT licence. No cookies, no tracking.</span>
@@ -1530,28 +1563,88 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
     cli: { title: 'Terminal', cmds: [{ t: 'npx -y oneshot-agent check', l: 'Scan this project' }, { t: 'npx -y oneshot-agent doctor', l: 'What your Claude Code setup loads' }, { t: 'npx -y oneshot-agent check-request request.json', l: 'Check an API request offline' }],
       hint: 'No install, no account.' },
   };
-  const panel = $('panel'), hint = $('hint');
-  const tabs = [...document.querySelectorAll('.pills [role=tab]')];
-  const show = (k) => {
-    const v = INSTALL[k];
-    panel.replaceChildren(el('div', 'ttl', v.title));
-    for (const c of v.cmds) {
-      const row = el('div', 'cmd'); const left = el('div'); left.style.minWidth = '0';
-      if (c.l) left.append(el('span', 'lbl', c.l));
-      left.append(el('pre', null, c.t));
-      const b = el('button', 'copy', 'Copy'); b.type = 'button'; b.dataset.copy = c.t; b.setAttribute('aria-label', `Copy: ${c.t.split('\n')[0]}`);
-      row.append(left, b); panel.append(row);
-    }
-    hint.replaceChildren(v.hint + ' ');
-    if (v.link) { const a = el('a', null, v.link.text); a.href = v.link.href; a.target = '_blank'; a.rel = 'noopener'; hint.append(a); }
-    for (const t of tabs) t.setAttribute('aria-selected', String(t.dataset.k === k));
-    panel.setAttribute('aria-labelledby', `t-${k}`);
+  const LABELS = { terminal: 'Terminal', claude: 'Claude Code', codex: 'Codex', mcp: 'Cursor / MCP', ci: 'GitHub Action', cli: 'CLI' };
+  // One renderer for both places the options appear: the Install section and the install window.
+  const mountInstall = (tabsEl, panel, hint, idp, makeTabs) => {
+    if (makeTabs) for (const k of Object.keys(INSTALL)) { const b = el('button', null, LABELS[k]); b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.k = k; b.id = `${idp}-${k}`; b.setAttribute('aria-controls', panel.id); tabsEl.append(b); }
+    const tabs = [...tabsEl.querySelectorAll('[role=tab]')];
+    let cur = 'terminal';
+    const show = (k, anim) => {
+      cur = k;
+      const v = INSTALL[k];
+      panel.replaceChildren(el('div', 'ttl', v.title));
+      for (const c of v.cmds) {
+        const row = el('div', 'cmd'); const left = el('div'); left.style.minWidth = '0';
+        if (c.l) left.append(el('span', 'lbl', c.l));
+        left.append(el('pre', null, c.t));
+        const b = el('button', 'copy', 'Copy'); b.type = 'button'; b.dataset.copy = c.t; b.setAttribute('aria-label', `Copy: ${c.t.split('\n')[0]}`);
+        row.append(left, b); panel.append(row);
+      }
+      panel.classList.toggle('swap', !!anim);
+      hint.replaceChildren(v.hint + ' ');
+      if (v.link) { const a = el('a', null, v.link.text); a.href = v.link.href; a.target = '_blank'; a.rel = 'noopener'; hint.append(a); }
+      for (const t of tabs) { const on = t.dataset.k === k; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; }
+      panel.setAttribute('aria-labelledby', `${idp}-${k}`);
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => show(t.dataset.k, true));
+      t.addEventListener('keydown', (e) => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; e.preventDefault(); const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); show(n.dataset.k, true); });
+    });
+    show('terminal');
+    return { show, first: () => tabs.find((t) => t.dataset.k === cur) || tabs[0] };
   };
-  tabs.forEach((t, i) => {
-    t.addEventListener('click', () => show(t.dataset.k));
-    t.addEventListener('keydown', (e) => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); show(n.dataset.k); });
-  });
-  show('terminal');
+  mountInstall(document.querySelector('#install .pills'), $('panel'), $('hint'), 't');
+
+  // The install window: every "Install" button opens it from where it was clicked; the section stays as the no-JS fallback.
+  (() => {
+    const pop = $('pop'), shade = $('popShade');
+    const ctl = mountInstall($('popTabs'), $('popPanel'), $('popHint'), 'pt', true);
+    let opener = null, closing = 0;
+    const place = () => {
+      if (!opener || matchMedia('(max-width: 640px)').matches) return;
+      const r = opener.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, m = 16;
+      const left = Math.min(Math.max(m, r.left), innerWidth - w - m);
+      const below = r.bottom + 10 + h <= innerHeight - m || r.top < h + 20;
+      const top = below ? r.bottom + 10 : r.top - 10 - h;
+      pop.style.left = `${left}px`; pop.style.top = `${Math.max(m, top)}px`;
+      pop.style.setProperty('--ox', `${r.left + r.width / 2 - left}px`); pop.style.setProperty('--oy', below ? '0px' : `${h}px`);
+    };
+    const open = (btn) => {
+      clearTimeout(closing);
+      opener = btn;
+      shade.hidden = false; pop.hidden = false;
+      place();
+      requestAnimationFrame(() => { shade.classList.add('on'); pop.classList.add('on'); });
+      document.querySelectorAll('[data-install]').forEach((b) => b.setAttribute('aria-expanded', String(b === btn)));
+      ctl.first().focus({ preventScroll: true });
+    };
+    const close = () => {
+      if (pop.hidden) return;
+      pop.classList.remove('on'); shade.classList.remove('on');
+      document.querySelectorAll('[data-install]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+      closing = setTimeout(() => { pop.hidden = true; shade.hidden = true; }, reduce ? 0 : 320);
+      if (opener) opener.focus({ preventScroll: true });
+      opener = null;
+    };
+    for (const a of document.querySelectorAll('a[href="#install"]')) {
+      a.dataset.install = ''; a.setAttribute('aria-haspopup', 'dialog'); a.setAttribute('aria-controls', 'pop'); a.setAttribute('aria-expanded', 'false');
+      a.addEventListener('click', (e) => { e.preventDefault(); if (opener === a) close(); else open(a); });
+    }
+    $('popClose').addEventListener('click', close);
+    shade.addEventListener('click', close);
+    addEventListener('keydown', (e) => {
+      if (pop.hidden) return;
+      if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+      if (e.key === 'Tab') {
+        const f = [...pop.querySelectorAll('button, a[href]')].filter((x) => x.offsetParent !== null && x.tabIndex !== -1);
+        if (!f.length) return;
+        if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+      }
+    });
+    addEventListener('resize', place);
+    addEventListener('scroll', place, { passive: true });
+  })();
 
   // ===== v3 effects =====
   // Sticky nav gets a hairline once the page scrolls.
@@ -1653,8 +1746,8 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
 
   // Number tickers (after Magic UI's NumberTicker): ease toward the value once on screen.
   (() => {
-    const fmtT = { usd: (x) => `$${x.toFixed(2)}`, s: (x) => `${Math.round(x)} s`, of18: (x) => `${Math.round(x)}/18` };
-    const start = { usd: 1.32, s: 243, of18: 0 };
+    const fmtT = { usd: (x) => `$${x.toFixed(2)}`, s: (x) => `${Math.round(x)} s`, pct: (x) => `${Math.round(x)}%` };
+    const start = { usd: 1.32, s: 243, pct: 28 };
     const tick = (n) => {
       const to = +n.dataset.tick, f = n.dataset.fmt, from = start[f];
       if (reduce) return;
