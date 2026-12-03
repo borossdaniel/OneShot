@@ -25,7 +25,7 @@ const favicon = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://w
 // One canonical host: www (the apex redirects there).
 const SITE = 'https://www.oneshotagent.dev';
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-function shareTags({ title, desc, path, noindex }) {
+function shareTags({ title, desc, path, noindex, themeColor = '#ffffff' }) {
   const url = SITE + path;
   return [
     noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">`,
@@ -42,7 +42,7 @@ function shareTags({ title, desc, path, noindex }) {
     `<meta name="twitter:title" content="${esc(title)}">`,
     `<meta name="twitter:description" content="${esc(desc)}">`,
     `<meta name="twitter:image" content="${SITE}/og.png">`,
-    `<meta name="theme-color" content="${process.env.SITE_THEME === 'dark' ? '#0e0d0c' : '#ffffff'}">`,
+    `<meta name="theme-color" content="${themeColor}">`,
     `<link rel="icon" href="${favicon}" type="image/svg+xml">`,
     '<link rel="alternate icon" href="/favicon.ico" sizes="32x32">',
     '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
@@ -58,8 +58,11 @@ const fieldJson = (() => {
   }
 })();
 
-// Two looks from one page: SITE_THEME=dark builds the dark one; light is the default.
-const THEME = process.env.SITE_THEME === 'dark' ? 'dark' : 'light';
+// Two looks from one page: dark is the default; SITE_THEME=light builds the light one.
+const THEME = process.env.SITE_THEME === 'light' ? 'light' : 'dark';
+// The paid API's address, used by every API link on the page (nav, Teams section, FAQ). Change it here
+// (or set ONESHOT_API_URL) when the final domain is ready.
+const API_URL = process.env.ONESHOT_API_URL || 'https://oneshot-api-v3-dark.vercel.app';
 // The leaderboard rows (web/data.json) are baked in too, so the table shows without a second request.
 const seedJson = readFileSync(join(here, 'data.json'), 'utf8').trim().replace(/</g, '\\u003c');
 
@@ -68,11 +71,12 @@ const html = `<!doctype html>
 <head>
 ${head.replace('<title>OneShot</title>', `<title>${title}</title>`)}
 <meta name="description" content="${desc}">
-${shareTags({ title, desc, path: '/' })}
+${shareTags({ title, desc, path: '/', themeColor: THEME === 'dark' ? '#0b0b0a' : '#ffffff' })}
 <style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
 ${body
+  .replaceAll('__API_URL__', API_URL)
   .replace('<script type="application/json" id="field">{}</script>', () => `<script type="application/json" id="field">${fieldJson}</script>`)
   .replace('<script type="application/json" id="seed">{}</script>', () => `<script type="application/json" id="seed">${seedJson}</script>`)}
 </body>

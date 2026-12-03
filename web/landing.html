@@ -623,6 +623,14 @@ tr.detail ul { margin: 0; padding-left: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { .pop, .pop-shade { transition: opacity .15s linear; transform: none !important; } }
 
+/* API link and price */
+.navlinks .api-link { color: var(--ink); font-weight: 600; border: 1px solid var(--line-2); padding: 7px 13px; border-radius: 999px; transition: border-color .2s; }
+.navlinks .api-link:hover { border-color: var(--ink); }
+@media (max-width: 520px) { .navlinks .api-link { padding: 7px 10px; font-size: 13.5px; } .navlinks { gap: 10px; } }
+.price { display: grid; gap: 18px; justify-items: start; }
+.price-n { font: 700 clamp(48px, 5.4vw, 72px)/1 var(--font-display); font-stretch: 108%; letter-spacing: -0.04em; }
+.price-n small { display: block; font: 500 15px var(--font-body); letter-spacing: 0; margin-top: 8px; opacity: .9; }
+
 /* FAQ */
 .faq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 @media (min-width: 980px) { .faq { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 72px; } }
@@ -656,6 +664,7 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
       <a class="hide-s" href="#data">Leaderboard</a>
       <a class="hide-s" href="#trust">How it works</a>
       <a class="hide-s" href="https://github.com/borossdaniel/OneShot" target="_blank" rel="noopener">GitHub</a>
+      <a class="api-link" href="__API_URL__">For teams: API</a>
       <a class="pill" href="#install">Install</a>
     </nav>
   </div>
@@ -1109,11 +1118,11 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
         <p class="lead">The same checked facts as an API, for products that generate code or run agents for many users.</p>
         <ul>
           <li>Package checks, notes and model rules over HTTPS, with sources and dates.</li>
-          <li>Pay per call, with a free allowance to start.</li>
+          <li>100 calls free, then €0.002 per call. No subscription.</li>
           <li>The open-source tools stay free.</li>
         </ul>
       </div>
-      <div><a class="outline" id="apiLink" href="https://api.oneshotagent.dev">See the OneShot API <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a><p class="small"><span class="ph">API address not final: needs Daniel</span></p></div>
+      <div class="price"><div class="price-n">€0.002<small>per call, after 100 free calls</small></div><a class="outline" id="apiLink" href="__API_URL__">Get an API key <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a></div>
     </div>
   </div>
 </section>
@@ -1127,7 +1136,7 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
       <details><summary>Will it change my code?</summary><p>No. It tells your agent what is current, and the agent writes the code. <code>doctor</code> only reports. The GitHub Action adds notes to pull requests and fails the check only when something will break, such as a retired model.</p></details>
       <details><summary>Where do the facts come from, and how fresh are they?</summary><p>Versions, runtimes and newest models are read live from the official sources, at most 6 hours old. Model rules and retirement dates come from the providers' docs and deprecation pages, with the date they were checked on every line. If something looks wrong, open an issue on GitHub and it is fixed for everyone at once.</p></details>
       <details><summary>Does the extra context cost me tokens?</summary><p>A little. Package notes appear only after installing a package that has them, and the rest is a few short tool descriptions. In our benchmark, runs with OneShot were cheaper per correct result, not dearer. <code>oneshot-agent doctor</code> shows what every part of your setup costs, OneShot included.</p></details>
-      <details><summary>What does it cost?</summary><p>Nothing. OneShot is free and open source (MIT). The paid API is for companies that want the same facts inside their own products.</p></details>
+      <details><summary>What does it cost?</summary><p>Nothing. OneShot is free and open source (MIT). The paid API is for companies that want the same facts inside their own products: 100 calls free, then €0.002 per call. <a href="__API_URL__">Get an API key</a>.</p></details>
     </div>
   </div>
 </section>
