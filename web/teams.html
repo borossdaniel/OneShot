@@ -348,7 +348,7 @@
       <a data-r style="--i:1" href="#try"><span class="dot"></span><span class="tick">Live</span><h3>facts, packages, check</h3><p>Three endpoints, hosted in the EU (Frankfurt), a source and date on every value.</p></a>
       <a data-r style="--i:2" href="__APP_URL__/docs"><span class="dot"></span><span class="tick">Every answer</span><h3>Engine version included</h3><p>Each response names the oneshot-agent version that produced it.</p></a>
       <a data-r style="--i:3" href="#packages"><span class="dot" style="background:var(--faint);box-shadow:none"></span><span class="tick">Next</span><h3>API cards in /v1/packages</h3><p>How to use and test a package, in the card field.</p></a>
-      <a data-r style="--i:4" href="/#rules"><span class="dot" style="background:var(--faint);box-shadow:none"></span><span class="tick">Planned</span><h3>POST /v1/check-request</h3><p>Check an AI API request offline, €0.005 per call.</p></a>
+      <a data-r style="--i:4" href="/#rules"><span class="dot" style="background:var(--faint);box-shadow:none"></span><span class="tick">Planned</span><h3>POST /v1/check-request</h3><p>Check an AI API request offline, at the same __PRICE__ per call.</p></a>
     </div>
   </div>
 </section>
@@ -380,12 +380,12 @@
             <tr><td><code>GET /v1/packages/{name}</code></td><td class="n">__PRICE__</td><td class="n">__PRICE_10K__</td></tr>
             <tr><td><code>POST /v1/check</code></td><td class="n">__PRICE__</td><td class="n">__PRICE_10K__</td></tr>
             <tr><td><code>GET /v1/usage</code></td><td class="n">free</td><td class="n">free</td></tr>
-            <tr><td><code>POST /v1/check-request</code><span class="soon">planned</span></td><td class="n">€0.005</td><td class="n">€50</td></tr>
           </tbody>
         </table>
         <ul class="checks">
           <li>No card to start; sign up with email or GitHub</li>
           <li>Then __PRICE__ per call, counted per key</li>
+          <li>One price for every endpoint, including <code>POST /v1/check-request</code> when it ships</li>
           <li>Card through Stripe, invoice on the 1st of each month</li>
           <li>Set a monthly limit; cancel any time</li>
           <li>120 calls per minute per key (more on request)</li>
