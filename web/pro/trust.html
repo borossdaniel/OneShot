@@ -269,7 +269,7 @@
 <pre><span class="k">model  </span> claude-sonnet-4-5
 <span class="k">written after retirement</span>
 <span class="k">day    </span> 2026-12-03
-<span class="k">count  </span> <span id="tally">1,284</span></pre>
+<span class="k">count  </span> +1</pre>
           <p class="offnote">Off: this finding is not counted. Nothing else changes.</p>
         </div>
       </div>
@@ -327,7 +327,6 @@
     </div>
     <div class="cpanel" id="cpanel" data-r style="--i:1">
       <div class="cpath" aria-hidden="true">
-        <span class="pulse"></span>
         <div class="stage-n" data-s="you"><span class="node">{{i:users}}</span><b>Your team</b><small>sign-in, roles</small></div>
         <div class="stage-n" data-s="tls"><span class="node">{{i:lock}}</span><b>TLS 1.2+</b><small>HSTS</small></div>
         <div class="stage-n" data-s="fn"><span class="node">{{i:server}}</span><b>Frankfurt</b><small>keys, limits</small></div>
@@ -434,7 +433,6 @@
         <p>Our data processing agreement under GDPR Art. 28, with the sub-processors and security measures above as annexes. Read it online, print it or save it as a PDF.</p>
       </div>
       <div class="dpa-row"><span class="mag" data-mag><a class="btn" href="/legal/dpa">Read the DPA {{i:arrow-right}}</a></span><a class="btn ghost" href="/contact-sales">Contact sales</a></div>
-      <span class="doc" aria-hidden="true">{{i:file-signature}}</span>
     </div>
   </div>
 </section>
@@ -480,17 +478,9 @@
     document.getElementById('trDot').className = 'dot ' + j.overall;
     document.getElementById('trStatus').textContent = j.overall === 'up' ? 'All systems normal' : j.overall === 'degraded' ? 'Partly degraded' : 'Outage in progress';
   }).catch(() => { document.getElementById('trStatus').textContent = 'Live status'; });
-  // Two layers: the switch greys out the tally; the tally ticks while it's on.
+  // Two layers: the switch greys out the tally.
   const flow = document.getElementById('flow');
   const anon = document.getElementById('anon');
-  const tally = document.getElementById('tally');
-  let n = 1284;
   anon.addEventListener('change', () => flow.classList.toggle('off', !anon.checked));
-  if (!reduce) setInterval(() => {
-    if (!anon.checked || document.hidden) return;
-    n += 1;
-    tally.textContent = n.toLocaleString('en-GB');
-    tally.classList.remove('bump'); void tally.offsetWidth; tally.classList.add('bump');
-  }, 2400);
 })();
 </script>

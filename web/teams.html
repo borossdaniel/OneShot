@@ -232,6 +232,10 @@
 .ccode .cp { position: absolute; top: 8px; right: 8px; }
 .ccode .lbl2 { display: block; padding: 10px 16px 0; font: 12px var(--font-body); color: var(--term-muted); }
 @media (prefers-reduced-motion: no-preference) { .ccode.swap pre { animation: cswap .3s var(--ease) both; } @keyframes cswap { from { opacity: 0; transform: translateY(-4px); } } }
+.dlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 14.5px; color: var(--muted); }
+.dlist li { position: relative; padding-left: 18px; }
+.dlist li::before { content: ""; position: absolute; left: 0; top: .6em; width: 7px; height: 7px; border-radius: 2px; background: var(--signal); }
+.cstep .btn { justify-self: start; }
 .dash { border: 1px solid var(--line); border-radius: 14px; background: var(--paper); padding: 14px; display: grid; gap: 10px; font-size: 13px; }
 .dash .dh { display: flex; justify-content: space-between; color: var(--faint); font: 11.5px var(--font-mono); }
 .dash .kp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -358,24 +362,27 @@ __NAV__
         <div class="ccode" id="ccode" role="tabpanel"><span class="lbl2" id="clbl"></span><pre id="cpre"></pre><button class="cp" type="button" data-copy-from="#cpre"><span class="no">{{i:copy}}</span><span class="ok">{{i:check}}</span><span class="lbl">Copy</span></button></div>
       </div>
       <div class="cstep" data-r style="--i:3"><span class="sn"><i>3</i>See the dashboard</span>
-        <div class="dash" id="cdash" aria-hidden="true">
-          <div class="dh"><span>Overview · this month</span><span>example</span></div>
-          <div class="kp"><div><b>1,840</b><span>calls</span></div><div><b>37</b><span>caught</span></div><div><b>€9.20</b><span>cost</span></div></div>
-          <div class="spark2"><i style="--h:30%;--k:0"></i><i style="--h:45%;--k:1"></i><i style="--h:38%;--k:2"></i><i style="--h:60%;--k:3"></i><i style="--h:52%;--k:4"></i><i style="--h:74%;--k:5"></i><i style="--h:66%;--k:6"></i><i style="--h:88%;--k:7"></i><i style="--h:80%;--k:8"></i><i style="--h:96%;--k:9"></i></div>
-        </div>
-        <p>Calls, catches and cost per key, the Value page and your members, in one place.</p>
+        <ul class="dlist">
+          <li>Calls, cost and what Qurren caught, per key</li>
+          <li>The Value page: saved cost and time, measured</li>
+          <li>Members, roles, limits and invoices</li>
+        </ul>
+        <a class="btn sm ghost" href="__APP_URL__/dashboard">Open the dashboard {{i:arrow-right}}</a>
+
       </div>
     </div>
   </div>
 </section>
 
-<section aria-labelledby="sTitle">
+<section class="rule" id="use-cases" aria-labelledby="ucTitle">
   <div class="wrap">
-    <h2 id="sTitle" data-r style="max-width:22em">Agents write from memory. <span class="m">Qurren gives them today's values, checked, with a source and a date.</span></h2>
-    <div class="figs">
-      <figure data-r style="--i:1">{{CHECKED}}<figcaption><b>A call returns a checked fact</b><span>Ask for models, versions, Actions or runtimes; each value comes back with where it came from and when.</span></figcaption></figure>
-      <figure data-r style="--i:2">{{STALE}}<figcaption><b>Versions go stale</b><span>Last year's majors, retired models, old Actions. The check finds them, with the line and the fix.</span></figcaption></figure>
-      <figure data-r style="--i:3">{{BILL}}<figcaption><b>The bill shrinks</b><span>$1.32 → $0.34 agent cost per correct result, no help vs Qurren 0.6.0. And 33% less than letting the agent look things up.</span></figcaption></figure>
+    <div class="split" data-r>
+      <h2 id="ucTitle">Built for companies <span class="m">that ship agents.</span></h2>
+      <p class="body">One HTTPS call from your agent loop, your CI or your review bot. No SDK needed.</p>
+    </div>
+    <div class="uc" data-r style="--i:1">
+      <div class="uc-list" role="tablist" aria-label="Use cases" id="ucList"></div>
+      <div class="term uc-vis"><div class="termbar"><i></i><i></i><i></i><span id="ucFile"></span></div><pre id="ucPre" aria-live="polite"></pre></div>
     </div>
   </div>
 </section>
@@ -480,31 +487,6 @@ __NAV__
   </div>
 </section>
 
-<section class="rule" id="use-cases" aria-labelledby="ucTitle">
-  <div class="wrap">
-    <div class="split" data-r>
-      <h2 id="ucTitle">Built for companies <span class="m">that ship agents.</span></h2>
-      <p class="body">One HTTPS call from your agent loop, your CI or your review bot. No SDK needed.</p>
-    </div>
-    <div class="uc" data-r style="--i:1">
-      <div class="uc-list" role="tablist" aria-label="Use cases" id="ucList"></div>
-      <div class="term uc-vis"><div class="termbar"><i></i><i></i><i></i><span id="ucFile"></span></div><pre id="ucPre" aria-live="polite"></pre></div>
-    </div>
-  </div>
-</section>
-
-<section class="rule" id="next" aria-labelledby="nextTitle">
-  <div class="wrap">
-    <h2 id="nextTitle" data-r>Now and next</h2>
-    <div class="strip">
-      <a data-r style="--i:1" href="#try"><span class="dot"></span><span class="tick">Live</span><h3>facts, packages, check</h3><p>Three endpoints, hosted in the EU (Frankfurt), a source and date on every value.</p></a>
-      <a data-r style="--i:2" href="__APP_URL__/docs"><span class="dot"></span><span class="tick">Every answer</span><h3>Engine version included</h3><p>Each response names the qurren version that produced it.</p></a>
-      <a data-r style="--i:3" href="#packages"><span class="dot" style="background:var(--faint);box-shadow:none"></span><span class="tick">Next</span><h3>API cards in /v1/packages</h3><p>How to use and test a package, in the card field.</p></a>
-      <a data-r style="--i:4" href="__APP_URL__/docs/reference#checkRequest"><span class="dot"></span><span class="tick">Live</span><h3>POST /v1/requests/check</h3><p>Check a Claude or OpenAI request body before it's sent: accepted, or the exact error, plus the cost.</p></a>
-    </div>
-  </div>
-</section>
-
 <section class="rule" id="free-vs-team" aria-labelledby="fvtTitle">
   <div class="wrap">
     <div class="split" data-r>
@@ -591,20 +573,6 @@ __NAV__
   </div>
 </section>
 
-<section id="company-trust" aria-labelledby="ctTitle">
-  <div class="wrap">
-    <div class="split" data-r>
-      <h2 id="ctTitle">What your security team will ask.</h2>
-      <p class="body">The short answers. The full picture, sub-processors and the DPA are in the <a href="/trust">trust centre</a>.</p>
-    </div>
-    <div class="trust3">
-      <div data-r style="--i:1"><h3>Every value names its source</h3><p>Model names from the providers' official SDK model lists and deprecation pages, versions from the npm registry, PyPI and deps.dev, runtimes from endoflife.date, Actions from GitHub releases, each with the time it was checked.</p></div>
-      <div data-r style="--i:2"><h3>We store counts, not content</h3><p>Files sent to /v1/check are deleted straight after the check. We keep call counts per key and hour for billing, and the public names of what a check flagged. Never code, paths or repository names.</p></div>
-      <div data-r style="--i:3"><h3>Hosted in the EU</h3><p>Functions in Frankfurt (Vercel), the database in Frankfurt (Neon). Payments by Stripe, sign-in by Supabase (Frankfurt). <a href="/trust">Trust centre</a>.</p></div>
-    </div>
-  </div>
-</section>
-
 <section class="rule" aria-labelledby="tfaq">
   <div class="wrap faq">
     <div data-r><h2 id="tfaq">Questions teams ask first.</h2></div>
@@ -617,18 +585,6 @@ __NAV__
       <details><summary>Where does the data come from?</summary><p>Model names from the providers' official SDK model lists and deprecation pages, versions from the npm registry, PyPI and deps.dev, runtimes from endoflife.date, Actions from GitHub releases. Every answer says where a value came from and when it was checked.</p></details>
       <details><summary>Where is it hosted?</summary><p>In the EU: functions in Frankfurt (Vercel), the database in Frankfurt (Neon). Payments by Stripe, sign-in by Supabase. Every sub-processor is listed in the <a href="/trust#subprocessors">trust centre</a>.</p></details>
     </div>
-  </div>
-</section>
-
-<section class="tight" aria-label="At a glance">
-  <div class="wrap">
-    <div class="blocks4">
-      <div class="cb orange" data-r><small>Start free</small><div><div class="cbn">100</div><p style="margin-top:10px">calls free. No card. Sign up, create a key, paste one curl command.</p></div><div class="row"><a class="btn" href="__APP_URL__/sign-up">Get an API key</a><a class="btn ghost" href="__APP_URL__/docs">Docs</a></div></div>
-      <div class="cb cobalt" data-r style="--i:1"><small>No help at all → Qurren 0.6.0</small><div class="pair"><div><b><s>$1.32</s> → $0.34</b><span>agent cost per correct result</span></div><div><b><s>243 s</s> → 60 s</b><span>time per correct result</span></div></div><small>No help: 17 of 60 correct</small></div>
-      <div class="cb lime" data-r style="--i:2"><small>Then</small><div class="cbn">__PRICE__</div><p>per call, for every endpoint. Excl. VAT.</p></div>
-      <div class="cb lilac" data-r style="--i:3"><small>Correct</small><div class="cbn">100%</div><p>of runs with Qurren 0.6.0 (18 of 18), against 28% with no help (17 of 60).</p></div>
-    </div>
-    <p class="cav">Measured with Claude Code (Sonnet) on Qurren's own benchmark tasks with hidden tests, 3–10 runs per setup, Dec 2026. Your results will vary.</p>
   </div>
 </section>
 
@@ -840,8 +796,6 @@ __FOOTER__
       const l = b.querySelector('.lbl'); b.classList.add('done'); l.textContent = 'Copied';
       clearTimeout(b._t); b._t = setTimeout(() => { b.classList.remove('done'); l.textContent = 'Copy'; }, 1600);
     });
-    const dash = $('cdash');
-    if ('IntersectionObserver' in window) { const io = new IntersectionObserver(([en]) => { if (en.isIntersecting) { dash.classList.add('in'); io.disconnect(); } }); io.observe(dash); } else dash.classList.add('in');
   })();
 
   // Value: agent cost avoided and time saved, from the measured numbers in build-site.mjs (VALUE).
