@@ -130,6 +130,36 @@
 @media (prefers-reduced-motion: no-preference) { .calc-out b.bump { animation: bump .35s var(--ease); } @keyframes bump { from { transform: translateY(-6px); opacity: .4; } } }
 .calc .foot { font-size: 13.5px; color: var(--muted); margin: 18px 0 0; }
 @media (max-width: 520px) { .calc-out { grid-template-columns: minmax(0, 1fr); } }
+/* Value: what the calls are worth next to what they cost. The chart sits under the slider and shares its
+   x-axis (one point per slider stop); the cursor follows the thumb. Euro axis is logarithmic and labelled. */
+.vchart { position: relative; height: 168px; margin: 22px 0 4px; }
+.vchart svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.vchart .grid line { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.vchart .gap { fill: color-mix(in srgb, var(--pass) 12%, transparent); }
+.vchart .l-save { fill: none; stroke: var(--pass); stroke-width: 2.25; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.vchart .l-pay { fill: none; stroke: var(--signal); stroke-width: 2.25; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+#vax { transition: opacity .25s; }
+.vchart .ax { position: absolute; left: 0; font: 11px var(--font-mono); color: var(--faint); transform: translateY(calc(-100% - 2px)); pointer-events: none; }
+.vcur { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed var(--line-2); left: var(--x); transition: left .35s var(--ease); pointer-events: none; }
+.vdot { position: absolute; left: var(--x); top: var(--y); width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 2px solid var(--paper); transition: left .35s var(--ease), top .35s var(--ease); pointer-events: none; }
+.vdot.save { background: var(--pass); box-shadow: 0 0 0 4px color-mix(in srgb, var(--pass) 22%, transparent); }
+.vdot.pay { background: var(--signal); box-shadow: 0 0 0 4px color-mix(in srgb, var(--signal) 22%, transparent); }
+.vtag { position: absolute; left: var(--x); top: var(--y); transform: translate(10px, -50%); font: 600 12px var(--font-body); white-space: nowrap; padding: 3px 8px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line-2); transition: left .35s var(--ease), top .35s var(--ease), transform .35s var(--ease); pointer-events: none; }
+.vtag.save { color: var(--pass); } .vtag.pay { color: var(--signal-text); }
+.vtag.flip { transform: translate(calc(-100% - 10px), -50%); }
+.vlegend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--muted); }
+.vlegend span { display: inline-flex; align-items: center; gap: 7px; }
+.vlegend i { width: 14px; height: 3px; border-radius: 2px; }
+.calc-val { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 22px; }
+@media (min-width: 620px) { .calc-val { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); } }
+.vcard { border-radius: 18px; padding: 18px 20px; border: 1px solid color-mix(in srgb, var(--pass) 30%, var(--line)); background: linear-gradient(160deg, color-mix(in srgb, var(--pass) 10%, transparent), transparent 70%); }
+.vcard span { display: block; font-size: 13.5px; color: var(--muted); }
+.vcard b { display: block; font: 700 clamp(34px, 4.4vw, 52px)/1 var(--font-display); font-stretch: 108%; letter-spacing: -0.035em; margin: 8px 0 6px; color: var(--pass); font-variant-numeric: tabular-nums; }
+.vcard em { font-style: normal; display: inline-flex; align-items: center; gap: 6px; font: 600 13px var(--font-body); color: var(--ink); background: color-mix(in srgb, var(--pass) 16%, transparent); border-radius: 999px; padding: 4px 10px; }
+.vcard.time { border-color: var(--line); background: var(--raise); }
+.vcard.time b { color: var(--ink); font-size: clamp(30px, 3.4vw, 40px); }
+.calc .cav { font-size: 12.5px; color: var(--faint); margin: 14px 0 0; line-height: 1.5; }
+.calc .cav a { color: var(--muted); }
 .ptable table { min-width: 0; }
 .ptable code { white-space: nowrap; }
 .ptable td:first-child { width: 100%; }
@@ -363,12 +393,25 @@ __NAV__
         <div class="calls" id="callsN">25,000</div>
         <input type="range" id="calls" min="0" max="9" step="1" value="4" aria-valuetext="25,000 calls per month">
         <div class="scale"><span>1k</span><span>10k</span><span>100k</span><span>1M</span></div>
+        <div class="vchart" id="vchart" aria-hidden="true">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none"><g class="grid" id="vgrid"></g><path class="gap" id="vgap"/><path class="l-save" id="vls"/><path class="l-pay" id="vlp"/></svg>
+          <div id="vax"></div>
+          <span class="vcur" id="vcur"></span>
+          <span class="vdot save" id="vds"></span><span class="vdot pay" id="vdp"></span>
+          <span class="vtag save" id="vts"></span><span class="vtag pay" id="vtp"></span>
+        </div>
+        <div class="vlegend"><span><i style="background:var(--pass)"></i>Agent cost avoided</span><span><i style="background:var(--signal)"></i>What you pay</span><span>Euro per month, log scale</span></div>
+        <div class="calc-val" aria-live="polite">
+          <div class="vcard"><span>Estimated agent cost avoided, every month</span><b id="vSave">__CALC_SAVE__</b><em id="vX">≈__CALC_X__× what you pay</em></div>
+          <div class="vcard time"><span>Agent time saved</span><b id="vHours">≈__CALC_HOURS__ h</b><span>a month, at 25 s per task</span></div>
+        </div>
         <div class="calc-out">
           <div><span>Every month</span><b id="cMonth">__CALC_MONTH__</b></div>
           <div class="first"><span>First month (__FREE_CALLS__ free)</span><b id="cFirst">__CALC_FIRST__</b></div>
           <div><span>Per 1,000 calls</span><b>__PRICE_1K__</b></div>
         </div>
         <p class="foot">Excl. VAT. Invoiced on the 1st, for the month before. Set a monthly limit any time.</p>
+        <p class="cav">Estimate from our benchmark against agents that look things up on the web (Claude Code, Sonnet): $__VALUE_USD__ of agent cost and __VALUE_S__ s saved per task, about __VALUE_CALLS__ Qurren calls per task, $__VALUE_FX__ = €1. Your results will vary. <a href="#value-method" id="vHow">How we estimate</a></p>
       </div>
       <div class="fframe ptable" data-r style="--i:2">
         <table>
@@ -415,6 +458,7 @@ __NAV__
       <details><summary>Is Qurren still free for developers?</summary><p>Yes. The open-source qurren (MIT) stays free: the CLI, the MCP server and the GitHub Action. The API is the hosted, metered version for companies that build products on agents.</p></details>
       <details><summary>What counts as a call?</summary><p>Every successful (200) answer from /v1/facts, /v1/packages or /v1/check. Invalid requests, refused calls (no key, rate limit, no card) and failures on our side are not counted. /v1/usage is free.</p></details>
       <details><summary>Do you keep the files I send to /v1/check?</summary><p>No. Files are written to a temporary folder for the check and deleted straight after. We store counts per key and hour, not the content of requests.</p></details>
+      <details id="value-method"><summary>How is the saving estimated?</summary><p>We ran the same coding tasks with Claude Code (Sonnet), once telling the agent to look current versions up on the web and once with Qurren, and checked every result with a hidden test. Per correct task, Qurren cut the agent's own cost from $0.51 to $0.34 and its time from 85 s to 60 s (6 tasks; 60 runs looking things up, 18 with Qurren). In those runs the agent made 2 to 4 Qurren calls per task, about 2.6 on average; the calculator assumes 3, so it errs low. Saving per month = calls ÷ 3 × $0.17, converted at $1.0827 per euro; time = calls ÷ 3 × 25 s. Against an agent with no help at all the gap is larger, but we don't use that here. Your agent, model and prices change the numbers. Raw runs are on <a href="https://github.com/borossdaniel/Qurren/tree/idea-ranking/results/release-v1" target="_blank" rel="noopener">GitHub</a>.</p></details>
       <details><summary>How does billing work?</summary><p>The first 100 calls are free and need no card. Then you add a card through Stripe; calls are counted per month and invoiced on the 1st. You can set a monthly limit so a runaway agent can't run up the bill.</p></details>
       <details><summary>Where does the data come from?</summary><p>Model names from the providers' official SDK model lists and deprecation pages, versions from the npm registry, PyPI and deps.dev, runtimes from endoflife.date, Actions from GitHub releases. Every answer says where a value came from and when it was checked.</p></details>
       <details><summary>Where is it hosted?</summary><p>In the EU: functions in Frankfurt (Vercel), the database in Frankfurt (Neon). Payments by Stripe, sign-in by Supabase. Every sub-processor is listed in the <a href="/trust#subprocessors">trust centre</a>.</p></details>
@@ -611,6 +655,65 @@ __FOOTER__
       for (const [id, v] of [['cMonth', (calls * cents) / 100], ['cFirst', (Math.max(calls - free, 0) * cents) / 100]]) { const b = $(id); b.textContent = fmt(v); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
     };
     r.addEventListener('input', upd); upd();
+  })();
+
+  // Value: agent cost avoided and time saved, from the measured numbers in build-site.mjs (VALUE).
+  (() => {
+    const STOPS = [1000, 2500, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000];
+    const cents = __PRICE_CENTS__, usd = __VALUE_USD__, secs = __VALUE_S__, per = __VALUE_CALLS__, fx = __VALUE_FX__;
+    const pay = (c) => (c * cents) / 100;
+    const save = (c) => ((c / per) * usd) / fx;
+    const hours = (c) => ((c / per) * secs) / 3600;
+    const r = $('calls'), chart = $('vchart');
+    const reduceM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const eur0 = (v) => v.toLocaleString('en-IE', { style: 'currency', currency: 'EUR', maximumFractionDigits: v < 100 ? 2 : 0, minimumFractionDigits: v < 100 ? 2 : 0 });
+    const short = (v) => '€' + (v >= 1000 ? (v / 1000).toLocaleString('en-IE', { maximumFractionDigits: v >= 10000 ? 0 : 1 }) + 'k' : Math.round(v));
+    // Axis: euro, log scale from €1 to €100k; x follows the slider thumb (11 px inset each side).
+    const LO = 0, HI = 5;
+    const yPct = (v) => 100 - ((Math.log10(Math.max(v, 1)) - LO) / (HI - LO)) * 100;
+    const W = () => chart.clientWidth;
+    const xPx = (i) => 11 + (i / 9) * (W() - 22);
+    const draw = () => {
+      const w = W();
+      const toX = (i) => (xPx(i) / w) * 100;
+      const pts = (f) => STOPS.map((c, i) => `${toX(i).toFixed(2)} ${yPct(f(c)).toFixed(2)}`);
+      const s = pts(save), p = pts(pay);
+      $('vls').setAttribute('d', 'M' + s.join('L'));
+      $('vlp').setAttribute('d', 'M' + p.join('L'));
+      $('vgap').setAttribute('d', 'M' + s.join('L') + 'L' + p.slice().reverse().join('L') + 'Z');
+      $('vgrid').innerHTML = [1, 10, 100, 1000, 10000, 100000].map((v) => `<line x1="0" x2="100" y1="${yPct(v)}" y2="${yPct(v)}"/>`).join('');
+      $('vax').innerHTML = [10, 1000, 100000].map((v) => `<span class="ax" style="top:${yPct(v)}%">${short(v)}</span>`).join('');
+    };
+    const tween = (el, to, fmt) => {
+      const from = el._v ?? to;
+      el._v = to;
+      if (reduceM || document.hidden || from === to) { el.textContent = fmt(to); return; }
+      cancelAnimationFrame(el._raf);
+      const t0 = performance.now(), D = 450;
+      const step = (t) => { const k = Math.min((t - t0) / D, 1), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (to - from) * e); if (k < 1) el._raf = requestAnimationFrame(step); };
+      el._raf = requestAnimationFrame(step);
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { if (el._v === to) el.textContent = fmt(to); }, D + 80);
+    };
+    const upd = () => {
+      const i = +r.value, c = STOPS[i], sv = save(c), pv = pay(c);
+      const x = `${xPx(i)}px`;
+      chart.style.setProperty('--x', x);
+      for (const [id, v] of [['vds', sv], ['vdp', pv], ['vts', sv], ['vtp', pv]]) { $(id).style.setProperty('--x', x); $(id).style.setProperty('--y', yPct(v) + '%'); }
+      $('vts').textContent = `${eur0(sv)} avoided`;
+      $('vtp').textContent = `${eur0(pv)} you pay`;
+      for (const id of ['vts', 'vtp']) $(id).classList.toggle('flip', i >= 6);
+      $('vcur').style.left = x;
+      $('vax').style.opacity = i <= 1 ? '0' : '1';
+      tween($('vSave'), sv, (v) => eur0(v));
+      tween($('vHours'), hours(c), (v) => (v < 10 ? '≈' + v.toFixed(1) : '≈' + Math.round(v).toLocaleString('en')) + ' h');
+      $('vX').textContent = `≈${Math.floor(sv / pv)}× what you pay`;
+    };
+    draw();
+    r.addEventListener('input', upd);
+    addEventListener('resize', () => { draw(); upd(); });
+    upd();
+    $('vHow').addEventListener('click', () => { const d = $('value-method'); if (d) d.open = true; });
   })();
 })();
 </script>
