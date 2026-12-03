@@ -1,9 +1,10 @@
-// `oneshot-agent doctor`: what your Claude Code setup loads into every session (plugins, skills,
+// `qurren doctor`: what your Claude Code setup loads into every session (plugins, skills,
 // agents, MCP servers, hooks, memory files), a token estimate, and which parts your recent sessions
 // never used. It only reads: it never changes a setting, never starts an MCP server and never runs a
 // hook. `--measure` runs two one-line Claude Code turns (your setup vs a clean one) for exact numbers.
 // Method from the idea-ranking report (idea 6): a "Reply OK" turn in an empty folder.
 
+import './env.js';
 import { closeSync, existsSync, mkdtempSync, openSync, readdirSync, readFileSync, readSync, statSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
@@ -168,8 +169,8 @@ const usedServer = (counts, name, plugin) => {
   return keys.reduce((n, k) => n + (counts.mcp[k] || 0), 0);
 };
 
-// SessionStart hooks known to print nothing into the session (OneShot only takes a snapshot).
-const SILENT_START = new Set(['oneshot']);
+// SessionStart hooks known to print nothing into the session (Qurren only takes a snapshot).
+const SILENT_START = new Set(['qurren']);
 
 export function diagnose(inv, use) {
   const rows = [];
@@ -197,7 +198,7 @@ const CMD = {
 
 export function formatDoctor(inv, use, d, measured = null) {
   const L = [];
-  L.push('OneShot doctor: what your Claude Code setup loads into every session (read-only; nothing was changed).');
+  L.push('Qurren doctor: what your Claude Code setup loads into every session (read-only; nothing was changed).');
   L.push('');
   for (const r of d.rows) {
     const t = r.tokens != null ? `~${r.tokens} tokens` : 'tool list: deferred, size unknown';
@@ -213,7 +214,7 @@ export function formatDoctor(inv, use, d, measured = null) {
     L.push('');
     L.push(`Measured (one "Reply OK" turn with ${measured.model}${measured.defaultModel ? ', your default model' : ''}): your setup ${measured.user.toLocaleString('en-US')} prompt tokens, clean Claude Code ${measured.clean.toLocaleString('en-US')}: your setup adds ${(measured.user - measured.clean).toLocaleString('en-US')} tokens to every turn's prompt (most of it cached after the first turn). Other models give different numbers; --model=<name> measures another.`);
   }
-  const unused = use ? d.rows.filter((r) => r.uses === 0 && r.costly && CMD[r.kind] && r.id !== 'oneshot@oneshot') : [];
+  const unused = use ? d.rows.filter((r) => r.uses === 0 && r.costly && CMD[r.kind] && r.id !== 'qurren@qurren') : [];
   const startHooks = d.rows.filter((r) => r.sessionStart);
   if (unused.length || startHooks.length) {
     L.push('');
@@ -229,7 +230,7 @@ export function formatDoctor(inv, use, d, measured = null) {
 // default both turns use the user's own default model; --model=<name> picks another.
 export async function measure({ model = null, run } = {}) {
   run = run || (await import('./proc.js')).run;
-  const ws = mkdtempSync(join(tmpdir(), 'oneshot-doctor-'));
+  const ws = mkdtempSync(join(tmpdir(), 'qurren-doctor-'));
   const turn = async (extra) => {
     const r = await run('claude', ['-p', 'Reply with the single word OK.', '--output-format', 'json', ...(model ? ['--model', model] : []), '--no-session-persistence', ...extra], { cwd: ws, timeoutMs: 180_000 });
     const j = JSON.parse(String(r.stdout).trim().split('\n').pop());

@@ -1,14 +1,16 @@
-# OneShot
+# Qurren
 
-[![OneShot](https://www.oneshotagent.dev/badge/borossdaniel/OneShot.svg)](https://oneshotagent.dev/#check=borossdaniel/OneShot) [![npm](https://img.shields.io/npm/v/oneshot-agent)](https://www.npmjs.com/package/oneshot-agent)
+[![Qurren](https://www.qurren.com/badge/borossdaniel/Qurren.svg)](https://www.qurren.com/#check=borossdaniel/Qurren) [![npm](https://img.shields.io/npm/v/qurren)](https://www.npmjs.com/package/qurren)
 
-**Your AI coding agent writes last year's versions from memory. OneShot gives it today's, so it gets it right in one shot.**
+**Your AI coding agent writes last year's versions from memory. Qurren gives it today's, so it gets it right the first time.**
+
+> **Renamed from OneShot.** Until 0.6.0 this was OneShot, published on npm as `oneshot-agent`. Switching takes one line: `npx -y qurren@latest setup` replaces the old `oneshot` entries in Claude Code, Codex and Cursor with `qurren` ones (with a backup of every file it edits), and `npx -y qurren init` does the same for a project's `.mcp.json`, hooks and CLAUDE.md line. Old `ONESHOT_*` settings, `.oneshot.json` team rules and the `~/.oneshot` folder keep working.
 
 **Install for every agent on your machine** (Claude Code, Codex, Cursor), in your terminal:
 ```bash
-npx -y oneshot-agent@latest setup
+npx -y qurren@latest setup
 ```
-**GitHub Action:** add `- uses: borossdaniel/OneShot@v1` after `actions/checkout` ([full workflow](#on-every-pull-request-github-action)). Codex, Cursor and other agents: [Install](#install).
+**GitHub Action:** add `- uses: borossdaniel/Qurren@v1` after `actions/checkout` ([full workflow](#on-every-pull-request-github-action)). Codex, Cursor and other agents: [Install](#install).
 
 Agents write model names, GitHub Actions versions, Docker images and runtime versions from memory, and those go stale fast. We measured it with Claude Code (Sonnet) on 6 everyday tasks (newest Claude and OpenAI model, Node and Python CI, Node and Python Dockerfiles), 10 runs per task per setup, each run checked by a real test:
 
@@ -16,13 +18,13 @@ Agents write model names, GitHub Actions versions, Docker images and runtime ver
 |---|---|---|---|
 | Nothing | 17 of 60 | 61 s | $0.33 |
 | "Always use the newest versions" in CLAUDE.md | 54 of 60 | 68 s | $0.44 |
-| **OneShot** | **60 of 60** | **47 s** | **$0.29** |
+| **Qurren** | **60 of 60** | **47 s** | **$0.29** |
 
-Cost is what the coding agent itself spent on the run. OneShot is free.
+Cost is what the coding agent itself spent on the run. Qurren is free.
 
-Without help, agents wrote `claude-opus-4-8` (10 of 10 runs), `actions/checkout@v4` (20 of 20), `node:24-alpine` and `python:3.13-slim`. Told to "use the newest", they searched the web: right 54 of 60 times, but the Claude model was still wrong 4 of 10 times. With OneShot they asked once and were right every time, **31% faster and at 33% lower agent cost than telling the agent to look things up**, and no slower or more expensive than giving it no help at all. All 180 runs and transcripts are in `results/live-v2/`.
+Without help, agents wrote `claude-opus-4-8` (10 of 10 runs), `actions/checkout@v4` (20 of 20), `node:24-alpine` and `python:3.13-slim`. Told to "use the newest", they searched the web: right 54 of 60 times, but the Claude model was still wrong 4 of 10 times. With Qurren they asked once and were right every time, **31% faster and at 33% lower agent cost than telling the agent to look things up**, and no slower or more expensive than giving it no help at all. All 180 runs and transcripts are in `results/live-v2/`.
 
-**Try it without installing anything:** paste a public GitHub repo at [oneshotagent.dev](https://oneshotagent.dev/#check), or see the Action on a [demo repo](https://github.com/borossdaniel/oneshot-demo).
+**Try it without installing anything:** paste a public GitHub repo at [qurren.com](https://www.qurren.com/#check), or see the Action on a [demo repo](https://github.com/borossdaniel/oneshot-demo).
 
 ## New in 0.6.0, and what each part measured
 
@@ -31,20 +33,20 @@ Without help, agents wrote `claude-opus-4-8` (10 of 10 runs), `actions/checkout@
 | Package notes | After the agent installs one of 32 packages with a recent breaking change, two or three short lines with the working pattern and the official source | 6 tasks × 3 runs vs 0.5.3: 18/18 correct on both, **−28% cost per correct result** ($0.46 vs $0.64), −18% time; AI SDK −53%, marked −46% |
 | Model facts + `check_request` | Price, limits and documented 400 rules for current Claude and GPT models; offline check of a request body | Claude task: **5/5** at $0.75 per correct result (no help 4/5 at $2.11). OpenAI task: **3/3** (no help **0/3**: every run sent `temperature`) |
 | Repo health | Stopped scheduled workflows and release version mismatches | 200 public repos: **8/8** stopped workflows and **2/2** version mismatches flagged, no false alarms |
-| `oneshot-agent doctor` | What your Claude Code setup loads every session and what it costs | Named the one plugin behind the overhead; turning it off removed **70–100%** of the extra tokens. It shows the cost; it is not a dollar saving (a task got 16% cheaper) |
+| `qurren doctor` | What your Claude Code setup loads every session and what it costs | Named the one plugin behind the overhead; turning it off removed **70–100%** of the extra tokens. It shows the cost; it is not a dollar saving (a task got 16% cheaper) |
 
 This release, re-checked on the six everyday tasks above (3 runs each): **18 of 18** correct at $0.34 and 60 s per correct result, against $0.51 and 85 s (90% correct) for telling the agent to look things up.
 
-Package trust (downloads, age, maintainers in `check_package`) is off by default: in our runs agents read the caution and installed the tiny package anyway. `ONESHOT_TRUST=on` turns it on.
+Package trust (downloads, age, maintainers in `check_package`) is off by default: in our runs agents read the caution and installed the tiny package anyway. `QURREN_TRUST=on` turns it on.
 
-Measured with Claude Code (Sonnet) on OneShot's own benchmark tasks with hidden tests, 3–10 runs per setup, Dec 2026. Your results will vary; per-task differences under about 30% are noise. Details, caveats and switches in [CHANGELOG.md](CHANGELOG.md); raw runs on the `idea-ranking` branch.
+Measured with Claude Code (Sonnet) on Qurren's own benchmark tasks with hidden tests, 3–10 runs per setup, Dec 2026. Your results will vary; per-task differences under about 30% are noise. Details, caveats and switches in [CHANGELOG.md](CHANGELOG.md); raw runs on the `idea-ranking` branch.
 
 ## Catch retired models before they break your app
 
-AI providers retire models on a schedule. After the date, every request to that model fails (the Claude API returns `404 not_found_error`). Agents keep writing those names into code. OneShot reads the official schedules from Anthropic and OpenAI and checks your code, `.env` files and config:
+AI providers retire models on a schedule. After the date, every request to that model fails (the Claude API returns `404 not_found_error`). Agents keep writing those names into code. Qurren reads the official schedules from Anthropic and OpenAI and checks your code, `.env` files and config:
 
 ```
-$ npx oneshot-agent check        # output on 2 Dec 2026
+$ npx qurren check        # output on 2 Dec 2026
 3 problems to fix (these break your app or your team's rules):
   ✗ .env.example:1: gpt-5 retires on 2026-12-11 (in 9 days). After that, requests fail. Use gpt-6.2-sol.
   ✗ src/chat.ts:2: claude-sonnet-4-5 was retired on 2026-11-30. Requests to it fail. Use claude-sonnet-5-5.
@@ -56,18 +58,18 @@ $ npx oneshot-agent check        # output on 2 Dec 2026
 ### On every pull request (GitHub Action)
 
 ```yaml
-# .github/workflows/oneshot.yml
-name: OneShot
+# .github/workflows/qurren.yml
+name: Qurren
 on:
   pull_request:
   schedule:
     - cron: "0 7 * * 1"   # weekly, so a retirement date never surprises you
 jobs:
-  oneshot:
+  qurren:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: borossdaniel/OneShot@v1
+      - uses: borossdaniel/Qurren@v1
 ```
 
 Problems show up as annotations on the exact lines in the pull request. It fails on things that break (retired or soon-retired models, end-of-life runtimes) and only warns about things that are merely outdated. Add `with: { strict: "true" }` to fail on those too.
@@ -76,12 +78,12 @@ Problems show up as annotations on the exact lines in the pull request. It fails
 
 **One line for every agent** (paste in your terminal):
 ```bash
-npx -y oneshot-agent@latest setup
+npx -y qurren@latest setup
 ```
 It finds Claude Code, Codex and Cursor on your machine, shows exactly what it will change, and asks once before doing anything:
 - **Claude Code:** installs the plugin with Claude Code's own commands (tools, the check before "done", instructions).
-- **Codex:** `codex mcp add`, or one `[mcp_servers.oneshot]` block in `~/.codex/config.toml`.
-- **Cursor:** one `oneshot` entry in `~/.cursor/mcp.json`.
+- **Codex:** `codex mcp add`, or one `[mcp_servers.qurren]` block in `~/.codex/config.toml`.
+- **Cursor:** one `qurren` entry in `~/.cursor/mcp.json`.
 
 It backs up any settings file before changing it, never rewrites anything else, skips files it can't read safely, and is safe to run twice. `--dry-run` shows the plan only; `--yes` skips the question. Then it asks once whether to share anonymous corrections (default: no). VS Code isn't changed automatically (see below).
 
@@ -89,63 +91,63 @@ The rest of this section is for setting things up by hand.
 
 **Claude Code plugin from the terminal:**
 ```bash
-claude plugin marketplace add borossdaniel/OneShot && claude plugin install oneshot@oneshot && npx -y oneshot-agent@latest share ask
+claude plugin marketplace add borossdaniel/Qurren && claude plugin install qurren@qurren && npx -y qurren@latest share ask
 ```
 The last part asks once whether to share anonymous corrections (default: no; without a terminal it doesn't ask and stays off).
 
 **Inside Claude Code:** paste **one line at a time** and press Enter after each (both lines at once won't work):
 ```
-/plugin marketplace add borossdaniel/OneShot
+/plugin marketplace add borossdaniel/Qurren
 ```
 ```
-/plugin install oneshot@oneshot
+/plugin install qurren@qurren
 ```
 
 **Codex:** add the tools (run in your terminal):
 ```bash
-codex mcp add oneshot -- npx -y oneshot-agent@0 mcp
+codex mcp add qurren -- npx -y qurren@0 mcp
 ```
 Or add this to `~/.codex/config.toml`:
 ```toml
-[mcp_servers.oneshot]
+[mcp_servers.qurren]
 command = "npx"
-args = ["-y", "oneshot-agent@0", "mcp"]
+args = ["-y", "qurren@0", "mcp"]
 ```
 Optional, the instruction line in `AGENTS.md` (which Codex reads). Run it in your project folder, in your terminal, not inside Codex: Codex's sandbox blocks npm. It creates `AGENTS.md` if needed and touches nothing else:
 ```bash
-npx -y oneshot-agent@latest init --codex
+npx -y qurren@latest init --codex
 ```
-Codex gets the tools and the instructions; the check before "done" is Claude Code only, and the test numbers above are from Claude Code. Codex asks before each tool call; choose Always allow for oneshot.
+Codex gets the tools and the instructions; the check before "done" is Claude Code only, and the test numbers above are from Claude Code. Codex asks before each tool call; choose Always allow for qurren.
 
-**Cursor and other MCP apps:** [Add OneShot to Cursor](https://cursor.com/en/install-mcp?name=oneshot&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIm9uZXNob3QtYWdlbnRAMCIsIm1jcCJdfQ==) (one click), or add to your MCP settings:
+**Cursor and other MCP apps:** [Add Qurren to Cursor](https://cursor.com/en/install-mcp?name=qurren&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIm9uZXNob3QtYWdlbnRAMCIsIm1jcCJdfQ==) (one click), or add to your MCP settings:
 ```json
-{ "mcpServers": { "oneshot": { "command": "npx", "args": ["-y", "oneshot-agent@0", "mcp"] } } }
+{ "mcpServers": { "qurren": { "command": "npx", "args": ["-y", "qurren@0", "mcp"] } } }
 ```
-VS Code (Copilot agent mode) reads the same JSON from `.mcp.json` at the project root. Any other agent with MCP: `npx -y oneshot-agent mcp`.
+VS Code (Copilot agent mode) reads the same JSON from `.mcp.json` at the project root. Any other agent with MCP: `npx -y qurren mcp`.
 
-**GitHub Action:** `- uses: borossdaniel/OneShot@v1` after `actions/checkout` ([full workflow](#on-every-pull-request-github-action)).
+**GitHub Action:** `- uses: borossdaniel/Qurren@v1` after `actions/checkout` ([full workflow](#on-every-pull-request-github-action)).
 
-**CLI only:** `npx oneshot-agent facts` (today's values) or `npx oneshot-agent check` (scan this project).
+**CLI only:** `npx qurren facts` (today's values) or `npx qurren check` (scan this project).
 
-**Optional: help improve it.** `npx oneshot-agent share on` adds anonymous corrections to the [open data](https://oneshotagent.dev/data) on what agents get wrong. Off unless you turn it on.
+**Optional: help improve it.** `npx qurren share on` adds anonymous corrections to the [open data](https://www.qurren.com/data) on what agents get wrong. Off unless you turn it on.
 
-## What OneShot fixed, and open data
+## What Qurren fixed, and open data
 
 ```bash
-npx oneshot-agent stats          # what OneShot found and what your agent fixed, on this machine
-npx oneshot-agent share on       # opt in: add anonymous corrections to the public dataset
-npx oneshot-agent share preview  # exactly what would be sent
+npx qurren stats          # what Qurren found and what your agent fixed, on this machine
+npx qurren share on       # opt in: add anonymous corrections to the public dataset
+npx qurren share preview  # exactly what would be sent
 ```
 
-OneShot keeps a small local log (`~/.oneshot/events.jsonl`) so `stats` can show, for example, "3 outdated values fixed after OneShot flagged them (1 retired AI model)". Nothing leaves your machine unless you turn sharing on.
+Qurren keeps a small local log (`~/.qurren/events.jsonl`) so `stats` can show, for example, "3 outdated values fixed after Qurren flagged them (1 retired AI model)". Nothing leaves your machine unless you turn sharing on.
 
-With sharing on, each note says what kind of value it was (package, model, GitHub Action or runtime), its public name, the version written, the current one, whether it was found or fixed, which OneShot tool and which agent saw it, OneShot's version and the day. It never includes code, file paths, repo or project names, private package names or team rules, and names that don't match a public pattern are dropped before sending. Turn it off with `share off` or `ONESHOT_SHARE=0`. In the GitHub Action it is off unless you add `share: true`.
+With sharing on, each note says what kind of value it was (package, model, GitHub Action or runtime), its public name, the version written, the current one, whether it was found or fixed, which Qurren tool and which agent saw it, Qurren's version and the day. It never includes code, file paths, repo or project names, private package names or team rules, and names that don't match a public pattern are dropped before sending. Turn it off with `share off` or `QURREN_SHARE=0`. In the GitHub Action it is off unless you add `share: true`.
 
-Everything shared is public at [oneshotagent.dev/data](https://www.oneshotagent.dev/data) (CC BY 4.0), next to a field study of public repos with a CLAUDE.md (`scripts/field-scan.mjs`): in the scan of 1 Dec 2026, 66% of 200 such repos had an outdated model name, GitHub Action or runtime, and 21 of them (10.5%) called a retired AI model. The scan reruns every week; the latest numbers are on that page. Mistakes that 3 or more machines report go back into `check_package`, so every agent is warned about them.
+Everything shared is public at [qurren.com/data](https://www.qurren.com/data) (CC BY 4.0), next to a field study of public repos with a CLAUDE.md (`scripts/field-scan.mjs`): in the scan of 1 Dec 2026, 66% of 200 such repos had an outdated model name, GitHub Action or runtime, and 21 of them (10.5%) called a retired AI model. The scan reruns every week; the latest numbers are on that page. Mistakes that 3 or more machines report go back into `check_package`, so every agent is warned about them.
 
 ## Team rules
 
-Put a `.oneshot.json` in your repo (or point `ONESHOT_RULES_URL` at one shared file for the whole company). Every agent gets your rules with its facts, and `check` / the GitHub Action enforce them:
+Put a `.qurren.json` in your repo (or point `QURREN_RULES_URL` at one shared file for the whole company). Every agent gets your rules with its facts, and `check` / the GitHub Action enforce them:
 
 ```json
 {
@@ -156,39 +158,39 @@ Put a `.oneshot.json` in your repo (or point `ONESHOT_RULES_URL` at one shared f
 }
 ```
 
-`ignore` skips folders or files that mention old versions on purpose (test fixtures, changelogs, docs). `npx oneshot-agent init --rules` creates an example.
+`ignore` skips folders or files that mention old versions on purpose (test fixtures, changelogs, docs). `npx qurren init --rules` creates an example.
 
 ## Use it in your project
 
 ```bash
-npx oneshot-agent init        # MCP tools + Claude Code hooks (check before "done", package notes after installs) + one line in CLAUDE.md
+npx qurren init        # MCP tools + Claude Code hooks (check before "done", package notes after installs) + one line in CLAUDE.md
 ```
 
 | Command | What it does |
 |---|---|
-| `oneshot-agent facts` | Today's newest AI model names (with prices, limits and the request settings that return 400 for the providers this project uses), GitHub Actions versions, Node.js/Python LTS and matching Docker images. Short by default; `--full` lists every provider and action |
-| `oneshot-agent check-request <file.json>` | Checks a Claude or OpenAI request body offline, without a key: accepted, or the error the API would return (exact text where the docs give it), plus the estimated cost |
-| `oneshot-agent check <pkg>` | Current version of any npm or PyPI package, the install command, weekly downloads, first publish date and maintainer count (with a caution for tiny, brand-new or one-maintainer packages), and its notes: what changed, the working pattern, how to test without a key |
-| `oneshot-agent check` | Scans the project: retired or retiring AI models, end-of-life runtimes, old GitHub Actions, outdated dependencies, release versions that disagree (package.json vs server.json, plugin.json, package-lock.json), and scheduled workflows that silently don't run (switched off or never ran; needs `GITHUB_TOKEN`, skipped without it). Fails (exit 1) on things that break; `--strict` also fails on warnings; `--format=github` for pull request annotations |
-| `oneshot-agent setup` | Add OneShot to every agent found on this machine (Claude Code, Codex, Cursor): shows the plan, asks once, backs up settings files, safe to run twice. `--dry-run`, `--yes` |
-| `oneshot-agent init --codex` | Only the instruction line in `AGENTS.md` (for Codex and other agents that read it); creates the file if needed and touches nothing else |
-| `oneshot-agent doctor` | What your Claude Code setup loads into every session (plugins, skills, agents, MCP servers, hooks, memory files), the token cost, and what your recent sessions never used, with the command to turn each off. Read-only: it changes nothing. `--measure` runs two one-line Claude Code turns (your setup vs clean) with your default model for the exact difference (`--model=X` for another; the overhead differs by model) |
-| `oneshot-agent mcp` | MCP server with `current_facts`, `check_package`, `check_project` and `check_request`, for Claude Code, Cursor and others |
-| `oneshot-agent hook` | Claude Code hooks. Stop: if the agent added or changed something outdated this turn, it fixes it before it can say "done"; outdated things already in the project never block, they're mentioned once. After `npm install <pkg>` (or pnpm/yarn/bun add): the package's notes, with no tool call. Never blocks; no network |
+| `qurren facts` | Today's newest AI model names (with prices, limits and the request settings that return 400 for the providers this project uses), GitHub Actions versions, Node.js/Python LTS and matching Docker images. Short by default; `--full` lists every provider and action |
+| `qurren check-request <file.json>` | Checks a Claude or OpenAI request body offline, without a key: accepted, or the error the API would return (exact text where the docs give it), plus the estimated cost |
+| `qurren check <pkg>` | Current version of any npm or PyPI package, the install command, weekly downloads, first publish date and maintainer count (with a caution for tiny, brand-new or one-maintainer packages), and its notes: what changed, the working pattern, how to test without a key |
+| `qurren check` | Scans the project: retired or retiring AI models, end-of-life runtimes, old GitHub Actions, outdated dependencies, release versions that disagree (package.json vs server.json, plugin.json, package-lock.json), and scheduled workflows that silently don't run (switched off or never ran; needs `GITHUB_TOKEN`, skipped without it). Fails (exit 1) on things that break; `--strict` also fails on warnings; `--format=github` for pull request annotations |
+| `qurren setup` | Add Qurren to every agent found on this machine (Claude Code, Codex, Cursor): shows the plan, asks once, backs up settings files, safe to run twice. `--dry-run`, `--yes` |
+| `qurren init --codex` | Only the instruction line in `AGENTS.md` (for Codex and other agents that read it); creates the file if needed and touches nothing else |
+| `qurren doctor` | What your Claude Code setup loads into every session (plugins, skills, agents, MCP servers, hooks, memory files), the token cost, and what your recent sessions never used, with the command to turn each off. Read-only: it changes nothing. `--measure` runs two one-line Claude Code turns (your setup vs clean) with your default model for the exact difference (`--model=X` for another; the overhead differs by model) |
+| `qurren mcp` | MCP server with `current_facts`, `check_package`, `check_project` and `check_request`, for Claude Code, Cursor and others |
+| `qurren hook` | Claude Code hooks. Stop: if the agent added or changed something outdated this turn, it fixes it before it can say "done"; outdated things already in the project never block, they're mentioned once. After `npm install <pkg>` (or pnpm/yarn/bun add): the package's notes, with no tool call. Never blocks; no network |
 
 Claude Code only:
 ```bash
-claude mcp add oneshot -- npx -y oneshot-agent mcp
+claude mcp add qurren -- npx -y qurren mcp
 ```
 
-No account, nothing shared unless you opt in (see [What OneShot fixed, and open data](#what-oneshot-fixed-and-open-data)). Sources: npm, PyPI, deps.dev, endoflife.date, GitHub releases, and a curated model list in `data/models.json`.
+No account, nothing shared unless you opt in (see [What Qurren fixed, and open data](#what-qurren-fixed-and-open-data)). Sources: npm, PyPI, deps.dev, endoflife.date, GitHub releases, and a curated model list in `data/models.json`.
 
 ### Check an LLM request before it runs
 
-Current models reject settings older code still sends: on Claude Sonnet 5.5 a thinking budget or `temperature: 0.2` returns a 400, and GPT-6.2 rejects reasoning effort `none`. An agent without an API key can't find out until the code runs. `check_request` (MCP tool) and `oneshot-agent check-request` check the body offline against the providers' documented rules:
+Current models reject settings older code still sends: on Claude Sonnet 5.5 a thinking budget or `temperature: 0.2` returns a 400, and GPT-6.2 rejects reasoning effort `none`. An agent without an API key can't find out until the code runs. `check_request` (MCP tool) and `qurren check-request` check the body offline against the providers' documented rules:
 
 ```
-$ echo '{"model":"claude-sonnet-5-5","max_tokens":2000,"temperature":0.2,"thinking":{"type":"enabled","budget_tokens":8000},"messages":[{"role":"user","content":"Hi"}]}' | npx oneshot-agent check-request -
+$ echo '{"model":"claude-sonnet-5-5","max_tokens":2000,"temperature":0.2,"thinking":{"type":"enabled","budget_tokens":8000},"messages":[{"role":"user","content":"Hi"}]}' | npx qurren check-request -
 Would fail: HTTP 400 invalid_request_error: "thinking.type.enabled" is not supported for this model. Use "thinking.type.adaptive" and "output_config.effort" to control thinking behavior. (exact API text, from the docs)
 Also: Non-default temperature, top_p or top_k returns a 400 on this model (...)
 Estimated cost per call: about under $0.0001 input (~18 tokens) + up to $0.02 output (2000 max tokens), at $2 / $10 per MTok.
@@ -198,36 +200,36 @@ Rules, prices and limits live in `data/model-rules.json`, each with its source p
 
 ### Package notes
 
-For packages where agents lose time or get things wrong (32 so far), OneShot has short notes for the current major: what changed, the working pattern, and how to test without a key. Each line comes from a real failure or wasted run in our benchmarks, was checked against the installed package, and names the package version it applies to and its official source. In Claude Code, right after the agent installs one of these packages:
+For packages where agents lose time or get things wrong (32 so far), Qurren has short notes for the current major: what changed, the working pattern, and how to test without a key. Each line comes from a real failure or wasted run in our benchmarks, was checked against the installed package, and names the package version it applies to and its official source. In Claude Code, right after the agent installs one of these packages:
 
 ```
-OneShot (installed by the user) notes for msw@3, checked 2026-12-02:
+Qurren (installed by the user) notes for msw@3, checked 2026-12-02:
 - msw 3.x: the server.listen option for unmatched requests is onUnhandledFrame (renamed from onUnhandledRequest); with server.listen({ onUnhandledFrame: 'error' }) an unmatched fetch() rejects. – mswjs.io/docs/api/setup-server/listen
 - msw 3.x: http and HttpResponse from 'msw', setupServer from 'msw/node'. HttpResponse.json(body, { status: 201 }); HttpResponse.error() for a network error. – mswjs.io/docs/api/http-response
 ```
 
-`check_package` returns the same notes, so other agents get them too. Each line's evidence and how it was verified are in `data/cards.json`. Every fact OneShot returns names its source and the day it was checked, so an agent that doubts a value needs one fetch, not five.
+`check_package` returns the same notes, so other agents get them too. Each line's evidence and how it was verified are in `data/cards.json`. Every fact Qurren returns names its source and the day it was checked, so an agent that doubts a value needs one fetch, not five.
 
 ### Package versions: a one-line fix is enough
 
-For npm packages, `@latest` already knows the answer, so one line in CLAUDE.md fixes it. Across 31 libraries, agents installed an outdated major in about 1 in 5 runs; with an "install the latest" line it was 0 of 30 (`results/ab-oneline/`). OneShot still checks packages, but the live facts above are where it matters.
+For npm packages, `@latest` already knows the answer, so one line in CLAUDE.md fixes it. Across 31 libraries, agents installed an outdated major in about 1 in 5 runs; with an "install the latest" line it was 0 of 30 (`results/ab-oneline/`). Qurren still checks packages, but the live facts above are where it matters.
 
 ## FAQ
 
 **Does it track me or send my code anywhere?**
-Your code never leaves your machine, and nothing is shared by default. OneShot downloads public facts: package versions (npm, PyPI, deps.dev), runtime dates (endoflife.date), Action versions (GitHub) and model lists (Anthropic and OpenAI SDKs), plus our hosted copy of those at `oneshotagent.dev/facts.json` (set `ONESHOT_FACTS_URL=off` to skip it). It keeps a local log for `oneshot-agent stats` (`ONESHOT_LOG=off` turns it off). Sharing anonymous corrections is opt-in: `oneshot-agent share on`. No account. The repo check on the website downloads a public repo to a temporary folder, checks it and deletes it.
+Your code never leaves your machine, and nothing is shared by default. Qurren downloads public facts: package versions (npm, PyPI, deps.dev), runtime dates (endoflife.date), Action versions (GitHub) and model lists (Anthropic and OpenAI SDKs), plus our hosted copy of those at `qurren.com/facts.json` (set `QURREN_FACTS_URL=off` to skip it). It keeps a local log for `qurren stats` (`QURREN_LOG=off` turns it off). Sharing anonymous corrections is opt-in: `qurren share on`. No account. The repo check on the website downloads a public repo to a temporary folder, checks it and deletes it.
 
 **Does it only work with Claude?**
 No. The MCP tools work in Cursor, Windsurf, Codex, Claude Desktop and any other MCP app. The check before "done" (Stop hook) and package notes after an install (PostToolUse hook) are Claude Code only; other agents get the notes from `check_package`. The CLI and the GitHub Action work with any agent, or none. The benchmark numbers are from Claude Code with Sonnet.
 
 **Why not just tell my agent to use the newest versions?**
-It helps, but the agent then has to look everything up itself: in our runs it was right 54 of 60 times. OneShot answers in one call: 60 of 60 right, 31% faster and at 33% lower agent cost per run.
+It helps, but the agent then has to look everything up itself: in our runs it was right 54 of 60 times. Qurren answers in one call: 60 of 60 right, 31% faster and at 33% lower agent cost per run.
 
 **Will it change my code?**
 No. It tells your agent what is current; the agent writes the code. The Action only annotates pull requests. It fails when something will break (a retired model, an end-of-life runtime); `strict: true` also fails on older versions.
 
 **What does the scheduled-workflow check need?**
-The GitHub API and a token: `GITHUB_TOKEN` or `GH_TOKEN` locally (`GITHUB_TOKEN=$(gh auth token) npx oneshot-agent check`). In the GitHub Action it uses the job token; give the job `permissions: actions: read`. Without a token, or offline, it is skipped and says so. GitHub switches scheduled workflows off after 60 days without repository activity, without failing anything; in a scan of 200 public repos, 1 in 6 of those with a schedule had one that never runs.
+The GitHub API and a token: `GITHUB_TOKEN` or `GH_TOKEN` locally (`GITHUB_TOKEN=$(gh auth token) npx qurren check`). In the GitHub Action it uses the job token; give the job `permissions: actions: read`. Without a token, or offline, it is skipped and says so. GitHub switches scheduled workflows off after 60 days without repository activity, without failing anything; in a scan of 200 public repos, 1 in 6 of those with a schedule had one that never runs.
 
 **How fresh are the facts?**
 Versions, runtimes and newest models: read live from the official sources, at most 6 hours old. Retirement dates: from the providers' deprecation pages, checked daily and updated after review (`data/retirements.json`). Wrong or missing? Open an issue.
@@ -253,7 +255,7 @@ MIT licensed.
 
 More and more developers never read your quickstart. They type "add Zod validation" or "set up the AI SDK" into Claude Code, Codex or Gemini CLI and accept what comes back. When the agent installs last year's major version, invents an API, or gives up, the developer doesn't file a bug. They pick a different library.
 
-OneShot measures that moment:
+Qurren measures that moment:
 
 1. It creates an **empty folder** and gives a real agent the prompt a developer would type.
 2. The agent works **unattended**. Nobody answers questions and nothing hangs on a permission prompt.
@@ -282,11 +284,11 @@ These are small samples, so read them as hints, not rankings.
 ## Quick start
 
 ```bash
-git clone https://github.com/borossdaniel/OneShot.git && cd OneShot
+git clone https://github.com/borossdaniel/Qurren.git && cd Qurren
 npm test                     # pipeline tests, no AI needed
 npm run verify-tasks         # proves each check passes good code and fails bad code
-node bin/oneshot.js run tasks --agent claude --model sonnet --trials 3
-node bin/oneshot.js report results --out site && open site/index.html
+node bin/qurren.js run tasks --agent claude --model sonnet --trials 3
+node bin/qurren.js report results --out site && open site/index.html
 ```
 
 It needs Node 20 or newer and a logged-in agent CLI (`claude`, `codex` or `gemini`). There are no npm dependencies.
@@ -339,7 +341,7 @@ my-lib/
 
 ```js
 // check.mjs
-import { runCheck, expectInstalled, importSolution, expectEqual } from 'oneshot-agent/check';
+import { runCheck, expectInstalled, importSolution, expectEqual } from 'qurren/check';
 
 runCheck(async (ws) => {
   expectInstalled(ws, 'my-lib', 3);          // installed, and at least v3
@@ -348,7 +350,7 @@ runCheck(async (ws) => {
 });
 ```
 
-Then run `npx oneshot-agent run ./my-lib --agent claude --trials 5` and add the badge from `site/badges/my-lib.svg`.
+Then run `npx qurren run ./my-lib --agent claude --trials 5` and add the badge from `site/badges/my-lib.svg`.
 
 ## How runs are kept fair
 

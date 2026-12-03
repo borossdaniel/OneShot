@@ -1,12 +1,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>OneShot</title>
+<title>Qurren</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preload" href="/fonts/Archivo-400-900-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css">
 <script>document.documentElement.classList.add('js');</script>
 <style>
-/* OneShot v3. Light (default) and dark (<html data-theme="dark">, set by build-site.mjs).
+/* Qurren v3. Light (default) and dark (<html data-theme="dark">, set by build-site.mjs).
    Wide outer margins, a narrow text measure, one accent (signal orange) and saturated blocks near the end.
    Effects adapted from open-source components (see web/CREDITS.md): border beam, animated grid and
    number ticker (Magic UI, MIT), word reveal and spotlight hover (React Bits, MIT + Commons Clause),
@@ -188,7 +188,7 @@ section { padding-block: var(--sec); }
 @media (prefers-reduced-motion: no-preference) { .beam i { animation: beam 9s linear infinite; } @keyframes beam { from { offset-distance: 0%; } to { offset-distance: 100%; } } }
 @media (prefers-reduced-motion: reduce) { .beam { display: none; } }
 
-/* Big numbers: no help → OneShot */
+/* Big numbers: no help → Qurren */
 .big { border-top: 1px solid var(--line); }
 .bigrows { margin-top: clamp(40px, 5vw, 72px); border-top: 1px solid var(--line); }
 .bigrow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px 40px; padding: clamp(24px, 3vw, 40px) 0; border-bottom: 1px solid var(--line); align-items: center; }
@@ -673,12 +673,12 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
 
 <header class="nav" id="nav">
   <div class="wrap">
-    <a class="brand" href="/" aria-label="OneShot home"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="6"/><circle cx="13" cy="13" r="8" fill="none" stroke="#ff4f1f" stroke-width="2.6"/><circle cx="13" cy="13" r="3.2" fill="#ff4f1f"/></svg>OneShot</a>
+    <a class="brand" href="/" aria-label="Qurren home"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="6"/><circle cx="13" cy="13" r="8" fill="none" stroke="#ff4f1f" stroke-width="2.6"/><circle cx="13" cy="13" r="3.2" fill="#ff4f1f"/></svg>Qurren</a>
     <nav class="navlinks" aria-label="Main">
       <a class="hide-s" href="#features">Features</a>
       <a class="hide-s" href="#data">Leaderboard</a>
       <a class="hide-s" href="#trust">How it works</a>
-      <a class="hide-s" href="https://github.com/borossdaniel/OneShot" target="_blank" rel="noopener">GitHub</a>
+      <a class="hide-s" href="https://github.com/borossdaniel/Qurren" target="_blank" rel="noopener">GitHub</a>
       <a class="api-link" href="/teams">For teams: API</a>
       <a class="pill" href="#install">Install</a>
     </nav>
@@ -689,19 +689,19 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
 <section class="hero" aria-labelledby="heroTitle">
   <div class="wrap">
     <div class="hero-top">
-      <h1 id="heroTitle" class="words" data-words>Your agent remembers last year. <span class="m">OneShot knows today.</span></h1>
+      <h1 id="heroTitle" class="words" data-words>Your agent remembers last year. <span class="m">Qurren knows today.</span></h1>
       <div class="side">
-        <p class="lede">Coding agents write versions, model names and API patterns from memory. OneShot hands your agent <b>today's facts, checked against the official source</b>, while it works. Free and open source.</p>
+        <p class="lede">Coding agents write versions, model names and API patterns from memory. Qurren hands your agent <b>today's facts, checked against the official source</b>, while it works. Free and open source.</p>
         <div class="cta">
-          <span class="mag" data-mag><a class="btn" href="#install">Install OneShot</a></span>
-          <span class="cmd-line"><code>npx -y oneshot-agent@latest setup</code><button type="button" class="copy" data-copy="npx -y oneshot-agent@latest setup">Copy</button></span>
+          <span class="mag" data-mag><a class="btn" href="#install">Install Qurren</a></span>
+          <span class="cmd-line"><code>npx -y qurren@latest setup</code><button type="button" class="copy" data-copy="npx -y qurren@latest setup">Copy</button></span>
         </div>
         <p class="small">Works with Claude Code, Codex, Cursor and any MCP app. No account.</p>
       </div>
     </div>
     <div class="stage">
       <div class="gridbg" id="gridbg" aria-hidden="true"></div>
-      <figure class="frame" id="scene" style="margin:0" aria-label="A Claude Code session. The agent writes a helper that calls a retired Claude model; its mocked tests pass. Before it says done, OneShot flags the retired model and names the current one; the agent fixes the line and the check passes.">
+      <figure class="frame" id="scene" style="margin:0" aria-label="A Claude Code session. The agent writes a helper that calls a retired Claude model; its mocked tests pass. Before it says done, Qurren flags the retired model and names the current one; the agent fixes the line and the check passes.">
         <span class="beam" aria-hidden="true"><i></i></span>
         <div class="frame-bar"><i></i><i></i><i></i><div class="tabs2"><span class="on">Claude Code · ~/app</span><span>src/summarize.js</span></div><button type="button" class="replay" id="replay">Replay</button></div>
         <div class="scene">
@@ -712,7 +712,7 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
           </div>
         </div>
       </figure>
-      <p class="scene-cap">A session, replayed. The OneShot lines are the real output of <code>npx oneshot-agent check</code> on this file, before and after the fix: the model was retired on 30 Nov 2026, and mocked tests don't notice.</p>
+      <p class="scene-cap">A session, replayed. The Qurren lines are the real output of <code>npx qurren check</code> on this file, before and after the fix: the model was retired on 30 Nov 2026, and mocked tests don't notice.</p>
     </div>
   </div>
 </section>
@@ -720,17 +720,17 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
 <section class="big" id="numbers" aria-labelledby="bigTitle">
   <div class="wrap">
     <div class="split" data-r>
-      <h2 id="bigTitle">Same agent, same six tasks. <span class="m">With and without OneShot.</span></h2>
+      <h2 id="bigTitle">Same agent, same six tasks. <span class="m">With and without Qurren.</span></h2>
       <p class="body">Claude Code with Sonnet in a fresh, empty folder, graded by a hidden test that runs the code, never by an AI. Tasks: the newest Claude and OpenAI model, Node and Python CI, Node and Python Dockerfiles.</p>
     </div>
     <div class="bigrows">
-      <div class="bigrow" data-r><div class="what"><b>Agent cost per correct result</b>No help, then OneShot 0.6.0</div><div class="fromto"><span class="from">$1.32</span><span class="arrow">→</span><span class="to hot" data-tick="0.34" data-fmt="usd">$0.34</span></div></div>
-      <div class="bigrow" data-r><div class="what"><b>Time per correct result</b>No help, then OneShot 0.6.0</div><div class="fromto"><span class="from">243 s</span><span class="arrow">→</span><span class="to" data-tick="60" data-fmt="s">60 s</span></div></div>
-      <div class="bigrow" data-r><div class="what"><b>Runs that passed the hidden test</b>No help: 17 of 60. OneShot 0.6.0: 18 of 18.</div><div class="fromto"><span class="from">28%</span><span class="arrow">→</span><span class="to" data-tick="100" data-fmt="pct">100%</span></div></div>
+      <div class="bigrow" data-r><div class="what"><b>Agent cost per correct result</b>No help, then Qurren 0.6.0</div><div class="fromto"><span class="from">$1.32</span><span class="arrow">→</span><span class="to hot" data-tick="0.34" data-fmt="usd">$0.34</span></div></div>
+      <div class="bigrow" data-r><div class="what"><b>Time per correct result</b>No help, then Qurren 0.6.0</div><div class="fromto"><span class="from">243 s</span><span class="arrow">→</span><span class="to" data-tick="60" data-fmt="s">60 s</span></div></div>
+      <div class="bigrow" data-r><div class="what"><b>Runs that passed the hidden test</b>No help: 17 of 60. Qurren 0.6.0: 18 of 18.</div><div class="fromto"><span class="from">28%</span><span class="arrow">→</span><span class="to" data-tick="100" data-fmt="pct">100%</span></div></div>
     </div>
     <div class="bignote" data-r>
       <p style="margin:0">Against telling the agent to look things up (one line in CLAUDE.md, web allowed): <b>100% vs 90% correct, 33% lower cost per correct result ($0.34 vs $0.51) and 29% less time (60 s vs 85 s)</b>.</p>
-      <p style="margin:0">Measured with Claude Code (Sonnet) on OneShot's own benchmark tasks with hidden tests, 3–10 runs per setup, Dec 2026. Your results will vary. No help: 10 runs per task, late Nov. OneShot 0.6.0: 3 runs per task, 2 Dec. Raw runs and scripts are in the repo.</p>
+      <p style="margin:0">Measured with Claude Code (Sonnet) on Qurren's own benchmark tasks with hidden tests, 3–10 runs per setup, Dec 2026. Your results will vary. No help: 10 runs per task, late Nov. Qurren 0.6.0: 3 runs per task, 2 Dec. Raw runs and scripts are in the repo.</p>
     </div>
   </div>
 </section>
@@ -739,12 +739,12 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
   <div class="wrap">
     <div class="split" data-r>
       <h2 id="raceTitle">60 runs each. <span class="m">Every square is one run.</span></h2>
-      <p class="body">Filled when the hidden test passed. Late November, 10 runs per task, OneShot 0.4. This release re-checked: 18 of 18 correct at $0.34 and 60 s per correct result.</p>
+      <p class="body">Filled when the hidden test passed. Late November, 10 runs per task, Qurren 0.4. This release re-checked: 18 of 18 correct at $0.34 and 60 s per correct result.</p>
     </div>
     <div class="rows" id="raceRows" data-r>
       <div class="row"><div class="who">Just ask<span>no help</span></div><div class="dots" data-ok="17"></div><div class="score">17/60<span>$1.32 and 243 s per correct result</span></div></div>
       <div class="row"><div class="who">"Use the newest"<span>one line in CLAUDE.md, web allowed</span></div><div class="dots" data-ok="54"></div><div class="score">54/60<span>$0.51 and 85 s per correct result</span></div></div>
-      <div class="row os"><div class="who">With OneShot<span>one-line setup</span></div><div class="dots" data-ok="60"></div><div class="score">60/60<span>$0.32 and 53 s per correct result</span></div></div>
+      <div class="row os"><div class="who">With Qurren<span>one-line setup</span></div><div class="dots" data-ok="60"></div><div class="score">60/60<span>$0.32 and 53 s per correct result</span></div></div>
     </div>
   </div>
 </section>
@@ -752,7 +752,7 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
 <section class="rule" id="features" aria-labelledby="mTitle">
   <div class="wrap">
     <div class="split" data-r>
-      <h2 id="mTitle">Agents guess at three moments. <span class="m">OneShot answers each one, with the source.</span></h2>
+      <h2 id="mTitle">Agents guess at three moments. <span class="m">Qurren answers each one, with the source.</span></h2>
       <p class="body">It adds a few lines to your agent's context at the moment they matter, and nothing the rest of the time.</p>
     </div>
     <div class="trio">
@@ -767,7 +767,7 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
   <div class="wrap">
     <div class="split fhead" data-r>
       <h2 id="f1">Notes for the packages agents get wrong.</h2>
-      <p class="body">When your agent installs one of 32 packages with a recent breaking change, OneShot adds two or three short lines: what changed, the working pattern, and how to test without a key. Each line names the version it applies to and its official source.</p>
+      <p class="body">When your agent installs one of 32 packages with a recent breaking change, Qurren adds two or three short lines: what changed, the working pattern, and how to test without a key. Each line names the version it applies to and its official source.</p>
     </div>
     <div class="fframe spot pkgdemo" data-r style="--i:1">
       <div class="pkglist" role="tablist" aria-label="Pick a package to see its note" id="pkglist"></div>
@@ -775,7 +775,7 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
         <div class="term pkgterm" role="tabpanel" id="pkgpanel" aria-live="polite">
           <div class="termbar"><i></i><i></i><i></i><span>Claude Code</span></div>
 <pre id="pkgpre"><span class="t">●</span> Bash <span class="t">npm install ai</span>
-<span class="note"><span class="o">OneShot</span> notes for ai@7:
+<span class="note"><span class="o">Qurren</span> notes for ai@7:
 <span class="nl">- ai 7.x: tools take inputSchema (not parameters), multi-step runs use stopWhen: stepCountIs(n) (not maxSteps), and structured results are in result.output (not experimental_output).</span><span class="src">– ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling</span></span></pre>
         </div>
       </div>
@@ -795,7 +795,7 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
       <div class="acc-row"><button type="button" class="acc-btn" aria-expanded="false">How other agents get the notes<span class="plus" aria-hidden="true"></span></button>
         <div class="acc-panel"><div><div class="acc-body"><p>In Claude Code the note arrives right after the install. Every other agent gets the same notes from <code>check_package</code>.</p></div></div></div></div>
       <div class="acc-row"><button type="button" class="acc-btn" aria-expanded="false">Turn it off<span class="plus" aria-hidden="true"></span></button>
-        <div class="acc-panel"><div><div class="acc-body"><p><code>ONESHOT_NOTES=off</code></p></div></div></div></div>
+        <div class="acc-panel"><div><div class="acc-body"><p><code>QURREN_NOTES=off</code></p></div></div></div></div>
     </div>
   </div>
 </section>
@@ -830,7 +830,7 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
         <div class="vs">
           <div class="who">No help<span>$2.11 and 274 s per correct result</span></div>
           <div class="runs"><i class="y ink" style="--k:0"></i><i class="y ink" style="--k:1"></i><i class="y ink" style="--k:2"></i><i class="y ink" style="--k:3"></i><i></i><b>4/5</b></div>
-          <div class="who">With OneShot<span>$0.75 and 130 s per correct result</span></div>
+          <div class="who">With Qurren<span>$0.75 and 130 s per correct result</span></div>
           <div class="runs"><i class="y" style="--k:4"></i><i class="y" style="--k:5"></i><i class="y" style="--k:6"></i><i class="y" style="--k:7"></i><i class="y" style="--k:8"></i><b>5/5</b></div>
         </div>
       </div>
@@ -839,16 +839,16 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
         <div class="vs">
           <div class="who">No help<span>every run sent <code>temperature</code>, which the newest models reject</span></div>
           <div class="runs"><i></i><i></i><i></i><b>0/3</b></div>
-          <div class="who">With OneShot<span>$0.39 and 77 s per correct result</span></div>
+          <div class="who">With Qurren<span>$0.39 and 77 s per correct result</span></div>
           <div class="runs"><i class="y" style="--k:2"></i><i class="y" style="--k:3"></i><i class="y" style="--k:4"></i><b>3/3</b></div>
         </div>
       </div>
     </div>
     <div class="acc" data-acc data-r>
       <div class="acc-row"><button type="button" class="acc-btn" aria-expanded="false">Where the verdicts come from<span class="plus" aria-hidden="true"></span></button>
-        <div class="acc-panel"><div><div class="acc-body"><p>They are the real output of <code>npx -y oneshot-agent check-request request.json</code> for each version of this request. No key, nothing sent. The rules come from Anthropic's and OpenAI's own docs, with the day they were checked.</p></div></div></div></div>
+        <div class="acc-panel"><div><div class="acc-body"><p>They are the real output of <code>npx -y qurren check-request request.json</code> for each version of this request. No key, nothing sent. The rules come from Anthropic's and OpenAI's own docs, with the day they were checked.</p></div></div></div></div>
       <div class="acc-row"><button type="button" class="acc-btn" aria-expanded="false">Turn it off<span class="plus" aria-hidden="true"></span></button>
-        <div class="acc-panel"><div><div class="acc-body"><p><code>ONESHOT_MODEL_DETAILS=off</code> or <code>ONESHOT_CHECK_REQUEST=off</code></p></div></div></div></div>
+        <div class="acc-panel"><div><div class="acc-body"><p><code>QURREN_MODEL_DETAILS=off</code> or <code>QURREN_CHECK_REQUEST=off</code></p></div></div></div></div>
     </div>
   </div>
 </section>
@@ -857,11 +857,11 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
   <div class="wrap">
     <div class="split fhead" data-r>
       <h2 id="f3">Repo health your agent can't see.</h2>
-      <p class="body">Before your agent says it's done, OneShot also checks two things it never looks at: scheduled GitHub workflows that stopped running, and release files that disagree on the version.</p>
+      <p class="body">Before your agent says it's done, Qurren also checks two things it never looks at: scheduled GitHub workflows that stopped running, and release files that disagree on the version.</p>
     </div>
     <div class="fframe spot health" data-r style="--i:1">
       <div class="gridside">
-        <div class="repogrid" id="repogrid" role="group" aria-label="35 public repos with scheduled workflows. 8 had a schedule that stopped; OneShot flagged all 8 and no others. Select a square for details."></div>
+        <div class="repogrid" id="repogrid" role="group" aria-label="35 public repos with scheduled workflows. 8 had a schedule that stopped; Qurren flagged all 8 and no others. Select a square for details."></div>
       </div>
       <div class="infoside">
         <p class="repoinfo" id="repoinfo">35 public repos with scheduled workflows. Hover or tap a square: the orange ones had a schedule that stopped running.</p>
@@ -869,16 +869,16 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
         <div>
           <div class="big-n" style="font-size:clamp(32px,3.4vw,48px)">2 of 2<small>version mismatches flagged, no false alarms</small></div>
           <div class="tags" style="margin-top:14px" aria-label="Example of a release version mismatch"><span>package.json <b>0.4.4</b></span><span class="ne" aria-hidden="true">≠</span><span class="bad">server.json <b>0.5.3</b></span></div>
-          <p class="cap" style="margin-top:10px">It even caught OneShot's own checkout.</p>
+          <p class="cap" style="margin-top:10px">It even caught Qurren's own checkout.</p>
         </div>
       </div>
     </div>
     <p class="cap" data-r>From 200 public repos with a CLAUDE.md, checked against the GitHub API on 2 Dec 2026. Small samples, one point in time. The positions of the orange squares are illustrative; the counts are real.</p>
     <div class="acc" data-acc data-r>
       <div class="acc-row"><button type="button" class="acc-btn" aria-expanded="false">What it needs, and how to turn it off<span class="plus" aria-hidden="true"></span></button>
-        <div class="acc-panel"><div><div class="acc-body"><p>The workflow check uses your GitHub token and is skipped without one. Turn off with <code>ONESHOT_WORKFLOWS=off</code> or <code>ONESHOT_RELEASE_CHECK=off</code>.</p></div></div></div></div>
+        <div class="acc-panel"><div><div class="acc-body"><p>The workflow check uses your GitHub token and is skipped without one. Turn off with <code>QURREN_WORKFLOWS=off</code> or <code>QURREN_RELEASE_CHECK=off</code>.</p></div></div></div></div>
       <div class="acc-row"><button type="button" class="acc-btn" aria-expanded="false">Why package download counts are off by default<span class="plus" aria-hidden="true"></span></button>
-        <div class="acc-panel"><div><div class="acc-body"><p>In our runs agents read the caution and installed the tiny package anyway, so it changed nothing. <code>ONESHOT_TRUST=on</code> turns the download and maintainer counts back on.</p></div></div></div></div>
+        <div class="acc-panel"><div><div class="acc-body"><p>In our runs agents read the caution and installed the tiny package anyway, so it changed nothing. <code>QURREN_TRUST=on</code> turns the download and maintainer counts back on.</p></div></div></div></div>
     </div>
   </div>
 </section>
@@ -887,7 +887,7 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
   <div class="wrap">
     <div class="split fhead" data-r>
       <h2 id="f4">See what your setup costs every session.</h2>
-      <p class="body"><code>oneshot-agent doctor</code> lists what Claude Code loads before you type a word: plugins, skills, MCP servers, hooks and memory files, with the tokens each one adds. Read-only: it changes nothing.</p>
+      <p class="body"><code>qurren doctor</code> lists what Claude Code loads before you type a word: plugins, skills, MCP servers, hooks and memory files, with the tokens each one adds. Read-only: it changes nothing.</p>
     </div>
     <div class="fframe spot" data-r style="--i:1">
       <div class="meter">
@@ -903,7 +903,7 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
           <p class="measured">On a real setup it pointed at one plugin. Turning just that plugin off removed <b>70–100% of the extra tokens</b>. It shows what your setup costs; it doesn't promise a saving. Following its advice made one small task 16% cheaper ($0.72 to $0.61).</p>
           <p class="cap" style="margin:0"><code>--measure</code> runs two one-line turns with your default model for the exact number. Hatched: the range across repeated turns.</p>
         </div>
-<pre class="mini"><span class="t">$ npx -y oneshot-agent doctor</span>
+<pre class="mini"><span class="t">$ npx -y qurren doctor</span>
   plugin  vercel: ~3341 tokens (40 skills, 4 commands, 3 agents, 1 MCP server, hooks: 4 SessionStart …)
 <span class="o">Suggestions</span> (nothing is changed for you):
   - vercel: 4 SessionStart hooks add text to the start of every session, even unrelated ones.</pre>
@@ -933,7 +933,7 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
     <div class="fieldmore">
       <div data-r><b>50%</b>use a GitHub Action a major version or more behind.</div>
       <div data-r style="--i:1"><b>17%</b>of repos with scheduled workflows have one that silently doesn't run (6 of 36), including CodeQL and dependency-audit jobs.</div>
-      <div data-r style="--i:2"><b>Live</b>OneShot users who opt in add anonymous fixes to these numbers. See <a href="#share">sharing</a> and the <a href="/data">open data page</a>.</div>
+      <div data-r style="--i:2"><b>Live</b>Qurren users who opt in add anonymous fixes to these numbers. See <a href="#share">sharing</a> and the <a href="/data">open data page</a>.</div>
     </div>
   </div>
 </section>
@@ -942,10 +942,10 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
   <div class="wrap">
     <h2 id="newTitle" data-r>In 0.6.0</h2>
     <div class="strip">
-      <a href="#notes" data-r style="--i:1"><span class="dot"></span><h3>Package notes</h3><p>Two or three lines after an install of 32 packages with recent breaking changes.</p><span class="tick">ONESHOT_NOTES</span></a>
-      <a href="#rules" data-r style="--i:2"><span class="dot"></span><h3>Model rules and check_request</h3><p>Prices, limits and the documented 400s for every current Claude and GPT model, checked offline.</p><span class="tick">ONESHOT_CHECK_REQUEST</span></a>
-      <a href="#health" data-r style="--i:3"><span class="dot"></span><h3>Repo health</h3><p>Stopped scheduled workflows and release versions that disagree, before "done".</p><span class="tick">ONESHOT_WORKFLOWS</span></a>
-      <a href="#doctor" data-r style="--i:4"><span class="dot"></span><h3>doctor</h3><p>What your Claude Code setup loads into every session, and what it costs.</p><span class="tick">oneshot-agent doctor</span></a>
+      <a href="#notes" data-r style="--i:1"><span class="dot"></span><h3>Package notes</h3><p>Two or three lines after an install of 32 packages with recent breaking changes.</p><span class="tick">QURREN_NOTES</span></a>
+      <a href="#rules" data-r style="--i:2"><span class="dot"></span><h3>Model rules and check_request</h3><p>Prices, limits and the documented 400s for every current Claude and GPT model, checked offline.</p><span class="tick">QURREN_CHECK_REQUEST</span></a>
+      <a href="#health" data-r style="--i:3"><span class="dot"></span><h3>Repo health</h3><p>Stopped scheduled workflows and release versions that disagree, before "done".</p><span class="tick">QURREN_WORKFLOWS</span></a>
+      <a href="#doctor" data-r style="--i:4"><span class="dot"></span><h3>doctor</h3><p>What your Claude Code setup loads into every session, and what it costs.</p><span class="tick">qurren doctor</span></a>
     </div>
   </div>
 </section>
@@ -978,7 +978,7 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
       </div>
       <div class="table" id="boardTable">
         <table>
-          <thead><tr><th>Library</th><th>Worked first try</th><th>Outdated install</th><th>Median time</th><th title="What Claude Code itself spent per run (median). OneShot is free.">Agent cost per run</th></tr></thead>
+          <thead><tr><th>Library</th><th>Worked first try</th><th>Outdated install</th><th>Median time</th><th title="What Claude Code itself spent per run (median). Qurren is free.">Agent cost per run</th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
         <div class="empty" id="empty" hidden>No library matches. Tell us which one to test next on GitHub.</div>
@@ -1025,7 +1025,7 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
           <thead><tr><th>Package</th><th>Current</th><th>This major since</th><th>Risk for agents</th></tr></thead>
           <tbody id="covRows"></tbody>
         </table>
-        <div class="empty" id="covEmpty" hidden>Not in our top list yet. OneShot still checks it live: <code>npx -y oneshot-agent check &lt;name&gt;</code></div>
+        <div class="empty" id="covEmpty" hidden>Not in our top list yet. Qurren still checks it live: <code>npx -y qurren check &lt;name&gt;</code></div>
       </div>
       <div class="legend"><span id="covMeta"></span><button type="button" class="more" id="covMore">Show more</button></div>
     </div>
@@ -1059,12 +1059,12 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
     <div class="block orange share" data-r>
       <div>
         <h2 id="shareTitle">Help others, help yourself.</h2>
-        <p class="lead">Turn on sharing and OneShot sends a short anonymous note when it finds an outdated value in your project, and another when your agent fixes it. Those notes show which facts and package notes are missing, so OneShot gets more reliable for everyone, you included.</p>
-        <span class="cmd-line"><code>npx oneshot-agent share on</code><button type="button" class="copy" data-copy="npx oneshot-agent share on">Copy</button></span>
+        <p class="lead">Turn on sharing and Qurren sends a short anonymous note when it finds an outdated value in your project, and another when your agent fixes it. Those notes show which facts and package notes are missing, so Qurren gets more reliable for everyone, you included.</p>
+        <span class="cmd-line"><code>npx qurren share on</code><button type="button" class="copy" data-copy="npx qurren share on">Copy</button></span>
         <ul>
           <li>Only public names and versions, such as "zod 3 written, 4 is current". No code, file paths or repo names.</li>
           <li>Your machine is a random ID, hashed again in the public dataset.</li>
-          <li><code>npx oneshot-agent share preview</code> prints exactly what would be sent. <code>share off</code> stops it.</li>
+          <li><code>npx qurren share preview</code> prints exactly what would be sent. <code>share off</code> stops it.</li>
         </ul>
       </div>
       <div class="live" id="live" aria-live="polite">
@@ -1075,7 +1075,7 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
         </div>
         <div class="livepair">
           <div><div class="n" id="lvFound">&nbsp;</div><div class="lbl">outdated values reported in the last 90 days</div></div>
-          <div><div class="n" id="lvFixed">&nbsp;</div><div class="lbl" id="lvFixedLbl">fixed by agents after OneShot flagged them</div></div>
+          <div><div class="n" id="lvFixed">&nbsp;</div><div class="lbl" id="lvFixedLbl">fixed by agents after Qurren flagged them</div></div>
         </div>
         <p class="stamp" id="lvStamp">Live from <a href="/data">the open data page</a>. A value is published once 3 different machines report it.</p>
       </div>
@@ -1086,19 +1086,19 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
 <section class="rule" id="trust" aria-labelledby="trustTitle">
   <div class="wrap">
     <h2 id="trustTitle">Calm, sourced and local.</h2>
-    <p class="intro">OneShot adds text to your agent's context, so it has to earn that space. Three rules it follows.</p>
+    <p class="intro">Qurren adds text to your agent's context, so it has to earn that space. Three rules it follows.</p>
     <div class="three">
       <div><h3>Every fact names its source</h3><p>Versions come from npm, PyPI and deps.dev, runtime dates from endoflife.date, Action versions from GitHub, model rules from Anthropic's and OpenAI's own docs. Each block says where it came from and the day it was checked, so an agent that doubts a value needs one fetch, not five.</p></div>
-      <div><h3>Your code stays on your machine</h3><p>OneShot downloads public facts. It never uploads your code, paths or repo names. It keeps a local log so <code>oneshot-agent stats</code> can show what it fixed for you.</p></div>
-      <div><h3>Sharing is off unless you turn it on</h3><p>If you choose <code>oneshot-agent share on</code>, it sends anonymous notes like "zod 3 written, 4 is current": public names and versions only. Everything shared is public on <a href="/data">/data</a>. <a href="#share">Why it helps</a>.</p></div>
+      <div><h3>Your code stays on your machine</h3><p>Qurren downloads public facts. It never uploads your code, paths or repo names. It keeps a local log so <code>qurren stats</code> can show what it fixed for you.</p></div>
+      <div><h3>Sharing is off unless you turn it on</h3><p>If you choose <code>qurren share on</code>, it sends anonymous notes like "zod 3 written, 4 is current": public names and versions only. Everything shared is public on <a href="/data">/data</a>. <a href="#share">Why it helps</a>.</p></div>
     </div>
     <div class="switches" aria-label="Switches">
-      <div><span>Package notes after an install</span><code>ONESHOT_NOTES=off</code></div>
-      <div><span>Model prices, limits and rules</span><code>ONESHOT_MODEL_DETAILS=off</code></div>
-      <div><span>Offline request check</span><code>ONESHOT_CHECK_REQUEST=off</code></div>
-      <div><span>Stopped scheduled workflows</span><code>ONESHOT_WORKFLOWS=off</code></div>
-      <div><span>Release version check</span><code>ONESHOT_RELEASE_CHECK=off</code></div>
-      <div><span>Package usage and maintainers (off by default)</span><code>ONESHOT_TRUST=on</code></div>
+      <div><span>Package notes after an install</span><code>QURREN_NOTES=off</code></div>
+      <div><span>Model prices, limits and rules</span><code>QURREN_MODEL_DETAILS=off</code></div>
+      <div><span>Offline request check</span><code>QURREN_CHECK_REQUEST=off</code></div>
+      <div><span>Stopped scheduled workflows</span><code>QURREN_WORKFLOWS=off</code></div>
+      <div><span>Release version check</span><code>QURREN_RELEASE_CHECK=off</code></div>
+      <div><span>Package usage and maintainers (off by default)</span><code>QURREN_TRUST=on</code></div>
     </div>
   </div>
 </section>
@@ -1146,26 +1146,26 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
   <div class="wrap faq">
     <div><h2 id="faqTitle">Questions.</h2></div>
     <div>
-      <details><summary>Why not just tell my agent "use the newest versions"?</summary><p>It helps a lot, but then the agent looks everything up itself. In our test that line got 54 of 60 runs right at $0.51 and 85 s per correct result. OneShot hands over the answer: 60 of 60, at $0.32 and 53 s. Re-checked on this release: 18 of 18, at $0.34 and 60 s.</p></details>
+      <details><summary>Why not just tell my agent "use the newest versions"?</summary><p>It helps a lot, but then the agent looks everything up itself. In our test that line got 54 of 60 runs right at $0.51 and 85 s per correct result. Qurren hands over the answer: 60 of 60, at $0.32 and 53 s. Re-checked on this release: 18 of 18, at $0.34 and 60 s.</p></details>
       <details><summary>Does it only work with Claude?</summary><p>No. The tools work in any app that supports MCP: Cursor, Windsurf, Codex, Claude Desktop and VS Code. The notes right after an install and the check before "done" use Claude Code hooks; other agents get the same notes when they call <code>check_package</code>. The CLI and the GitHub Action work with any agent, or none. Our numbers come from Claude Code with Sonnet.</p></details>
       <details><summary>Will it change my code?</summary><p>No. It tells your agent what is current, and the agent writes the code. <code>doctor</code> only reports. The GitHub Action adds notes to pull requests and fails the check only when something will break, such as a retired model.</p></details>
       <details><summary>Where do the facts come from, and how fresh are they?</summary><p>Versions, runtimes and newest models are read live from the official sources, at most 6 hours old. Model rules and retirement dates come from the providers' docs and deprecation pages, with the date they were checked on every line. If something looks wrong, open an issue on GitHub and it is fixed for everyone at once.</p></details>
-      <details><summary>Does the extra context cost me tokens?</summary><p>A little. Package notes appear only after installing a package that has them, and the rest is a few short tool descriptions. In our benchmark, runs with OneShot were cheaper per correct result, not dearer. <code>oneshot-agent doctor</code> shows what every part of your setup costs, OneShot included.</p></details>
-      <details><summary>What does it cost?</summary><p>Nothing. OneShot is free and open source (MIT). The paid API is for companies that want the same facts inside their own products: __FREE_CALLS__ calls free, then __PRICE__ per call. <a href="/teams">See the API</a>.</p></details>
+      <details><summary>Does the extra context cost me tokens?</summary><p>A little. Package notes appear only after installing a package that has them, and the rest is a few short tool descriptions. In our benchmark, runs with Qurren were cheaper per correct result, not dearer. <code>qurren doctor</code> shows what every part of your setup costs, Qurren included.</p></details>
+      <details><summary>What does it cost?</summary><p>Nothing. Qurren is free and open source (MIT). The paid API is for companies that want the same facts inside their own products: __FREE_CALLS__ calls free, then __PRICE__ per call. <a href="/teams">See the API</a>.</p></details>
     </div>
   </div>
 </section>
 <section class="rule closing" aria-labelledby="closeTitle">
   <div class="wrap">
     <h2 id="closeTitle" data-r>Right the first time.</h2>
-    <div class="cta" data-r style="--i:1"><span class="mag" data-mag><a class="btn" href="#install">Install OneShot</a></span><span class="cmd-line"><code>npx -y oneshot-agent@latest setup</code><button type="button" class="copy" data-copy="npx -y oneshot-agent@latest setup">Copy</button></span></div>
+    <div class="cta" data-r style="--i:1"><span class="mag" data-mag><a class="btn" href="#install">Install Qurren</a></span><span class="cmd-line"><code>npx -y qurren@latest setup</code><button type="button" class="copy" data-copy="npx -y qurren@latest setup">Copy</button></span></div>
   </div>
 </section>
 </main>
 
 <div class="pop-shade" id="popShade" hidden></div>
 <div class="pop" id="pop" role="dialog" aria-modal="true" aria-labelledby="popTitle" hidden>
-  <div class="pop-head"><h2 id="popTitle">Install OneShot</h2><button type="button" class="pop-close" id="popClose" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div>
+  <div class="pop-head"><h2 id="popTitle">Install Qurren</h2><button type="button" class="pop-close" id="popClose" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div>
   <div class="pills" role="tablist" aria-label="Where to install" id="popTabs"></div>
   <div class="panel" id="popPanel" role="tabpanel"></div>
   <p class="hint" id="popHint"></p>
@@ -1173,9 +1173,9 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
 
 <footer>
   <div class="wrap">
-    <span>OneShot is open source under the MIT licence. No cookies, no tracking.</span>
-    <nav aria-label="Legal and data"><a href="/data">Open data</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/imprint">Imprint</a><a href="https://github.com/borossdaniel/OneShot" target="_blank" rel="noopener">GitHub</a></nav>
-    <span class="credits">Effects adapted from Magic UI, React Bits, Motion Primitives and trink-ui (MIT; React Bits under MIT with the Commons Clause). <a href="https://github.com/borossdaniel/OneShot/blob/main/web/CREDITS.md">Credits</a></span>
+    <span>Qurren is open source under the MIT licence. No cookies, no tracking.</span>
+    <nav aria-label="Legal and data"><a href="/data">Open data</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/imprint">Imprint</a><a href="https://github.com/borossdaniel/Qurren" target="_blank" rel="noopener">GitHub</a></nav>
+    <span class="credits">Effects adapted from Magic UI, React Bits, Motion Primitives and trink-ui (MIT; React Bits under MIT with the Commons Clause). <a href="https://github.com/borossdaniel/Qurren/blob/main/web/CREDITS.md">Credits</a></span>
   </div>
 </footer>
 
@@ -1242,7 +1242,7 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
     const t = (c, s) => el('span', c, s);
     pre.append(t('t', '● '), 'Bash ', t('t', `npm install ${name}`), '\n');
     const note = el('span', 'note');
-    note.append(t('o', 'OneShot'), ` notes for ${name}@${major}:\n`);
+    note.append(t('o', 'Qurren'), ` notes for ${name}@${major}:\n`);
     lines.forEach((l, k) => { const s = el('span', 'nl', '- ' + l); s.style.setProperty('--k', k); note.append(s); });
     const so = el('span', 'src', '– ' + src); so.style.setProperty('--k', lines.length); note.append(so);
     pre.append(note);
@@ -1319,7 +1319,7 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
   const HITS = new Set([3, 8, 12, 17, 21, 26, 29, 33]);
   const grid = $('repogrid'), info = $('repoinfo');
   const infoFor = (i) => HITS.has(i)
-    ? [`Repo ${i + 1} of 35: `, el('b', null, 'a scheduled workflow had stopped running'), ' (disabled by GitHub for inactivity, or it never ran). OneShot flagged it.']
+    ? [`Repo ${i + 1} of 35: `, el('b', null, 'a scheduled workflow had stopped running'), ' (disabled by GitHub for inactivity, or it never ran). Qurren flagged it.']
     : [`Repo ${i + 1} of 35: `, el('b', null, 'schedules running fine'), '. Nothing flagged, and nothing should be.'];
   for (let i = 0; i < 35; i++) {
     const b = el('button'); b.type = 'button'; b.className = HITS.has(i) ? 'hit' : ''; b.style.setProperty('--k', i);
@@ -1379,14 +1379,14 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
     const worstOld = worst.reduce((a, r) => a + r.old, 0);
     const note = $('boardNote'); note.replaceChildren();
     if (!totalOld) return;
-    note.append(`Most libraries work every time: ${perfect} of ${tested.length} were perfect. The trouble is concentrated: `, el('b', null, worst.map((r) => r.name.split(' (')[0]).join(', ')), ` caused ${worstOld} of all ${totalOld} outdated installs. You can't know in advance which library your agent will trip on, so OneShot checks every one.`);
+    note.append(`Most libraries work every time: ${perfect} of ${tested.length} were perfect. The trouble is concentrated: `, el('b', null, worst.map((r) => r.name.split(' (')[0]).join(', ')), ` caused ${worstOld} of all ${totalOld} outdated installs. You can't know in advance which library your agent will trip on, so Qurren checks every one.`);
   }
   function detailRow(r) {
     const tr = el('tr', 'detail'); const td = el('td'); td.colSpan = 5;
     const g = el('div', 'dgrid');
     const a = el('div'); a.append(el('b', null, 'What agents installed'), r.old ? `${r.old} of ${r.runs} runs installed v${r.oldVersions.join(', v')}. Current is v${r.currentMajor}.` : `Every run installed the current major (v${r.currentMajor}).`);
     const b = el('div'); b.append(el('b', null, 'How sure we are'), r.passCI ? `Worked ${pct(r.ok / r.runs)} of the time. With ${r.runs} runs the real rate is likely between ${pct(r.passCI[0])} and ${pct(r.passCI[1])}.` : '–');
-    const c = el('div'); c.append(el('b', null, 'What OneShot tells your agent'));
+    const c = el('div'); c.append(el('b', null, 'What Qurren tells your agent'));
     const ul = el('ul'); (r.notes?.length ? r.notes : [`Install the current version: npm install ${r.package}@latest`]).slice(0, 2).forEach((n) => ul.append(el('li', null, n))); c.append(ul);
     g.append(a, b, c); td.append(g); tr.append(td); return tr;
   }
@@ -1465,9 +1465,9 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
     $('wildMeta').textContent = 'A repo counts once per value. Repos were cloned, scanned and deleted; only counts are kept.';
     const live = $('wildLive'); live.replaceChildren();
     const L = wildLive;
-    if (L?.live && L.totals.machines >= (L.minMachines || 3)) live.append('Live from OneShot users who share (opt-in): ', el('b', null, `${fmt(L.totals.fixed)} outdated values fixed`), ` after OneShot flagged them, ${fmt(L.totals.found)} found, on ${fmt(L.totals.machines)} machines. `);
-    else live.append('Next: live numbers from OneShot users who choose to share anonymous corrections. ');
-    live.append('Add yours: ', el('code', null, 'npx -y oneshot-agent share on'));
+    if (L?.live && L.totals.machines >= (L.minMachines || 3)) live.append('Live from Qurren users who share (opt-in): ', el('b', null, `${fmt(L.totals.fixed)} outdated values fixed`), ` after Qurren flagged them, ${fmt(L.totals.found)} found, on ${fmt(L.totals.machines)} machines. `);
+    else live.append('Next: live numbers from Qurren users who choose to share anonymous corrections. ');
+    live.append('Add yours: ', el('code', null, 'npx -y qurren share on'));
   }
 
   // Every package: the most-used npm + PyPI packages with their agent risk (loaded when the tab opens).
@@ -1573,19 +1573,19 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
 
   // Install pills
   const INSTALL = {
-    terminal: { title: 'Terminal', cmds: [{ t: 'npx -y oneshot-agent@latest setup' }],
+    terminal: { title: 'Terminal', cmds: [{ t: 'npx -y qurren@latest setup' }],
       hint: 'One line for every agent: Claude Code, Codex, Cursor. Then one question about sharing (default: no).' },
-    claude: { title: 'Claude Code', cmds: [{ t: '/plugin marketplace add borossdaniel/OneShot' }, { t: '/plugin install oneshot@oneshot' }],
+    claude: { title: 'Claude Code', cmds: [{ t: '/plugin marketplace add borossdaniel/Qurren' }, { t: '/plugin install qurren@qurren' }],
       hint: 'Paste one line, press Enter, then the next. Both at once won\'t work.' },
-    codex: { title: 'Terminal', cmds: [{ t: 'codex mcp add oneshot -- npx -y oneshot-agent@0 mcp', l: 'Add the tools' }, { t: 'npx -y oneshot-agent@latest init --codex', l: 'Optional: the AGENTS.md line, in your project folder' }],
-      hint: 'Codex asks before each tool call; choose Always allow for oneshot. The notes after an install and the check before "done" are Claude Code only.' },
-    mcp: { title: 'MCP settings (JSON)', cmds: [{ t: '{\n  "mcpServers": {\n    "oneshot": { "command": "npx", "args": ["-y", "oneshot-agent@0", "mcp"] }\n  }\n}' }],
+    codex: { title: 'Terminal', cmds: [{ t: 'codex mcp add qurren -- npx -y qurren@0 mcp', l: 'Add the tools' }, { t: 'npx -y qurren@latest init --codex', l: 'Optional: the AGENTS.md line, in your project folder' }],
+      hint: 'Codex asks before each tool call; choose Always allow for qurren. The notes after an install and the check before "done" are Claude Code only.' },
+    mcp: { title: 'MCP settings (JSON)', cmds: [{ t: '{\n  "mcpServers": {\n    "qurren": { "command": "npx", "args": ["-y", "qurren@0", "mcp"] }\n  }\n}' }],
       hint: 'Cursor, Claude Desktop and other MCP apps. In VS Code, put the same JSON in .mcp.json at the project root.',
-      link: { href: 'https://cursor.com/en/install-mcp?name=oneshot&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIm9uZXNob3QtYWdlbnRAMCIsIm1jcCJdfQ==', text: 'Add to Cursor in one click' } },
-    ci: { title: 'Workflow step', cmds: [{ t: '- uses: borossdaniel/OneShot@v1' }],
+      link: { href: 'https://cursor.com/en/install-mcp?name=qurren&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIm9uZXNob3QtYWdlbnRAMCIsIm1jcCJdfQ==', text: 'Add to Cursor in one click' } },
+    ci: { title: 'Workflow step', cmds: [{ t: '- uses: borossdaniel/Qurren@v1' }],
       hint: 'Add as a step after actions/checkout. Flags retired models and end-of-life runtimes on the exact line of every pull request.',
       link: { href: 'https://github.com/borossdaniel/oneshot-demo/actions/workflows/oneshot.yml', text: 'See it on a demo repo' } },
-    cli: { title: 'Terminal', cmds: [{ t: 'npx -y oneshot-agent check', l: 'Scan this project' }, { t: 'npx -y oneshot-agent doctor', l: 'What your Claude Code setup loads' }, { t: 'npx -y oneshot-agent check-request request.json', l: 'Check an API request offline' }],
+    cli: { title: 'Terminal', cmds: [{ t: 'npx -y qurren check', l: 'Scan this project' }, { t: 'npx -y qurren doctor', l: 'What your Claude Code setup loads' }, { t: 'npx -y qurren check-request request.json', l: 'Check an API request offline' }],
       hint: 'No install, no account.' },
   };
   const LABELS = { terminal: 'Terminal', claude: 'Claude Code', codex: 'Codex', mcp: 'Cursor / MCP', ci: 'GitHub Action', cli: 'CLI' };
@@ -1726,7 +1726,7 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
     let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(build, 200); });
   })();
 
-  // Hero scene: an agent session, replayed. OneShot lines are the real output of `oneshot-agent check`.
+  // Hero scene: an agent session, replayed. Qurren lines are the real output of `qurren check`.
   (() => {
     const tx = $('tx'), code = $('code'), state = $('fileState');
     if (!tx) return;
@@ -1746,10 +1746,10 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
       [900, () => { line('<span class="t">●</span> Write <span class="t">src/summarize.js</span>'); drawCode(CODE(OLD, '')); state.textContent = 'written by the agent'; }],
       [900, () => line('<span class="t">●</span> Write <span class="t">test/summarize.test.js</span> <span class="t">(client mocked)</span>')],
       [900, () => line('<span class="t">●</span> Bash <span class="t">npm test</span>\n  <span class="ok">✓ 2 passed</span>')],
-      [1100, () => line('<span class="t">●</span> Bash <span class="t">npx oneshot-agent check</span>  <span class="t">(the CLAUDE.md line: check before saying done)</span>')],
-      [900, () => { line('<span class="blk"><span class="o">OneShot</span>\n1 problem to fix (these break your app or your team\'s rules):\n  <span class="x">✗</span> src/summarize.js:4: claude-sonnet-4-5 was retired on 2026-11-30. Requests to it fail. Use claude-sonnet-5-5.</span>'); drawCode(CODE(OLD, 'bad')); state.textContent = 'line 4: retired model'; }],
+      [1100, () => line('<span class="t">●</span> Bash <span class="t">npx qurren check</span>  <span class="t">(the CLAUDE.md line: check before saying done)</span>')],
+      [900, () => { line('<span class="blk"><span class="o">Qurren</span>\n1 problem to fix (these break your app or your team\'s rules):\n  <span class="x">✗</span> src/summarize.js:4: claude-sonnet-4-5 was retired on 2026-11-30. Requests to it fail. Use claude-sonnet-5-5.</span>'); drawCode(CODE(OLD, 'bad')); state.textContent = 'line 4: retired model'; }],
       [1500, () => { line('<span class="t">●</span> Edit <span class="t">src/summarize.js</span>  <span class="x">- claude-sonnet-4-5</span>  <span class="ok">+ claude-sonnet-5-5</span>'); drawCode(CODE(NEW, 'good')); state.textContent = 'fixed'; }],
-      [1000, () => line('<span class="t">●</span> Bash <span class="t">npx oneshot-agent check</span>\n  All 1 dependencies are on their current major version.\n  <span class="ok">1 outdated value from your last check is fixed now.</span> See: oneshot-agent stats')],
+      [1000, () => line('<span class="t">●</span> Bash <span class="t">npx qurren check</span>\n  All 1 dependencies are on their current major version.\n  <span class="ok">1 outdated value from your last check is fixed now.</span> See: qurren stats')],
       [900, () => line('<span class="ok">✓</span> Done. summarize() calls claude-sonnet-5-5; tests pass.')],
     ];
     function line(html) { const s = document.createElement('span'); s.className = 'ln new'; s.innerHTML = html + (html.startsWith('<span class="blk"') ? '' : '\n'); tx.append(s); }

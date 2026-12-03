@@ -1,18 +1,18 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.borossdaniel/oneshot",
-  "title": "OneShot",
+  "name": "io.github.borossdaniel/qurren",
+  "title": "Qurren",
   "description": "Live facts for coding agents: current AI model names, Actions and runtimes. Flags retired models.",
-  "websiteUrl": "https://www.oneshotagent.dev",
+  "websiteUrl": "https://www.qurren.com",
   "repository": {
-    "url": "https://github.com/borossdaniel/OneShot",
+    "url": "https://github.com/borossdaniel/Qurren",
     "source": "github"
   },
   "version": "0.6.0",
   "packages": [
     {
       "registryType": "npm",
-      "identifier": "oneshot-agent",
+      "identifier": "qurren",
       "version": "0.6.0",
       "transport": {
         "type": "stdio"

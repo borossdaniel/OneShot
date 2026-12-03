@@ -6,6 +6,7 @@
 //   AI models       data/models.json (curated; refreshed from the providers' model lists)
 // Results are cached on disk for 6 hours so agents get answers instantly.
 
+import './env.js';
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve, sep } from 'node:path';
@@ -14,9 +15,9 @@ import { formatRules, loadRules, modelRule } from './rules.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const TTL_MS = 6 * 3600 * 1000;
-const EOL = () => (process.env.ONESHOT_EOL || 'https://endoflife.date').replace(/\/$/, '');
-const GH = () => (process.env.ONESHOT_GITHUB || 'https://api.github.com').replace(/\/$/, '');
-const CACHE = () => process.env.ONESHOT_FACTS_CACHE || join(tmpdir(), 'oneshot-live-facts.json');
+const EOL = () => (process.env.QURREN_EOL || 'https://endoflife.date').replace(/\/$/, '');
+const GH = () => (process.env.QURREN_GITHUB || 'https://api.github.com').replace(/\/$/, '');
+const CACHE = () => process.env.QURREN_FACTS_CACHE || join(tmpdir(), 'qurren-live-facts.json');
 
 export const ACTIONS = [
   'actions/checkout', 'actions/setup-node', 'actions/setup-python', 'actions/setup-go', 'actions/setup-java',
@@ -55,7 +56,7 @@ function checkedOn(key) {
 }
 
 async function getJson(url) {
-  const headers = { accept: 'application/json', 'user-agent': 'oneshot-agent' };
+  const headers = { accept: 'application/json', 'user-agent': 'qurren' };
   // In GitHub Actions, use the job token so GitHub's API limit (60/hour without it) isn't hit.
   if (url.startsWith(GH()) && process.env.GITHUB_TOKEN) headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   const res = await fetch(url, { headers, signal: AbortSignal.timeout(10_000) });
@@ -63,22 +64,22 @@ async function getJson(url) {
   return res.json();
 }
 
-const today = () => process.env.ONESHOT_TODAY || new Date().toISOString().slice(0, 10);
+const today = () => process.env.QURREN_TODAY || new Date().toISOString().slice(0, 10);
 
-// Hosted facts (oneshotagent.dev/facts.json) are refreshed from live sources every few hours,
+// Hosted facts (qurren.com/facts.json) are refreshed from live sources every few hours,
 // so they're newer than the data shipped in the npm package. Used first; direct sources and
-// the bundled data are the fallback. Set ONESHOT_FACTS_URL=off to skip.
+// the bundled data are the fallback. Set QURREN_FACTS_URL=off to skip.
 let HOSTED = null;
 export async function loadHosted() {
-  const env = process.env.ONESHOT_FACTS_URL;
-  if (env === 'off') return null;
+  const env = process.env.QURREN_FACTS_URL;
+  if (env === 'off') return (HOSTED = null);
   if (HOSTED) return HOSTED;
-  const urls = env ? [env] : ['https://oneshotagent.dev/facts.json', 'https://oneshot-tawny.vercel.app/facts.json'];
+  const urls = env ? [env] : ['https://www.qurren.com/facts.json', 'https://oneshot-tawny.vercel.app/facts.json'];
   try {
     HOSTED = await cached('hosted', async () => {
       for (const u of urls) {
         try {
-          const r = await fetch(u, { headers: { 'user-agent': 'oneshot-agent' }, signal: AbortSignal.timeout(5000) });
+          const r = await fetch(u, { headers: { 'user-agent': 'qurren' }, signal: AbortSignal.timeout(5000) });
           if (!r.ok) continue;
           const d = await r.json();
           if (d && d.generatedAt && d.models) return d;
@@ -181,7 +182,7 @@ export async function currentFacts(topic = 'all', dir = process.cwd()) {
   const out = {};
   const errors = [];
   if (want('models')) out.models = models();
-  if (want('models') && !/^(off|0|false|no)$/i.test(process.env.ONESHOT_MODEL_DETAILS || '')) {
+  if (want('models') && !/^(off|0|false|no)$/i.test(process.env.QURREN_MODEL_DETAILS || '')) {
     try {
       out.modelDetails = (await import('./requests.js')).modelDetailLines();
     } catch {
@@ -276,7 +277,7 @@ export function formatFacts(f, { full = false } = {}) {
       const detail = details?.find((l) => l.startsWith(`Model details, ${prov}:`));
       const own = full || !detail ? src(MODEL_SOURCES[prov] || 'the provider\'s SDK model list on npm', ck.models) : '';
       lines.push(`AI models, ${prov}: newest ${m.newest.join(', ')}${m.notes ? `. ${m.notes}` : ''} Outdated: ${m.outdatedExamples.join(', ')}.${own}`);
-      // Prices, limits and the request rules that return 400 (data/model-rules.json). ONESHOT_MODEL_DETAILS=off hides them.
+      // Prices, limits and the request rules that return 400 (data/model-rules.json). QURREN_MODEL_DETAILS=off hides them.
       if (detail) lines.push(detail);
     }
   }
@@ -370,7 +371,7 @@ export async function scanProjectFacts(dir) {
   const m = models();
   const allCurrent = new Set(Object.values(m.providers || {}).flatMap((p) => p.newest.concat(p.alsoCurrent || [])));
   const oldModel = new RegExp(Object.values(m.providers || {}).map((p) => p.outdatedPattern).filter(Boolean).join('|') || '$^');
-  const codeFile = (p) => (/\.(m?[jt]sx?|cjs|py|json|ya?ml|toml|go|rb|java|kt|cs|php|rs|swift)$/.test(p) || /(^|\/)\.env(\.[\w-]+)?$/.test(p)) && !/(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|\.oneshot\.json)$/.test(p);
+  const codeFile = (p) => (/\.(m?[jt]sx?|cjs|py|json|ya?ml|toml|go|rb|java|kt|cs|php|rs|swift)$/.test(p) || /(^|\/)\.env(\.[\w-]+)?$/.test(p)) && !/(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|\.qurren\.json)$/.test(p);
   const MODEL = /(?<![\w./@-])((?:claude-[a-z0-9.-]*[a-z0-9])|(?:gpt-[0-9](?:[a-z0-9.-]*[a-z0-9])?)|chatgpt-4o-latest|text-davinci-00\d|(?:babbage|davinci)-002)(?![\w.-])/g;
   const OMODEL = /['"`](o[1-4](?:-[a-z0-9-]+)?)['"`]/g;
   // "o1" alone is too short to trust (test IDs, enum values): only count o-series names on a line about a model.

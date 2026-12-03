@@ -1,11 +1,11 @@
 {
-  "name": "oneshot-agent",
+  "name": "qurren",
   "version": "0.6.0",
-  "mcpName": "io.github.borossdaniel/oneshot",
+  "mcpName": "io.github.borossdaniel/qurren",
   "description": "Stops AI coding agents from writing retired models and last year's versions. Live facts for agents plus a check for every pull request: retired AI models, end-of-life runtimes, outdated GitHub Actions and packages.",
   "type": "module",
   "bin": {
-    "oneshot-agent": "bin/oneshot.js"
+    "qurren": "bin/qurren.js"
   },
   "exports": {
     ".": "./src/runner.js",
@@ -27,8 +27,8 @@
   ],
   "scripts": {
     "test": "node --test test/*.test.js",
-    "verify-tasks": "node bin/oneshot.js verify-tasks",
-    "demo": "node bin/oneshot.js run tasks --agent claude --model sonnet --trials 2 --out results/demo && node bin/oneshot.js report results --out site"
+    "verify-tasks": "node bin/qurren.js verify-tasks",
+    "demo": "node bin/qurren.js run tasks --agent claude --model sonnet --trials 2 --out results/demo && node bin/qurren.js report results --out site"
   },
   "engines": {
     "node": ">=20"
@@ -55,7 +55,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/borossdaniel/OneShot.git"
+    "url": "git+https://github.com/borossdaniel/Qurren.git"
   },
-  "homepage": "https://oneshotagent.dev"
+  "homepage": "https://www.qurren.com"
 }

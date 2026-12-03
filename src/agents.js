@@ -16,9 +16,9 @@ const CLAUDE_ALLOWED_TOOLS = [
   'Bash(mkdir *)', 'Bash(pwd)', 'Bash(curl *)',
 ];
 
-// Benchmark runs never write to the user's OneShot log or share events with the public dataset.
-// ONESHOT_HOME points any OneShot install the machine has (for example a user plugin) at a throwaway folder.
-export const BENCH_ENV = { ONESHOT_SHARE: 'off', ONESHOT_LOG: 'off', ONESHOT_HOME: join(tmpdir(), 'oneshot-bench-home') };
+// Benchmark runs never write to the user's Qurren log or share events with the public dataset.
+// QURREN_HOME points any Qurren install the machine has (for example a user plugin) at a throwaway folder.
+export const BENCH_ENV = { QURREN_SHARE: 'off', QURREN_LOG: 'off', QURREN_HOME: join(tmpdir(), 'qurren-bench-home') };
 
 const SYSTEM_NOTE =
   'You are working unattended in an empty folder. Nobody will answer questions. ' +
@@ -62,11 +62,11 @@ export const agents = {
     if (model) args.push('--model', model);
     if (maxBudgetUsd) args.push('--max-budget-usd', String(maxBudgetUsd));
     if (String(variant || '').startsWith('oneshot') && existsSync(join(ws, '.mcp.json'))) {
-      // Exactly what `oneshot init` set up in the project: its MCP tools (plus its Stop hook,
+      // Exactly what `qurren init` set up in the project: its MCP tools (plus its Stop hook,
       // which loads from the project's .claude/settings.json).
       args.push('--mcp-config', join(ws, '.mcp.json'));
       const i = args.indexOf('--allowedTools');
-      args.splice(i + 1, 0, 'mcp__oneshot__check_package', 'mcp__oneshot__check_project', 'mcp__oneshot__current_facts', 'mcp__oneshot__check_request');
+      args.splice(i + 1, 0, 'mcp__qurren__check_package', 'mcp__qurren__check_project', 'mcp__qurren__current_facts', 'mcp__qurren__check_request');
     }
     const r = await run('claude', args, { cwd: ws, timeoutMs, env: BENCH_ENV });
     let parsed = null;

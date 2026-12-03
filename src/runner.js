@@ -55,7 +55,7 @@ export async function runTrial({ task, agent, model, trial, outDir, fixture, max
     const env = { ...BENCH_ENV, ...(VARIANT_ENV[variant] || {}) };
     const mcpPath = join(ws, '.mcp.json');
     const mcp = JSON.parse(readFileSync(mcpPath, 'utf8'));
-    mcp.mcpServers.oneshot.env = env;
+    mcp.mcpServers.qurren.env = env; // benchmark variants keep their old ids (oneshot, oneshot-nonotes, ...) so results stay comparable
     writeFileSync(mcpPath, JSON.stringify(mcp, null, 2) + '\n');
     const setPath = join(ws, '.claude', 'settings.json');
     const prefix = Object.entries(env).map(([k, v]) => `${k}=${v}`).join(' ');
@@ -206,7 +206,7 @@ function saveAgentFiles(ws, dest) {
   mkdirSync(dest, { recursive: true });
   cpSync(ws, dest, {
     recursive: true,
-    // Skip installs, and the files OneShot itself put there (they contain local paths).
+    // Skip installs, and the files Qurren itself put there (they contain local paths).
     filter: (src) => !/node_modules|\.git(\/|$)|package-lock\.json$|\/(\.next|dist|build|\.vite|\.turbo|coverage|\.cache)(\/|$)|\.(db|sqlite|sqlite3)(-journal|-wal|-shm)?$|\/\.mcp\.json$|\/\.claude(\/|$)|\/CLAUDE\.md$|\/\.oneshot-import-/.test(src.slice(ws.length)),
   });
 }

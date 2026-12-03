@@ -2,12 +2,12 @@
 //  1. Neon Postgres (DATABASE_URL, set by the Vercel Marketplace integration), over HTTPS.
 //     The table is created on first use (db/schema.sql has the same definition).
 //  2. Supabase over its REST API (SUPABASE_URL + SUPABASE_SERVICE_KEY).
-//  3. A local JSON-lines file (ONESHOT_EVENTS_FILE): tests and local runs.
+//  3. A local JSON-lines file (QURREN_EVENTS_FILE, or the old ONESHOT_EVENTS_FILE): tests and local runs.
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 
 const COLS = ['day', 'install', 'client', 'type', 'kind', 'system', 'name', 'found', 'current', 'level', 'retired', 'retiring', 'tool', 'agent'];
 const PG_URL = () => process.env.DATABASE_URL || process.env.POSTGRES_URL || '';
-export const configured = () => !!(PG_URL() || (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_KEY) || process.env.ONESHOT_EVENTS_FILE);
+export const configured = () => !!(PG_URL() || (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_KEY) || (process.env.QURREN_EVENTS_FILE || process.env.ONESHOT_EVENTS_FILE));
 
 const SCHEMA = [
   `create table if not exists oneshot_events (
@@ -66,7 +66,7 @@ export async function insertEvents(rows) {
     if (!r.ok) throw new Error(`database answered ${r.status}: ${(await r.text()).slice(0, 200)}`);
     return rows.length;
   }
-  const file = process.env.ONESHOT_EVENTS_FILE;
+  const file = (process.env.QURREN_EVENTS_FILE || process.env.ONESHOT_EVENTS_FILE);
   if (!file) throw new Error('no database configured');
   const have = new Set(readRowsFile(file).map(onceKey));
   const fresh = rows.filter((r) => !have.has(onceKey(r)));
@@ -98,6 +98,6 @@ export async function selectEvents(sinceDay, max = 200_000) {
     }
     return out;
   }
-  const file = process.env.ONESHOT_EVENTS_FILE;
+  const file = (process.env.QURREN_EVENTS_FILE || process.env.ONESHOT_EVENTS_FILE);
   return file ? readRowsFile(file).filter((r) => r.day >= sinceDay) : [];
 }

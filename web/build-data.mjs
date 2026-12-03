@@ -104,7 +104,7 @@ const data = {
       examples: Object.entries(counts).map(([k, n]) => ({ task: k.split('|')[0], wrote: k.split('|')[1], count: n })).sort((a, b) => b.count - a.count),
     };
   })(),
-  // Before/after: the same libraries with and without the OneShot add-on installed.
+  // Before/after: the same libraries with and without the Qurren add-on installed.
   ab: (() => {
     const libs = [...new Set(withAddon.map((r) => r.task))];
     if (!libs.length) return null;

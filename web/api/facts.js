@@ -1,5 +1,5 @@
 // GET /facts.json — today's facts for coding agents, assembled from live sources and
-// cached at the edge for 6 hours. The OneShot CLI and MCP server read this first, so
+// cached at the edge for 6 hours. The Qurren CLI and MCP server read this first, so
 // facts stay current without a new npm release.
 //
 // Sources: endoflife.date (Node.js, Python), GitHub releases (Actions majors),
@@ -21,7 +21,7 @@ const ACTIONS = [
 ];
 const today = () => new Date().toISOString().slice(0, 10);
 
-// The flywheel: package majors that OneShot users' agents keep getting wrong (opt-in shared data,
+// The flywheel: package majors that Qurren users' agents keep getting wrong (opt-in shared data,
 // only values seen on 3+ machines) go back into every agent's check_package answer.
 async function sharedMistakes() {
   const { configured, selectEvents } = await import('./_db.js');

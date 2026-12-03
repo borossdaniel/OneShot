@@ -1,3 +1,4 @@
+import './env.js';
 import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -11,38 +12,38 @@ import { writeReport } from './report.js';
 import { AgentUnavailableError, loadTasks, runAll, runTrial, VERSION } from './runner.js';
 import { config, detectAgent, flush, formatStats, installHash, pendingShared, record, recordCheck, saveConfig, shareState, stats } from './usage.js';
 
-const HELP = `oneshot-agent ${VERSION}: your AI agent, current on the first try
+const HELP = `qurren ${VERSION}: your AI agent, current on the first try
 
 Usage (for your project):
-  oneshot-agent check [package...] [--pypi]         Current version + known agent mistakes for packages
+  qurren check [package...] [--pypi]                  Current version + known agent mistakes for packages
                                                       (npm by default; --pypi or pypi:<name> for Python);
                                                       with no names, check this project's package.json,
                                                       requirements.txt and pyproject.toml
-  oneshot-agent setup [--yes] [--dry-run]           Add OneShot to every agent found on this machine
+  qurren setup [--yes] [--dry-run]                    Add Qurren to every agent found on this machine
                                                       (Claude Code, Codex, Cursor); shows the plan and
                                                       asks first; safe to run twice
-  oneshot-agent init [--local] [--rules]            Add OneShot to this project (MCP tools, Claude Code
+  qurren init [--local] [--rules]                     Add Qurren to this project (MCP tools, Claude Code
                                                       Stop hook, one line in CLAUDE.md)
-  oneshot-agent init --codex                        Only the instruction line in AGENTS.md (for Codex and
+  qurren init --codex                                 Only the instruction line in AGENTS.md (for Codex and
                                                       other agents that read it); creates the file if needed
-  oneshot-agent check-request <file.json|->        Check a Claude or OpenAI request body offline:
+  qurren check-request <file.json|->                  Check a Claude or OpenAI request body offline:
                                                       accepted, or the API's error, plus the cost
-  oneshot-agent facts [models|github-actions|runtimes] [--full]
+  qurren facts [models|github-actions|runtimes] [--full]
                                                       Today's AI model names, GitHub Actions versions,
                                                       Node/Python LTS and Docker images
-  oneshot-agent doctor [--measure [--model=X]]     What your Claude Code setup loads into every session,
+  qurren doctor [--measure [--model=X]]               What your Claude Code setup loads into every session,
                                                       its token cost and what you never use (read-only)
-  oneshot-agent stats [--days=30|--all] [--json]   What OneShot fixed on this machine (local log only)
-  oneshot-agent share on|off|status|preview|ask     Opt in to share anonymous corrections with the public
-                                                      dataset at oneshotagent.dev/data (off by default;
+  qurren stats [--days=30|--all] [--json]             What Qurren fixed on this machine (local log only)
+  qurren share on|off|status|preview|ask              Opt in to share anonymous corrections with the public
+                                                      dataset at qurren.com/data (off by default;
                                                       'ask' asks once, y/N, and keeps it off without a terminal)
-  oneshot-agent mcp                                 Run the MCP server (stdio)
-  oneshot-agent hook                                Claude Code Stop hook (reads hook JSON on stdin)
+  qurren mcp                                          Run the MCP server (stdio)
+  qurren hook                                         Claude Code Stop hook (reads hook JSON on stdin)
 
 Usage (benchmark):
-  oneshot-agent run <task-or-tasks-dir> [options]   Run agents on tasks, save results
-  oneshot-agent report <results-dir> [--out site]   Build the leaderboard page + badges
-  oneshot-agent verify-tasks [tasks-dir] [ids...]   Prove each task's check accepts a known-good
+  qurren run <task-or-tasks-dir> [options]            Run agents on tasks, save results
+  qurren report <results-dir> [--out site]            Build the leaderboard page + badges
+  qurren verify-tasks [tasks-dir] [ids...]            Prove each task's check accepts a known-good
                                                       solution and rejects known-bad ones (no AI used)
 
 Run options:
@@ -53,7 +54,7 @@ Run options:
   --max-budget-usd <n>  per-run spending cap (claude only)      (default: 2)
   --fixture <dir>       folder the fake agent copies in (tests only)
   --parallel <n>        trials to run at the same time         (default: 1)
-  --with-oneshot      install the OneShot add-on in each workspace first (A/B test)
+  --with-qurren      install the Qurren add-on in each workspace first (A/B test)
   --with-oneline        control: only a one-line 'install the latest' instruction in CLAUDE.md
   --keep                keep the temporary workspaces
   --json                print results as JSON
@@ -102,21 +103,21 @@ export async function main(argv) {
     if (rest.includes('--rules')) {
       const { existsSync, writeFileSync } = await import('node:fs');
       const { RULES_TEMPLATE } = await import('./rules.js');
-      if (existsSync('.oneshot.json')) console.log('.oneshot.json already exists; leaving it as is.');
+      if (existsSync('.qurren.json')) console.log('.qurren.json already exists; leaving it as is.');
       else {
-        writeFileSync('.oneshot.json', JSON.stringify(RULES_TEMPLATE, null, 2) + '\n');
-        console.log('Created .oneshot.json with example team rules. Edit it, commit it, and every agent and pull request will follow it.');
+        writeFileSync('.qurren.json', JSON.stringify(RULES_TEMPLATE, null, 2) + '\n');
+        console.log('Created .qurren.json with example team rules. Edit it, commit it, and every agent and pull request will follow it.');
       }
       return 0;
     }
     if (rest.includes('--codex') || rest.includes('--agents')) {
       const { initAgents } = await import('./install.js');
       const done = initAgents(process.cwd());
-      console.log(done.length ? `OneShot added:\n  - ${done[0]}\nNothing else was changed. Add the tools with: codex mcp add oneshot -- npx -y oneshot-agent@0 mcp` : 'AGENTS.md already has the OneShot line; nothing changed.');
+      console.log(done.length ? `Qurren added:\n  - ${done[0]}\nNothing else was changed. Add the tools with: codex mcp add qurren -- npx -y qurren@0 mcp` : 'AGENTS.md already has the Qurren line; nothing changed.');
       return 0;
     }
     const done = init(process.cwd(), { local: rest.includes('--local') });
-    console.log(`OneShot added:\n${done.map((d) => `  - ${d}`).join('\n')}\nRestart your agent so it picks up the new tools.`);
+    console.log(`Qurren added:\n${done.map((d) => `  - ${d}`).join('\n')}\nRestart your agent so it picks up the new tools.`);
     if (shareState() === null && process.stdin.isTTY && process.stdout.isTTY && !rest.includes('--no-ask')) await askShare();
     return 0;
   }
@@ -177,20 +178,20 @@ async function cmdCheck(args) {
         }
       };
       const clean = (t) => String(t).replace(/\r?\n/g, ' ').replace(/%/g, '%25');
-      for (const f of facts) console.log(`::${f.level === 'error' ? 'error' : 'warning'} file=${at(f.file)}${f.line ? `,line=${f.line}` : ''},title=OneShot::${clean(f.message || `${f.found} → ${f.fix}`)}`);
+      for (const f of facts) console.log(`::${f.level === 'error' ? 'error' : 'warning'} file=${at(f.file)}${f.line ? `,line=${f.line}` : ''},title=Qurren::${clean(f.message || `${f.found} → ${f.fix}`)}`);
       for (const o of rep.outdated) {
         const file = o.system === 'pypi' ? (existsSync(join(dir, 'pyproject.toml')) && !existsSync(join(dir, 'requirements.txt')) ? 'pyproject.toml' : 'requirements.txt') : 'package.json';
         const line = lineOf(file, o.system === 'pypi' ? o.name : `"${o.name}"`);
-        console.log(`::warning file=${at(file)}${line ? `,line=${line}` : ''},title=OneShot::${clean(`${o.name} "${o.range}" is ${o.behind} major${o.behind > 1 ? 's' : ''} behind (current ${o.latest})`)}`);
+        console.log(`::warning file=${at(file)}${line ? `,line=${line}` : ''},title=Qurren::${clean(`${o.name} "${o.range}" is ${o.behind} major${o.behind > 1 ? 's' : ''} behind (current ${o.latest})`)}`);
       }
       console.log(formatProjectReport(rep));
       if (process.env.GITHUB_STEP_SUMMARY) {
         const { appendFileSync } = await import('node:fs');
-        appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## OneShot\n\n\`\`\`\n${formatProjectReport(rep)}\n\`\`\`\n`);
+        appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Qurren\n\n\`\`\`\n${formatProjectReport(rep)}\n\`\`\`\n`);
       }
     } else {
       console.log(formatProjectReport(rep));
-      if (fixed.length) console.log(`\n${fixed.length} outdated value${fixed.length === 1 ? '' : 's'} from your last check ${fixed.length === 1 ? 'is' : 'are'} fixed now. See: oneshot-agent stats`);
+      if (fixed.length) console.log(`\n${fixed.length} outdated value${fixed.length === 1 ? '' : 's'} from your last check ${fixed.length === 1 ? 'is' : 'are'} fixed now. See: qurren stats`);
       shareHint();
     }
     // Errors (retired or soon-retired models, end-of-life runtimes) fail the run; --strict also fails on warnings.
@@ -218,7 +219,7 @@ async function cmdRun(args) {
       keep: { type: 'boolean', default: false },
       json: { type: 'boolean', default: false },
       parallel: { type: 'string', default: '1' },
-      'with-oneshot': { type: 'boolean', default: false },
+      'with-qurren': { type: 'boolean', default: false },
       'with-oneline': { type: 'boolean', default: false },
       'with-oneline-all': { type: 'boolean', default: false },
       variant: { type: 'string' },
@@ -231,7 +232,7 @@ async function cmdRun(args) {
   const log = values.json ? () => {} : (m) => console.log(m);
   const notReady = await preflight(values.agent);
   if (notReady) throw new Error(notReady);
-  log(`OneShot ${VERSION}: ${tasks.length} task(s) × ${values.trials} trial(s) with ${values.agent}${values.model ? `/${values.model}` : ''} → ${outDir}`);
+  log(`Qurren ${VERSION}: ${tasks.length} task(s) × ${values.trials} trial(s) with ${values.agent}${values.model ? `/${values.model}` : ''} → ${outDir}`);
   let results;
   try {
     results = await runAll({
@@ -245,7 +246,7 @@ async function cmdRun(args) {
       keep: values.keep,
       log,
       parallel: Number(values.parallel) || 1,
-      variant: values.variant || (values['with-oneshot'] ? 'oneshot' : values['with-oneline'] ? 'oneline' : values['with-oneline-all'] ? 'oneline-all' : null),
+      variant: values.variant || (values['with-qurren'] ? 'qurren' : values['with-oneline'] ? 'oneline' : values['with-oneline-all'] ? 'oneline-all' : null),
     });
   } catch (err) {
     if (!(err instanceof AgentUnavailableError)) throw err;
@@ -279,7 +280,7 @@ async function cmdVerify(args) {
   const tasksDir = args[0] || 'tasks';
   const only = args.slice(1);
   const tasks = loadTasks(tasksDir).filter((t) => !only.length || only.includes(t.id));
-  const outDir = mkdtempSync(join(tmpdir(), 'oneshot-verify-'));
+  const outDir = mkdtempSync(join(tmpdir(), 'qurren-verify-'));
   let bad = 0;
   let total = 0;
   for (const task of tasks) {
@@ -306,8 +307,8 @@ async function cmdVerify(args) {
 
 const SHARE_TEXT = `Share anonymous corrections to build the public data on which versions AI agents get wrong?
 Sent: the package, model, GitHub Action or runtime, the version written, the current one, whether it
-was fixed, which agent, OneShot's version and the day. Never code, file paths, repo or project names,
-private packages or team rules. All shared data is public at oneshotagent.dev/data.`;
+was fixed, which agent, Qurren's version and the day. Never code, file paths, repo or project names,
+private packages or team rules. All shared data is public at qurren.com/data.`;
 
 async function askShare() {
   const { createInterface } = await import('node:readline/promises');
@@ -317,12 +318,12 @@ async function askShare() {
     try {
       a = (await rl.question(`\n${SHARE_TEXT}\nShare? [y/N] `)).trim().toLowerCase();
     } catch {
-      console.log('\nSharing stays off. Turn it on any time: oneshot-agent share on'); // Ctrl+D or Ctrl+C: same as no
+      console.log('\nSharing stays off. Turn it on any time: qurren share on'); // Ctrl+D or Ctrl+C: same as no
       return;
     }
     const on = a === 'y' || a === 'yes';
     saveConfig({ share: on, askedAt: new Date().toISOString() });
-    console.log(on ? 'Thank you. Sharing is on. Turn it off any time: oneshot-agent share off' : 'Sharing stays off. Turn it on any time: oneshot-agent share on');
+    console.log(on ? 'Thank you. Sharing is on. Turn it off any time: qurren share off' : 'Sharing stays off. Turn it on any time: qurren share on');
   } finally {
     rl.close();
   }
@@ -336,32 +337,32 @@ function shareHint() {
   } catch {
     return;
   }
-  console.log('\nTip: oneshot-agent stats shows what OneShot fixed for you. To add anonymous corrections to the public data on what agents get wrong: oneshot-agent share on');
+  console.log('\nTip: qurren stats shows what Qurren fixed for you. To add anonymous corrections to the public data on what agents get wrong: qurren share on');
 }
 
 async function cmdShare(sub) {
   if (sub === 'on' || sub === 'off') {
     saveConfig({ share: sub === 'on', askedAt: new Date().toISOString() });
     if (sub === 'on') {
-      console.log('Sharing is on. Thank you. Anonymous corrections are sent at most every 10 minutes, when OneShot runs.');
+      console.log('Sharing is on. Thank you. Anonymous corrections are sent at most every 10 minutes, when Qurren runs.');
       const r = await flush({ force: true });
       if (r.sent) console.log(`Sent ${r.sent} from earlier checks.`);
-    } else console.log('Sharing is off. Nothing more is sent. Your local log (oneshot-agent stats) keeps working.');
-    if (process.env.ONESHOT_SHARE) console.log(`Note: ONESHOT_SHARE=${process.env.ONESHOT_SHARE} is set and overrides this.`);
+    } else console.log('Sharing is off. Nothing more is sent. Your local log (qurren stats) keeps working.');
+    if (process.env.QURREN_SHARE) console.log(`Note: QURREN_SHARE=${process.env.QURREN_SHARE} is set and overrides this.`);
     return 0;
   }
   if (sub === 'ask') {
     // Used at the end of the one-line install. Asks once; without a terminal it never waits and keeps sharing off.
     const s = shareState();
     if (s !== null) {
-      console.log(`OneShot sharing is ${s ? 'on' : 'off'} (already chosen). Change it any time: oneshot-agent share ${s ? 'off' : 'on'}`);
+      console.log(`Qurren sharing is ${s ? 'on' : 'off'} (already chosen). Change it any time: qurren share ${s ? 'off' : 'on'}`);
       return 0;
     }
     if (process.stdin.isTTY && process.stdout.isTTY) {
       await askShare();
       return 0;
     }
-    console.log('No terminal to ask in, so sharing stays off. To help the open data later: npx oneshot-agent share on');
+    console.log('No terminal to ask in, so sharing stays off. To help the open data later: npx qurren share on');
     return 0;
   }
   if (sub === 'preview') {
@@ -372,12 +373,12 @@ async function cmdShare(sub) {
   }
   if (sub === 'status') {
     const s = shareState();
-    console.log(`Sharing: ${s === true ? 'on' : 'off'}${s === null ? ' (never chosen)' : ''}${process.env.ONESHOT_SHARE ? ` (set by ONESHOT_SHARE=${process.env.ONESHOT_SHARE})` : ''}`);
+    console.log(`Sharing: ${s === true ? 'on' : 'off'}${s === null ? ' (never chosen)' : ''}${process.env.QURREN_SHARE ? ` (set by QURREN_SHARE=${process.env.QURREN_SHARE})` : ''}`);
     console.log(`Shared so far: ${config().sentTotal || 0}. Waiting: ${pendingShared().events.length}.`);
     console.log(SHARE_TEXT.split('\n').slice(1).join('\n'));
-    console.log('Commands: oneshot-agent share on | off | preview');
+    console.log('Commands: qurren share on | off | preview');
     return 0;
   }
-  console.error('Use: oneshot-agent share on | off | status | preview | ask');
+  console.error('Use: qurren share on | off | status | preview | ask');
   return 2;
 }

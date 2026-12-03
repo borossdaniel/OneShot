@@ -80,7 +80,7 @@ test('badge shows score and colour by success rate', () => {
 });
 
 test('CLI: run exits 1 when a run fails and 0 when all pass', () => {
-  const bin = new URL('../bin/oneshot.js', import.meta.url).pathname;
+  const bin = new URL('../bin/qurren.js', import.meta.url).pathname;
   const ok = spawnSync(process.execPath, [bin, 'run', fx('task-add'), '--agent', 'fake', '--fixture', fx('agent-good'), '--trials', '2', '--out', tmp()], { encoding: 'utf8' });
   assert.equal(ok.status, 0, ok.stdout + ok.stderr);
   assert.match(ok.stdout, /2\/2 runs worked/);

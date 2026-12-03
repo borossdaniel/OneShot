@@ -1,6 +1,6 @@
-name: OneShot check
+name: Qurren check
 description: Catch retired AI models, end-of-life runtimes and outdated GitHub Actions in your code before they break your app.
-author: OneShot
+author: Qurren
 branding:
   icon: target
   color: orange
@@ -12,23 +12,25 @@ inputs:
     description: Also fail on warnings (outdated but not breaking), not only on errors
     default: "false"
   share:
-    description: Share anonymous corrections (outdated values found and fixed, no code or repo names) with the public dataset at oneshotagent.dev/data
+    description: Share anonymous corrections (outdated values found and fixed, no code or repo names) with the public dataset at qurren.com/data
     default: "false"
   version:
-    description: Version of oneshot-agent to run
+    description: Version of qurren to run
     default: "0"
 runs:
   using: composite
   steps:
-    - name: OneShot check
+    - name: Qurren check
       shell: bash
       env:
         GITHUB_TOKEN: ${{ github.token }}
-        ONESHOT_PATH: ${{ inputs.path }}
-        ONESHOT_STRICT: ${{ inputs.strict }}
-        ONESHOT_VERSION: ${{ inputs.version }}
-        ONESHOT_SHARE: ${{ inputs.share }}
+        QURREN_PATH: ${{ inputs.path }}
+        QURREN_STRICT: ${{ inputs.strict }}
+        QURREN_VERSION: ${{ inputs.version }}
+        QURREN_SHARE: ${{ inputs.share }}
       run: |
-        FLAGS="--format=github --path=$ONESHOT_PATH"
-        if [ "$ONESHOT_STRICT" = "true" ]; then FLAGS="$FLAGS --strict"; fi
-        npx -y "oneshot-agent@$ONESHOT_VERSION" check $FLAGS
+        FLAGS="--format=github --path=$QURREN_PATH"
+        if [ "$QURREN_STRICT" = "true" ]; then FLAGS="$FLAGS --strict"; fi
+        # Versions before 0.6.0 were published as oneshot-agent.
+        PKG=qurren; case "$QURREN_VERSION" in 0.[0-5]|0.[0-5].*) PKG=oneshot-agent;; esac
+        npx -y "$PKG@$QURREN_VERSION" check $FLAGS

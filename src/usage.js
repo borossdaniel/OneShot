@@ -1,15 +1,16 @@
-// What OneShot did for you, and (only if you opt in) anonymous sharing of what agents got wrong.
+// What Qurren did for you, and (only if you opt in) anonymous sharing of what agents got wrong.
 //
-// Local log: ~/.oneshot/events.jsonl. Always on (turn off with ONESHOT_LOG=off), never leaves
-// your machine unless sharing is on. `oneshot-agent stats` reads it.
+// Local log: ~/.qurren/events.jsonl. Always on (turn off with QURREN_LOG=off), never leaves
+// your machine unless sharing is on. `qurren stats` reads it.
 //
-// Sharing: OFF unless you turn it on (`oneshot-agent share on`, or ONESHOT_SHARE=1). Only a
+// Sharing: OFF unless you turn it on (`qurren share on`, or QURREN_SHARE=1). Only a
 // whitelisted summary is sent: the kind of value (package / model / GitHub Action / runtime),
 // its public name, the version written, the current version, whether it was later fixed, which
-// OneShot tool saw it, which agent ran it, OneShot's version and the day. Never code, file paths,
-// repo or project names, private package names or team rules. `oneshot-agent share preview`
-// prints exactly what would be sent. All shared data is public: oneshotagent.dev/data.
+// Qurren tool saw it, which agent ran it, Qurren's version and the day. Never code, file paths,
+// repo or project names, private package names or team rules. `qurren share preview`
+// prints exactly what would be sent. All shared data is public: qurren.com/data.
 
+import './env.js';
 import { createHash, randomUUID } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -24,14 +25,20 @@ const VERSION = (() => {
   }
 })();
 
-const HOME = () => process.env.ONESHOT_HOME || join(homedir(), '.oneshot');
-export const oneshotHome = HOME;
+// ~/.qurren; a machine that used OneShot before the rename keeps its ~/.oneshot (log, sharing choice, ID).
+const HOME = () => {
+  if (process.env.QURREN_HOME) return process.env.QURREN_HOME;
+  const now = join(homedir(), '.qurren');
+  const before = join(homedir(), '.oneshot');
+  return !existsSync(now) && existsSync(before) ? before : now;
+};
+export const qurrenHome = HOME;
 const LOG = () => join(HOME(), 'events.jsonl');
 const CONF = () => join(HOME(), 'config.json');
 const PROJ = () => join(HOME(), 'projects.json');
-const EVENTS_URL = () => process.env.ONESHOT_EVENTS_URL || 'https://www.oneshotagent.dev/api/events';
+const EVENTS_URL = () => process.env.QURREN_EVENTS_URL || 'https://www.qurren.com/api/events';
 const MAX_LOG = 5 * 1024 * 1024;
-const logOff = () => /^(off|0|false|no)$/i.test(process.env.ONESHOT_LOG || '');
+const logOff = () => /^(off|0|false|no)$/i.test(process.env.QURREN_LOG || '');
 
 function readJson(p, fallback) {
   try {
@@ -65,13 +72,13 @@ export function saveConfig(patch) {
 
 /** true / false / null (never asked). The env var wins over the saved choice. */
 export function shareState() {
-  const env = process.env.ONESHOT_SHARE;
+  const env = process.env.QURREN_SHARE;
   if (env) return /^(1|on|true|yes)$/i.test(env);
   const s = config().share;
   return typeof s === 'boolean' ? s : null;
 }
 
-/** Which agent is running OneShot. MCP clients tell us their name; otherwise, environment hints. */
+/** Which agent is running Qurren. MCP clients tell us their name; otherwise, environment hints. */
 export function detectAgent(clientName = '') {
   const n = String(clientName).toLowerCase();
   const known = [['claude', 'claude-code'], ['cursor', 'cursor'], ['codex', 'codex'], ['windsurf', 'windsurf'], ['gemini', 'gemini'], ['copilot', 'copilot'], ['vscode', 'vscode'], ['visual studio code', 'vscode'], ['zed', 'zed'], ['cline', 'cline']];
@@ -141,7 +148,7 @@ const keyOf = (x) => [x.kind, x.system || '', x.name, x.found].join('|');
 
 /**
  * Log what a project check found, and which earlier findings in the same project are gone now
- * (the agent fixed them after OneShot pointed them out). Returns { found, fixed }.
+ * (the agent fixed them after Qurren pointed them out). Returns { found, fixed }.
  */
 export function recordCheck(dir, rep, { tool = 'cli', agent = detectAgent() } = {}) {
   if (logOff() || !rep) return { found: [], fixed: [] };
@@ -158,7 +165,7 @@ export function recordCheck(dir, rep, { tool = 'cli', agent = detectAgent() } = 
   const seen = new Set(recent ? (before.items || []).map(keyOf) : []);
   for (const x of uniq) if (!seen.has(keyOf(x))) record('found', { ...x, tool, agent, project: pk });
   for (const x of fixed) record('fixed', { ...x, tool, agent, project: pk });
-  // Did the agent follow OneShot's advice? A package it looked up in the last 2 days is now on the current major.
+  // Did the agent follow Qurren's advice? A package it looked up in the last 2 days is now on the current major.
   const since = Date.now() - 2 * 864e5;
   const asked = new Set(readLog().filter((e) => e.type === 'lookup' && Date.parse(e.t) >= since).map((e) => `${e.system}|${e.name}`));
   const already = new Set((before?.followed || []));
@@ -197,7 +204,7 @@ export function toShared(e) {
   if (!['found', 'fixed', 'lookup', 'followed', 'call', 'error'].includes(e.type)) return null;
   const out = { day: String(e.t || '').slice(0, 10), type: e.type, kind: e.kind, name: e.name, tool: e.tool, agent: e.agent };
   if (e.type === 'call' || e.type === 'error') {
-    // Which OneShot tools each agent uses, and which fail: only our own tool names.
+    // Which Qurren tools each agent uses, and which fail: only our own tool names.
     if (e.kind !== 'tool' || !TOOL_NAMES.includes(e.name)) return null;
   } else if (e.kind === 'package') {
     if (!SAFE_NAME.test(e.name || '') || !['npm', 'pypi'].includes(e.system)) return null;
@@ -230,7 +237,7 @@ export function pendingShared() {
   return { events: lines.slice(start).map(toShared).filter(Boolean), upTo: lines.length };
 }
 
-export const installHash = () => createHash('sha256').update(`oneshot:${config().installId}`).digest('hex').slice(0, 24);
+export const installHash = () => createHash('sha256').update(`qurren:${config().installId}`).digest('hex').slice(0, 24);
 
 /** Send what's pending if sharing is on. Never throws, gives up after a few seconds. */
 export async function flush({ force = false, timeoutMs = 3000 } = {}) {
@@ -248,7 +255,7 @@ export async function flush({ force = false, timeoutMs = 3000 } = {}) {
       const batch = events.slice(i, i + 200);
       const r = await fetch(EVENTS_URL(), {
         method: 'POST',
-        headers: { 'content-type': 'application/json', 'user-agent': `oneshot-agent/${VERSION}` },
+        headers: { 'content-type': 'application/json', 'user-agent': `qurren/${VERSION}` },
         body: JSON.stringify({ v: 1, install: installHash(), client: VERSION, events: batch }),
         signal: AbortSignal.timeout(timeoutMs),
       });
@@ -290,17 +297,17 @@ export function stats({ days = 7 } = {}) {
 
 export function formatStats(s) {
   const span = s.days ? `the last ${s.days} days` : 'all time';
-  if (!s.checks && !s.lookups) return `OneShot hasn't run on this machine in ${span} yet. It logs here when your agent uses it (or when you run oneshot-agent check).`;
+  if (!s.checks && !s.lookups) return `Qurren hasn't run on this machine in ${span} yet. It logs here when your agent uses it (or when you run qurren check).`;
   const L = [];
-  L.push(`OneShot on this machine, ${span}:`);
-  L.push(`  ${s.fixed} outdated value${s.fixed === 1 ? '' : 's'} fixed after OneShot flagged them${s.retiredModels ? ` (${s.retiredModels} retired or retiring AI model${s.retiredModels === 1 ? '' : 's'})` : ''}`);
+  L.push(`Qurren on this machine, ${span}:`);
+  L.push(`  ${s.fixed} outdated value${s.fixed === 1 ? '' : 's'} fixed after Qurren flagged them${s.retiredModels ? ` (${s.retiredModels} retired or retiring AI model${s.retiredModels === 1 ? '' : 's'})` : ''}`);
   L.push(`  ${s.found} outdated value${s.found === 1 ? '' : 's'} found in ${s.projects} project${s.projects === 1 ? '' : 's'}, over ${s.checks} check${s.checks === 1 ? '' : 's'}`);
   L.push(`  ${s.lookups} lookup${s.lookups === 1 ? '' : 's'} of current versions before writing code${s.followed ? `; ${s.followed} package${s.followed === 1 ? '' : 's'} then written on the current major` : ''}`);
   if (s.topFixed.length) L.push('', 'Fixed most often:', ...s.topFixed.map(([k, n]) => `  ${k}${n > 1 ? ` (${n}×)` : ''}`));
   if (s.byAgent.length) L.push('', `Checks by agent: ${s.byAgent.map(([a, n]) => `${a} ${n}`).join(', ')}`);
   L.push('', 'In our benchmark, getting it right the first time took 31% less time and 33% less cost than an agent looking things up on the web.');
   L.push(s.share === true
-    ? `Sharing is on: ${s.sentTotal} anonymous corrections shared so far. Thank you. See oneshotagent.dev/data.`
-    : 'Help the public data on which versions agents get wrong: oneshot-agent share on (anonymous, opt-in; preview with oneshot-agent share preview).');
+    ? `Sharing is on: ${s.sentTotal} anonymous corrections shared so far. Thank you. See qurren.com/data.`
+    : 'Help the public data on which versions agents get wrong: qurren share on (anonymous, opt-in; preview with qurren share preview).');
   return L.join('\n');
 }

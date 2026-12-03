@@ -13,8 +13,8 @@ const skill = (name, description) => `---\nname: ${name}\ndescription: ${descrip
 
 /** A fake machine: two plugins (one used, one not), a user skill, MCP servers (one with a secret), transcripts. */
 function machine() {
-  const home = mkdtempSync(join(tmpdir(), 'oneshot-doc-home-'));
-  const dir = mkdtempSync(join(tmpdir(), 'oneshot-doc-proj-'));
+  const home = mkdtempSync(join(tmpdir(), 'qurren-doc-home-'));
+  const dir = mkdtempSync(join(tmpdir(), 'qurren-doc-proj-'));
   const plug = (name) => join(home, '.claude', 'plugins', 'cache', 'mk', name, '1.0.0');
   w(join(home, '.claude', 'settings.json'), { enabledPlugins: { 'deploykit@mk': true, 'dusty@mk': true, 'off@mk': false }, hooks: { Stop: [{ hooks: [{ type: 'command', command: 'x' }] }] } });
   w(join(home, '.claude', 'plugins', 'installed_plugins.json'), { version: 2, plugins: {
@@ -128,7 +128,7 @@ test('doctor changes nothing on disk, and --measure reports the measured differe
 });
 
 test('an empty machine gives a short report and no errors', async () => {
-  const home = mkdtempSync(join(tmpdir(), 'oneshot-doc-empty-'));
+  const home = mkdtempSync(join(tmpdir(), 'qurren-doc-empty-'));
   const out = [];
   assert.equal(await doctor([], { home, dir: home, log: (s) => out.push(s) }), 0);
   assert.match(out[0], /about 0 tokens/);

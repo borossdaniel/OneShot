@@ -1,6 +1,6 @@
 // Team rules: a team's own facts that every agent should follow and every pull request
-// should respect. Read from .oneshot.json in the project root, or from a shared URL
-// (ONESHOT_RULES_URL) so one file can serve every repo in a company.
+// should respect. Read from .qurren.json in the project root, or from a shared URL
+// (QURREN_RULES_URL) so one file can serve every repo in a company.
 //
 // {
 //   "models":   { "allowed": ["claude-sonnet-5-5", "gpt-6.2-*"], "blocked": ["gpt-4o*"] },
@@ -9,6 +9,7 @@
 //   "ignore":   ["test/fixtures/", "docs/**/*.md"]   (paths the check skips)
 // }
 
+import './env.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -16,20 +17,21 @@ const glob = (pattern) => new RegExp('^' + String(pattern).replace(/[.+^${}()|[\
 
 export async function loadRules(dir = process.cwd()) {
   let rules = null;
-  const p = join(dir, '.oneshot.json');
-  if (existsSync(p)) {
+  // .qurren.json; projects set up before the rename keep working with .oneshot.json.
+  const name = ['.qurren.json', '.oneshot.json'].find((f) => existsSync(join(dir, f)));
+  if (name) {
     try {
-      rules = JSON.parse(readFileSync(p, 'utf8'));
-      rules.source = '.oneshot.json';
+      rules = JSON.parse(readFileSync(join(dir, name), 'utf8'));
+      rules.source = name;
     } catch (err) {
-      return { error: `.oneshot.json is not valid JSON: ${err.message}` };
+      return { error: `${name} is not valid JSON: ${err.message}` };
     }
-  } else if (process.env.ONESHOT_RULES_URL) {
+  } else if (process.env.QURREN_RULES_URL) {
     try {
-      const r = await fetch(process.env.ONESHOT_RULES_URL, { signal: AbortSignal.timeout(5000) });
+      const r = await fetch(process.env.QURREN_RULES_URL, { signal: AbortSignal.timeout(5000) });
       if (r.ok) {
         rules = await r.json();
-        rules.source = process.env.ONESHOT_RULES_URL;
+        rules.source = process.env.QURREN_RULES_URL;
       }
     } catch {
       /* rules unreachable: check without them */

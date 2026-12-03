@@ -6,15 +6,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
-process.env.ONESHOT_HOME = mkdtempSync(join(tmpdir(), 'oneshot-home-'));
-process.env.ONESHOT_FACTS_URL = 'off';
-process.env.ONESHOT_TODAY = '2026-11-26';
-delete process.env.ONESHOT_SHARE;
+process.env.QURREN_HOME = mkdtempSync(join(tmpdir(), 'qurren-home-'));
+process.env.QURREN_FACTS_URL = 'off';
+process.env.QURREN_TODAY = '2026-11-26';
+delete process.env.QURREN_SHARE;
 const U = await import('../src/usage.js');
 const { checkProject } = await import('../src/advisor.js');
 
 function project() {
-  const dir = mkdtempSync(join(tmpdir(), 'oneshot-proj-'));
+  const dir = mkdtempSync(join(tmpdir(), 'qurren-proj-'));
   mkdirSync(join(dir, '.github', 'workflows'), { recursive: true });
   writeFileSync(join(dir, 'ai.mjs'), 'export const m = "claude-3-5-sonnet-20241022";\n');
   writeFileSync(join(dir, '.github', 'workflows', 'ci.yml'), 'on: push\njobs:\n  t:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v3\n');
@@ -70,7 +70,7 @@ test('sharing: nothing is sent while off; when on, exactly the preview is sent, 
     });
   });
   await new Promise((r) => srv.listen(0, r));
-  process.env.ONESHOT_EVENTS_URL = `http://127.0.0.1:${srv.address().port}/api/events`;
+  process.env.QURREN_EVENTS_URL = `http://127.0.0.1:${srv.address().port}/api/events`;
   try {
     U.saveConfig({ share: false });
     assert.equal((await U.flush({ force: true })).sent, 0);
@@ -84,19 +84,19 @@ test('sharing: nothing is sent while off; when on, exactly the preview is sent, 
     assert.deepEqual(got[0].events, preview);
     assert.match(got[0].install, /^[a-f0-9]{24}$/);
     const text = JSON.stringify(got[0]);
-    for (const leak of ['project', 'file', 'ai.mjs', 'oneshot-proj', tmpdir()]) assert.ok(!text.includes(leak), `payload must not contain ${leak}`);
+    for (const leak of ['project', 'file', 'ai.mjs', 'qurren-proj', tmpdir()]) assert.ok(!text.includes(leak), `payload must not contain ${leak}`);
     assert.equal((await U.flush({ force: true })).sent, 0, 'already sent');
-    process.env.ONESHOT_SHARE = '0';
+    process.env.QURREN_SHARE = '0';
     assert.equal(U.shareState(), false, 'the env var wins');
   } finally {
-    delete process.env.ONESHOT_SHARE;
-    delete process.env.ONESHOT_EVENTS_URL;
+    delete process.env.QURREN_SHARE;
+    delete process.env.QURREN_EVENTS_URL;
     srv.close();
   }
 });
 
 test('CLI: share status / preview / off, and stats', () => {
-  const bin = new URL('../bin/oneshot.js', import.meta.url).pathname;
+  const bin = new URL('../bin/qurren.js', import.meta.url).pathname;
   const run = (...a) => spawnSync(process.execPath, [bin, ...a], { encoding: 'utf8', env: process.env });
   assert.match(run('share', 'off').stdout, /Sharing is off/);
   assert.match(run('share', 'status').stdout, /Sharing: off/);
@@ -110,8 +110,8 @@ test('CLI: share status / preview / off, and stats', () => {
 test('server: intake validates, de-duplicates, and the public numbers need 3 machines', async () => {
   const site = spawnSync(process.execPath, [new URL('../web/build-site.mjs', import.meta.url).pathname], { encoding: 'utf8' });
   assert.equal(site.status, 0, site.stderr);
-  const out = new URL('../deploy/oneshot/api/', import.meta.url).pathname;
-  process.env.ONESHOT_EVENTS_FILE = join(mkdtempSync(join(tmpdir(), 'oneshot-db-')), 'events.jsonl');
+  const out = new URL('../deploy/qurren/api/', import.meta.url).pathname;
+  process.env.QURREN_EVENTS_FILE = join(mkdtempSync(join(tmpdir(), 'qurren-db-')), 'events.jsonl');
   const { default: events } = await import(join(out, 'events.js'));
   const { default: data } = await import(join(out, 'data.js'));
   const call = async (h, method, body, url = '/api/x') => {
@@ -129,7 +129,7 @@ test('server: intake validates, de-duplicates, and the public numbers need 3 mac
   const r1 = await post('a'.repeat(24), [ev(), ev(), ev({ name: '../x' }), ev({ kind: 'team-rule' }), ev({ type: 'fixed' })]);
   assert.equal(r1.status, 200);
   assert.equal(r1.json.dropped, 2);
-  const rows = readFileSync(process.env.ONESHOT_EVENTS_FILE, 'utf8').trim().split('\n');
+  const rows = readFileSync(process.env.QURREN_EVENTS_FILE, 'utf8').trim().split('\n');
   assert.equal(rows.length, 2, 'the duplicate found counts once');
   assert.ok(!rows.join('').includes('10.0.0.'), 'no IP stored');
   let s = await call(data, 'GET', null, '/api/data');
@@ -143,9 +143,9 @@ test('server: intake validates, de-duplicates, and the public numbers need 3 mac
   assert.equal(s.json.items[0].fixedOn, 1);
   assert.equal(s.json.items[0].wroteMost, '3');
   const csv = await call(data, 'GET', null, '/api/data?format=csv');
-  assert.match(String(csv.json), /^# OneShot shared events\. License: CC BY 4\.0/);
+  assert.match(String(csv.json), /^# Qurren shared events\. License: CC BY 4\.0/);
   assert.ok(!String(csv.json).includes('a'.repeat(24)), 'machine ids are re-hashed in the dataset');
-  delete process.env.ONESHOT_EVENTS_FILE;
+  delete process.env.QURREN_EVENTS_FILE;
 });
 
 test('flywheel: mistakes shared by 3+ machines come back in every agent\'s package advice', async () => {
@@ -154,18 +154,18 @@ test('flywheel: mistakes shared by 3+ machines come back in every agent\'s packa
   const reg = createServer((req, res) => res.end(JSON.stringify({ 'dist-tags': { latest: '4.6.7' }, versions: { '4.6.7': {} } })));
   await new Promise((r) => reg.listen(0, r));
   const env = { ...process.env };
-  process.env.ONESHOT_FACTS_URL = `http://127.0.0.1:${srv.address().port}/facts.json`;
-  process.env.ONESHOT_FACTS_CACHE = join(mkdtempSync(join(tmpdir(), 'oneshot-cache-')), 'c.json');
-  process.env.ONESHOT_REGISTRY = `http://127.0.0.1:${reg.address().port}`;
-  process.env.ONESHOT_DEPSDEV = `http://127.0.0.1:${reg.address().port}`;
+  process.env.QURREN_FACTS_URL = `http://127.0.0.1:${srv.address().port}/facts.json`;
+  process.env.QURREN_FACTS_CACHE = join(mkdtempSync(join(tmpdir(), 'qurren-cache-')), 'c.json');
+  process.env.QURREN_REGISTRY = `http://127.0.0.1:${reg.address().port}`;
+  process.env.QURREN_DEPSDEV = `http://127.0.0.1:${reg.address().port}`;
   try {
     const { adviseOne } = await import('../src/advisor.js?flywheel');
     const o = await adviseOne('zod', 'npm');
-    assert.match(o.advice, /Agents of OneShot users wrote zod major 3 on 12 machines \(current major: 4\)/);
+    assert.match(o.advice, /Agents of Qurren users wrote zod major 3 on 12 machines \(current major: 4\)/);
   } finally {
-    Object.assign(process.env, { ONESHOT_FACTS_URL: env.ONESHOT_FACTS_URL });
-    delete process.env.ONESHOT_REGISTRY;
-    delete process.env.ONESHOT_DEPSDEV;
+    Object.assign(process.env, { QURREN_FACTS_URL: env.QURREN_FACTS_URL });
+    delete process.env.QURREN_REGISTRY;
+    delete process.env.QURREN_DEPSDEV;
     srv.close();
     reg.close();
   }
@@ -173,7 +173,7 @@ test('flywheel: mistakes shared by 3+ machines come back in every agent\'s packa
 
 test('learning per agent: followed advice, tool calls and tool errors are logged and shareable (only our own tool names)', async () => {
   const { mkdirSync: mk } = await import('node:fs');
-  const dir = mkdtempSync(join(tmpdir(), 'oneshot-follow-'));
+  const dir = mkdtempSync(join(tmpdir(), 'qurren-follow-'));
   mk(join(dir, 'x'), { recursive: true });
   U.record('lookup', { kind: 'package', system: 'npm', name: 'zod', current: '4', tool: 'mcp', agent: 'codex' });
   const rep = { facts: [], outdated: [], checked: [{ name: 'zod', system: 'npm', declaredMajor: 4, latestMajor: 4, latest: '4.6.7' }] };
@@ -190,10 +190,17 @@ test('learning per agent: followed advice, tool calls and tool errors are logged
 });
 
 test('share ask without a terminal never waits and keeps sharing off', () => {
-  const home = mkdtempSync(join(tmpdir(), 'oneshot-ask-'));
-  const r = spawnSync(process.execPath, [new URL('../bin/oneshot.js', import.meta.url).pathname, 'share', 'ask'], { input: 'y\n', env: { ...process.env, ONESHOT_HOME: home }, encoding: 'utf8', timeout: 10_000 });
+  const home = mkdtempSync(join(tmpdir(), 'qurren-ask-'));
+  const r = spawnSync(process.execPath, [new URL('../bin/qurren.js', import.meta.url).pathname, 'share', 'ask'], { input: 'y\n', env: { ...process.env, QURREN_HOME: home }, encoding: 'utf8', timeout: 10_000 });
   assert.equal(r.status, 0);
   assert.match(r.stdout, /sharing stays off/);
   const conf = JSON.parse(readFileSync(join(home, 'config.json'), 'utf8'));
   assert.equal(conf.share, undefined);
+});
+
+test('settings: QURREN_* wins, the old ONESHOT_* names still work', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const code = "import './src/env.js'; console.log(process.env.QURREN_SHARE, process.env.QURREN_NOTES);";
+  const r = spawnSync(process.execPath, ['--input-type=module', '-e', code], { cwd: new URL('..', import.meta.url).pathname, encoding: 'utf8', env: { PATH: process.env.PATH, ONESHOT_SHARE: 'off', ONESHOT_NOTES: 'off', QURREN_NOTES: 'on' } });
+  assert.equal(r.stdout.trim(), 'off on');
 });

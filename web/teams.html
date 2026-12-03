@@ -1,5 +1,5 @@
-<!-- /teams: the OneShot API's landing page. Built by web/build-site.mjs on top of landing.html's styles
-     (same tokens, type and motion). Ported from the oneshot-api repo (branch site-v3, app/page.tsx and
+<!-- /teams: the Qurren API's landing page. Built by web/build-site.mjs on top of landing.html's styles
+     (same tokens, type and motion). Ported from the qurren-api repo (branch site-v3, app/page.tsx and
      app/components/home/*). __APP_URL__ is replaced at build time with APP_URL (the API app: sign-up,
      sign-in, docs, /v1). Figures match the home page and results/SELLING-POINTS.md. -->
 <style>
@@ -170,7 +170,7 @@
 
 <header class="nav" id="nav">
   <div class="wrap">
-    <a class="brand" href="/" aria-label="OneShot home"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="6"/><circle cx="13" cy="13" r="8" fill="none" stroke="#ff4f1f" stroke-width="2.6"/><circle cx="13" cy="13" r="3.2" fill="#ff4f1f"/></svg>OneShot</a>
+    <a class="brand" href="/" aria-label="Qurren home"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="6"/><circle cx="13" cy="13" r="8" fill="none" stroke="#ff4f1f" stroke-width="2.6"/><circle cx="13" cy="13" r="3.2" fill="#ff4f1f"/></svg>Qurren</a>
     <nav class="navlinks" aria-label="Main">
       <a class="hide-s" href="/">Open source</a>
       <a class="hide-s" href="#pricing">Pricing</a>
@@ -184,7 +184,7 @@
 <main>
 <section class="t-hero" aria-labelledby="tTitle">
   <div class="wrap">
-    <span class="tick">OneShot API, for products built on agents</span>
+    <span class="tick">Qurren API, for products built on agents</span>
     <h1 id="tTitle" class="words" data-words>Your agents, current <span class="m">on the first try.</span></h1>
     <div class="row">
       <p class="lede">Today's AI models, package versions, GitHub Actions and runtimes, with a source and date on every value. Plus one check that catches what an agent got wrong before it says "done".</p>
@@ -198,7 +198,7 @@
     </div>
     <div class="stage">
       <div class="gridbg" id="gridbg" aria-hidden="true"></div>
-      <figure class="frame" id="sessFrame" style="margin:0" aria-label="An agent session using the OneShot API: the agent writes a retired Claude model, POST /v1/check returns the error and the fix, the agent fixes it and the check passes.">
+      <figure class="frame" id="sessFrame" style="margin:0" aria-label="An agent session using the Qurren API: the agent writes a retired Claude model, POST /v1/check returns the error and the fix, the agent fixes it and the check passes.">
         <span class="beam" aria-hidden="true"><i></i></span>
         <div class="frame-bar"><i></i><i></i><i></i><div class="tabs2"><span class="on">agent session</span><span>src/agent.ts</span><span>package.json</span><span>ci.yml</span></div></div>
         <div class="sess">
@@ -219,11 +219,11 @@
 
 <section aria-labelledby="sTitle">
   <div class="wrap">
-    <h2 id="sTitle" data-r style="max-width:22em">Agents write from memory. <span class="m">OneShot gives them today's values, checked, with a source and a date.</span></h2>
+    <h2 id="sTitle" data-r style="max-width:22em">Agents write from memory. <span class="m">Qurren gives them today's values, checked, with a source and a date.</span></h2>
     <div class="figs">
       <figure data-r style="--i:1">{{CHECKED}}<figcaption><b>A call returns a checked fact</b><span>Ask for models, versions, Actions or runtimes; each value comes back with where it came from and when.</span></figcaption></figure>
       <figure data-r style="--i:2">{{STALE}}<figcaption><b>Versions go stale</b><span>Last year's majors, retired models, old Actions. The check finds them, with the line and the fix.</span></figcaption></figure>
-      <figure data-r style="--i:3">{{BILL}}<figcaption><b>The bill shrinks</b><span>$1.32 → $0.34 agent cost per correct result, no help vs OneShot 0.6.0. And 33% less than letting the agent look things up.</span></figcaption></figure>
+      <figure data-r style="--i:3">{{BILL}}<figcaption><b>The bill shrinks</b><span>$1.32 → $0.34 agent cost per correct result, no help vs Qurren 0.6.0. And 33% less than letting the agent look things up.</span></figcaption></figure>
     </div>
   </div>
 </section>
@@ -283,7 +283,7 @@
       <div class="acc-row"><button type="button" class="acc-btn" aria-expanded="false">Manifests<span class="plus" aria-hidden="true"></span></button><div class="acc-panel"><div><div class="acc-body"><p>package.json, requirements.txt and pyproject.toml: every dependency on an outdated major, with the install command that fixes it.</p></div></div></div></div>
       <div class="acc-row"><button type="button" class="acc-btn" aria-expanded="false">Workflows &amp; Docker<span class="plus" aria-hidden="true"></span></button><div class="acc-panel"><div><div class="acc-body"><p>.github/workflows and Dockerfiles: old Actions majors, end-of-life Node.js and Python versions and images.</p></div></div></div></div>
       <div class="acc-row"><button type="button" class="acc-btn" aria-expanded="false">Code<span class="plus" aria-hidden="true"></span></button><div class="acc-panel"><div><div class="acc-body"><p>Source files that name AI models: retired and older models, with the line and the current name.</p></div></div></div></div>
-      <div class="acc-row"><button type="button" class="acc-btn" aria-expanded="false">Team rules &amp; limits<span class="plus" aria-hidden="true"></span></button><div class="acc-panel"><div><div class="acc-body"><p><code>.oneshot.json</code> applies your rules. Up to 500 files, 512 KB each, 3 MB per request.</p></div></div></div></div>
+      <div class="acc-row"><button type="button" class="acc-btn" aria-expanded="false">Team rules &amp; limits<span class="plus" aria-hidden="true"></span></button><div class="acc-panel"><div><div class="acc-body"><p><code>.qurren.json</code> applies your rules. Up to 500 files, 512 KB each, 3 MB per request.</p></div></div></div></div>
     </div>
   </div>
 </section>
@@ -313,9 +313,9 @@
       <p class="body">Claude Code with Sonnet in a fresh, empty folder, graded by a hidden test that runs the code, never by an AI. The per-library results are on the <a href="/#data">leaderboard</a>.</p>
     </div>
     <div class="bigrows">
-      <div class="bigrow" data-r><div class="what"><b>Agent cost per correct result</b>No help, then OneShot 0.6.0</div><div class="fromto"><span class="from">$1.32</span><span class="arrow">→</span><span class="to hot" data-tick="0.34" data-fmt="usd">$0.34</span></div></div>
-      <div class="bigrow" data-r><div class="what"><b>Time per correct result</b>No help, then OneShot 0.6.0</div><div class="fromto"><span class="from">243 s</span><span class="arrow">→</span><span class="to" data-tick="60" data-fmt="s">60 s</span></div></div>
-      <div class="bigrow" data-r><div class="what"><b>Runs that passed the hidden test</b>No help: 17 of 60. OneShot 0.6.0: 18 of 18.</div><div class="fromto"><span class="from">28%</span><span class="arrow">→</span><span class="to" data-tick="100" data-fmt="pct">100%</span></div></div>
+      <div class="bigrow" data-r><div class="what"><b>Agent cost per correct result</b>No help, then Qurren 0.6.0</div><div class="fromto"><span class="from">$1.32</span><span class="arrow">→</span><span class="to hot" data-tick="0.34" data-fmt="usd">$0.34</span></div></div>
+      <div class="bigrow" data-r><div class="what"><b>Time per correct result</b>No help, then Qurren 0.6.0</div><div class="fromto"><span class="from">243 s</span><span class="arrow">→</span><span class="to" data-tick="60" data-fmt="s">60 s</span></div></div>
+      <div class="bigrow" data-r><div class="what"><b>Runs that passed the hidden test</b>No help: 17 of 60. Qurren 0.6.0: 18 of 18.</div><div class="fromto"><span class="from">28%</span><span class="arrow">→</span><span class="to" data-tick="100" data-fmt="pct">100%</span></div></div>
     </div>
     <ul class="more-list">
       <li data-r><b>−33% cost and −29% time per correct result vs telling the agent to look things up</b> ($0.51 → $0.34, 85 s → 60 s), at 100% vs 90% correct.</li>
@@ -323,7 +323,7 @@
       <li data-r><b>Package notes and API cards: −28% agent cost per correct result,</b> same accuracy (up to −53% on the Vercel AI SDK).</li>
       <li data-r><b>Model facts with an offline request check: 5/5 correct at $0.75</b> vs 4/5 at $2.11 per correct result with no help.</li>
     </ul>
-    <p class="cav" data-r>Measured with Claude Code (Sonnet) on OneShot's own benchmark tasks with hidden tests, 3–10 runs per setup, Dec 2026. The agent could search the web in every setup. Your results will vary. No help: 10 runs per task, late Nov. OneShot 0.6.0: 3 runs per task, 2 Dec.</p>
+    <p class="cav" data-r>Measured with Claude Code (Sonnet) on Qurren's own benchmark tasks with hidden tests, 3–10 runs per setup, Dec 2026. The agent could search the web in every setup. Your results will vary. No help: 10 runs per task, late Nov. Qurren 0.6.0: 3 runs per task, 2 Dec.</p>
     <div class="links" data-r><a href="/#data">The leaderboard →</a><a href="/#data">How we test →</a><a href="/#trust">How the open-source tool works →</a></div>
   </div>
 </section>
@@ -346,7 +346,7 @@
     <h2 id="nextTitle" data-r>Now and next</h2>
     <div class="strip">
       <a data-r style="--i:1" href="#try"><span class="dot"></span><span class="tick">Live</span><h3>facts, packages, check</h3><p>Three endpoints, hosted in the EU (Frankfurt), a source and date on every value.</p></a>
-      <a data-r style="--i:2" href="__APP_URL__/docs"><span class="dot"></span><span class="tick">Every answer</span><h3>Engine version included</h3><p>Each response names the oneshot-agent version that produced it.</p></a>
+      <a data-r style="--i:2" href="__APP_URL__/docs"><span class="dot"></span><span class="tick">Every answer</span><h3>Engine version included</h3><p>Each response names the qurren version that produced it.</p></a>
       <a data-r style="--i:3" href="#packages"><span class="dot" style="background:var(--faint);box-shadow:none"></span><span class="tick">Next</span><h3>API cards in /v1/packages</h3><p>How to use and test a package, in the card field.</p></a>
       <a data-r style="--i:4" href="/#rules"><span class="dot" style="background:var(--faint);box-shadow:none"></span><span class="tick">Planned</span><h3>POST /v1/check-request</h3><p>Check an AI API request offline, at the same __PRICE__ per call.</p></a>
     </div>
@@ -413,7 +413,7 @@
   <div class="wrap faq">
     <div data-r><h2 id="tfaq">Questions teams ask first.</h2></div>
     <div data-r style="--i:1">
-      <details><summary>Is OneShot still free for developers?</summary><p>Yes. The open-source oneshot-agent (MIT) stays free: the CLI, the MCP server and the GitHub Action. The API is the hosted, metered version for companies that build products on agents.</p></details>
+      <details><summary>Is Qurren still free for developers?</summary><p>Yes. The open-source qurren (MIT) stays free: the CLI, the MCP server and the GitHub Action. The API is the hosted, metered version for companies that build products on agents.</p></details>
       <details><summary>What counts as a call?</summary><p>Every successful (200) answer from /v1/facts, /v1/packages or /v1/check. Invalid requests, refused calls (no key, rate limit, no card) and failures on our side are not counted. /v1/usage is free.</p></details>
       <details><summary>Do you keep the files I send to /v1/check?</summary><p>No. Files are written to a temporary folder for the check and deleted straight after. We store counts per key and hour, not the content of requests.</p></details>
       <details><summary>How does billing work?</summary><p>The first 100 calls are free and need no card. Then you add a card through Stripe; calls are counted per month and invoiced on the 1st. You can set a monthly limit so a runaway agent can't run up the bill.</p></details>
@@ -427,11 +427,11 @@
   <div class="wrap">
     <div class="blocks4">
       <div class="cb orange" data-r><small>Start free</small><div><div class="cbn">100</div><p style="margin-top:10px">calls free. No card. Sign up, create a key, paste one curl command.</p></div><div class="row"><a class="btn" href="__APP_URL__/sign-up">Get an API key</a><a class="btn ghost" href="__APP_URL__/docs">Docs</a></div></div>
-      <div class="cb cobalt" data-r style="--i:1"><small>No help at all → OneShot 0.6.0</small><div class="pair"><div><b><s>$1.32</s> → $0.34</b><span>agent cost per correct result</span></div><div><b><s>243 s</s> → 60 s</b><span>time per correct result</span></div></div><small>No help: 17 of 60 correct</small></div>
+      <div class="cb cobalt" data-r style="--i:1"><small>No help at all → Qurren 0.6.0</small><div class="pair"><div><b><s>$1.32</s> → $0.34</b><span>agent cost per correct result</span></div><div><b><s>243 s</s> → 60 s</b><span>time per correct result</span></div></div><small>No help: 17 of 60 correct</small></div>
       <div class="cb lime" data-r style="--i:2"><small>Then</small><div class="cbn">__PRICE__</div><p>per call, for every endpoint. Excl. VAT.</p></div>
-      <div class="cb lilac" data-r style="--i:3"><small>Correct</small><div class="cbn">100%</div><p>of runs with OneShot 0.6.0 (18 of 18), against 28% with no help (17 of 60).</p></div>
+      <div class="cb lilac" data-r style="--i:3"><small>Correct</small><div class="cbn">100%</div><p>of runs with Qurren 0.6.0 (18 of 18), against 28% with no help (17 of 60).</p></div>
     </div>
-    <p class="cav">Measured with Claude Code (Sonnet) on OneShot's own benchmark tasks with hidden tests, 3–10 runs per setup, Dec 2026. Your results will vary.</p>
+    <p class="cav">Measured with Claude Code (Sonnet) on Qurren's own benchmark tasks with hidden tests, 3–10 runs per setup, Dec 2026. Your results will vary.</p>
   </div>
 </section>
 
@@ -445,9 +445,9 @@
 
 <footer>
   <div class="wrap">
-    <span>OneShot API, hosted in the EU. The open-source tool is free under the MIT licence.</span>
+    <span>Qurren API, hosted in the EU. The open-source tool is free under the MIT licence.</span>
     <nav aria-label="Legal and data"><a href="/">Open source</a><a href="__APP_URL__/docs">Docs</a><a href="/data">Open data</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/imprint">Imprint</a></nav>
-    <span class="credits">Effects adapted from Magic UI, React Bits, Motion Primitives and trink-ui (MIT; React Bits under MIT with the Commons Clause). <a href="https://github.com/borossdaniel/OneShot/blob/main/web/CREDITS.md">Credits</a></span>
+    <span class="credits">Effects adapted from Magic UI, React Bits, Motion Primitives and trink-ui (MIT; React Bits under MIT with the Commons Clause). <a href="https://github.com/borossdaniel/Qurren/blob/main/web/CREDITS.md">Credits</a></span>
   </div>
 </footer>
 
@@ -505,9 +505,9 @@
     const STEPS = [
       ['', 'you', 'Add a summary step that uses Claude.'],
       ['', 'agent', 'Writing src/agent.ts', 'const model = "claude-sonnet-4-5";'],
-      ['err', 'oneshot', 'POST /v1/check · 1 error', 'src/agent.ts:1 claude-sonnet-4-5 was retired on 2026-11-30', ERR],
+      ['err', 'qurren', 'POST /v1/check · 1 error', 'src/agent.ts:1 claude-sonnet-4-5 was retired on 2026-11-30', ERR],
       ['', 'agent', 'Fixing the model name', 'const model = "claude-sonnet-5-5";'],
-      ['ok', 'oneshot', 'POST /v1/check · ok, 0 errors', null, OK],
+      ['ok', 'qurren', 'POST /v1/check · ok, 0 errors', null, OK],
       ['', 'agent', 'Done. Every value is current.'],
     ];
     const ol = $('sessSteps'), resp = $('resp'), body = $('respBody'), st = $('respState');
@@ -532,7 +532,7 @@
   // Request demo: three endpoints, the request types itself, the response cascades in.
   (() => {
     const J = (v) => JSON.stringify(v, null, 2);
-    const auth = '-H "Authorization: Bearer $ONESHOT_API_KEY"';
+    const auth = '-H "Authorization: Bearer $QURREN_API_KEY"';
     const files = { 'package.json': '{"dependencies":{"openai":"^4.0.0","zod":"^3.23.0"}}', 'src/agent.ts': 'const model = "claude-sonnet-4-5";' };
     const DEMO = [
       { id: 'check', method: 'POST', path: '/v1/check', label: 'Check a project',
@@ -573,7 +573,7 @@
 
   // Use cases: rotate every 5 s until someone picks one or hovers.
   (() => {
-    const auth = '-H "Authorization: Bearer $ONESHOT_API_KEY"';
+    const auth = '-H "Authorization: Bearer $QURREN_API_KEY"';
     const UC = [
       { title: 'AI app builders', body: "Apps your users generate start on current SDKs, models and runtimes, not last year's. Check each build before you hand it over.", file: 'build-pipeline.sh', json: false,
         snippet: `# before handing a generated app to the user\ncurl -s ${BASE}/v1/check ${auth} \\\n  -H "content-type: application/json" \\\n  -d @files.json | jq '.summary'\n\n# { "errors": 0, "warnings": 0 }  → ship it` },

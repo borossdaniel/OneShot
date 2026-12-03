@@ -1,24 +1,45 @@
-// `oneshot-agent setup`: add OneShot to every coding agent found on this machine, the official way.
+// `qurren setup`: add Qurren to every coding agent found on this machine, the official way.
 //
 //   Claude Code  `claude plugin marketplace add` + `claude plugin install` (its own commands)
-//   Codex        `codex mcp add` when the CLI is there; otherwise one [mcp_servers.oneshot] block
+//   Codex        `codex mcp add` when the CLI is there; otherwise one [mcp_servers.qurren] block
 //                appended to ~/.codex/config.toml (backup first, nothing else rewritten)
-//   Cursor       one "oneshot" entry merged into ~/.cursor/mcp.json (backup first, rest kept)
+//   Cursor       one "qurren" entry merged into ~/.cursor/mcp.json (backup first, rest kept)
 //   VS Code      found and reported, but not changed: its docs currently name two different
 //                config files, so the user adds it by hand
+//
+// Machines set up before the rename to Qurren have "oneshot" entries (plugin oneshot@oneshot, an
+// [mcp_servers.oneshot] block, a "oneshot" server in mcp.json). Setup replaces them with the qurren
+// ones, with a backup of every file it edits.
 //
 // Plan first, then one [Y/n] question. Without a terminal it changes nothing unless --yes is given.
 // It never overwrites settings it can't read, never touches agents it doesn't find, and a second
 // run changes nothing.
 
+import './env.js';
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { delimiter, join } from 'node:path';
 
-export const SERVER = { command: 'npx', args: ['-y', 'oneshot-agent@0', 'mcp'] };
-const TOML_BLOCK = '[mcp_servers.oneshot]\ncommand = "npx"\nargs = ["-y", "oneshot-agent@0", "mcp"]\n';
-const HAS_TOML = /^\s*\[\s*mcp_servers\s*\.\s*(?:oneshot|"oneshot")\s*[\].]/m;
+export const SERVER = { command: 'npx', args: ['-y', 'qurren@0', 'mcp'] };
+const TOML_BLOCK = '[mcp_servers.qurren]\ncommand = "npx"\nargs = ["-y", "qurren@0", "mcp"]\n';
+const HAS_TOML = /^\s*\[\s*mcp_servers\s*\.\s*(?:qurren|"qurren")\s*[\].]/m;
+const OLD_TOML = /^\s*\[\s*mcp_servers\s*\.\s*(?:oneshot|"oneshot")\s*[\].]/m;
+const OLD_TABLE = /^\s*\[\s*mcp_servers\s*\.\s*(?:oneshot|"oneshot")\s*(?:\]|\.)/;
+
+/** The config without its [mcp_servers.oneshot] table (and sub-tables); everything else kept as written. */
+export function dropOldToml(text) {
+  const out = [];
+  let skipping = false;
+  for (const line of text.split('\n')) {
+    if (/^\s*\[/.test(line)) skipping = OLD_TABLE.test(line);
+    if (!skipping) out.push(line);
+  }
+  return out.join('\n').replace(/\n{3,}/g, '\n\n');
+}
+
+/** Entries an earlier OneShot setup wrote: the "oneshot" key, or any server that runs oneshot-agent. */
+const oldServerKeys = (servers) => Object.keys(servers || {}).filter((k) => k === 'oneshot' || /oneshot-agent/.test(JSON.stringify(servers[k])));
 // Server lists written as one [mcp_servers] table or an inline table: appending our block could clash.
 const OTHER_TOML_FORM = /^\s*(?:\[\s*mcp_servers\s*\]|mcp_servers\s*=)/m;
 
@@ -43,7 +64,7 @@ const tilde = (p, home) => (p.startsWith(home) ? '~' + p.slice(home.length) : p)
 const stamp = () => new Date().toISOString().replace(/[-:]/g, '').replace(/\..*/, '').replace('T', '-');
 
 function backup(file) {
-  const to = `${file}.oneshot-backup-${stamp()}`;
+  const to = `${file}.qurren-backup-${stamp()}`;
   copyFileSync(file, to);
   return to;
 }
@@ -64,24 +85,38 @@ export function plan({ home = homedir(), env = process.env, platform = process.p
     const a = { id: 'claude', name: 'Claude Code', found: 'claude on PATH', bin: claude };
     const list = run(claude, ['plugin', 'list', '--json'], env);
     let installed = null;
+    let old = false;
     try {
-      installed = JSON.parse(list.stdout || '[]').some((p) => p.id === 'oneshot@oneshot');
+      const plugins = JSON.parse(list.stdout || '[]');
+      installed = plugins.some((p) => p.id === 'qurren@qurren');
+      old = plugins.some((p) => p.id === 'oneshot@oneshot');
     } catch {
       installed = null;
     }
-    if (installed) a.state = 'done';
-    else if (list.status !== 0 || installed === null) Object.assign(a, { state: 'skip', why: 'could not list Claude Code plugins (`claude plugin list --json` failed)' });
+    if (list.status !== 0 || installed === null) Object.assign(a, { state: 'skip', why: 'could not list Claude Code plugins (`claude plugin list --json` failed)' });
     else {
       const mk = run(claude, ['plugin', 'marketplace', 'list', '--json'], env);
       let hasMarket = false;
+      let oldMarket = false;
       try {
-        hasMarket = JSON.parse(mk.stdout || '[]').some((m) => m.name === 'oneshot' || m.repo === 'borossdaniel/OneShot');
+        const markets = JSON.parse(mk.stdout || '[]');
+        hasMarket = markets.some((m) => m.name === 'qurren');
+        oldMarket = markets.some((m) => m.name === 'oneshot');
       } catch {
         /* add it */
       }
-      a.state = 'todo';
-      a.steps = [...(hasMarket ? [] : [['plugin', 'marketplace', 'add', 'borossdaniel/OneShot']]), ['plugin', 'install', 'oneshot@oneshot']];
-      a.does = a.steps.map((s) => `run \`claude ${s.join(' ')}\``).join(', then ');
+      if (installed && !old && !oldMarket) a.state = 'done';
+      else {
+        a.state = 'todo';
+        a.migrate = old || oldMarket;
+        a.steps = [
+          ...(old ? [['plugin', 'uninstall', 'oneshot@oneshot']] : []),
+          ...(oldMarket ? [['plugin', 'marketplace', 'remove', 'oneshot']] : []),
+          ...(hasMarket ? [] : [['plugin', 'marketplace', 'add', 'borossdaniel/Qurren']]),
+          ...(installed ? [] : [['plugin', 'install', 'qurren@qurren']]),
+        ];
+        a.does = a.steps.map((s) => `run \`claude ${s.join(' ')}\``).join(', then ');
+      }
     }
     agents.push(a);
   } else agents.push({ id: 'claude', name: 'Claude Code', state: 'missing' });
@@ -102,10 +137,11 @@ export function plan({ home = homedir(), env = process.env, platform = process.p
       }
     }
     if (!readable) Object.assign(a, { state: 'skip', why: `could not read ${tilde(conf, home)}` });
+    else if (OLD_TOML.test(text)) Object.assign(a, { state: 'todo', how: 'file', migrate: true, does: `replace the old [mcp_servers.oneshot] block in ${tilde(conf, home)} with [mcp_servers.qurren] (backup first; nothing else changes)` });
     else if (HAS_TOML.test(text)) a.state = 'done';
-    else if (OTHER_TOML_FORM.test(text)) Object.assign(a, { state: 'skip', why: `${tilde(conf, home)} lists its MCP servers in a form OneShot doesn't edit. Left as is; run \`codex mcp add oneshot -- npx -y oneshot-agent@0 mcp\` or add it by hand` });
-    else if (codex) Object.assign(a, { state: 'todo', how: 'cli', does: 'run `codex mcp add oneshot -- npx -y oneshot-agent@0 mcp`' });
-    else Object.assign(a, { state: 'todo', how: 'file', does: `add a [mcp_servers.oneshot] block to ${tilde(conf, home)}${text ? ' (backup first; nothing else changes)' : ' (new file)'}` });
+    else if (OTHER_TOML_FORM.test(text)) Object.assign(a, { state: 'skip', why: `${tilde(conf, home)} lists its MCP servers in a form Qurren doesn't edit. Left as is; run \`codex mcp add qurren -- npx -y qurren@0 mcp\` or add it by hand` });
+    else if (codex) Object.assign(a, { state: 'todo', how: 'cli', does: 'run `codex mcp add qurren -- npx -y qurren@0 mcp`' });
+    else Object.assign(a, { state: 'todo', how: 'file', does: `add a [mcp_servers.qurren] block to ${tilde(conf, home)}${text ? ' (backup first; nothing else changes)' : ' (new file)'}` });
     agents.push(a);
   } else agents.push({ id: 'codex', name: 'Codex', state: 'missing' });
 
@@ -115,7 +151,7 @@ export function plan({ home = homedir(), env = process.env, platform = process.p
   if (existsSync(cursorDir) || cursorApp) {
     const file = join(cursorDir, 'mcp.json');
     const a = { id: 'cursor', name: 'Cursor', found: existsSync(cursorDir) ? tilde(cursorDir, home) : cursorApp, file };
-    if (!existsSync(file)) Object.assign(a, { state: 'todo', does: `create ${tilde(file, home)} with the oneshot server` });
+    if (!existsSync(file)) Object.assign(a, { state: 'todo', does: `create ${tilde(file, home)} with the qurren server` });
     else {
       let json;
       try {
@@ -125,9 +161,10 @@ export function plan({ home = homedir(), env = process.env, platform = process.p
       }
       const servers = json?.mcpServers;
       if (!json || typeof json !== 'object' || Array.isArray(json) || (servers !== undefined && (typeof servers !== 'object' || servers === null || Array.isArray(servers)))) {
-        Object.assign(a, { state: 'skip', why: `${tilde(file, home)} isn't plain JSON OneShot can safely edit (comments or a typo?). Left as is; add the oneshot entry by hand` });
-      } else if (servers?.oneshot) a.state = 'done';
-      else Object.assign(a, { state: 'todo', does: `add "oneshot" to ${tilde(file, home)} (backup first; everything else kept)` });
+        Object.assign(a, { state: 'skip', why: `${tilde(file, home)} isn't plain JSON Qurren can safely edit (comments or a typo?). Left as is; add the qurren entry by hand` });
+      } else if (oldServerKeys(servers).length) Object.assign(a, { state: 'todo', migrate: true, does: `replace the old "oneshot" entry in ${tilde(file, home)} with "qurren" (backup first; everything else kept)` });
+      else if (servers?.qurren) a.state = 'done';
+      else Object.assign(a, { state: 'todo', does: `add "qurren" to ${tilde(file, home)} (backup first; everything else kept)` });
     }
     agents.push(a);
   } else agents.push({ id: 'cursor', name: 'Cursor', state: 'missing' });
@@ -135,7 +172,7 @@ export function plan({ home = homedir(), env = process.env, platform = process.p
   // VS Code: report only
   const code = findOnPath('code', env, platform);
   const vsDir = vscodeUserDir(home, platform, env);
-  if (code || existsSync(vsDir)) agents.push({ id: 'vscode', name: 'VS Code', found: code ? 'code on PATH' : tilde(vsDir, home), state: 'manual', why: 'not changed automatically. Add the JSON from oneshotagent.dev (Cursor / MCP) to .mcp.json in your project' });
+  if (code || existsSync(vsDir)) agents.push({ id: 'vscode', name: 'VS Code', found: code ? 'code on PATH' : tilde(vsDir, home), state: 'manual', why: 'not changed automatically. Add the JSON from qurren.com (Cursor / MCP) to .mcp.json in your project' });
   else agents.push({ id: 'vscode', name: 'VS Code', state: 'missing' });
 
   return agents;
@@ -157,41 +194,48 @@ export function apply(agents, { home = homedir(), env = process.env, run = defau
           const r = run(a.bin, step, env);
           if (r.status !== 0) throw new Error(`\`claude ${step.join(' ')}\` failed: ${(r.stderr || r.stdout).trim().split('\n').pop() || 'exit ' + r.status}`);
         }
-        results.push({ a, ok: true, line: 'plugin installed (tools, the check before "done", instructions)' });
+        results.push({ a, ok: true, line: a.migrate ? 'OneShot plugin replaced by Qurren (tools, the check before "done", instructions)' : 'plugin installed (tools, the check before "done", instructions)' });
       } else if (a.id === 'codex' && a.how === 'cli') {
-        const r = run(a.bin, ['mcp', 'add', 'oneshot', '--', ...[SERVER.command, ...SERVER.args]], env);
+        const r = run(a.bin, ['mcp', 'add', 'qurren', '--', ...[SERVER.command, ...SERVER.args]], env);
         if (r.status !== 0) throw new Error(`\`codex mcp add\` failed: ${(r.stderr || r.stdout).trim().split('\n').pop() || 'exit ' + r.status}`);
-        results.push({ a, ok: true, line: 'oneshot MCP server added (codex mcp add)' });
+        results.push({ a, ok: true, line: 'qurren MCP server added (codex mcp add)' });
       } else if (a.id === 'codex') {
         mkdirSync(join(home, '.codex'), { recursive: true });
         let saved = null;
         let text = '';
         if (existsSync(a.file)) {
           text = readFileSync(a.file, 'utf8');
-          if (HAS_TOML.test(text)) {
+          const hadOld = OLD_TOML.test(text);
+          if (HAS_TOML.test(text) && !hadOld) {
             results.push({ a, ok: true, line: 'already set up' });
             continue;
           }
           saved = backup(a.file);
+          if (hadOld) text = dropOldToml(text);
         }
-        const sep = text && !text.endsWith('\n') ? '\n\n' : text ? '\n' : '';
-        writeFileSync(a.file, text + sep + TOML_BLOCK);
-        results.push({ a, ok: true, line: `added [mcp_servers.oneshot] to ${tilde(a.file, home)}`, backup: saved });
+        if (!HAS_TOML.test(text)) {
+          const sep = text && !text.endsWith('\n') ? '\n\n' : text ? '\n' : '';
+          text = text + sep + TOML_BLOCK;
+        }
+        writeFileSync(a.file, text);
+        results.push({ a, ok: true, line: `${a.migrate ? 'replaced [mcp_servers.oneshot] with' : 'added'} [mcp_servers.qurren] ${a.migrate ? 'in' : 'to'} ${tilde(a.file, home)}`, backup: saved });
       } else if (a.id === 'cursor') {
         mkdirSync(join(home, '.cursor'), { recursive: true });
         let json = {};
         let saved = null;
         if (existsSync(a.file)) {
           json = JSON.parse(readFileSync(a.file, 'utf8')); // plan() already checked it parses
-          if (json.mcpServers?.oneshot) {
+          const old = oldServerKeys(json.mcpServers);
+          if (json.mcpServers?.qurren && !old.length) {
             results.push({ a, ok: true, line: 'already set up' });
             continue;
           }
           saved = backup(a.file);
+          for (const k of old) delete json.mcpServers[k];
         }
-        json.mcpServers = { ...(json.mcpServers || {}), oneshot: { ...SERVER } };
+        json.mcpServers = { ...(json.mcpServers || {}), qurren: { ...SERVER } };
         writeFileSync(a.file, JSON.stringify(json, null, 2) + '\n');
-        results.push({ a, ok: true, line: `added "oneshot" to ${tilde(a.file, home)}`, backup: saved });
+        results.push({ a, ok: true, line: `${a.migrate ? 'replaced "oneshot" with' : 'added'} "qurren" ${a.migrate ? 'in' : 'to'} ${tilde(a.file, home)}`, backup: saved });
       }
     } catch (err) {
       results.push({ a, ok: false, line: err.message });
@@ -215,9 +259,9 @@ export async function setup(args = [], io = {}) {
 
   const agents = plan(opts);
   const found = agents.filter((a) => a.state !== 'missing');
-  log('OneShot setup\n');
+  log('Qurren setup\n');
   if (!found.length) {
-    log('No supported agent found (Claude Code, Codex, Cursor, VS Code).\nManual setup for any MCP app: https://oneshotagent.dev/#install');
+    log('No supported agent found (Claude Code, Codex, Cursor, VS Code).\nManual setup for any MCP app: https://www.qurren.com/#install');
     return 0;
   }
   for (const a of found) log(`  found  ${a.name.padEnd(13)}${a.found}`);
@@ -235,7 +279,7 @@ export async function setup(args = [], io = {}) {
 
   if (!todo.length) {
     const done = found.filter((a) => a.state === 'done').map((a) => a.name);
-    log(`\n${done.length ? `OneShot is already set up in ${names(done)}. Nothing changed.` : 'Nothing to change.'}`);
+    log(`\n${done.length ? `Qurren is already set up in ${names(done)}. Nothing changed.` : 'Nothing to change.'}`);
     return 0;
   }
   if (dry) {
@@ -244,10 +288,10 @@ export async function setup(args = [], io = {}) {
   }
   if (!yes) {
     if (!tty) {
-      log('\nNo terminal to ask in, so nothing changed. Run it in a terminal: npx -y oneshot-agent setup (or add --yes)');
+      log('\nNo terminal to ask in, so nothing changed. Run it in a terminal: npx -y qurren setup (or add --yes)');
       return 0;
     }
-    const answer = ((await (io.ask || askLine)(`\nAdd OneShot to ${names(todo.map((a) => a.name))}? [Y/n] `)) || '').trim().toLowerCase();
+    const answer = ((await (io.ask || askLine)(`\nAdd Qurren to ${names(todo.map((a) => a.name))}? [Y/n] `)) || '').trim().toLowerCase();
     if (answer && answer !== 'y' && answer !== 'yes') {
       log('Nothing changed.');
       return 0;

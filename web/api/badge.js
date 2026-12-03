@@ -1,7 +1,7 @@
 // GET /api/badge?repo=owner/name — a README badge from the same check as /api/scan.
-//   [OneShot | all current]        nothing stale
-//   [OneShot | no retired models]  nothing will break, some versions are older
-//   [OneShot | 3 will break]       retired or retiring models, end-of-life runtimes
+//   [Qurren | all current]        nothing stale
+//   [Qurren | no retired models]  nothing will break, some versions are older
+//   [Qurren | 3 will break]       retired or retiring models, end-of-life runtimes
 // Cached at the edge for 6 hours, so a README view rarely triggers a new check.
 
 import { parseRepo, scanRepo } from './scan.js';
@@ -12,7 +12,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const textW = (t) => Math.round(t.length * 6.5 + 14);
 
 export function badgeSvg(value, color, textColor = '#fff') {
-  const label = 'OneShot';
+  const label = 'Qurren';
   const iconW = 16;
   const lw = textW(label) + iconW;
   const vw = textW(value);

@@ -2,6 +2,7 @@
 // Returns "accepted" or the error the API would return (exact text where the official docs
 // give it), plus an estimated cost. Rules and prices: data/model-rules.json, each with its source.
 
+import './env.js';
 import { readFileSync } from 'node:fs';
 import { modelStatus } from './livefacts.js';
 
@@ -125,7 +126,7 @@ export function checkRequest(body, { provider } = {}) {
   const { out, spec } = prov === 'anthropic' ? checkAnthropic(body) : checkOpenAI(body);
   if (!spec) {
     const known = Object.keys(R.models).join(', ');
-    return { provider: prov, model, accepted: null, errors: [], text: `OneShot has no rules for "${model}", so it can't check this request. Current ${prov} models it checks: ${known}.` };
+    return { provider: prov, model, accepted: null, errors: [], text: `Qurren has no rules for "${model}", so it can't check this request. Current ${prov} models it checks: ${known}.` };
   }
   const cost = estimateCost(prov, spec, body);
   return { provider: prov, model, accepted: out.length === 0, errors: out, cost, text: formatResult(prov, model, out, cost, status) };
@@ -164,6 +165,6 @@ export function modelDetailLines() {
   const o = R.openai;
   const om = Object.entries(o.models).map(([id, m]) => `${id} $${m.in}/$${m.out}`);
   lines.push(`Model details, openai: per MTok in/out ${om.join(', ')} (over 272K input: input x2, output x1.5); 1.05M context, 128K max output. reasoning effort "none" is rejected (use low or higher); omit temperature, top_p, logprobs, top_logprobs; tool calling needs the Responses API. (source: ${o.sources.models}, ${o.sources.latest}, checked ${R.checked})`);
-  if (!/^(off|0|false|no)$/i.test(process.env.ONESHOT_CHECK_REQUEST || '')) lines.push('To check a request body offline (exact error and cost, no key): the check_request tool.');
+  if (!/^(off|0|false|no)$/i.test(process.env.QURREN_CHECK_REQUEST || '')) lines.push('To check a request body offline (exact error and cost, no key): the check_request tool.');
   return lines;
 }

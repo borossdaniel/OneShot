@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "npx -y oneshot-agent@0 hook",
+            "command": "npx -y qurren@0 hook",
             "timeout": 30
           }
         ]
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "npx -y oneshot-agent@0 hook",
+            "command": "npx -y qurren@0 hook",
             "timeout": 15
           }
         ]
@@ -28,7 +28,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh -c 'i=$(cat); case \"$i\" in *\"npm i\"*|*\"npm add\"*|*\"yarn add\"*|*\"bun add\"*) printf \"%s\" \"$i\" | npx -y oneshot-agent@0 hook;; esac; exit 0'",
+            "command": "sh -c 'i=$(cat); case \"$i\" in *\"npm i\"*|*\"npm add\"*|*\"yarn add\"*|*\"bun add\"*) printf \"%s\" \"$i\" | npx -y qurren@0 hook;; esac; exit 0'",
             "timeout": 15
           }
         ]

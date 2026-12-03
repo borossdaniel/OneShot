@@ -4,14 +4,14 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { startMockServer } from '../src/check-helpers.js';
-process.env.ONESHOT_HOME ||= mkdtempSync(join(tmpdir(), 'oneshot-home-'));
-process.env.ONESHOT_FACTS_URL = 'off';
-process.env.ONESHOT_LOG = 'off';
+process.env.QURREN_HOME ||= mkdtempSync(join(tmpdir(), 'qurren-home-'));
+process.env.QURREN_FACTS_URL = 'off';
+process.env.QURREN_LOG = 'off';
 import { describeTrust, githubRepo, packageTrust, releaseVersionFacts, scheduledWorkflowFacts } from '../src/repohealth.js';
 
 const DAY = 864e5;
 function repo({ remote = 'git@github.com:acme/app.git', workflows = {} } = {}) {
-  const dir = mkdtempSync(join(tmpdir(), 'oneshot-repo-'));
+  const dir = mkdtempSync(join(tmpdir(), 'qurren-repo-'));
   mkdirSync(join(dir, '.git'));
   writeFileSync(join(dir, '.git', 'config'), `[core]\n\tbare = false\n[remote "origin"]\n\turl = ${remote}\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n`);
   mkdirSync(join(dir, '.github', 'workflows'), { recursive: true });
@@ -45,7 +45,7 @@ test('scheduled workflows: switched off by GitHub, switched off by hand, and nev
     if (path === '/repos/acme/app/actions/workflows/4/runs') return { json: { total_count: 12, workflow_runs: [{ created_at: '2026-11-30T03:00:00Z' }] } };
     return { status: 404, json: {} };
   });
-  Object.assign(process.env, { ONESHOT_GITHUB: gh.url, GITHUB_TOKEN: 'test-token' });
+  Object.assign(process.env, { QURREN_GITHUB: gh.url, GITHUB_TOKEN: 'test-token' });
   try {
     const dir = repo({ workflows: { 'audit.yml': SCHED, 'nightly.yml': SCHED, 'codeql.yml': SCHED, 'ok.yml': SCHED, 'new.yml': SCHED, 'ci.yml': 'on: push\njobs: {}\n' } });
     const r = await scheduledWorkflowFacts(dir, { now });
@@ -58,7 +58,7 @@ test('scheduled workflows: switched off by GitHub, switched off by hand, and nev
     assert.match(r.facts[0].message, /switched the workflow off after 60 days without repository activity/);
     assert.match(r.facts[0].fix, /gh workflow enable/);
   } finally {
-    delete process.env.ONESHOT_GITHUB;
+    delete process.env.QURREN_GITHUB;
     delete process.env.GITHUB_TOKEN;
     await gh.close();
   }
@@ -70,19 +70,19 @@ test('scheduled workflows: skipped quietly without a token, offline, or with no 
   const dir = repo({ workflows: { 'audit.yml': SCHED } });
   assert.deepEqual(await scheduledWorkflowFacts(dir), { facts: [], skipped: 'no GITHUB_TOKEN or GH_TOKEN' });
   assert.equal((await scheduledWorkflowFacts(repo())).skipped, 'no scheduled workflows');
-  Object.assign(process.env, { ONESHOT_GITHUB: 'http://127.0.0.1:9', GITHUB_TOKEN: 'x' });
+  Object.assign(process.env, { QURREN_GITHUB: 'http://127.0.0.1:9', GITHUB_TOKEN: 'x' });
   try {
     const r = await scheduledWorkflowFacts(dir);
     assert.deepEqual(r.facts, []);
     assert.match(r.skipped, /GitHub API unreachable/);
   } finally {
-    delete process.env.ONESHOT_GITHUB;
+    delete process.env.QURREN_GITHUB;
     delete process.env.GITHUB_TOKEN;
   }
 });
 
 test('release versions: server.json, plugin.json and package-lock.json must match package.json', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'oneshot-rel-'));
+  const dir = mkdtempSync(join(tmpdir(), 'qurren-rel-'));
   writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'my-mcp', version: '0.4.4' }));
   writeFileSync(join(dir, 'server.json'), JSON.stringify({ version: '0.5.3', packages: [{ identifier: 'my-mcp', version: '0.5.3' }, { identifier: 'other', version: '9.9.9' }] }));
   mkdirSync(join(dir, '.claude-plugin'));
@@ -94,10 +94,10 @@ test('release versions: server.json, plugin.json and package-lock.json must matc
   writeFileSync(join(dir, 'server.json'), JSON.stringify({ version: '0.4.4' }));
   writeFileSync(join(dir, 'package-lock.json'), JSON.stringify({ version: '0.4.4' }));
   assert.deepEqual(releaseVersionFacts(dir), []);
-  process.env.ONESHOT_RELEASE_CHECK = 'off';
+  process.env.QURREN_RELEASE_CHECK = 'off';
   writeFileSync(join(dir, 'server.json'), JSON.stringify({ version: '1.0.0' }));
   assert.deepEqual(releaseVersionFacts(dir), []);
-  delete process.env.ONESHOT_RELEASE_CHECK;
+  delete process.env.QURREN_RELEASE_CHECK;
 });
 
 test('package trust: downloads, age and maintainer count; warnings for tiny, new or one-maintainer packages', async () => {
@@ -108,10 +108,10 @@ test('package trust: downloads, age and maintainer count; warnings for tiny, new
     if (req.path === '/@scope%2Fbig/latest') return { json: { maintainers: [{}, {}, {}] } };
     return { status: 404, json: {} };
   });
-  Object.assign(process.env, { ONESHOT_REGISTRY: srv.url, ONESHOT_NPM_DOWNLOADS: srv.url });
+  Object.assign(process.env, { QURREN_REGISTRY: srv.url, QURREN_NPM_DOWNLOADS: srv.url });
   try {
     assert.equal(await packageTrust('validate-bsn'), null, 'off by default');
-    process.env.ONESHOT_TRUST = 'on';
+    process.env.QURREN_TRUST = 'on';
     const tiny = await packageTrust('validate-bsn', { firstPublished: '2026-10-20' });
     assert.deepEqual(tiny, { weekly: 4, maintainers: 1, firstPublished: '2026-10-20' });
     const lines = describeTrust(tiny, { today: '2026-12-02' });
@@ -121,16 +121,16 @@ test('package trust: downloads, age and maintainer count; warnings for tiny, new
     const big = describeTrust(await packageTrust('@scope/big', { firstPublished: '2019-01-01' }), { today: '2026-12-02' });
     assert.equal(big.length, 1);
     assert.match(big[0], /2\.5M downloads last week, first published 2019-01-01, 3 maintainers/);
-    process.env.ONESHOT_TRUST = 'off';
+    process.env.QURREN_TRUST = 'off';
     assert.equal(await packageTrust('validate-bsn'), null);
-    process.env.ONESHOT_TRUST = 'on';
-    process.env.ONESHOT_NPM_DOWNLOADS = 'http://127.0.0.1:9';
-    process.env.ONESHOT_REGISTRY = 'http://127.0.0.1:9';
+    process.env.QURREN_TRUST = 'on';
+    process.env.QURREN_NPM_DOWNLOADS = 'http://127.0.0.1:9';
+    process.env.QURREN_REGISTRY = 'http://127.0.0.1:9';
     assert.equal(await packageTrust('validate-bsn'), null, 'offline: nothing, no error');
   } finally {
-    delete process.env.ONESHOT_TRUST;
-    delete process.env.ONESHOT_REGISTRY;
-    delete process.env.ONESHOT_NPM_DOWNLOADS;
+    delete process.env.QURREN_TRUST;
+    delete process.env.QURREN_REGISTRY;
+    delete process.env.QURREN_NPM_DOWNLOADS;
     await srv.close();
   }
 });
@@ -141,7 +141,7 @@ test('the Stop hook never calls the GitHub API (stays local and fast)', async ()
     calls++;
     return { json: { workflows: [] } };
   });
-  Object.assign(process.env, { ONESHOT_GITHUB: gh.url, GITHUB_TOKEN: 'x', ONESHOT_REGISTRY: gh.url, ONESHOT_DEPSDEV: gh.url });
+  Object.assign(process.env, { QURREN_GITHUB: gh.url, GITHUB_TOKEN: 'x', QURREN_REGISTRY: gh.url, QURREN_DEPSDEV: gh.url });
   try {
     const { stopHook } = await import('../src/install.js');
     const dir = repo({ workflows: { 'audit.yml': SCHED } });
@@ -150,7 +150,7 @@ test('the Stop hook never calls the GitHub API (stays local and fast)', async ()
     assert.equal(r.code, 0);
     assert.equal(calls, 0);
   } finally {
-    for (const k of ['ONESHOT_GITHUB', 'GITHUB_TOKEN', 'ONESHOT_REGISTRY', 'ONESHOT_DEPSDEV']) delete process.env[k];
+    for (const k of ['QURREN_GITHUB', 'GITHUB_TOKEN', 'QURREN_REGISTRY', 'QURREN_DEPSDEV']) delete process.env[k];
     await gh.close();
   }
 });

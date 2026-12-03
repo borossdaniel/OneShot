@@ -4,15 +4,16 @@
 //     GitHub API and a token (GITHUB_TOKEN or GH_TOKEN); without one, or offline, it is skipped.
 //  2. Release versions that disagree: package.json vs server.json, plugin.json, package-lock.json.
 //  3. Package trust for check_package: weekly downloads, first publish date, maintainer count.
-// Switches for A/B runs: ONESHOT_WORKFLOWS=off, ONESHOT_RELEASE_CHECK=off. Package trust is off by default
-// (measured Dec 2026: agents read the caution and installed the tiny package anyway); ONESHOT_TRUST=on turns it on.
+// Switches for A/B runs: QURREN_WORKFLOWS=off, QURREN_RELEASE_CHECK=off. Package trust is off by default
+// (measured Dec 2026: agents read the caution and installed the tiny package anyway); QURREN_TRUST=on turns it on.
 
+import './env.js';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const off = (v) => /^(off|0|false|no)$/i.test(process.env[v] || '');
 const on = (v) => /^(on|1|true|yes)$/i.test(process.env[v] || '');
-const GH = () => (process.env.ONESHOT_GITHUB || 'https://api.github.com').replace(/\/$/, '');
+const GH = () => (process.env.QURREN_GITHUB || 'https://api.github.com').replace(/\/$/, '');
 const readJson = (p) => {
   try {
     return JSON.parse(readFileSync(p, 'utf8'));
@@ -58,7 +59,7 @@ export function scheduledWorkflowFiles(dir) {
 }
 
 async function ghJson(path, token) {
-  const r = await fetch(`${GH()}/${path}`, { headers: { accept: 'application/vnd.github+json', authorization: `Bearer ${token}`, 'user-agent': 'oneshot-agent' }, signal: AbortSignal.timeout(8000) });
+  const r = await fetch(`${GH()}/${path}`, { headers: { accept: 'application/vnd.github+json', authorization: `Bearer ${token}`, 'user-agent': 'qurren' }, signal: AbortSignal.timeout(8000) });
   if (!r.ok) throw new Error(`GitHub API ${r.status}`);
   return r.json();
 }
@@ -68,7 +69,7 @@ async function ghJson(path, token) {
  * nothing was checked (no schedule, no token, not a GitHub repo, offline).
  */
 export async function scheduledWorkflowFacts(dir, { now = Date.now() } = {}) {
-  if (off('ONESHOT_WORKFLOWS')) return { facts: [], skipped: 'switched off' };
+  if (off('QURREN_WORKFLOWS')) return { facts: [], skipped: 'switched off' };
   const files = scheduledWorkflowFiles(dir);
   if (!files.length) return { facts: [], skipped: 'no scheduled workflows' };
   const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
@@ -116,7 +117,7 @@ function findPluginManifests(dir) {
 
 /** Versions that should match package.json but don't. No network. */
 export function releaseVersionFacts(dir) {
-  if (off('ONESHOT_RELEASE_CHECK')) return [];
+  if (off('QURREN_RELEASE_CHECK')) return [];
   const pkg = readJson(join(dir, 'package.json'));
   const want = pkg?.version;
   if (!want || pkg.private === true && !existsSync(join(dir, 'server.json'))) return [];
@@ -145,17 +146,17 @@ export function releaseVersionFacts(dir) {
 
 // ---------- 3. package trust ----------
 
-const REGISTRY = () => (process.env.ONESHOT_REGISTRY || 'https://registry.npmjs.org').replace(/\/$/, '');
-const DOWNLOADS = () => (process.env.ONESHOT_NPM_DOWNLOADS || 'https://api.npmjs.org').replace(/\/$/, '');
+const REGISTRY = () => (process.env.QURREN_REGISTRY || 'https://registry.npmjs.org').replace(/\/$/, '');
+const DOWNLOADS = () => (process.env.QURREN_NPM_DOWNLOADS || 'https://api.npmjs.org').replace(/\/$/, '');
 const host = (u) => String(u).replace(/^https?:\/\//, '').replace(/\/$/, '');
 
 /** { weekly, maintainers, firstPublished } for an npm package; fields are null when a source fails. */
 export async function packageTrust(name, { firstPublished = null } = {}) {
-  if (!on('ONESHOT_TRUST')) return null;
+  if (!on('QURREN_TRUST')) return null;
   const enc = name.replace('/', '%2F');
   const get = async (url) => {
     try {
-      const r = await fetch(url, { headers: { 'user-agent': 'oneshot-agent' }, signal: AbortSignal.timeout(6000) });
+      const r = await fetch(url, { headers: { 'user-agent': 'qurren' }, signal: AbortSignal.timeout(6000) });
       return r.ok ? await r.json() : null;
     } catch {
       return null;

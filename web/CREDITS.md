@@ -16,4 +16,4 @@ re-implemented from these open-source component libraries; no code from them is 
 React Bits is licensed under MIT with the Commons Clause: its components may be used on this site, but
 they may not be sold or resold as components.
 
-Line drawings, layout, copy and the agent session in the hero are original to OneShot.
+Line drawings, layout, copy and the agent session in the hero are original to Qurren.

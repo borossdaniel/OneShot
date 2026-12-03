@@ -1,6 +1,7 @@
-// The part of OneShot that agents use: current versions from the npm registry, the
+// The part of Qurren that agents use: current versions from the npm registry, the
 // mistakes agents made with each library on our board, and an outdated-dependency check.
 
+import './env.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,7 +12,7 @@ import { cardLines, cardOf, formatCard } from './cards.js';
 import { describeTrust, packageTrust, releaseVersionFacts, scheduledWorkflowFacts } from './repohealth.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const REGISTRY = () => (process.env.ONESHOT_REGISTRY || 'https://registry.npmjs.org').replace(/\/$/, '');
+const REGISTRY = () => (process.env.QURREN_REGISTRY || 'https://registry.npmjs.org').replace(/\/$/, '');
 
 function readJson(p, fallback) {
   try {
@@ -23,7 +24,7 @@ function readJson(p, fallback) {
 const BOARD = readJson(join(here, '..', 'data', 'board.json'), {});
 
 const cache = new Map();
-const today = () => process.env.ONESHOT_TODAY || new Date().toISOString().slice(0, 10);
+const today = () => process.env.QURREN_TODAY || new Date().toISOString().slice(0, 10);
 const host = (u) => String(u).replace(/^https?:\/\//, '').replace(/\/$/, '');
 
 /** Latest published version of a package, from the npm registry (dist-tags.latest). */
@@ -71,7 +72,7 @@ export function declaredMajor(range) {
 export async function latestPyPI(name) {
   const key = `pypi:${name}`;
   if (cache.has(key)) return cache.get(key);
-  const base = (process.env.ONESHOT_PYPI || 'https://pypi.org').replace(/\/$/, '');
+  const base = (process.env.QURREN_PYPI || 'https://pypi.org').replace(/\/$/, '');
   const p = (async () => {
     const res = await fetch(`${base}/pypi/${encodeURIComponent(name)}/json`, { signal: AbortSignal.timeout(10_000) });
     if (res.status === 404) return null;
@@ -97,7 +98,7 @@ export function parseTarget(arg, system = 'npm') {
 /** deps.dev lines get one short source note. */
 function withSource(lines) {
   if (!lines?.length) return [];
-  return [...lines.slice(0, -1), `${lines[lines.length - 1]} (source: ${host(process.env.ONESHOT_DEPSDEV || 'deps.dev')}, checked ${today()})`];
+  return [...lines.slice(0, -1), `${lines[lines.length - 1]} (source: ${host(process.env.QURREN_DEPSDEV || 'deps.dev')}, checked ${today()})`];
 }
 
 async function safeFacts(name, system) {
@@ -108,25 +109,25 @@ async function safeFacts(name, system) {
   }
 }
 
-/** What OneShot users' agents got wrong with this package (shared, opt-in, at least 3 machines). */
+/** What Qurren users' agents got wrong with this package (shared, opt-in, at least 3 machines). */
 async function fieldLine(system, name) {
   try {
     const m = (await loadHosted())?.agentMistakes?.[`${system}:${name}`];
     if (!m?.machines || !m.wrote) return null;
     const hosted = await loadHosted();
-    return `Agents of OneShot users wrote ${name} ${system === 'pypi' ? '' : 'major '}${m.wrote} on ${m.machines} machines${m.current ? ` (current major: ${m.current})` : ''}. Don't repeat it: use the current major. (source: oneshotagent.dev/facts.json, checked ${String(hosted?.generatedAt || today()).slice(0, 10)})`;
+    return `Agents of Qurren users wrote ${name} ${system === 'pypi' ? '' : 'major '}${m.wrote} on ${m.machines} machines${m.current ? ` (current major: ${m.current})` : ''}. Don't repeat it: use the current major. (source: qurren.com/facts.json, checked ${String(hosted?.generatedAt || today()).slice(0, 10)})`;
   } catch {
     return null;
   }
 }
 
-/** What OneShot knows about one package: latest version, install command, agent notes, board stats. */
+/** What Qurren knows about one package: latest version, install command, agent notes, board stats. */
 export async function adviseOne(name, system = 'npm') {
   if (system === 'pypi') {
     const latest = await latestPyPI(name);
     if (!latest) return { package: name, system, exists: false, advice: `"${name}" is not on PyPI. Check the name: agents sometimes invent package names.` };
     const facts = await safeFacts(name, 'pypi');
-    const lines = [`Current version: ${name}==${latest} (major ${majorOf(latest)}; source: ${host(process.env.ONESHOT_PYPI || 'pypi.org')}, checked ${today()}). Install with: pip install --upgrade "${name}"  (or: uv add ${name})`];
+    const lines = [`Current version: ${name}==${latest} (major ${majorOf(latest)}; source: ${host(process.env.QURREN_PYPI || 'pypi.org')}, checked ${today()}). Install with: pip install --upgrade "${name}"  (or: uv add ${name})`];
     lines.push(...withSource(describeFacts(facts)));
     const field = await fieldLine('pypi', name);
     if (field) lines.push(field);
@@ -144,7 +145,7 @@ export async function adviseOne(name, system = 'npm') {
   const trust = trust0 && { ...trust0, firstPublished: facts?.firstPublished || null };
   lines.push(...describeTrust(trust, { today: today() }));
   if (board?.old) {
-    lines.push(`On the OneShot board, ${board.old} of ${board.runs} agent runs installed an outdated major (${board.oldVersions.join(', ')}). Do not write a version from memory. (source: oneshotagent.dev benchmark)`);
+    lines.push(`On the Qurren board, ${board.old} of ${board.runs} agent runs installed an outdated major (${board.oldVersions.join(', ')}). Do not write a version from memory. (source: qurren.com benchmark)`);
   }
   if (card && card.major === majorOf(latest)) lines.push(formatCard(card)); // a card for another major could mislead
   const field = await fieldLine('npm', name);
@@ -193,7 +194,7 @@ export function readPythonDeps(dir) {
   return deps;
 }
 
-/** Paths from .oneshot.json "ignore" (like "data/" or "test/**\/*.json") that the check skips. */
+/** Paths from .qurren.json "ignore" (like "data/" or "test/**\/*.json") that the check skips. */
 export function ignoreMatcher(list) {
   const res = (Array.isArray(list) ? list : []).map((p) => {
     const s = String(p).replace(/^\.?\//, '');

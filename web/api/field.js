@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const LIVE = process.env.ONESHOT_FIELD_URL || 'https://raw.githubusercontent.com/borossdaniel/OneShot/field-data/data/field.json';
+const LIVE = (process.env.QURREN_FIELD_URL || process.env.ONESHOT_FIELD_URL) || 'https://raw.githubusercontent.com/borossdaniel/Qurren/field-data/data/field.json';
 
 export default async function handler(req, res) {
   let body = null;

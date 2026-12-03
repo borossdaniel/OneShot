@@ -1,5 +1,5 @@
 // POST /api/events — anonymous corrections from people who turned sharing on
-// (oneshot-agent share on). Every event goes through the same whitelist the client uses, so
+// (qurren share on). Every event goes through the same whitelist the client uses, so
 // only public names and version numbers are stored. No IP addresses are stored.
 import { configured, insertEvents } from './_db.js';
 
@@ -48,7 +48,7 @@ export async function readBody(req) {
 export default async function handler(req, res) {
   res.setHeader('content-type', 'application/json; charset=utf-8');
   res.setHeader('cache-control', 'no-store');
-  if (req.method !== 'POST') return res.status(405).send(JSON.stringify({ error: 'POST only. See oneshotagent.dev/data for what is collected.' }));
+  if (req.method !== 'POST') return res.status(405).send(JSON.stringify({ error: 'POST only. See qurren.com/data for what is collected.' }));
   if (!configured()) return res.status(503).send(JSON.stringify({ error: 'Sharing is not switched on at the server yet.' }));
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
   if (limited(ip)) return res.status(429).send(JSON.stringify({ error: 'Too many requests. Try again in a minute.' }));

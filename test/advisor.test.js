@@ -5,12 +5,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawn } from 'node:child_process';
 import { startMockServer } from '../src/check-helpers.js';
-process.env.ONESHOT_HOME ||= mkdtempSync(join(tmpdir(), 'oneshot-home-'));
+process.env.QURREN_HOME ||= mkdtempSync(join(tmpdir(), 'qurren-home-'));
 import { declaredMajor, checkProject, adviseOne } from '../src/advisor.js';
 import { init, initAgents, stopHook } from '../src/install.js';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync } from 'node:fs';
 
-process.env.ONESHOT_FACTS_URL = 'off'; // tests use only bundled data and fake servers
+process.env.QURREN_FACTS_URL = 'off'; // tests use only bundled data and fake servers
 // A fake npm registry so tests never touch the network.
 const LATEST = { commander: '15.1.0', zod: '4.6.7', vitest: '5.1.2', '@scope/lib': '2.0.0', tiny: '0.4.1' };
 let registry;
@@ -19,13 +19,13 @@ before(async () => {
     const name = decodeURIComponent(req.path.slice(1));
     return LATEST[name] ? { json: { name, 'dist-tags': { latest: LATEST[name] } } } : { status: 404, json: {} };
   });
-  process.env.ONESHOT_REGISTRY = registry.url;
-  process.env.ONESHOT_DEPSDEV = registry.url; // deps.dev lookups get a 404: no network in tests
+  process.env.QURREN_REGISTRY = registry.url;
+  process.env.QURREN_DEPSDEV = registry.url; // deps.dev lookups get a 404: no network in tests
 });
 after(() => registry.close());
 
 const project = (pkg) => {
-  const dir = mkdtempSync(join(tmpdir(), 'oneshot-adv-'));
+  const dir = mkdtempSync(join(tmpdir(), 'qurren-adv-'));
   writeFileSync(join(dir, 'package.json'), JSON.stringify(pkg));
   return dir;
 };
@@ -116,17 +116,17 @@ test('init adds the MCP server, the Stop hook and the CLAUDE.md line, and is ide
   init(dir);
   init(dir);
   const mcp = JSON.parse(readFileSync(join(dir, '.mcp.json'), 'utf8'));
-  assert.deepEqual(mcp.mcpServers.oneshot, { command: 'npx', args: ['-y', 'oneshot-agent', 'mcp'] });
+  assert.deepEqual(mcp.mcpServers.qurren, { command: 'npx', args: ['-y', 'qurren', 'mcp'] });
   const settings = JSON.parse(readFileSync(join(dir, '.claude', 'settings.json'), 'utf8'));
   assert.equal(settings.hooks.Stop.length, 1);
-  assert.equal(settings.hooks.Stop[0].hooks[0].command, 'npx -y oneshot-agent hook');
+  assert.equal(settings.hooks.Stop[0].hooks[0].command, 'npx -y qurren hook');
   const md = readFileSync(join(dir, 'CLAUDE.md'), 'utf8');
   assert.equal(md.match(/Never write these from memory/g).length, 1);
   assert.ok(md.startsWith('# Project'));
 });
 
 test('init --codex creates AGENTS.md with one line and touches nothing else', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'oneshot-codex-'));
+  const dir = mkdtempSync(join(tmpdir(), 'qurren-codex-'));
   assert.deepEqual(initAgents(dir), ['AGENTS.md: one line on checking versions (new file)']);
   assert.deepEqual(readdirSync(dir), ['AGENTS.md']);
   assert.match(readFileSync(join(dir, 'AGENTS.md'), 'utf8'), /^Before adding or upgrading a dependency.*Never write these from memory\.\n$/s);
@@ -135,7 +135,7 @@ test('init --codex creates AGENTS.md with one line and touches nothing else', ()
 });
 
 test('init --codex appends to an existing AGENTS.md and keeps what was there', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'oneshot-codex-'));
+  const dir = mkdtempSync(join(tmpdir(), 'qurren-codex-'));
   writeFileSync(join(dir, 'AGENTS.md'), '# Rules\nUse tabs.');
   initAgents(dir);
   initAgents(dir);
@@ -145,8 +145,8 @@ test('init --codex appends to an existing AGENTS.md and keeps what was there', (
 });
 
 test('MCP server: initialize, list tools, call check_package', async () => {
-  const bin = new URL('../bin/oneshot.js', import.meta.url).pathname;
-  const child = spawn(process.execPath, [bin, 'mcp'], { env: { ...process.env, ONESHOT_REGISTRY: registry.url } });
+  const bin = new URL('../bin/qurren.js', import.meta.url).pathname;
+  const child = spawn(process.execPath, [bin, 'mcp'], { env: { ...process.env, QURREN_REGISTRY: registry.url } });
   const replies = new Map();
   let buf = '';
   child.stdout.on('data', (d) => {
@@ -168,7 +168,7 @@ test('MCP server: initialize, list tools, call check_package', async () => {
   };
   try {
     const initR = await ask(1, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } });
-    assert.equal(initR.result.serverInfo.name, 'oneshot');
+    assert.equal(initR.result.serverInfo.name, 'qurren');
     assert.match(initR.result.instructions, /check_package/);
     child.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n');
     const list = await ask(2, 'tools/list', {});
@@ -198,9 +198,9 @@ test('Python: requirements.txt and pyproject.toml are checked against PyPI', asy
     const v = { pydantic: '2.14.4', requests: '2.32.5', openai: '3.60.0' }[name];
     return v ? { json: { info: { version: v } } } : { status: 404, json: {} };
   });
-  process.env.ONESHOT_PYPI = pypi.url;
+  process.env.QURREN_PYPI = pypi.url;
   try {
-    const dir = mkdtempSync(join(tmpdir(), 'oneshot-py-'));
+    const dir = mkdtempSync(join(tmpdir(), 'qurren-py-'));
     writeFileSync(join(dir, 'requirements.txt'), 'pydantic==1.10.13\nrequests>=2.31\n# comment\n');
     writeFileSync(join(dir, 'pyproject.toml'), '[project]\nname = "x"\ndependencies = [\n  "openai>=0.27,<1",\n]\n');
     const rep = await checkProject(dir);
@@ -208,7 +208,7 @@ test('Python: requirements.txt and pyproject.toml are checked against PyPI', asy
     assert.ok(rep.skipped.some((s) => s.name === 'requests' && s.reason === 'no upper version limit'));
     assert.deepEqual(rep.outdated.find((o) => o.name === 'openai').notes, [], 'npm notes never leak onto Python packages');
   } finally {
-    delete process.env.ONESHOT_PYPI;
+    delete process.env.QURREN_PYPI;
     await pypi.close();
   }
 });
@@ -234,8 +234,8 @@ test('live facts: runtimes, actions and models come back formatted, and stale va
     if (m) return { json: { tag_name: m[1] === 'actions/checkout' ? 'v7.0.1' : 'v7.1.0' } };
     return { status: 404, json: {} };
   });
-  const cache = join(mkdtempSync(join(tmpdir(), 'oneshot-cache-')), 'facts.json');
-  Object.assign(process.env, { ONESHOT_EOL: src.url, ONESHOT_GITHUB: src.url, ONESHOT_FACTS_CACHE: cache });
+  const cache = join(mkdtempSync(join(tmpdir(), 'qurren-cache-')), 'facts.json');
+  Object.assign(process.env, { QURREN_EOL: src.url, QURREN_GITHUB: src.url, QURREN_FACTS_CACHE: cache });
   try {
     const { currentFacts, formatFacts, scanProjectFacts } = await import('../src/livefacts.js');
     const text = formatFacts(await currentFacts());
@@ -243,7 +243,7 @@ test('live facts: runtimes, actions and models come back formatted, and stale va
     assert.match(text, /actions\/checkout@v7/);
     assert.match(text, /claude-opus-5-5/);
 
-    const dir = mkdtempSync(join(tmpdir(), 'oneshot-proj-'));
+    const dir = mkdtempSync(join(tmpdir(), 'qurren-proj-'));
     const { mkdirSync } = await import('node:fs');
     mkdirSync(join(dir, '.github', 'workflows'), { recursive: true });
     writeFileSync(join(dir, '.github', 'workflows', 'ci.yml'), 'steps:\n  - uses: actions/checkout@v4\n  - uses: actions/cache@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c\n  - uses: actions/setup-python@main\n  - uses: actions/setup-node@v7\n    with:\n      node-version: 20\n');
@@ -252,7 +252,7 @@ test('live facts: runtimes, actions and models come back formatted, and stale va
     const found = (await scanProjectFacts(dir)).map((p) => p.found).sort();
     assert.deepEqual(found, ['actions/checkout@v4', 'claude-opus-4-8', 'node-version 20', 'python:3.8-slim']);
   } finally {
-    for (const k of ['ONESHOT_EOL', 'ONESHOT_GITHUB', 'ONESHOT_FACTS_CACHE']) delete process.env[k];
+    for (const k of ['QURREN_EOL', 'QURREN_GITHUB', 'QURREN_FACTS_CACHE']) delete process.env[k];
     await src.close();
   }
 });
@@ -264,7 +264,7 @@ test('MCP server lists the current_facts tool', async () => {
 });
 
 test('retirement guard: retired and soon-retired models are errors, with file and line', async () => {
-  process.env.ONESHOT_TODAY = '2026-11-26';
+  process.env.QURREN_TODAY = '2026-11-26';
   try {
     const { modelStatus, scanProjectFacts } = await import('../src/livefacts.js');
     assert.equal(modelStatus('claude-sonnet-4-5').state, 'retiring');
@@ -274,37 +274,37 @@ test('retirement guard: retired and soon-retired models are errors, with file an
     assert.equal(modelStatus('gpt-5.1').level, 'warning', 'retiring in more than 60 days is a warning');
     assert.equal(modelStatus('claude-opus-5-5'), null);
 
-    const dir = mkdtempSync(join(tmpdir(), 'oneshot-ret-'));
+    const dir = mkdtempSync(join(tmpdir(), 'qurren-ret-'));
     writeFileSync(join(dir, 'chat.ts'), 'const a = 1;\nconst m = "claude-sonnet-4-5";\n');
     writeFileSync(join(dir, '.env.example'), 'OPENAI_MODEL=gpt-5\nOTHER=claude-opus-5-5\n');
     writeFileSync(join(dir, 'notes.py'), 'model = "o1-mini"  # old reasoning model\n');
     const found = (await scanProjectFacts(dir)).map((p) => `${p.file}:${p.line}:${p.found}:${p.level}`).sort();
     assert.deepEqual(found, ['.env.example:1:gpt-5:error', 'chat.ts:2:claude-sonnet-4-5:error', 'notes.py:1:o1-mini:error']);
   } finally {
-    delete process.env.ONESHOT_TODAY;
+    delete process.env.QURREN_TODAY;
   }
 });
 
 test('check --format=github prints annotations and fails only on errors (unless --strict)', async () => {
-  const bin = new URL('../bin/oneshot.js', import.meta.url).pathname;
+  const bin = new URL('../bin/qurren.js', import.meta.url).pathname;
   const { spawnSync } = await import('node:child_process');
-  const env = { ...process.env, ONESHOT_TODAY: '2026-11-26', ONESHOT_REGISTRY: registry.url, ONESHOT_DEPSDEV: registry.url };
-  const bad = mkdtempSync(join(tmpdir(), 'oneshot-gh-'));
+  const env = { ...process.env, QURREN_TODAY: '2026-11-26', QURREN_REGISTRY: registry.url, QURREN_DEPSDEV: registry.url };
+  const bad = mkdtempSync(join(tmpdir(), 'qurren-gh-'));
   writeFileSync(join(bad, 'ai.mjs'), 'export const model = "claude-3-5-sonnet-20241022";\n');
   const r = spawnSync(process.execPath, [bin, 'check', '--format=github', `--path=${bad}`], { encoding: 'utf8', env });
   assert.equal(r.status, 1);
-  assert.match(r.stdout, /::error file=ai\.mjs,line=1,title=OneShot::claude-3-5-sonnet-20241022 was retired/);
-  const warn = mkdtempSync(join(tmpdir(), 'oneshot-gh-'));
+  assert.match(r.stdout, /::error file=ai\.mjs,line=1,title=Qurren::claude-3-5-sonnet-20241022 was retired/);
+  const warn = mkdtempSync(join(tmpdir(), 'qurren-gh-'));
   writeFileSync(join(warn, 'ai.mjs'), 'export const model = "claude-sonnet-4-6";\n');
   assert.equal(spawnSync(process.execPath, [bin, 'check', `--path=${warn}`], { encoding: 'utf8', env }).status, 0, 'a merely older model only warns');
   assert.equal(spawnSync(process.execPath, [bin, 'check', '--strict', `--path=${warn}`], { encoding: 'utf8', env }).status, 1, '--strict fails on warnings');
 });
 
-test('team rules (.oneshot.json): approved models, blocked models and packages, minimum versions', async () => {
+test('team rules (.qurren.json): approved models, blocked models and packages, minimum versions', async () => {
   const { scanProjectFacts, currentFacts, formatFacts } = await import('../src/livefacts.js');
   const { packageProblems, loadRules } = await import('../src/rules.js');
-  const dir = mkdtempSync(join(tmpdir(), 'oneshot-rules-'));
-  writeFileSync(join(dir, '.oneshot.json'), JSON.stringify({ models: { allowed: ['claude-sonnet-5-5', 'gpt-6.2-*'], blocked: ['gpt-4o*'] }, packages: { blocked: { moment: 'use date-fns' }, minMajor: { react: 19 } }, notes: ['Use @acme/ui'] }));
+  const dir = mkdtempSync(join(tmpdir(), 'qurren-rules-'));
+  writeFileSync(join(dir, '.qurren.json'), JSON.stringify({ models: { allowed: ['claude-sonnet-5-5', 'gpt-6.2-*'], blocked: ['gpt-4o*'] }, packages: { blocked: { moment: 'use date-fns' }, minMajor: { react: 19 } }, notes: ['Use @acme/ui'] }));
   writeFileSync(join(dir, 'ai.mjs'), 'a = "gpt-4o-mini"; b = "gpt-6.2-sol"; c = "claude-opus-5-5"; d = "claude-sonnet-5-5";\n');
   const found = (await scanProjectFacts(dir)).filter((p) => p.kind === 'team-rule').map((p) => p.found).sort();
   assert.deepEqual(found, ['claude-opus-5-5', 'gpt-4o-mini'], 'the rules file itself is not scanned; approved models pass');
@@ -317,11 +317,11 @@ test('team rules (.oneshot.json): approved models, blocked models and packages, 
 });
 
 test('check --format=github: paths are from the repo root with the right line, for --path=. and a subfolder', async () => {
-  const bin = new URL('../bin/oneshot.js', import.meta.url).pathname;
+  const bin = new URL('../bin/qurren.js', import.meta.url).pathname;
   const { spawnSync } = await import('node:child_process');
   const { mkdirSync } = await import('node:fs');
-  const env = { ...process.env, ONESHOT_TODAY: '2026-11-26', ONESHOT_REGISTRY: registry.url, ONESHOT_DEPSDEV: registry.url };
-  const repo = mkdtempSync(join(tmpdir(), 'oneshot-repo-'));
+  const env = { ...process.env, QURREN_TODAY: '2026-11-26', QURREN_REGISTRY: registry.url, QURREN_DEPSDEV: registry.url };
+  const repo = mkdtempSync(join(tmpdir(), 'qurren-repo-'));
   mkdirSync(join(repo, 'app'));
   writeFileSync(join(repo, 'app', 'ai.mjs'), '// models\nexport const model = "claude-3-5-sonnet-20241022";\n');
   writeFileSync(join(repo, 'app', 'Dockerfile'), '# build\nFROM node:16-alpine\n');
@@ -333,22 +333,22 @@ test('check --format=github: paths are from the repo root with the right line, f
   assert.match(sub.stdout, /::error file=app\/Dockerfile,line=2,/);
 });
 
-test('.oneshot.json ignore: listed folders and files are not reported', async () => {
+test('.qurren.json ignore: listed folders and files are not reported', async () => {
   const { mkdirSync } = await import('node:fs');
-  const dir = mkdtempSync(join(tmpdir(), 'oneshot-ignore-'));
+  const dir = mkdtempSync(join(tmpdir(), 'qurren-ignore-'));
   mkdirSync(join(dir, 'fixtures'));
   mkdirSync(join(dir, 'src'));
   writeFileSync(join(dir, 'fixtures', 'old.mjs'), 'export const m = "claude-3-5-sonnet-20241022";\n');
   writeFileSync(join(dir, 'src', 'ai.mjs'), 'export const m = "claude-3-5-sonnet-20241022";\n');
   writeFileSync(join(dir, 'CHANGELOG.md'), 'Moved off claude-3-5-sonnet-20241022.\n');
-  writeFileSync(join(dir, '.oneshot.json'), JSON.stringify({ ignore: ['fixtures/', '*.md'] }));
+  writeFileSync(join(dir, '.qurren.json'), JSON.stringify({ ignore: ['fixtures/', '*.md'] }));
   const files = [...new Set((await checkProject(dir)).facts.map((f) => f.file))];
   assert.deepEqual(files, ['src/ai.mjs']);
 });
 
 test('o-series model names only count on a line about a model (no false alarms on test IDs like "o1")', async () => {
   const { scanProjectFacts } = await import('../src/livefacts.js');
-  const dir = mkdtempSync(join(tmpdir(), 'oneshot-o1-'));
+  const dir = mkdtempSync(join(tmpdir(), 'qurren-o1-'));
   writeFileSync(join(dir, 'real.py'), 'client.chat.completions.create(model="o1", messages=[])\n');
   writeFileSync(join(dir, 'real.ts'), 'const cfg = { "model": "o3-mini" };\n');
   writeFileSync(join(dir, 'ids.test.ts'), 'expect(order.id).toBe("o1");\nconst ids = ["o1", "o2"];\n');
@@ -357,4 +357,23 @@ test('o-series model names only count on a line about a model (no false alarms o
   const files = [...new Set(facts.filter((f) => f.found === 'o1' || f.found === 'o3-mini').map((f) => f.file))].sort();
   assert.ok(files.includes('real.py'), 'model="o1" is flagged');
   assert.ok(!files.includes('ids.test.ts') && !files.includes('grid.rs'), 'plain "o1" strings are not');
+});
+
+test('init replaces what OneShot set up before the rename: .mcp.json entry, hooks and the CLAUDE.md line', () => {
+  const dir = project({});
+  const OLD = 'Before adding or upgrading a dependency, run `npx oneshot-agent check <package>` (or the oneshot check_package tool) and install the version it reports. Never write these from memory.';
+  writeFileSync(join(dir, 'CLAUDE.md'), `# Project\n\n${OLD}\n\nMore notes.\n`);
+  writeFileSync(join(dir, '.mcp.json'), JSON.stringify({ mcpServers: { oneshot: { command: 'npx', args: ['-y', 'oneshot-agent', 'mcp'] }, other: { command: 'x' } } }));
+  mkdirSync(join(dir, '.claude'), { recursive: true });
+  writeFileSync(join(dir, '.claude', 'settings.json'), JSON.stringify({ hooks: { Stop: [{ hooks: [{ type: 'command', command: 'npx -y oneshot-agent hook' }] }, { hooks: [{ type: 'command', command: 'echo mine' }] }] } }));
+  const done = init(dir);
+  const mcp = JSON.parse(readFileSync(join(dir, '.mcp.json'), 'utf8'));
+  assert.deepEqual(Object.keys(mcp.mcpServers).sort(), ['other', 'qurren']);
+  const stop = JSON.parse(readFileSync(join(dir, '.claude', 'settings.json'), 'utf8')).hooks.Stop;
+  assert.deepEqual(stop.map((h) => h.hooks[0].command), ['echo mine', 'npx -y qurren hook']);
+  const md = readFileSync(join(dir, 'CLAUDE.md'), 'utf8');
+  assert.doesNotMatch(md, /oneshot/);
+  assert.match(md, /^# Project\n\nBefore adding or upgrading a dependency, run `npx qurren check <package>`/);
+  assert.match(md, /\n\nMore notes\.\n$/);
+  assert.ok(done.some((d) => /replaced the old/.test(d)));
 });

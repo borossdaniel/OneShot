@@ -1,5 +1,5 @@
 name: Field scan (weekly)
-# Scans public GitHub repos with a CLAUDE.md with OneShot's project check and publishes counts
+# Scans public GitHub repos with a CLAUDE.md with Qurren's project check and publishes counts
 # (no repo names) to the field-data branch. The website reads data/field.json from that branch,
 # so "In the wild" updates itself without a deploy.
 # GitHub's code search needs a personal access token: add one (public read access is enough) as

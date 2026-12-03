@@ -9,7 +9,7 @@ import { configured, selectEvents } from './_db.js';
 import { aggregate, toCsv } from './_stats.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const LICENSE = 'CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ (attribution: OneShot, oneshotagent.dev)';
+const LICENSE = 'CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ (attribution: Qurren, qurren.com)';
 let coverage = null;
 try {
   coverage = JSON.parse(readFileSync(join(here, '_lib', 'data', 'coverage.json'), 'utf8'));
@@ -42,10 +42,10 @@ export default async function handler(req, res) {
       res.setHeader('content-disposition', `inline; filename="oneshot-events.${format}"`);
       if (format === 'csv') {
         res.setHeader('content-type', 'text/csv; charset=utf-8');
-        return res.status(200).send(`# OneShot shared events. License: ${LICENSE}\n${toCsv(pub)}`);
+        return res.status(200).send(`# Qurren shared events. License: ${LICENSE}\n${toCsv(pub)}`);
       }
       res.setHeader('content-type', 'application/json; charset=utf-8');
-      return res.status(200).send(JSON.stringify({ license: LICENSE, about: 'https://www.oneshotagent.dev/data', rows: pub }));
+      return res.status(200).send(JSON.stringify({ license: LICENSE, about: 'https://www.qurren.com/data', rows: pub }));
     }
     res.setHeader('content-type', 'application/json; charset=utf-8');
     res.setHeader('cache-control', 'public, s-maxage=600, stale-while-revalidate=3600');

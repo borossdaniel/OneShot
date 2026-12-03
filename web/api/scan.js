@@ -1,5 +1,5 @@
-// GET /api/scan?repo=owner/name — run `oneshot-agent check` on a public GitHub repo, so
-// people can try OneShot on the website without installing anything.
+// GET /api/scan?repo=owner/name — run `qurren check` on a public GitHub repo, so
+// people can try Qurren on the website without installing anything.
 //
 // Streams the repo's default branch as a tarball (codeload.github.com), keeps only the
 // files the check reads (code, package files, workflows, Dockerfiles), runs the same
@@ -80,7 +80,7 @@ export class TarSink {
   }
 }
 
-const tooBig = () => Object.assign(new Error('This repo is too big to check in the browser. Run npx oneshot-agent check inside it instead.'), { status: 413 });
+const tooBig = () => Object.assign(new Error('This repo is too big to check in the browser. Run npx qurren check inside it instead.'), { status: 413 });
 
 async function fetchInto(repo, dir) {
   const ctl = new AbortController();
@@ -121,8 +121,8 @@ async function fetchInto(repo, dir) {
 
 /** Check one public repo. Returns { repo, files, partial, checkedPackages, facts, outdated }. Throws { status } errors. */
 export async function scanRepo(repo) {
-  process.env.ONESHOT_FACTS_URL ||= 'https://www.oneshotagent.dev/facts.json';
-  process.env.ONESHOT_FACTS_CACHE ||= join(tmpdir(), 'oneshot-facts.json');
+  process.env.QURREN_FACTS_URL ||= 'https://www.qurren.com/facts.json';
+  process.env.QURREN_FACTS_CACHE ||= join(tmpdir(), 'qurren-facts.json');
   const dir = mkdtempSync(join(tmpdir(), 'scan-'));
   try {
     const { files, partial } = await fetchInto(repo, dir);
@@ -150,6 +150,6 @@ export default async function handler(req, res) {
     res.status(200).send(JSON.stringify(result));
   } catch (err) {
     res.setHeader('cache-control', 'no-store');
-    res.status(err.status || 500).send(JSON.stringify({ error: err.status ? err.message : 'Something went wrong checking this repo. Try again, or run npx oneshot-agent check locally.' }));
+    res.status(err.status || 500).send(JSON.stringify({ error: err.status ? err.message : 'Something went wrong checking this repo. Try again, or run npx qurren check locally.' }));
   }
 }

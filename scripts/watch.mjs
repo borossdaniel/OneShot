@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Daily watcher: compares live sources and what OneShot users share with OneShot's own data, and
+// Daily watcher: compares live sources and what Qurren users share with Qurren's own data, and
 // writes a review queue. Nothing changes by itself: each item is a proposal a person approves.
 //
 //   node scripts/watch.mjs                 print the review queue (Markdown)
@@ -9,7 +9,7 @@
 // Checks:
 //  1. Providers' deprecation pages: model names mentioned there that data/retirements.json lacks.
 //  2. Newest models in the official SDK lists (via the hosted facts) vs data/models.json.
-//  3. Shared data (oneshotagent.dev/api/data), the error-driven part:
+//  3. Shared data (qurren.com/api/data), the error-driven part:
 //     - packages agents keep getting wrong with no "known agent mistake" note yet,
 //     - values flagged on many machines but never fixed (likely a false positive or intended),
 //     - agents with tool errors or that rarely follow version advice (instructions to tune).
@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => JSON.parse(readFileSync(join(root, 'data', f), 'utf8'));
-const SITE = process.env.ONESHOT_SITE || 'https://www.oneshotagent.dev';
+const SITE = process.env.ONESHOT_SITE || 'https://www.qurren.com';
 const get = async (url, as = 'json') => {
   const r = await fetch(url, { headers: { 'user-agent': 'oneshot-watch' }, signal: AbortSignal.timeout(20_000) });
   if (!r.ok) throw new Error(`${url} answered ${r.status}`);
@@ -91,8 +91,8 @@ export function sharedProposals(shared, notes = read('cards.json').cards || {}) 
     }
   }
   for (const a of shared.agents || []) {
-    if (a.errors > 0) out.push({ type: 'agent-errors', name: a.agent, detail: `${a.errors} OneShot tool error(s) on ${a.agent}. Look for a compatibility problem.` });
-    if (a.lookups >= 10 && a.followedRate != null && a.followedRate < 60) out.push({ type: 'agent-instructions', name: a.agent, detail: `${a.agent} followed OneShot's version advice in only ${a.followedRate}% of ${a.lookups} lookups. Try clearer instructions for this agent.` });
+    if (a.errors > 0) out.push({ type: 'agent-errors', name: a.agent, detail: `${a.errors} Qurren tool error(s) on ${a.agent}. Look for a compatibility problem.` });
+    if (a.lookups >= 10 && a.followedRate != null && a.followedRate < 60) out.push({ type: 'agent-instructions', name: a.agent, detail: `${a.agent} followed Qurren's version advice in only ${a.followedRate}% of ${a.lookups} lookups. Try clearer instructions for this agent.` });
     const used = Object.keys(a.toolDays || {});
     if (a.machines >= 3 && used.length && !used.includes('current_facts')) out.push({ type: 'agent-tools', name: a.agent, detail: `${a.agent} never calls current_facts. Its MCP instructions may need to name it more directly.` });
   }
@@ -100,7 +100,7 @@ export function sharedProposals(shared, notes = read('cards.json').cards || {}) 
 }
 
 export function toMarkdown(items, when = new Date().toISOString().slice(0, 10)) {
-  if (!items.length) return `Nothing to review (${when}). Sources, models and shared data all match OneShot's data.`;
+  if (!items.length) return `Nothing to review (${when}). Sources, models and shared data all match Qurren's data.`;
   const title = { 'retirement-check': 'Retirements to check', 'newest-model': 'New models', 'agent-mistake-note': 'Notes to write (agents keep getting these wrong)', 'possible-false-positive': 'Possible false positives', 'agent-errors': 'Agent compatibility', 'agent-instructions': 'Agent instructions to tune', 'agent-tools': 'Agent instructions to tune', 'source-unreachable': 'Sources that failed' };
   const groups = {};
   for (const it of items) (groups[title[it.type] || it.type] ||= []).push(it);
@@ -118,7 +118,7 @@ const MARK = /<!-- oneshot-watch-seen:([A-Za-z0-9+/=]+) -->/;
 async function main() {
   const args = process.argv.slice(2);
   const title = 'Review queue (automatic)';
-  const repo = process.env.GITHUB_REPOSITORY || 'borossdaniel/OneShot';
+  const repo = process.env.GITHUB_REPOSITORY || 'borossdaniel/Qurren';
   let issue = null;
   let seen = null;
   if (args.includes('--issue')) {

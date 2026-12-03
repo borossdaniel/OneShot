@@ -1,4 +1,4 @@
-<!-- {"title": "What coding agents get wrong", "desc": "Open data on the outdated model names, GitHub Actions, runtimes and package versions that AI coding agents write. Public repos, opt-in OneShot users and our benchmark. CC BY 4.0."} -->
+<!-- {"title": "What coding agents get wrong", "desc": "Open data on the outdated model names, GitHub Actions, runtimes and package versions that AI coding agents write. Public repos, opt-in Qurren users and our benchmark. CC BY 4.0."} -->
 <style>
 main { max-width: 860px; }
 .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 20px 0; }
@@ -32,12 +32,12 @@ td code { white-space: nowrap; }
 <div class="tbl"><table><thead><tr><th>What's written</th><th>Current</th><th>Repos</th></tr></thead><tbody id="fieldRows"></tbody></table></div>
 <p class="lead" id="fieldNote"></p>
 
-<h2><span class="src">Source 2 · OneShot users, opt-in</span><br>What OneShot catches and fixes</h2>
-<p>When people turn on sharing (<code>npx oneshot-agent share on</code>), OneShot sends an anonymous note each time it finds an outdated value in their project, and again when the agent fixes it. A value is listed here once it has been seen on at least <span id="minM">3</span> different machines, so no single machine can put anything on this page.</p>
+<h2><span class="src">Source 2 · Qurren users, opt-in</span><br>What Qurren catches and fixes</h2>
+<p>When people turn on sharing (<code>npx qurren share on</code>), Qurren sends an anonymous note each time it finds an outdated value in their project, and again when the agent fixes it. A value is listed here once it has been seen on at least <span id="minM">3</span> different machines, so no single machine can put anything on this page.</p>
 <div id="liveBox"><div class="empty">Loading live numbers…</div></div>
 
-<h2><span class="src">Source 3 · our benchmark</span><br>The same agent, with and without OneShot</h2>
-<p>Claude Code (Sonnet), 6 everyday tasks, 10 runs each, every run checked by a real test. With no help it wrote current values in <b>17 of 60</b> runs. With "always use the newest versions" in CLAUDE.md, <b>54 of 60</b>. With OneShot, <b>60 of 60</b>, 31% faster and at 33% lower agent cost than looking things up (cost is what Claude Code itself spent; OneShot is free). <a href="/#proof">See the runs</a> · <a href="https://github.com/borossdaniel/OneShot/tree/main/results/live-v2">all 180 transcripts</a>.</p>
+<h2><span class="src">Source 3 · our benchmark</span><br>The same agent, with and without Qurren</h2>
+<p>Claude Code (Sonnet), 6 everyday tasks, 10 runs each, every run checked by a real test. With no help it wrote current values in <b>17 of 60</b> runs. With "always use the newest versions" in CLAUDE.md, <b>54 of 60</b>. With Qurren, <b>60 of 60</b>, 31% faster and at 33% lower agent cost than looking things up (cost is what Claude Code itself spent; Qurren is free). <a href="/#proof">See the runs</a> · <a href="https://github.com/borossdaniel/Qurren/tree/main/results/live-v2">all 180 transcripts</a>.</p>
 
 <h2>Download</h2>
 <div class="dl">
@@ -46,15 +46,15 @@ td code { white-space: nowrap; }
   <a href="/field.json">field.json (public repos)</a>
   <a href="/api/data">live summary (JSON)</a>
 </div>
-<p>License: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Please credit "OneShot, oneshotagent.dev". Library and SDK teams: if you want to know how agents use your package, the dataset is yours to use, or <a href="https://github.com/borossdaniel/OneShot/issues">ask us</a>.</p>
+<p>License: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Please credit "Qurren, qurren.com". Library and SDK teams: if you want to know how agents use your package, the dataset is yours to use, or <a href="https://github.com/borossdaniel/Qurren/issues">ask us</a>.</p>
 
 <h2>What exactly is shared</h2>
-<p>Only if you turn sharing on. Each note has: the kind of value (package, model, GitHub Action or runtime), its public name, the version that was written, the current version, whether it was found or fixed, which OneShot tool saw it (CLI, MCP, Claude Code hook, GitHub Action), which agent ran it (for example claude-code or cursor), OneShot's version, the day, and a random ID for the machine that can't be traced back to you.</p>
+<p>Only if you turn sharing on. Each note has: the kind of value (package, model, GitHub Action or runtime), its public name, the version that was written, the current version, whether it was found or fixed, which Qurren tool saw it (CLI, MCP, Claude Code hook, GitHub Action), which agent ran it (for example claude-code or cursor), Qurren's version, the day, and a random ID for the machine that can't be traced back to you.</p>
 <p><b>Never</b>: code, file paths, repo or project names, private package names, team rules, or IP addresses. Names that don't match a public pattern are dropped on your machine before anything is sent, and the server checks again.</p>
 <ul>
-  <li><code>npx oneshot-agent share preview</code> prints exactly what would be sent.</li>
-  <li><code>npx oneshot-agent share on</code> / <code>off</code>, or the environment variable <code>ONESHOT_SHARE=1</code> / <code>0</code>.</li>
-  <li><code>npx oneshot-agent stats</code> shows what OneShot fixed on your machine, sharing or not.</li>
+  <li><code>npx qurren share preview</code> prints exactly what would be sent.</li>
+  <li><code>npx qurren share on</code> / <code>off</code>, or the environment variable <code>QURREN_SHARE=1</code> / <code>0</code>.</li>
+  <li><code>npx qurren stats</code> shows what Qurren fixed on your machine, sharing or not.</li>
 </ul>
 <p>Details are in the <a href="/privacy">privacy notice</a>.</p>
 
@@ -66,7 +66,7 @@ function stat(box, b, t) { const d = el('div'); d.append(el('b', null, b), el('s
 function barCell(n, pct, max, label) { const td = el('td'); const w = el('div', 'bar'); const i = el('i'); i.style.width = `${Math.max(4, (110 * pct) / (max || 1))}px`; w.append(i, el('span', null, label)); td.append(w); return td; }
 
 fetch('/field.json').then((r) => r.json()).then((F) => {
-  $('fieldIntro').textContent = `We scanned ${F.repos} public GitHub repos that have a CLAUDE.md file (instructions for Claude Code) on ${F.scannedAt}, with the same check OneShot runs in your project.`;
+  $('fieldIntro').textContent = `We scanned ${F.repos} public GitHub repos that have a CLAUDE.md file (instructions for Claude Code) on ${F.scannedAt}, with the same check Qurren runs in your project.`;
   const s = $('fieldStats');
   stat(s, `${Math.round(F.withAnything.pct)}%`, 'have at least one outdated model name, GitHub Action or runtime');
   stat(s, `${Math.round(F.retiredModel.pct)}%`, `call an AI model that is already retired (${F.retiredModel.repos} repos): those requests fail`);
@@ -90,7 +90,7 @@ fetch('/api/data').then((r) => r.json()).then((L) => {
     return;
   }
   const s = el('div', 'stats'); box.append(s);
-  stat(s, L.totals.fixed.toLocaleString('en'), `outdated values fixed by agents after OneShot flagged them (${L.totals.fixedThisWeek.toLocaleString('en')} this week)`);
+  stat(s, L.totals.fixed.toLocaleString('en'), `outdated values fixed by agents after Qurren flagged them (${L.totals.fixedThisWeek.toLocaleString('en')} this week)`);
   stat(s, L.totals.found.toLocaleString('en'), `outdated values found, ${L.totals.retiredCaught.toLocaleString('en')} of them retired or retiring AI models`);
   stat(s, L.totals.machines.toLocaleString('en'), 'machines sharing');
   if (!L.items.length) { box.append(el('div', 'empty', `No value has been seen on ${L.minMachines} machines yet.`)); return; }

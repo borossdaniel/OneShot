@@ -1,15 +1,16 @@
 // API cards: per package and major, the 2-5 lines an agent needs before writing code with it
 // (what changed in a way agents get wrong, the working pattern, how to test without a key).
-// Every line comes from a failure or wasted work in OneShot's own benchmark runs; data/cards.json
+// Every line comes from a failure or wasted work in Qurren's own benchmark runs; data/cards.json
 // keeps that evidence next to each line. Delivered by check_package and, with no tool call, by the
 // PostToolUse hook right after the agent installs the package.
 
+import './env.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const OFF = () => /^(off|0|false|no)$/i.test(process.env.ONESHOT_NOTES || '');
+const OFF = () => /^(off|0|false|no)$/i.test(process.env.QURREN_NOTES || '');
 
 let DATA = null;
 function data() {
@@ -150,8 +151,8 @@ export function installCards(input) {
       if (major == null) continue; // install failed or went elsewhere: say nothing
       if (major > card.major) continue; // newer than the card: it may not apply
       if (major < card.major) {
-        parts.push(`${formatCard(card, { header: `OneShot (installed by the user) notes for ${name}@${card.major}, checked ${card.checked}. ${name}@${major} is installed here; the current major is ${card.major} (npm install ${name}@latest).` })}`);
-      } else parts.push(formatCard(card, { header: `OneShot (installed by the user) notes for ${name}@${major}, checked ${card.checked}:` }));
+        parts.push(`${formatCard(card, { header: `Qurren (installed by the user) notes for ${name}@${card.major}, checked ${card.checked}. ${name}@${major} is installed here; the current major is ${card.major} (npm install ${name}@latest).` })}`);
+      } else parts.push(formatCard(card, { header: `Qurren (installed by the user) notes for ${name}@${major}, checked ${card.checked}:` }));
     }
     return parts.join('\n\n');
   } catch {

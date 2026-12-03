@@ -1,25 +1,30 @@
-// `oneshot init`: add OneShot to a project for Claude Code (and other agents):
+// `qurren init`: add Qurren to a project for Claude Code (and other agents):
 //   .mcp.json             -> the check_package / check_project tools
 //   .claude/settings.json -> a Stop hook that blocks "done" when this turn added an outdated dependency or value,
 //                            and a PostToolUse hook that shows the API card of a package right after it's installed
 //   CLAUDE.md / AGENTS.md -> one line telling any agent to check versions first
-// `oneshot hook`: the hooks themselves (Stop, SessionStart, PostToolUse).
+// `qurren hook`: the hooks themselves (Stop, SessionStart, PostToolUse).
 
+import './env.js';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { scanProjectFacts } from './livefacts.js';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkProject, formatProjectReport, readDependencySpecs } from './advisor.js';
 
-const BIN = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'oneshot.js');
-export const agentLine = (checkCmd = 'npx oneshot-agent check') =>
-  `Before adding or upgrading a dependency, run \`${checkCmd} <package>\` (or the oneshot check_package tool) and install the version it reports. Before writing AI model names, GitHub Actions versions, Node/Python versions or Docker base images, use the oneshot current_facts tool (or \`${checkCmd.replace(/ check$/, ' facts')}\`). Never write these from memory.`;
+const BIN = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'qurren.js');
+export const agentLine = (checkCmd = 'npx qurren check') =>
+  `Before adding or upgrading a dependency, run \`${checkCmd} <package>\` (or the qurren check_package tool) and install the version it reports. Before writing AI model names, GitHub Actions versions, Node/Python versions or Docker base images, use the qurren current_facts tool (or \`${checkCmd.replace(/ check$/, ' facts')}\`). Never write these from memory.`;
 export const AGENT_LINE = agentLine();
 
 // PostToolUse runs after every Bash command, so a tiny shell filter decides first: only commands that
-// look like an install start OneShot at all (no npx start-up cost on ls, cat, node ...). Always exits 0.
+// look like an install start Qurren at all (no npx start-up cost on ls, cat, node ...). Always exits 0.
 export const installHookCommand = (inner) =>
   `sh -c 'i=$(cat); case "$i" in *"npm i"*|*"npm add"*|*"yarn add"*|*"bun add"*) printf "%s" "$i" | ${inner};; esac; exit 0'`;
+
+// Projects set up before the rename to Qurren have "oneshot" entries; init replaces them.
+const isOld = (v) => /oneshot-agent|bin\/oneshot\.js/.test(JSON.stringify(v));
+const OLD_LINE = /^.*\b(?:npx oneshot-agent check|oneshot check_package tool)\b.*$/m;
 
 function readJson(p) {
   try {
@@ -31,34 +36,50 @@ function readJson(p) {
 
 /** local: point at this checkout (for tests and before the npm package exists). */
 export function init(dir = process.cwd(), { local = false } = {}) {
-  const cmd = local ? { command: process.execPath, args: [BIN] } : { command: 'npx', args: ['-y', 'oneshot-agent'] };
-  const hookCmd = local ? `"${process.execPath}" "${BIN}" hook` : 'npx -y oneshot-agent hook';
+  const cmd = local ? { command: process.execPath, args: [BIN] } : { command: 'npx', args: ['-y', 'qurren'] };
+  const hookCmd = local ? `"${process.execPath}" "${BIN}" hook` : 'npx -y qurren hook';
   const line = local ? agentLine(`node "${BIN}" check`) : AGENT_LINE;
   const done = [];
 
   const mcpPath = join(dir, '.mcp.json');
   const mcp = readJson(mcpPath);
-  mcp.mcpServers = { ...(mcp.mcpServers || {}), oneshot: { command: cmd.command, args: [...cmd.args, 'mcp'] } };
+  const servers = { ...(mcp.mcpServers || {}) };
+  const oldKeys = Object.keys(servers).filter((k) => k === 'oneshot' || isOld(servers[k]));
+  for (const k of oldKeys) delete servers[k];
+  mcp.mcpServers = { ...servers, qurren: { command: cmd.command, args: [...cmd.args, 'mcp'] } };
   writeFileSync(mcpPath, JSON.stringify(mcp, null, 2) + '\n');
-  done.push('.mcp.json: oneshot MCP server');
+  done.push(`.mcp.json: qurren MCP server${oldKeys.length ? ' (replaced the old oneshot entry)' : ''}`);
 
   const setPath = join(dir, '.claude', 'settings.json');
   mkdirSync(dirname(setPath), { recursive: true });
   const settings = readJson(setPath);
   settings.hooks = settings.hooks || {};
+  // Drop hooks an earlier OneShot init added (they run oneshot-agent).
+  let replacedHooks = 0;
+  for (const ev of ['Stop', 'SessionStart', 'PostToolUse']) {
+    if (!Array.isArray(settings.hooks[ev])) continue;
+    const kept = settings.hooks[ev].filter((h) => !isOld(h));
+    replacedHooks += settings.hooks[ev].length - kept.length;
+    settings.hooks[ev] = kept;
+  }
   const stop = (settings.hooks.Stop = settings.hooks.Stop || []);
-  if (!JSON.stringify(stop).includes('oneshot')) stop.push({ hooks: [{ type: 'command', command: hookCmd, timeout: 30 }] });
+  if (!JSON.stringify(stop).includes('qurren')) stop.push({ hooks: [{ type: 'command', command: hookCmd, timeout: 30 }] });
   const start = (settings.hooks.SessionStart = settings.hooks.SessionStart || []);
-  if (!JSON.stringify(start).includes('oneshot')) start.push({ hooks: [{ type: 'command', command: hookCmd, timeout: 15 }] });
+  if (!JSON.stringify(start).includes('qurren')) start.push({ hooks: [{ type: 'command', command: hookCmd, timeout: 15 }] });
   const post = (settings.hooks.PostToolUse = settings.hooks.PostToolUse || []);
-  if (!JSON.stringify(post).includes('oneshot')) post.push({ matcher: 'Bash', hooks: [{ type: 'command', command: installHookCommand(hookCmd), timeout: 15 }] });
+  if (!JSON.stringify(post).includes('qurren')) post.push({ matcher: 'Bash', hooks: [{ type: 'command', command: installHookCommand(hookCmd), timeout: 15 }] });
   writeFileSync(setPath, JSON.stringify(settings, null, 2) + '\n');
-  done.push('.claude/settings.json: Stop hook that catches outdated versions the agent adds (older ones never block), and API cards right after an install');
+  done.push(`.claude/settings.json: Stop hook that catches outdated versions the agent adds (older ones never block), and API cards right after an install${replacedHooks ? ' (replaced the old oneshot hooks)' : ''}`);
 
   for (const f of ['CLAUDE.md', 'AGENTS.md']) {
     const p = join(dir, f);
     const cur = existsSync(p) ? readFileSync(p, 'utf8') : '';
-    if (cur.includes('oneshot check')) continue;
+    if (OLD_LINE.test(cur)) {
+      writeFileSync(p, cur.replace(OLD_LINE, line));
+      done.push(`${f}: replaced the old OneShot line`);
+      continue;
+    }
+    if (cur.includes('qurren check')) continue;
     if (f === 'AGENTS.md' && !existsSync(p)) continue; // only touch AGENTS.md if the project uses it
     writeFileSync(p, (cur && !cur.endsWith('\n') ? cur + '\n' : cur) + (cur ? '\n' : '') + line + '\n');
     done.push(`${f}: one line on checking versions`);
@@ -70,7 +91,11 @@ export function init(dir = process.cwd(), { local = false } = {}) {
 export function initAgents(dir = process.cwd()) {
   const p = join(dir, 'AGENTS.md');
   const cur = existsSync(p) ? readFileSync(p, 'utf8') : '';
-  if (cur.includes('oneshot check')) return [];
+  if (OLD_LINE.test(cur)) {
+    writeFileSync(p, cur.replace(OLD_LINE, AGENT_LINE));
+    return ['AGENTS.md: replaced the old OneShot line'];
+  }
+  if (cur.includes('qurren check')) return [];
   writeFileSync(p, (cur && !cur.endsWith('\n') ? cur + '\n' : cur) + (cur ? '\n' : '') + AGENT_LINE + '\n');
   return [`AGENTS.md: one line on checking versions${cur ? '' : ' (new file)'}`];
 }
@@ -90,8 +115,8 @@ export function factKeys(facts = []) {
 }
 
 async function hookStore() {
-  const { oneshotHome } = await import('./usage.js');
-  const file = join(oneshotHome(), 'hook-state.json');
+  const { qurrenHome } = await import('./usage.js');
+  const file = join(qurrenHome(), 'hook-state.json');
   let all = {};
   try {
     all = JSON.parse(readFileSync(file, 'utf8'));
@@ -104,7 +129,7 @@ async function hookStore() {
       all[dir] = { ...s, at: new Date().toISOString() };
       const keys = Object.keys(all);
       if (keys.length > 500) for (const k of keys.sort((a, b) => (all[a].at < all[b].at ? -1 : 1)).slice(0, keys.length - 500)) delete all[k];
-      mkdirSync(oneshotHome(), { recursive: true });
+      mkdirSync(qurrenHome(), { recursive: true });
       writeFileSync(file, JSON.stringify(all) + '\n');
     },
   };
@@ -177,12 +202,12 @@ export async function stopHook(stdinText) {
     const noteNow = fresh.older > 0 && !prev?.notedAt;
     store.set(dir, { deps: readDependencySpecs(dir), facts: factKeys(rep.facts || []), notedAt: prev?.notedAt || (noteNow ? new Date().toISOString() : undefined) });
     if (rep.found && (fresh.outdated.length || fresh.facts.length)) {
-      const older = fresh.older ? `\n(Only what changed this turn. ${fresh.older} older outdated item${fresh.older === 1 ? ' is' : 's are'} already in this project and won't block: npx oneshot-agent check lists them.)` : '';
-      return { code: 2, message: `OneShot: ${formatProjectReport({ ...rep, outdated: fresh.outdated, facts: fresh.facts })}${older}` };
+      const older = fresh.older ? `\n(Only what changed this turn. ${fresh.older} older outdated item${fresh.older === 1 ? ' is' : 's are'} already in this project and won't block: npx qurren check lists them.)` : '';
+      return { code: 2, message: `Qurren: ${formatProjectReport({ ...rep, outdated: fresh.outdated, facts: fresh.facts })}${older}` };
     }
     if (noteNow) {
       const names = rep.outdated.slice(0, 3).map((o) => `${o.name} ${o.range}`).concat((rep.facts || []).slice(0, 3 - Math.min(3, rep.outdated.length)).map((f) => f.found)).filter(Boolean);
-      const systemMessage = `OneShot: this project already has ${fresh.older} outdated dependenc${fresh.older === 1 ? 'y or value' : 'ies or values'}${names.length ? ` (${names.join(', ')}${fresh.older > names.length ? ', …' : ''})` : ''}. They don't block your agent; OneShot only stops it for what it adds or changes. See them all: npx oneshot-agent check`;
+      const systemMessage = `Qurren: this project already has ${fresh.older} outdated dependenc${fresh.older === 1 ? 'y or value' : 'ies or values'}${names.length ? ` (${names.join(', ')}${fresh.older > names.length ? ', …' : ''})` : ''}. They don't block your agent; Qurren only stops it for what it adds or changes. See them all: npx qurren check`;
       return { code: 0, message: '', stdout: JSON.stringify({ systemMessage }) };
     }
     return { code: 0, message: '' };
@@ -192,6 +217,6 @@ export async function stopHook(stdinText) {
     } catch {
       /* fine */
     }
-    return { code: 0, message: '' }; // never block the agent because OneShot itself failed
+    return { code: 0, message: '' }; // never block the agent because Qurren itself failed
   }
 }

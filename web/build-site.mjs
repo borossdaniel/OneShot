@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 // Turns web/landing.html (written as an artifact fragment) into a standalone website in
-// deploy/oneshot/: a full HTML document plus data.json. Deploy with:
-//   node web/build-data.mjs && node web/build-site.mjs && vercel deploy deploy/oneshot --prod
+// deploy/qurren/: a full HTML document plus data.json. Deploy with:
+//   node web/build-data.mjs && node web/build-site.mjs && vercel deploy deploy/qurren --prod
 
 import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const out = join(here, '..', 'deploy', 'oneshot');
+const out = join(here, '..', 'deploy', 'qurren');
 mkdirSync(out, { recursive: true });
 
 const src = readFileSync(join(here, 'landing.html'), 'utf8');
@@ -18,12 +18,12 @@ const head = src
   .replace(/<meta name="claude:viewport-fit-sides"[^>]*>\n?/, '');
 const body = src.slice(cut);
 
-const title = 'OneShot: your AI agent, current on the first try';
-const desc = 'Coding agents install outdated libraries and write old model names, CI and Docker versions from memory. OneShot gives your agent today\'s values so it gets it right in one shot. Free.';
+const title = 'Qurren: your AI agent, current on the first try';
+const desc = 'Coding agents install outdated libraries and write old model names, CI and Docker versions from memory. Qurren gives your agent today\'s values so it gets it right in one shot. Free.';
 const favicon = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><rect width="26" height="26" rx="6" fill="#161412"/><circle cx="13" cy="13" r="9" fill="none" stroke="#ff4f1f" stroke-width="3"/><circle cx="13" cy="13" r="3.5" fill="#ff4f1f"/></svg>');
 
 // One canonical host: www (the apex redirects there).
-const SITE = 'https://www.oneshotagent.dev';
+const SITE = 'https://www.qurren.com';
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 function shareTags({ title, desc, path, noindex, themeColor = '#ffffff' }) {
   const url = SITE + path;
@@ -32,12 +32,12 @@ function shareTags({ title, desc, path, noindex, themeColor = '#ffffff' }) {
     `<meta property="og:title" content="${esc(title)}">`,
     `<meta property="og:description" content="${esc(desc)}">`,
     '<meta property="og:type" content="website">',
-    '<meta property="og:site_name" content="OneShot">',
+    '<meta property="og:site_name" content="Qurren">',
     `<meta property="og:url" content="${url}">`,
     `<meta property="og:image" content="${SITE}/og.png">`,
     '<meta property="og:image:width" content="1200">',
     '<meta property="og:image:height" content="630">',
-    '<meta property="og:image:alt" content="OneShot: your AI agent writes last year\'s versions. Get it right in one shot.">',
+    '<meta property="og:image:alt" content="Qurren: your AI agent writes last year\'s versions. Get it right in one shot.">',
     '<meta name="twitter:card" content="summary_large_image">',
     `<meta name="twitter:title" content="${esc(title)}">`,
     `<meta name="twitter:description" content="${esc(desc)}">`,
@@ -61,8 +61,8 @@ const fieldJson = (() => {
 // Two looks from one page: dark is the default; SITE_THEME=light builds the light one.
 const THEME = process.env.SITE_THEME === 'light' ? 'light' : 'dark';
 // The paid API's app (sign-up, sign-in, docs, /v1): every "Get an API key", "Sign in" and docs link on both
-// pages comes from here. At go-live this becomes https://api.oneshotagent.dev (or set ONESHOT_APP_URL).
-const APP_URL = (process.env.ONESHOT_APP_URL || 'https://oneshot-api-v7.vercel.app').replace(/\/$/, '');
+// pages comes from here. At go-live this becomes https://api.qurren.com (or set QURREN_APP_URL).
+const APP_URL = (process.env.QURREN_APP_URL || 'https://oneshot-api-v7.vercel.app').replace(/\/$/, '');
 // The API's price per call, in euro cents, and the free calls every account gets once. Every price on the
 // home page and /teams (text, table, colour block, calculator) is filled in from these two lines.
 const PRICE_CENTS = 0.5;
@@ -84,7 +84,7 @@ const seedJson = readFileSync(join(here, 'data.json'), 'utf8').trim().replace(/<
 const html = `<!doctype html>
 <html lang="en" data-theme="${THEME}">
 <head>
-${head.replace('<title>OneShot</title>', `<title>${title}</title>`)}
+${head.replace('<title>Qurren</title>', `<title>${title}</title>`)}
 <meta name="description" content="${desc}">
 ${shareTags({ title, desc, path: '/', themeColor: THEME === 'dark' ? '#0b0b0a' : '#ffffff' })}
 <style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -100,10 +100,10 @@ ${body
 `;
 writeFileSync(join(out, 'index.html'), html);
 
-// /teams: the OneShot API's landing page (web/teams.html), on the same styles as the home page.
+// /teams: the Qurren API's landing page (web/teams.html), on the same styles as the home page.
 // Not /api: /api/* are the site's functions, which installed clients call.
 const teamsArt = JSON.parse(readFileSync(join(here, 'teams-art.json'), 'utf8'));
-const teamsTitle = 'OneShot API: current facts for products built on agents';
+const teamsTitle = 'Qurren API: current facts for products built on agents';
 const teamsDesc = 'Today\'s AI models, package versions, GitHub Actions and runtimes over HTTPS, with a source and date on every value, plus one check before an agent says done. 100 calls free, then __PRICE__ per call. Hosted in the EU.';
 const teamsBody = readFileSync(join(here, 'teams.html'), 'utf8').replace(/^<!--[\s\S]*?-->\n/, '')
   .replace('{{CHECKED}}', teamsArt.checked).replace('{{STALE}}', teamsArt.stale).replace('{{BILL}}', teamsArt.bill)
@@ -111,7 +111,7 @@ const teamsBody = readFileSync(join(here, 'teams.html'), 'utf8').replace(/^<!--[
 writeFileSync(join(out, 'teams.html'), `<!doctype html>
 <html lang="en" data-theme="${THEME}">
 <head>
-${head.replace('<title>OneShot</title>', `<title>${teamsTitle}</title>`)}
+${head.replace('<title>Qurren</title>', `<title>${teamsTitle}</title>`)}
 <meta name="description" content="${esc(fillPrices(teamsDesc))}">
 ${shareTags({ title: teamsTitle, desc: fillPrices(teamsDesc), path: '/teams', themeColor: THEME === 'dark' ? '#0b0b0a' : '#ffffff' })}
 <style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -154,7 +154,7 @@ for (const f of readdirSync(join(here, 'pages'))) {
   const name = f.replace(/\.html$/, '');
   const path = name === '404' ? '/404' : `/${name}`;
   if (!meta.noindex) sitemap.push(path);
-  const t = `${meta.title} · OneShot`;
+  const t = `${meta.title} · Qurren`;
   writeFileSync(join(out, f), `<!doctype html>
 <html lang="en">
 <head>
@@ -168,9 +168,9 @@ ${shareTags({ title: t, desc: meta.desc, path, noindex: meta.noindex })}
 </head>
 <body>
 <main>
-<a class="home" href="/"><svg width="18" height="18" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="9" fill="none" stroke="#ff4f1f" stroke-width="3"/><circle cx="13" cy="13" r="3.5" fill="#ff4f1f"/></svg>OneShot</a>
+<a class="home" href="/"><svg width="18" height="18" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="9" fill="none" stroke="#ff4f1f" stroke-width="3"/><circle cx="13" cy="13" r="3.5" fill="#ff4f1f"/></svg>Qurren</a>
 ${src.replace(/^<!--.*?-->\n/, '')}
-<footer>OneShot · open source, MIT · <a href="/">Home</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/imprint">Imprint</a></footer>
+<footer>Qurren · open source, MIT · <a href="/">Home</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/imprint">Imprint</a></footer>
 </main>
 </body>
 </html>

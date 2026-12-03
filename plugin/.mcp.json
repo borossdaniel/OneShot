@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "oneshot": {
+    "qurren": {
       "command": "npx",
-      "args": ["-y", "oneshot-agent@0", "mcp"]
+      "args": ["-y", "qurren@0", "mcp"]
     }
   }
 }

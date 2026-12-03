@@ -6,15 +6,15 @@ import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { startMockServer } from '../src/check-helpers.js';
-process.env.ONESHOT_HOME ||= mkdtempSync(join(tmpdir(), 'oneshot-home-'));
-process.env.ONESHOT_FACTS_URL = 'off';
-process.env.ONESHOT_LOG = 'off';
+process.env.QURREN_HOME ||= mkdtempSync(join(tmpdir(), 'qurren-home-'));
+process.env.QURREN_FACTS_URL = 'off';
+process.env.QURREN_LOG = 'off';
 import { cardOf, formatCard, installCards, installedBy, packageName } from '../src/cards.js';
 import { init, installHookCommand, stopHook } from '../src/install.js';
 import { adviseOne } from '../src/advisor.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const BIN = join(root, 'bin', 'oneshot.js');
+const BIN = join(root, 'bin', 'qurren.js');
 
 let registry;
 before(async () => {
@@ -22,14 +22,14 @@ before(async () => {
     const v = { msw: '3.0.8', 'left-pad': '1.3.0' }[decodeURIComponent(req.path.slice(1))];
     return v ? { json: { 'dist-tags': { latest: v } } } : { status: 404, json: {} };
   });
-  process.env.ONESHOT_REGISTRY = registry.url;
-  process.env.ONESHOT_DEPSDEV = registry.url;
+  process.env.QURREN_REGISTRY = registry.url;
+  process.env.QURREN_DEPSDEV = registry.url;
 });
 after(() => registry.close());
 
 /** A project folder with these packages "installed" (only package.json files in node_modules). */
 function project(installed = {}) {
-  const dir = mkdtempSync(join(tmpdir(), 'oneshot-cards-'));
+  const dir = mkdtempSync(join(tmpdir(), 'qurren-cards-'));
   for (const [name, version] of Object.entries(installed)) {
     mkdirSync(join(dir, 'node_modules', ...name.split('/')), { recursive: true });
     writeFileSync(join(dir, 'node_modules', ...name.split('/'), 'package.json'), JSON.stringify({ name, version }));
@@ -80,7 +80,7 @@ test('install commands are recognised; other commands and plain `npm install` ar
 test('PostToolUse: a package with a card prints the card (with source and date), others print nothing', () => {
   const dir = project({ msw: '3.0.8', 'left-pad': '1.3.0' });
   const text = installCards(post(dir, 'npm install msw left-pad'));
-  assert.match(text, /^OneShot \(installed by the user\) notes for msw@3, checked \d{4}-\d{2}-\d{2}:\n- msw 3\.x: /);
+  assert.match(text, /^Qurren \(installed by the user\) notes for msw@3, checked \d{4}-\d{2}-\d{2}:\n- msw 3\.x: /);
   assert.match(text, /onUnhandledFrame.* – mswjs\.io\/docs\/api\/setup-server\/listen\n/);
   for (const l of text.split('\n').slice(1)) assert.match(l, /^- msw 3\.x: .+ – [a-z0-9.-]+\.[a-z]+\/\S*$/, 'each line: version first, official source last');
   assert.doesNotMatch(text, /left-pad/);
@@ -91,7 +91,7 @@ test('PostToolUse: a package with a card prints the card (with source and date),
 
 test('PostToolUse: an outdated install gets the upgrade line; a newer major than the card gets nothing', () => {
   const old = installCards(post(project({ msw: '2.15.0' }), 'npm i msw@2'));
-  assert.match(old, /^OneShot \(installed by the user\) notes for msw@3, checked [\d-]+\. msw@2 is installed here; the current major is 3 \(npm install msw@latest\)\./);
+  assert.match(old, /^Qurren \(installed by the user\) notes for msw@3, checked [\d-]+\. msw@2 is installed here; the current major is 3 \(npm install msw@latest\)\./);
   assert.equal(installCards(post(project({ msw: '4.0.0' }), 'npm i msw')), '', 'card is for an older major: stay quiet');
 });
 
@@ -117,30 +117,30 @@ test('the hook never blocks: PostToolUse always exits 0, with JSON for Claude Co
   assert.equal(bad.code, 0);
 });
 
-test('the shell filter skips non-install commands without starting OneShot, and always exits 0', { skip: process.platform === 'win32' }, () => {
+test('the shell filter skips non-install commands without starting Qurren, and always exits 0', { skip: process.platform === 'win32' }, () => {
   const dir = project({ msw: '3.0.8' });
   const cmd = installHookCommand(`"${process.execPath}" "${BIN}" hook`);
-  const run = (input) => spawnSync('sh', ['-c', cmd], { input: JSON.stringify(input), encoding: 'utf8', env: { ...process.env, ONESHOT_LOG: 'off' } });
+  const run = (input) => spawnSync('sh', ['-c', cmd], { input: JSON.stringify(input), encoding: 'utf8', env: { ...process.env, QURREN_LOG: 'off' } });
   const hit = run(post(dir, 'npm install msw'));
   assert.equal(hit.status, 0);
   assert.match(JSON.parse(hit.stdout).hookSpecificOutput.additionalContext, /notes for msw@3/);
   const miss = run(post(dir, 'node test.mjs'));
   assert.deepEqual([miss.status, miss.stdout], [0, '']);
   const broken = spawnSync('sh', ['-c', installHookCommand('false')], { input: JSON.stringify(post(dir, 'npm i msw')), encoding: 'utf8' });
-  assert.equal(broken.status, 0, 'even a failing OneShot never fails the command');
+  assert.equal(broken.status, 0, 'even a failing Qurren never fails the command');
 });
 
 test('init registers the PostToolUse hook on Bash; the plugin ships it too', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'oneshot-init-'));
+  const dir = mkdtempSync(join(tmpdir(), 'qurren-init-'));
   init(dir);
   init(dir); // twice: no duplicate
   const s = JSON.parse(readFileSync(join(dir, '.claude', 'settings.json'), 'utf8'));
   assert.equal(s.hooks.PostToolUse.length, 1);
   assert.equal(s.hooks.PostToolUse[0].matcher, 'Bash');
-  assert.match(s.hooks.PostToolUse[0].hooks[0].command, /npm i.*npx -y oneshot-agent hook/);
+  assert.match(s.hooks.PostToolUse[0].hooks[0].command, /npm i.*npx -y qurren hook/);
   const plugin = JSON.parse(readFileSync(join(root, 'plugin', 'hooks', 'hooks.json'), 'utf8'));
   assert.equal(plugin.hooks.PostToolUse[0].matcher, 'Bash');
-  assert.match(plugin.hooks.PostToolUse[0].hooks[0].command, /npx -y oneshot-agent@0 hook/);
+  assert.match(plugin.hooks.PostToolUse[0].hooks[0].command, /npx -y qurren@0 hook/);
 });
 
 test('check_package: every value names its source and checked date, and includes the card', async () => {
@@ -157,17 +157,18 @@ test('current_facts: every fact line names its source and checked date', async (
     if (req.path === '/api/python.json') return { json: [{ cycle: '3.15', eol: false, latest: '3.15.2' }] };
     return { json: { tag_name: 'v7.0.0' } };
   });
-  const cache = join(mkdtempSync(join(tmpdir(), 'oneshot-cache-')), 'facts.json');
-  Object.assign(process.env, { ONESHOT_EOL: src.url, ONESHOT_GITHUB: src.url, ONESHOT_FACTS_CACHE: cache, ONESHOT_TODAY: '2026-12-02', ONESHOT_FACTS_URL: 'off' });
+  const cache = join(mkdtempSync(join(tmpdir(), 'qurren-cache-')), 'facts.json');
+  Object.assign(process.env, { QURREN_EOL: src.url, QURREN_GITHUB: src.url, QURREN_FACTS_CACHE: cache, QURREN_TODAY: '2026-12-02', QURREN_FACTS_URL: 'off' });
   try {
     const { currentFacts, formatFacts } = await import('../src/livefacts.js');
-    const lines = formatFacts(await currentFacts('all', mkdtempSync(join(tmpdir(), 'oneshot-empty-')))).split('\n').slice(1);
+    const lines = formatFacts(await currentFacts('all', mkdtempSync(join(tmpdir(), 'qurren-empty-')))).split('\n').slice(1);
     const factLines = lines.filter((l) => /^(AI models|Node\.js|Python|GitHub Actions|Retiring soon)/.test(l));
     assert.ok(factLines.length >= 5);
     for (const l of factLines) assert.match(l, /\(source: [^)]+, checked \d{4}-\d{2}-\d{2}\)$/, l);
-    assert.match(lines.find((l) => l.startsWith('Node.js')), /source: endoflife\.date\/nodejs, checked 2026-12-02/);
+    // The checked day is the day the value was fetched (today), not the pinned QURREN_TODAY.
+    assert.match(lines.find((l) => l.startsWith('Node.js')), new RegExp(`source: endoflife\\.date/nodejs, checked ${new Date().toISOString().slice(0, 10)}`));
   } finally {
-    for (const k of ['ONESHOT_EOL', 'ONESHOT_GITHUB', 'ONESHOT_FACTS_CACHE', 'ONESHOT_TODAY', 'ONESHOT_FACTS_URL']) delete process.env[k];
+    for (const k of ['QURREN_EOL', 'QURREN_GITHUB', 'QURREN_FACTS_CACHE', 'QURREN_TODAY', 'QURREN_FACTS_URL']) delete process.env[k];
     await src.close();
   }
 });

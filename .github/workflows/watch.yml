@@ -1,6 +1,6 @@
 name: Review queue (daily watcher)
-# Compares the providers' deprecation pages, the official model lists and what OneShot users
-# share (opt-in) with OneShot's data, and keeps one GitHub issue up to date with proposals.
+# Compares the providers' deprecation pages, the official model lists and what Qurren users
+# share (opt-in) with Qurren's data, and keeps one GitHub issue up to date with proposals.
 # Nothing changes in the data by itself.
 on:
   schedule:

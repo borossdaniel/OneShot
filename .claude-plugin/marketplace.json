@@ -1,10 +1,10 @@
 {
-  "name": "oneshot",
-  "description": "OneShot: live facts so coding agents stop writing retired models and last year's versions",
-  "owner": { "name": "OneShot" },
+  "name": "qurren",
+  "description": "Qurren: live facts so coding agents stop writing retired models and last year's versions",
+  "owner": { "name": "Qurren" },
   "plugins": [
     {
-      "name": "oneshot",
+      "name": "qurren",
       "source": "./plugin",
       "description": "Gives Claude today's AI model names, GitHub Actions versions, Node/Python and Docker versions, and checks the project for retired models before it says done."
     }

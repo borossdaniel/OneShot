@@ -4,10 +4,10 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawn } from 'node:child_process';
-process.env.ONESHOT_HOME ||= mkdtempSync(join(tmpdir(), 'oneshot-home-'));
-process.env.ONESHOT_FACTS_URL = 'off';
-process.env.ONESHOT_LOG = 'off';
-process.env.ONESHOT_TODAY = '2026-12-02';
+process.env.QURREN_HOME ||= mkdtempSync(join(tmpdir(), 'qurren-home-'));
+process.env.QURREN_FACTS_URL = 'off';
+process.env.QURREN_LOG = 'off';
+process.env.QURREN_TODAY = '2026-12-02';
 import { checkRequest, modelRules, modelDetailLines } from '../src/requests.js';
 
 const claude = (extra = {}) => ({ model: 'claude-sonnet-5-5', max_tokens: 16000, messages: [{ role: 'user', content: 'Explain recursion in one paragraph.' }], ...extra });
@@ -92,7 +92,7 @@ test('every rule names a source; every model has a price and limits', () => {
 });
 
 async function mcpCall(env, calls) {
-  const child = spawn(process.execPath, [new URL('../bin/oneshot.js', import.meta.url).pathname, 'mcp'], { env: { ...process.env, ...env } });
+  const child = spawn(process.execPath, [new URL('../bin/qurren.js', import.meta.url).pathname, 'mcp'], { env: { ...process.env, ...env } });
   const out = [];
   let buf = '';
   child.stdout.on('data', (d) => {
@@ -110,7 +110,7 @@ async function mcpCall(env, calls) {
   return out.sort((a, b) => a.id - b.id);
 }
 
-test('MCP: check_request is listed and works; ONESHOT_CHECK_REQUEST=off removes it (for A/B runs)', async () => {
+test('MCP: check_request is listed and works; QURREN_CHECK_REQUEST=off removes it (for A/B runs)', async () => {
   const body = claude({ thinking: { type: 'enabled', budget_tokens: 8000 } });
   const [init, list, call] = await mcpCall({}, [
     { method: 'initialize', params: {} },
@@ -122,33 +122,33 @@ test('MCP: check_request is listed and works; ONESHOT_CHECK_REQUEST=off removes 
   const desc = list.result.tools.find((t) => t.name === 'check_request').description;
   assert.ok(desc.split(/\s+/).length <= 45, 'tool description stays short (always-on context)');
   assert.match(call.result.content[0].text, /thinking\.type\.enabled/);
-  const [init2, list2] = await mcpCall({ ONESHOT_CHECK_REQUEST: 'off' }, [{ method: 'initialize', params: {} }, { method: 'tools/list' }]);
+  const [init2, list2] = await mcpCall({ QURREN_CHECK_REQUEST: 'off' }, [{ method: 'initialize', params: {} }, { method: 'tools/list' }]);
   assert.doesNotMatch(init2.result.instructions, /check_request/);
   assert.ok(!list2.result.tools.some((t) => t.name === 'check_request'));
 });
 
-test('current_facts: model details are on by default and ONESHOT_MODEL_DETAILS=off hides them', async () => {
+test('current_facts: model details are on by default and QURREN_MODEL_DETAILS=off hides them', async () => {
   const { currentFacts, formatFacts } = await import('../src/livefacts.js');
-  const dir = mkdtempSync(join(tmpdir(), 'oneshot-empty-'));
+  const dir = mkdtempSync(join(tmpdir(), 'qurren-empty-'));
   assert.match(formatFacts(await currentFacts('models', dir)), /Model details, anthropic: per MTok in\/out claude-opus-5-5 \$4\/\$20/);
-  process.env.ONESHOT_MODEL_DETAILS = 'off';
+  process.env.QURREN_MODEL_DETAILS = 'off';
   try {
     assert.doesNotMatch(formatFacts(await currentFacts('models', dir)), /Model details/);
   } finally {
-    delete process.env.ONESHOT_MODEL_DETAILS;
+    delete process.env.QURREN_MODEL_DETAILS;
   }
 });
 
 test('current_facts short by default: only the providers the project uses, prices only when they matter; detail full lists everything', async () => {
   const { currentFacts, formatFacts, projectProviders, projectActions } = await import('../src/livefacts.js');
   const { mkdirSync } = await import('node:fs');
-  const none = mkdtempSync(join(tmpdir(), 'oneshot-none-'));
+  const none = mkdtempSync(join(tmpdir(), 'qurren-none-'));
   writeFileSync(join(none, 'package.json'), JSON.stringify({ dependencies: { marked: '^17.0.0' } }));
-  const claude = mkdtempSync(join(tmpdir(), 'oneshot-claude-'));
+  const claude = mkdtempSync(join(tmpdir(), 'qurren-claude-'));
   writeFileSync(join(claude, 'package.json'), JSON.stringify({ dependencies: { '@anthropic-ai/sdk': '^1.0.0' } }));
   mkdirSync(join(claude, '.github', 'workflows'), { recursive: true });
   writeFileSync(join(claude, '.github', 'workflows', 'ci.yml'), 'steps:\n  - uses: pnpm/action-setup@v4\n');
-  const py = mkdtempSync(join(tmpdir(), 'oneshot-py-'));
+  const py = mkdtempSync(join(tmpdir(), 'qurren-py-'));
   writeFileSync(join(py, 'requirements.txt'), 'openai>=3\nrequests\n');
   assert.deepEqual(projectProviders(none), []);
   assert.deepEqual(projectProviders(claude), ['anthropic']);

@@ -1,7 +1,7 @@
-// Turns shared events into the public numbers on oneshotagent.dev/data. A value only appears
+// Turns shared events into the public numbers on qurren.com/data. A value only appears
 // once it was reported from at least MIN_INSTALLS different machines, so one machine (or one
 // person spamming) can't put anything on the page.
-export const MIN_INSTALLS = () => Number(process.env.ONESHOT_MIN_INSTALLS || 3);
+export const MIN_INSTALLS = () => Number((process.env.QURREN_MIN_INSTALLS || process.env.ONESHOT_MIN_INSTALLS) || 3);
 
 export function aggregate(rows, { now = Date.now(), coverage = null } = {}) {
   const weekAgo = new Date(now - 7 * 864e5).toISOString().slice(0, 10);
@@ -13,7 +13,7 @@ export function aggregate(rows, { now = Date.now(), coverage = null } = {}) {
   const relDate = new Map((coverage?.rows || []).map((c) => [`${c.s === 'p' ? 'pypi' : 'npm'}|${c.n}`, c.d]));
 
   // Per value (a package, model, action or runtime): how many machines saw an outdated version,
-  // the version agents wrote most, how many fixed it after OneShot flagged it.
+  // the version agents wrote most, how many fixed it after Qurren flagged it.
   const items = new Map();
   for (const r of [...found, ...fixed]) {
     const k = `${r.kind}|${r.system}|${r.name}`;
@@ -40,7 +40,7 @@ export function aggregate(rows, { now = Date.now(), coverage = null } = {}) {
     })
     .sort((a, b) => b.machines - a.machines || a.name.localeCompare(b.name));
 
-  // Per agent: does it use OneShot's tools, follow the advice, hit errors? (cross-agent testing we can't run ourselves)
+  // Per agent: does it use Qurren's tools, follow the advice, hit errors? (cross-agent testing we can't run ourselves)
   const agents = {};
   for (const r of rows) {
     const a = (agents[r.agent] ||= { machines: new Set(), found: 0, fixed: 0, followed: 0, lookups: 0, errors: 0, calls: {} });

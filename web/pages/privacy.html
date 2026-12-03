@@ -1,4 +1,4 @@
-<!-- {"title": "Privacy", "desc": "OneShot sets no cookies and has no tracking and no accounts. What the website, the repo check and the tools do with data."} -->
+<!-- {"title": "Privacy", "desc": "Qurren sets no cookies and has no tracking and no accounts. What the website, the repo check and the tools do with data."} -->
 <h1>Privacy</h1>
 <p class="lead">Last updated 2 December 2026.</p>
 
@@ -13,7 +13,7 @@
 </div>
 
 <h2>Who is responsible</h2>
-<p>OneShot is a product of <strong>Findwell</strong> (trading as Artixles), Van Vollenhovenstraat 3-213, 3016 BE Rotterdam, the Netherlands, KvK 92838812. Findwell is the controller for the personal data described here. For any privacy question or request, email <a href="mailto:hello@artixles.com">hello@artixles.com</a>. Full company details are on the <a href="/imprint">imprint</a>.</p>
+<p>Qurren is a product of <strong>Findwell</strong> (trading as Artixles), Van Vollenhovenstraat 3-213, 3016 BE Rotterdam, the Netherlands, KvK 92838812. Findwell is the controller for the personal data described here. For any privacy question or request, email <a href="mailto:hello@artixles.com">hello@artixles.com</a>. Full company details are on the <a href="/imprint">imprint</a>.</p>
 
 <h2>This website</h2>
 <p>The site runs on <a href="https://vercel.com/legal/privacy-policy">Vercel</a> (Vercel Inc., USA), which processes data for us as our hosting provider. For each request, Vercel records technical data: your IP address, the address requested, the time and your browser's user agent. We use this only to deliver the site and keep it secure (legal basis: legitimate interest, GDPR Art. 6(1)(f)). The request logs we can see are kept for <strong>1 hour</strong>. Vercel may keep limited security and infrastructure logs longer, under its own privacy notice. Vercel is certified under the EU-US Data Privacy Framework, which covers the transfer to the US. We don't combine logs with other data, and we don't use them to identify visitors.</p>
@@ -27,17 +27,17 @@
 <p>A badge is an image of a public repo's check result. Browsers cache it for up to 1 hour and our host for up to 6 hours, with an older copy possibly shown for up to 24 more hours while it refreshes. On GitHub, README images load through GitHub's own image proxy, so we don't see who views a README.</p>
 
 <h2>The tools</h2>
-<p>The npm package <code>oneshot-agent</code>, the MCP server, the Claude Code plugin and the GitHub Action run on your machine or in your CI. They send no telemetry and no code. To get today's facts, they read public sources:</p>
+<p>The npm package <code>qurren</code>, the MCP server, the Claude Code plugin and the GitHub Action run on your machine or in your CI. They send no telemetry and no code. To get today's facts, they read public sources:</p>
 <ul>
-  <li><code>oneshotagent.dev/facts.json</code>, or its fallback address <code>oneshot-tawny.vercel.app</code> (the same Vercel project). These requests are logged like any request to this site.</li>
+  <li><code>qurren.com/facts.json</code>, or its fallback address <code>oneshot-tawny.vercel.app</code> (the same Vercel project). These requests are logged like any request to this site.</li>
   <li>The npm registry, PyPI, <a href="https://endoflife.date">endoflife.date</a> and GitHub's public API.</li>
   <li><a href="https://deps.dev">deps.dev</a> (run by Google), when you ask about a package. Only the package name is sent.</li>
 </ul>
-<p>You can turn off the request to our site with <code>ONESHOT_FACTS_URL=off</code>.</p>
+<p>You can turn off the request to our site with <code>QURREN_FACTS_URL=off</code>.</p>
 
 <h2>Opt-in sharing of corrections</h2>
-<p>The tools keep a local log on your machine (<code>~/.oneshot/events.jsonl</code>) for <code>oneshot-agent stats</code>. It isn't sent anywhere unless you turn sharing on with <code>oneshot-agent share on</code>, answer yes in <code>oneshot-agent init</code>, or set <code>ONESHOT_SHARE=1</code> (legal basis: your consent, GDPR Art. 6(1)(a); you can withdraw it any time with <code>oneshot-agent share off</code>).</p>
-<p>With sharing on, each note contains: the kind of value (package, model, GitHub Action or runtime), its public name, the version written, the current version, whether it was found or fixed, which OneShot tool and agent saw it, OneShot's version, the day, and a random ID for your machine that is created on your machine and hashed before sending. It never contains code, file paths, repo or project names, private package names, team rules or your IP address; the IP address of the request is used only to limit request rates and isn't stored. Shared notes are stored in a Postgres database in Frankfurt, Germany (Neon, through Vercel) and published on <a href="/data">/data</a> as open data (CC BY 4.0), with the machine ID replaced by another hash. Because the notes can't be linked to you, we usually can't find "your" notes to delete them; if you can show us your machine ID (in <code>~/.oneshot/config.json</code>), we will.</p>
+<p>The tools keep a local log on your machine (<code>~/.qurren/events.jsonl</code>) for <code>qurren stats</code>. It isn't sent anywhere unless you turn sharing on with <code>qurren share on</code>, answer yes in <code>qurren init</code>, or set <code>QURREN_SHARE=1</code> (legal basis: your consent, GDPR Art. 6(1)(a); you can withdraw it any time with <code>qurren share off</code>).</p>
+<p>With sharing on, each note contains: the kind of value (package, model, GitHub Action or runtime), its public name, the version written, the current version, whether it was found or fixed, which Qurren tool and agent saw it, Qurren's version, the day, and a random ID for your machine that is created on your machine and hashed before sending. It never contains code, file paths, repo or project names, private package names, team rules or your IP address; the IP address of the request is used only to limit request rates and isn't stored. Shared notes are stored in a Postgres database in Frankfurt, Germany (Neon, through Vercel) and published on <a href="/data">/data</a> as open data (CC BY 4.0), with the machine ID replaced by another hash. Because the notes can't be linked to you, we usually can't find "your" notes to delete them; if you can show us your machine ID (in <code>~/.qurren/config.json</code>), we will.</p>
 
 <h2>Field study of public repos</h2>
 <p>We scan public GitHub repositories that contain agent instruction files (such as CLAUDE.md) with the same check. Each repo is cloned, scanned and deleted; we keep only counts, never repo names or code.</p>

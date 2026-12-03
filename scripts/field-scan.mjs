@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Field study: what do public repos that use coding agents actually contain? Finds public GitHub
 // repos with an agent instruction file (CLAUDE.md, AGENTS.md, .cursorrules), shallow-clones each,
-// runs OneShot's project scan, deletes the clone, and keeps only the findings. The published
+// runs Qurren's project scan, deletes the clone, and keeps only the findings. The published
 // file (data/field.json) has counts only, no repo names.
 //
 //   node scripts/field-scan.mjs search CLAUDE.md 200 > repos.txt     (needs the gh CLI, logged in)
@@ -65,7 +65,7 @@ if (mode === 'search') {
   }
   const pct = (n) => Math.round((1000 * n) / repos) / 10;
   const field = {
-    source: `Public GitHub repos with a ${b || 'CLAUDE.md'} file (agent instructions), scanned with OneShot's project check`,
+    source: `Public GitHub repos with a ${b || 'CLAUDE.md'} file (agent instructions), scanned with Qurren's project check`,
     scannedAt: c || new Date().toISOString().slice(0, 10),
     repos,
     note: 'Counts only. Repos were shallow-cloned, scanned and deleted. A repo counts once per value.',

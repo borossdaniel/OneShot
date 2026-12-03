@@ -1,6 +1,7 @@
-// OneShot as an MCP server over stdio (newline-delimited JSON-RPC), no dependencies.
+// Qurren as an MCP server over stdio (newline-delimited JSON-RPC), no dependencies.
 // Tools: current_facts, check_package, check_project, check_request.
 
+import './env.js';
 import { createInterface } from 'node:readline';
 import { adviseOne, checkProject, formatProjectReport, parseTarget } from './advisor.js';
 import { currentFacts, formatFacts } from './livefacts.js';
@@ -9,7 +10,7 @@ import { VERSION } from './runner.js';
 import { detectAgent, flush, record, recordCheck } from './usage.js';
 
 let AGENT = null; // set from the MCP client's name at initialize
-const CHECK_REQUEST = () => !/^(off|0|false|no)$/i.test(process.env.ONESHOT_CHECK_REQUEST || '');
+const CHECK_REQUEST = () => !/^(off|0|false|no)$/i.test(process.env.QURREN_CHECK_REQUEST || '');
 
 const INSTRUCTIONS =
   'Before adding or upgrading a dependency (npm or Python), call check_package with its name and install the version it reports ' +
@@ -89,7 +90,7 @@ export function startMcpServer({ input = process.stdin, output = process.stdout 
         return send({ jsonrpc: '2.0', id, result: {
           protocolVersion: params?.protocolVersion || '2025-06-18',
           capabilities: { tools: {} },
-          serverInfo: { name: 'oneshot', version: VERSION },
+          serverInfo: { name: 'qurren', version: VERSION },
           instructions: INSTRUCTIONS,
         } });
       }
@@ -103,7 +104,7 @@ export function startMcpServer({ input = process.stdin, output = process.stdout 
           r = await callTool(params?.name, params?.arguments);
         } catch (err) {
           record('error', { kind: 'tool', name: params?.name, tool: 'mcp', agent });
-          r = { isError: true, text: `OneShot could not check this right now: ${err.message}` };
+          r = { isError: true, text: `Qurren could not check this right now: ${err.message}` };
         }
         return send({ jsonrpc: '2.0', id, result: { content: [{ type: 'text', text: r.text }], isError: !!r.isError } });
       }
