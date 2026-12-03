@@ -22,6 +22,11 @@ export const AGENT_LINE = agentLine();
 export const installHookCommand = (inner) =>
   `sh -c 'i=$(cat); case "$i" in *"npm i"*|*"npm add"*|*"yarn add"*|*"bun add"*) printf "%s" "$i" | ${inner};; esac; exit 0'`;
 
+// SessionEnd only matters in team mode (it sends the session's run report), so a shell filter starts
+// Qurren only when a key is set in the environment or saved in the config. Always exits 0.
+export const sessionEndHookCommand = (inner) =>
+  `sh -c 'i=$(cat); if [ -n "$QURREN_API_KEY$ONESHOT_API_KEY" ] || grep -qs apiKey "\${QURREN_HOME:-$HOME/.qurren}/config.json" "$HOME/.oneshot/config.json"; then printf "%s" "$i" | ${inner}; fi; exit 0'`;
+
 // Projects set up before the rename to Qurren have "oneshot" entries; init replaces them.
 const isOld = (v) => /oneshot-agent|bin\/oneshot\.js/.test(JSON.stringify(v));
 const OLD_LINE = /^.*\b(?:npx oneshot-agent check|oneshot check_package tool)\b.*$/m;
@@ -56,7 +61,7 @@ export function init(dir = process.cwd(), { local = false } = {}) {
   settings.hooks = settings.hooks || {};
   // Drop hooks an earlier OneShot init added (they run oneshot-agent).
   let replacedHooks = 0;
-  for (const ev of ['Stop', 'SessionStart', 'PostToolUse']) {
+  for (const ev of ['Stop', 'SessionStart', 'PostToolUse', 'SessionEnd']) {
     if (!Array.isArray(settings.hooks[ev])) continue;
     const kept = settings.hooks[ev].filter((h) => !isOld(h));
     replacedHooks += settings.hooks[ev].length - kept.length;
@@ -68,6 +73,9 @@ export function init(dir = process.cwd(), { local = false } = {}) {
   if (!JSON.stringify(start).includes('qurren')) start.push({ hooks: [{ type: 'command', command: hookCmd, timeout: 15 }] });
   const post = (settings.hooks.PostToolUse = settings.hooks.PostToolUse || []);
   if (!JSON.stringify(post).includes('qurren')) post.push({ matcher: 'Bash', hooks: [{ type: 'command', command: installHookCommand(hookCmd), timeout: 15 }] });
+  // Team mode only (qurren setup --key): reports the session's numbers when it ends. Does nothing without a key.
+  const end = (settings.hooks.SessionEnd = settings.hooks.SessionEnd || []);
+  if (!JSON.stringify(end).includes('qurren')) end.push({ hooks: [{ type: 'command', command: sessionEndHookCommand(hookCmd), timeout: 10 }] });
   writeFileSync(setPath, JSON.stringify(settings, null, 2) + '\n');
   done.push(`.claude/settings.json: Stop hook that catches outdated versions the agent adds (older ones never block), and API cards right after an install${replacedHooks ? ' (replaced the old oneshot hooks)' : ''}`);
 
@@ -169,6 +177,27 @@ export async function stopHook(stdinText) {
     /* no input */
   }
   const dir = resolve(input.cwd || process.cwd());
+  // Team mode (qurren setup --key): which sessions use Qurren, and the run reports. Nothing here without a key.
+  const team = (await import('./team.js')).teamKey() ? await import('./runs.js') : null;
+  if (input.hook_event_name === 'SessionEnd') {
+    if (team) await team.endSession(input);
+    return { code: 0, message: '' };
+  }
+  if (team && input.hook_event_name === 'SessionStart') {
+    let s = null;
+    try {
+      s = await team.ensureRun(input.session_id);
+      await team.sendReports(); // earlier sessions whose end was missed
+    } catch {
+      /* never block the start */
+    }
+    if (s?.use_qurren === false) return { code: 0, message: '' }; // holdout: Qurren stays out of this session
+  }
+  if (team && team.isHoldout(input.session_id)) {
+    if (input.hook_event_name === 'Stop') team.noteStop(input);
+    return { code: 0, message: '' }; // holdout: no cards, no check, never blocks
+  }
+  if (team && input.hook_event_name !== 'PostToolUse' && input.hook_event_name !== 'SessionStart') team.noteStop(input);
   if (input.hook_event_name === 'PostToolUse') {
     // API cards for what was just installed. Read from disk only; never blocks, silent on any problem.
     try {

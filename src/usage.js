@@ -12,7 +12,7 @@
 
 import './env.js';
 import { createHash, randomUUID } from 'node:crypto';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, chmodSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -47,17 +47,27 @@ function readJson(p, fallback) {
     return fallback;
   }
 }
-function writeJson(p, v) {
-  mkdirSync(HOME(), { recursive: true });
-  writeFileSync(p, JSON.stringify(v, null, 2) + '\n');
+function writeJson(p, v, { mode } = {}) {
+  mkdirSync(HOME(), { recursive: true, ...(mode ? { mode: 0o700 } : {}) });
+  if (mode && existsSync(p)) {
+    // writeFileSync's mode only applies to a new file: tighten an existing one before writing to it.
+    try {
+      chmodSync(p, mode);
+    } catch {
+      /* not supported here (Windows): fine */
+    }
+  }
+  writeFileSync(p, JSON.stringify(v, null, 2) + '\n', mode ? { mode } : undefined);
 }
+// config.json can hold a team API key (qurren setup --key): only this user may read it.
+const CONF_MODE = 0o600;
 
 export function config() {
   const c = readJson(CONF(), {});
   if (!c.installId) {
     c.installId = randomUUID();
     try {
-      writeJson(CONF(), c);
+      writeJson(CONF(), c, { mode: CONF_MODE });
     } catch {
       /* read-only home: fine */
     }
@@ -66,7 +76,8 @@ export function config() {
 }
 export function saveConfig(patch) {
   const c = { ...config(), ...patch };
-  writeJson(CONF(), c);
+  for (const [k, v] of Object.entries(patch)) if (v === undefined) delete c[k];
+  writeJson(CONF(), c, { mode: CONF_MODE });
   return c;
 }
 

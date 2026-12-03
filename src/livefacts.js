@@ -360,6 +360,27 @@ function newerFor(m, id) {
   return list.find((x) => x.endsWith(`-${line}`)) || null;
 }
 
+const codeFile = (p) => (/\.(m?[jt]sx?|cjs|py|json|ya?ml|toml|go|rb|java|kt|cs|php|rs|swift)$/.test(p) || /(^|\/)\.env(\.[\w-]+)?$/.test(p)) && !/(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|\.qurren\.json)$/.test(p);
+export const MODEL_ID = /(?<![\w./@-])((?:claude-[a-z0-9.-]*[a-z0-9])|(?:gpt-[0-9](?:[a-z0-9.-]*[a-z0-9])?)|chatgpt-4o-latest|text-davinci-00\d|(?:babbage|davinci)-002)(?![\w.-])/g;
+export const O_MODEL_ID = /['"`](o[1-4](?:-[a-z0-9-]+)?)['"`]/g;
+// "o1" alone is too short to trust (test IDs, enum values): only count o-series names on a line about a model.
+export const MODEL_CONTEXT = /\bmodel(?:[_-]?(?:name|id))?\b['"`]?\s*[:=]|\bmodel\s*\(|\bengine\s*[:=]/i;
+const MODEL = MODEL_ID;
+const OMODEL = O_MODEL_ID;
+
+/** The files scanProjectFacts reads (absolute paths): code and config files, workflows, Dockerfiles. */
+export function scanFiles(dir, { code = true } = {}) {
+  dir = resolve(dir);
+  const wf = join(dir, '.github', 'workflows');
+  let workflows = [];
+  try {
+    workflows = existsSync(wf) ? readdirSync(wf).filter((f) => /\.ya?ml$/.test(f)).map((f) => join(wf, f)) : [];
+  } catch {
+    /* unreadable: none */
+  }
+  return { code: code ? listFiles(dir, codeFile) : [], workflows, dockerfiles: listFiles(dir, (p) => /(^|\/)Dockerfile[^/]*$/.test(p), 20) };
+}
+
 /** Find outdated model names, GitHub Action versions and runtime images in a project. */
 export async function scanProjectFacts(dir) {
   dir = resolve(dir);
@@ -371,11 +392,6 @@ export async function scanProjectFacts(dir) {
   const m = models();
   const allCurrent = new Set(Object.values(m.providers || {}).flatMap((p) => p.newest.concat(p.alsoCurrent || [])));
   const oldModel = new RegExp(Object.values(m.providers || {}).map((p) => p.outdatedPattern).filter(Boolean).join('|') || '$^');
-  const codeFile = (p) => (/\.(m?[jt]sx?|cjs|py|json|ya?ml|toml|go|rb|java|kt|cs|php|rs|swift)$/.test(p) || /(^|\/)\.env(\.[\w-]+)?$/.test(p)) && !/(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|\.qurren\.json)$/.test(p);
-  const MODEL = /(?<![\w./@-])((?:claude-[a-z0-9.-]*[a-z0-9])|(?:gpt-[0-9](?:[a-z0-9.-]*[a-z0-9])?)|chatgpt-4o-latest|text-davinci-00\d|(?:babbage|davinci)-002)(?![\w.-])/g;
-  const OMODEL = /['"`](o[1-4](?:-[a-z0-9-]+)?)['"`]/g;
-  // "o1" alone is too short to trust (test IDs, enum values): only count o-series names on a line about a model.
-  const MODEL_CONTEXT = /\bmodel(?:[_-]?(?:name|id))?\b['"`]?\s*[:=]|\bmodel\s*\(|\bengine\s*[:=]/i;
   for (const f of listFiles(dir, codeFile)) {
     const rel = relOf(f);
     readFileSync(f, 'utf8').split('\n').forEach((text, i) => {
@@ -397,9 +413,7 @@ export async function scanProjectFacts(dir) {
       }
     });
   }
-  const wf = join(dir, '.github', 'workflows');
-  const ymls = existsSync(wf) ? readdirSync(wf).filter((f) => /\.ya?ml$/.test(f)).map((f) => join(wf, f)) : [];
-  const dockerfiles = listFiles(dir, (p) => /(^|\/)Dockerfile[^/]*$/.test(p), 20);
+  const { workflows: ymls, dockerfiles } = scanFiles(dir, { code: false });
   if (ymls.length || dockerfiles.length) {
     const [acts, rt] = await Promise.all([actions().catch(() => ({})), runtimes().catch(() => null)]);
     for (const f of ymls) {

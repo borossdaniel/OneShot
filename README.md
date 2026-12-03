@@ -131,6 +131,25 @@ VS Code (Copilot agent mode) reads the same JSON from `.mcp.json` at the project
 
 **Optional: help improve it.** `npx qurren share on` adds anonymous corrections to the [open data](https://www.qurren.com/data) on what agents get wrong. Off unless you turn it on.
 
+## For teams: one key for every engineer
+
+Give every engineer the same organisation key and all their agents' Qurren calls show up in your team's dashboard. One command per machine (it checks the key, saves it, then adds Qurren to the agents it finds):
+
+```bash
+npx -y qurren@latest setup --key qk_live_…          # add --yes in a rollout script
+```
+
+Or set `QURREN_API_KEY` in the environment (CI, dev containers, a company shell profile); it wins over a saved key. `--key -` reads the key from stdin, so it stays out of your shell history.
+
+- **Where the key lives:** `~/.qurren/config.json`, readable only by you (file 0600, folder 0700). Never in a project, and never printed: Qurren shows only its first 13 characters, like the dashboard. `npx qurren team` (or `qurren doctor`) says whether team mode is on and which key.
+- **What changes:** `current_facts`, `check_package`, `check_project` and `check_request` (and `qurren facts`, `check`, `check-request`) answer from the hosted API with the same wording, so calls count in the dashboard. The Stop hook and the notes after an install stay local and are never billed.
+- **What is sent:** for package and fact lookups, the package name or topic. For `check_request`, the request body you're checking. For a project check, the dependency files (`package.json`, `requirements*.txt`, `pyproject.toml`), `.qurren.json`, workflow files and Dockerfiles; from every other file only the AI model names it contains, at their line numbers. Never your code. Files your `.qurren.json` ignores aren't sent. The API keeps counts per category, not the files.
+- **When the API can't answer** (offline, 5xx, rate limit, no card yet, monthly limit reached), Qurren answers locally and says why once; nothing breaks.
+- **Measure your ROI (Claude Code):** with "Measure my ROI" on in the dashboard, Qurren leaves itself out of a random 5% of sessions (no tools, no check before "done") and reports each session when it ends: model, tokens in and out, active time, outcome `unknown`, and whether Qurren was used. Numbers only, never prompts, code or content. With it off, no session reports are sent.
+- **Turn it off:** `npx qurren setup --key off` (or `qurren team off`) removes the saved key; unset `QURREN_API_KEY` where you set it. `QURREN_API_KEY=off` turns it off for one run.
+
+Without a key nothing changes: Qurren runs on your machine and sends nothing to the Qurren API.
+
 ## What Qurren fixed, and open data
 
 ```bash
