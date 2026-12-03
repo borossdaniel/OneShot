@@ -118,8 +118,8 @@
 .uc-vis pre { margin: 0; padding: 18px 20px 22px; font: 13px/1.7 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; min-height: 260px; }
 /* Pricing */
 .price-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: clamp(32px, 4vw, 48px); }
-@media (min-width: 960px) { .price-split { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); } }
-.calc { padding: clamp(22px, 3vw, 36px); }
+@media (min-width: 1100px) { .price-split { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); } }
+.calc { padding: clamp(22px, 3vw, 36px); display: flex; flex-direction: column; }
 .calc label { font-size: 14px; color: var(--muted); }
 .calc .calls { font: 700 clamp(40px, 5vw, 64px)/1 var(--font-display); font-stretch: 112%; letter-spacing: -0.04em; margin: 8px 0 18px; font-variant-numeric: tabular-nums; }
 .calc input[type=range] { width: 100%; }
@@ -129,7 +129,7 @@
 .calc-out b { display: block; font: 700 clamp(22px, 2.4vw, 32px)/1.1 var(--font-display); font-stretch: 106%; letter-spacing: -0.02em; margin-top: 6px; font-variant-numeric: tabular-nums; }
 .calc-out .first b { color: var(--signal-text); }
 @media (prefers-reduced-motion: no-preference) { .calc-out b.bump { animation: bump .35s var(--ease); } @keyframes bump { from { transform: translateY(-6px); opacity: .4; } } }
-.calc .foot { font-size: 13.5px; color: var(--muted); margin: 18px 0 0; }
+.calc .foot { font-size: 13.5px; color: var(--muted); margin: auto 0 0; padding-top: 18px; }
 @media (max-width: 520px) { .calc-out { grid-template-columns: minmax(0, 1fr); } }
 /* Value: what the calls are worth next to what they cost. The chart sits under the slider and shares its
    x-axis (one point per slider stop); the cursor follows the thumb. Euro axis is logarithmic and labelled. */
@@ -167,6 +167,8 @@
 .ptable td:first-child { width: 100%; }
 @media (max-width: 520px) { .ptable th, .ptable td { padding: 12px 12px; } .ptable code { font-size: 12px; } .ptable .soon { display: block; width: fit-content; margin: 6px 0 0; } }
 .ptable td.n, .ptable th.n { text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) { .ptable th:nth-child(3), .ptable td:nth-child(3) { display: none; } }
+@media (max-width: 360px) { .ptable code { font-size: 11px; padding: 1px 4px; } .ptable th, .ptable td { padding-inline: 10px; } }
 .ptable .soon { font: 500 11px var(--font-mono); padding: 2px 7px; border-radius: 999px; border: 1px dashed var(--muted); color: var(--muted); margin-left: 6px; white-space: nowrap; }
 .checks { list-style: none; margin: 0; padding: 18px 22px 24px; display: grid; gap: 8px; font-size: 15px; color: var(--muted); border-top: 1px solid var(--line); }
 .checks li { padding-left: 24px; position: relative; }
@@ -198,8 +200,19 @@
 .trust3 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px 48px; margin-top: 48px; }
 @media (min-width: 900px) { .trust3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .trust3 p { color: var(--muted); margin: 8px 0 0; }
-.sales-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; margin-top: 18px; padding: 16px 18px; border: 1px solid var(--line-2); border-radius: 16px; color: var(--ink); text-decoration: none; transition: border-color .25s, background .25s, transform .2s var(--ease); }
-.sales-row:hover { border-color: var(--signal); background: var(--signal-soft); color: var(--ink); }
+.ptable { display: flex; flex-direction: column; }
+/* Bottom of the price card: the "what counts" note, a trust row and the sales card sit at the bottom, so any
+   spare height (the calculator is taller) opens up between the checklist and them, not under them. */
+.pt-foot { margin-top: auto; padding: 0 22px 22px; display: grid; gap: 14px; }
+.pt-foot .counts { margin: 0; font-size: 13.5px; color: var(--muted); padding-top: 18px; border-top: 1px solid var(--line); }
+.pt-foot .counts b { color: var(--ink); font-weight: 600; }
+.trustrow { display: flex; flex-wrap: wrap; gap: 8px; }
+.trustrow a { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 11px; transition: color .2s, border-color .2s; }
+.trustrow a .i { color: var(--signal-text); font-size: 14px; }
+.trustrow a:hover { color: var(--ink); border-color: var(--line-2); }
+.sales-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 16px 18px; border: 1px solid var(--line-2); border-radius: 16px; color: var(--ink); text-decoration: none; background: var(--paper); transition: border-color .25s, transform .25s var(--ease), box-shadow .25s; }
+.sales-row:hover { border-color: color-mix(in srgb, var(--signal) 45%, var(--line-2)); transform: translateY(-2px); box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .6); color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .sales-row:hover { transform: none; } }
 .sales-row:active { transform: scale(.99); }
 .sales-row b { display: block; font-weight: 600; }
 .sales-row small { display: block; color: var(--muted); font-size: 13.5px; margin-top: 2px; }
@@ -378,7 +391,7 @@ __NAV__
       <a data-r style="--i:1" href="#try"><span class="dot"></span><span class="tick">Live</span><h3>facts, packages, check</h3><p>Three endpoints, hosted in the EU (Frankfurt), a source and date on every value.</p></a>
       <a data-r style="--i:2" href="__APP_URL__/docs"><span class="dot"></span><span class="tick">Every answer</span><h3>Engine version included</h3><p>Each response names the qurren version that produced it.</p></a>
       <a data-r style="--i:3" href="#packages"><span class="dot" style="background:var(--faint);box-shadow:none"></span><span class="tick">Next</span><h3>API cards in /v1/packages</h3><p>How to use and test a package, in the card field.</p></a>
-      <a data-r style="--i:4" href="/#rules"><span class="dot" style="background:var(--faint);box-shadow:none"></span><span class="tick">Planned</span><h3>POST /v1/check-request</h3><p>Check an AI API request offline, at the same __PRICE__ per call.</p></a>
+      <a data-r style="--i:4" href="__APP_URL__/docs/reference#checkRequest"><span class="dot"></span><span class="tick">Live</span><h3>POST /v1/requests/check</h3><p>Check a Claude or OpenAI request body before it's sent: accepted, or the exact error, plus the cost.</p></a>
     </div>
   </div>
 </section>
@@ -419,18 +432,28 @@ __NAV__
             <tr><td><code>GET /v1/facts</code></td><td class="n">__PRICE__</td><td class="n">__PRICE_10K__</td></tr>
             <tr><td><code>GET /v1/packages/{name}</code></td><td class="n">__PRICE__</td><td class="n">__PRICE_10K__</td></tr>
             <tr><td><code>POST /v1/check</code></td><td class="n">__PRICE__</td><td class="n">__PRICE_10K__</td></tr>
+            <tr><td><code>POST /v1/requests/check</code></td><td class="n">__PRICE__</td><td class="n">__PRICE_10K__</td></tr>
             <tr><td><code>GET /v1/usage</code></td><td class="n">free</td><td class="n">free</td></tr>
           </tbody>
         </table>
         <ul class="checks">
           <li>No card to start; sign up with email or GitHub</li>
           <li>Then __PRICE__ per call, counted per key</li>
-          <li>One price for every endpoint, including <code>POST /v1/check-request</code> when it ships</li>
+          <li>One price for every endpoint, the request check included</li>
           <li>Card through Stripe, invoice on the 1st of each month</li>
           <li>Set a monthly limit; cancel any time</li>
           <li>600 calls per minute per key (more on request)</li>
         </ul>
-        <a class="sales-row" href="/contact-sales"><span class="ico">{{i:building-2}}</span><span><b>Annual plans and custom limits</b><small>Invoicing by bank transfer, a signed DPA, higher rate limits.</small></span><span class="go">Contact sales {{i:arrow-right}}</span></a>
+        <div class="pt-foot">
+          <p class="counts"><b>What counts as a call:</b> only a successful answer. Invalid requests, refused calls and errors on our side are free, and so is <code>/v1/usage</code>.</p>
+          <nav class="trustrow" aria-label="Trust">
+            <a href="/trust#controls">{{i:map-pin}}Hosted in Frankfurt</a>
+            <a href="/trust#never">{{i:eye-off}}No code stored</a>
+            <a href="/legal/dpa">{{i:file-signature}}DPA</a>
+            <a href="/status">{{i:activity}}Live status</a>
+          </nav>
+          <a class="sales-row" href="/contact-sales"><span class="ico">{{i:building-2}}</span><span><b>Annual plans and custom limits</b><small>Invoicing by bank transfer, a signed DPA, higher rate limits.</small></span><span class="go">Contact sales {{i:arrow-right}}</span></a>
+        </div>
       </div>
     </div>
   </div>
