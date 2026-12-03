@@ -301,7 +301,7 @@ __NAV__
           <span class="mag" data-mag><a class="btn" href="__APP_URL__/sign-up">Get an API key</a></span>
           <a class="btn ghost" href="__APP_URL__/docs#quickstart">Read the quickstart</a>
         </div>
-        <p class="note">100 calls free, no card. Then __PRICE__ per call, invoiced monthly.</p>
+        <p class="note">__FREE_CALLS__ calls free every month, no card. Then __PRICE__ per call, invoiced monthly.</p>
       </div>
     </div>
     <div class="stage">
@@ -350,7 +350,7 @@ __NAV__
     </div>
     <h3 class="connect-t" data-r>Connect in 30 seconds.</h3>
     <div class="connect" id="connect">
-      <div class="cstep" data-r style="--i:1"><span class="sn"><i>1</i>Get a key</span><h3>100 calls free</h3><p>Sign up with GitHub, Google or email. No card until you need more.</p><a class="btn sm" href="__APP_URL__/sign-up">Get a free key {{i:arrow-right}}</a></div>
+      <div class="cstep" data-r style="--i:1"><span class="sn"><i>1</i>Get a key</span><h3>__FREE_CALLS__ calls free, every month</h3><p>Sign up with GitHub, Google or email. No card until you need more.</p><a class="btn sm" href="__APP_URL__/sign-up">Get a free key {{i:arrow-right}}</a></div>
       <div class="cstep" data-r style="--i:2"><span class="sn"><i>2</i>Paste one line</span>
         <div class="ctabs" role="tablist" aria-label="Where">
           <button role="tab" aria-selected="true" data-c="claude">Claude Code</button>
@@ -503,7 +503,7 @@ __NAV__
           <tr><th>Proof</th><td data-l="Free">Our public benchmark</td><td class="team" data-l="Team">The Value page and "Measure my ROI" on your own tasks</td></tr>
           <tr><th>Control</th><td data-l="Free">Settings on each machine</td><td class="team" data-l="Team">Roles, two-factor sign-in, per-key and spend limits</td></tr>
           <tr><th>Procurement</th><td data-l="Free">MIT licence</td><td class="team" data-l="Team">Monthly invoices, a DPA, sub-processors, status page</td></tr>
-          <tr><th>Price</th><td data-l="Free">Free</td><td class="team" data-l="Team">100 calls free, then __PRICE__ per call</td></tr>
+          <tr><th>Price</th><td data-l="Free">Free</td><td class="team" data-l="Team">__FREE_CALLS__ calls free every month, then __PRICE__ per call</td></tr>
         </tbody>
       </table>
     </div>
@@ -533,7 +533,7 @@ __NAV__
         </div>
         <div class="calc-out">
           <div><span>Every month</span><b id="cMonth">__CALC_MONTH__</b></div>
-          <div class="first"><span>First month (__FREE_CALLS__ free)</span><b id="cFirst">__CALC_FIRST__</b></div>
+          <div class="first"><span>Free every month</span><b>__FREE_CALLS__ calls</b></div>
           <div><span>Per 1,000 calls</span><b>__PRICE_1K__</b></div>
         </div>
         <p class="foot">Excl. VAT. Invoiced on the 1st, for the month before. Set a monthly limit any time.</p>
@@ -581,7 +581,7 @@ __NAV__
       <details><summary>What counts as a call?</summary><p>Every successful (200) answer from /v1/facts, /v1/packages or /v1/check. Invalid requests, refused calls (no key, rate limit, no card) and failures on our side are not counted. /v1/usage is free.</p></details>
       <details><summary>Do you keep the files I send to /v1/check?</summary><p>No. Files are written to a temporary folder for the check and deleted straight after. We store counts per key and hour, not the content of requests.</p></details>
       <details id="value-method"><summary>How is the saving estimated?</summary><p>We ran the same coding tasks with Claude Code (Sonnet), once telling the agent to look current versions up on the web and once with Qurren, and checked every result with a hidden test. Per correct task, Qurren cut the agent's own cost from $0.51 to $0.34 and its time from 85 s to 60 s (6 tasks; 60 runs looking things up, 18 with Qurren). In those runs the agent made 2 to 4 Qurren calls per task, about 2.6 on average; the calculator assumes 3, so it errs low. Saving per month = calls ÷ 3 × $0.17, converted at $1.0827 per euro; time = calls ÷ 3 × 25 s. Against an agent with no help at all the gap is larger, but we don't use that here. Your agent, model and prices change the numbers. Raw runs are on <a href="https://github.com/borossdaniel/Qurren/tree/idea-ranking/results/release-v1" target="_blank" rel="noopener">GitHub</a>.</p></details>
-      <details><summary>How does billing work?</summary><p>The first 100 calls are free and need no card. Then you add a card through Stripe; calls are counted per month and invoiced on the 1st. You can set a monthly limit so a runaway agent can't run up the bill.</p></details>
+      <details><summary>How does billing work?</summary><p>The first __FREE_CALLS__ calls every month are free and need no card. Above that you add a card through Stripe; calls are counted per calendar month and invoiced on the 1st. You can set a monthly limit so a runaway agent can't run up the bill.</p></details>
       <details><summary>Where does the data come from?</summary><p>Model names from the providers' official SDK model lists and deprecation pages, versions from the npm registry, PyPI and deps.dev, runtimes from endoflife.date, Actions from GitHub releases. Every answer says where a value came from and when it was checked.</p></details>
       <details><summary>Where is it hosted?</summary><p>In the EU: functions in Frankfurt (Vercel), the database in Frankfurt (Neon). Payments by Stripe, sign-in by Supabase. Every sub-processor is listed in the <a href="/trust#subprocessors">trust centre</a>.</p></details>
     </div>
@@ -590,7 +590,7 @@ __NAV__
 
 <section class="rule closing" aria-labelledby="tClose">
   <div class="wrap">
-    <h2 id="tClose" data-r>Start with 100 free calls. <br><span class="m">Pay per call after that.</span></h2>
+    <h2 id="tClose" data-r>__FREE_CALLS__ free calls every month. <br><span class="m">Pay per call after that.</span></h2>
     <div class="cta" data-r style="--i:1"><span class="mag" data-mag><a class="btn" href="__APP_URL__/sign-up">Get an API key</a></span><a class="btn ghost" href="__APP_URL__/docs#quickstart">Read the quickstart</a></div>
   </div>
 </section>
@@ -754,7 +754,7 @@ __FOOTER__
   // Pricing calculator: the price and free calls come from build-site.mjs (PRICE_CENTS, FREE_CALLS).
   (() => {
     const STOPS = [1000, 2500, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000];
-    const cents = __PRICE_CENTS__, free = __FREE_CALLS__;
+    const cents = __PRICE_CENTS__, free = __FREE_N__;
     const fmt = (v) => { const whole = Math.abs(v - Math.round(v)) < 1e-9, d = whole && v >= 10 ? 0 : 2; return v.toLocaleString('en-IE', { style: 'currency', currency: 'EUR', maximumFractionDigits: d, minimumFractionDigits: d }); };
     const r = $('calls');
     const upd = () => {
@@ -762,7 +762,7 @@ __FOOTER__
       $('callsN').textContent = calls.toLocaleString('en');
       r.style.setProperty('--fill', `${(+r.value / 9) * 100}%`);
       r.setAttribute('aria-valuetext', `${calls.toLocaleString('en')} calls per month`);
-      for (const [id, v] of [['cMonth', (calls * cents) / 100], ['cFirst', (Math.max(calls - free, 0) * cents) / 100]]) { const b = $(id); b.textContent = fmt(v); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
+      for (const [id, v] of [['cMonth', (Math.max(calls - free, 0) * cents) / 100]]) { const b = $(id); b.textContent = fmt(v); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
     };
     r.addEventListener('input', upd); upd();
   })();
@@ -802,7 +802,7 @@ __FOOTER__
   (() => {
     const STOPS = [1000, 2500, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000];
     const cents = __PRICE_CENTS__, usd = __VALUE_USD__, secs = __VALUE_S__, per = __VALUE_CALLS__, fx = __VALUE_FX__;
-    const pay = (c) => (c * cents) / 100;
+    const pay = (c) => (Math.max(c - __FREE_N__, 0) * cents) / 100;
     const save = (c) => ((c / per) * usd) / fx;
     const hours = (c) => ((c / per) * secs) / 3600;
     const r = $('calls');
@@ -830,8 +830,8 @@ __FOOTER__
       $('vbS').parentElement.style.setProperty('--w', ws + '%');
       $('vbP').parentElement.style.setProperty('--w', Math.max(wp, 0.8) + '%');
       $('vRef').style.setProperty('--p', wp + '%');
-      $('vMult').textContent = `≈${Math.floor(sv / pv)}× what you pay`;
-      if ($('vMult').offsetWidth + 20 > $('vbS').parentElement.clientWidth * ws / 100) $('vMult').textContent = `≈${Math.floor(sv / pv)}×`;
+      $('vMult').textContent = pv > 0 ? `≈${Math.floor(sv / pv)}× what you pay` : 'within the free calls';
+      if (pv > 0 && $('vMult').offsetWidth + 20 > $('vbS').parentElement.clientWidth * ws / 100) $('vMult').textContent = `≈${Math.floor(sv / pv)}×`;
       if (upd.ran && !reduceM) for (const b of [$('vbS'), $('vbP')]) b.animate([{ transform: 'scaleX(.82)' }, { transform: 'scaleX(1)' }], { duration: 420, easing: 'cubic-bezier(.2, .8, .2, 1)' });
       upd.ran = true;
       $('vMid').textContent = short(max / 2);
@@ -840,7 +840,7 @@ __FOOTER__
       tween($('vbPv'), pv, (v) => eur0(v));
       tween($('vSave'), sv, (v) => eur0(v));
       tween($('vHours'), hours(c), (v) => (v < 10 ? '≈' + v.toFixed(1) : '≈' + Math.round(v).toLocaleString('en')) + ' h');
-      $('vX').textContent = `≈${Math.floor(sv / pv)}× what you pay`;
+      $('vX').textContent = pv > 0 ? `≈${Math.floor(sv / pv)}× what you pay` : 'and you pay nothing: within the free calls';
     };
     r.addEventListener('input', upd);
     upd();

@@ -1150,11 +1150,11 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
         <p class="lead">The same checked facts as an API, for products that generate code or run agents for many users.</p>
         <ul>
           <li>Package checks, notes and model rules over HTTPS, with sources and dates.</li>
-          <li>__FREE_CALLS__ calls free, then __PRICE__ per call. No subscription.</li>
+          <li>__FREE_CALLS__ calls free every month, then __PRICE__ per call. No subscription.</li>
           <li>The open-source tools stay free.</li>
         </ul>
       </div>
-      <div class="price"><div class="price-n">__PRICE__<small>per call, after __FREE_CALLS__ free calls</small></div><a class="outline" id="apiLink" href="__APP_URL__/sign-up">Get an API key <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a><a class="teams-more" href="/teams">See the API: endpoints, pricing, docs</a></div>
+      <div class="price"><div class="price-n">__PRICE__<small>per call, after __FREE_CALLS__ free calls a month</small></div><a class="outline" id="apiLink" href="__APP_URL__/sign-up">Get an API key <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a><a class="teams-more" href="/teams">See the API: endpoints, pricing, docs</a></div>
     </div>
   </div>
 </section>
@@ -1168,7 +1168,7 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
       <details><summary>Will it change my code?</summary><p>No. It tells your agent what is current, and the agent writes the code. <code>doctor</code> only reports. The GitHub Action adds notes to pull requests and fails the check only when something will break, such as a retired model.</p></details>
       <details><summary>Where do the facts come from, and how fresh are they?</summary><p>Versions, runtimes and newest models are read live from the official sources, at most 6 hours old. Model rules and retirement dates come from the providers' docs and deprecation pages, with the date they were checked on every line. If something looks wrong, open an issue on GitHub and it is fixed for everyone at once.</p></details>
       <details><summary>Does the extra context cost me tokens?</summary><p>A little. Package notes appear only after installing a package that has them, and the rest is a few short tool descriptions. In our benchmark, runs with Qurren were cheaper per correct result, not dearer. <code>qurren doctor</code> shows what every part of your setup costs, Qurren included.</p></details>
-      <details><summary>What does it cost?</summary><p>Nothing. Qurren is free and open source (MIT). The paid API is for companies that want the same facts inside their own products: __FREE_CALLS__ calls free, then __PRICE__ per call. <a href="/teams">See the API</a>.</p></details>
+      <details><summary>What does it cost?</summary><p>Nothing. Qurren is free and open source (MIT). The paid API is for companies that want the same facts inside their own products: __FREE_CALLS__ calls free every month, then __PRICE__ per call. <a href="/teams">See the API</a>.</p></details>
     </div>
   </div>
 </section>
@@ -1587,10 +1587,11 @@ __FOOTER__
     terminal: { title: 'Terminal', cmds: [{ t: 'npx -y qurren@latest setup' }],
       hint: 'One line for every agent: Claude Code, Codex, Cursor. Then one question about sharing (default: no).' },
     team: { title: 'Hosted MCP, with your API key', cmds: [
-        { t: 'export QURREN_API_KEY=qk_live_your_key', l: 'Your key, from the dashboard (keep it in the environment, not in a file)' },
+        { t: 'npx -y qurren@latest setup --key qk_live_your_key', l: 'Every agent on this machine at once (Claude Code, Cursor, Codex). Undo: setup --remove' },
+        { t: 'export QURREN_API_KEY=qk_live_your_key', l: 'Or by hand: your key in the environment, not in a file' },
         { t: 'claude mcp add --transport http qurren https://api.qurren.com/mcp \\\n  --header "Authorization: Bearer $QURREN_API_KEY"', l: 'Claude Code' },
         { t: '{\n  "mcpServers": {\n    "qurren": {\n      "url": "https://api.qurren.com/mcp",\n      "headers": { "Authorization": "Bearer ${env:QURREN_API_KEY}" }\n    }\n  }\n}', l: 'Cursor and other MCP apps (mcp.json)' }],
-      cta: { href: '__APP_URL__/sign-up', text: 'Get a free key (100 calls)' },
+      cta: { href: '__APP_URL__/sign-up', text: 'Get a free key (__FREE_CALLS__ calls a month)' },
       hint: 'Hosted, no install: works in CI, sandboxes and every engineer\'s agent under one key, with a team dashboard.',
       link: { href: '__APP_URL__/docs/mcp', text: 'Codex, Agent SDK and more' } },
     claude: { title: 'Claude Code', cmds: [{ t: '/plugin marketplace add borossdaniel/Qurren' }, { t: '/plugin install qurren@qurren' }],
