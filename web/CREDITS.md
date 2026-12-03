@@ -17,3 +17,9 @@ React Bits is licensed under MIT with the Commons Clause: its components may be 
 they may not be sold or resold as components.
 
 Line drawings, layout, copy and the agent session in the hero are original to Qurren.
+
+## Icons
+
+The icons on the company pages (trust centre, DPA, status, contact sales, integrations, changelog), in the
+nav menu and the footer are from [Lucide](https://lucide.dev) (`lucide-static` 1.87.0, ISC licence). Only the
+icons the site uses are copied, as SVG paths, into `web/lucide.json`; write `{{i:name}}` in a page to use one.

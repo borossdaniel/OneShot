@@ -1,0 +1,270 @@
+<!-- {"title": "Integrations", "desc": "Copy-ready setups for Claude Code, Cursor, Codex, the Claude Agent SDK, OpenAI Agents, the Vercel AI SDK and LangChain: the free Qurren MCP server, the hosted MCP and the paid API."} -->
+<style>
+/* Integrations: a switchboard. Pick how you connect (free MCP, hosted MCP, REST API), pick a tool,
+   copy the snippet. The comparison below says which way fits. */
+.ig-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px 64px; align-items: end; padding-block: clamp(48px, 7vw, 96px) clamp(28px, 3vw, 44px); }
+@media (min-width: 1040px) { .ig-head { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); } }
+.ig-head h1 { font-size: clamp(44px, 6vw, 86px); max-width: 10em; }
+.ig-head .lede { margin-top: 20px; }
+.seg { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 5px; border: 1px solid var(--line-2); border-radius: 18px; background: var(--raise); }
+.seg button { position: relative; z-index: 1; display: grid; gap: 2px; text-align: left; padding: 12px 14px; border: 0; background: transparent; color: var(--muted); font: 600 15px var(--font-body); border-radius: 13px; cursor: pointer; transition: color .25s; }
+.seg button small { font-weight: 400; font-size: 12.5px; color: var(--faint); transition: color .25s; }
+.seg button[aria-selected="true"] { color: #160700; }
+.seg button[aria-selected="true"] small { color: #4a1d0a; }
+.seg button .badge { position: absolute; top: 8px; right: 8px; padding: 3px 7px; font-size: 10.5px; }
+.seg button[aria-selected="true"] .badge.new { background: #160700; color: #fff; border-color: #160700; }
+.seg .thumb { position: absolute; z-index: 0; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 3); border-radius: 13px; background: var(--signal); transition: transform .4s cubic-bezier(.2, .9, .25, 1.05); }
+@media (max-width: 560px) { .seg button { padding: 10px; font-size: 14px; } .seg button small { display: none; } .seg button .badge { display: none; } }
+.board { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding-bottom: clamp(56px, 7vw, 104px); }
+@media (min-width: 980px) { .board { grid-template-columns: 290px minmax(0, 1fr); gap: 28px; } }
+.tools { display: grid; gap: 6px; align-content: start; }
+@media (max-width: 979px) { .tools { grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; } .tools::-webkit-scrollbar { display: none; } }
+.tools button { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; align-items: center; text-align: left; padding: 10px 12px; border-radius: 14px; border: 1px solid transparent; background: transparent; color: var(--ink); cursor: pointer; transition: background .2s, border-color .2s, transform .15s; font: inherit; }
+.tools button:hover { background: var(--raise); border-color: var(--line); }
+.tools button:active { transform: scale(.98); }
+.tools button[aria-selected="true"] { background: var(--raise); border-color: var(--line-2); }
+.tools button .ico { width: 36px; height: 36px; font-size: 17px; background: var(--wash); color: var(--muted); transition: background .25s, color .25s, transform .35s var(--ease); }
+.tools button[aria-selected="true"] .ico { background: var(--signal-soft); color: var(--signal-text); transform: rotate(-6deg); }
+.tools b { display: block; font-weight: 600; font-size: 15px; }
+.tools small { display: block; color: var(--faint); font-size: 12.5px; }
+.tools .arrow { color: var(--faint); opacity: 0; transform: translateX(-4px); transition: opacity .2s, transform .25s var(--ease); }
+.tools button[aria-selected="true"] .arrow { opacity: 1; transform: none; color: var(--signal-text); }
+@media (max-width: 979px) { .tools button { grid-template-columns: 30px auto; padding: 8px 12px 8px 8px; border-color: var(--line); } .tools .ico { width: 30px; height: 30px; } .tools small, .tools .arrow { display: none; } }
+.win { background: var(--term); color: var(--term-fg); border-radius: 20px; box-shadow: var(--frame-shadow); overflow: hidden; min-width: 0; display: flex; flex-direction: column; }
+.win-bar { display: flex; align-items: center; gap: 10px; padding: 12px 14px 12px 18px; border-bottom: 1px solid var(--term-line); }
+.win-bar .fn { font: 13px var(--font-mono); color: var(--term-muted); display: flex; gap: 8px; align-items: center; min-width: 0; overflow: hidden; }
+.win-bar .fn b { color: var(--term-fg); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.win-bar .cp { margin-left: auto; }
+.win-body { padding: 4px 0 0; }
+.ig-step { padding: 14px 18px 4px; font: 14px var(--font-body); color: var(--term-muted); display: flex; gap: 10px; align-items: baseline; }
+.ig-step i { font: 600 11px/1 var(--font-mono); color: #160700; background: var(--signal); border-radius: 6px; padding: 4px 6px; font-style: normal; flex: none; }
+.ig-step b { color: var(--term-fg); font-weight: 600; }
+.code-w { position: relative; }
+.code-w pre { margin: 0; padding: 10px 18px 18px; font: 13.5px/1.75 var(--font-mono); white-space: pre; overflow-x: auto; tab-size: 2; }
+.code-w .cp { position: absolute; top: 4px; right: 12px; opacity: 0; transition: opacity .2s; }
+.code-w:hover .cp, .code-w .cp:focus-visible, .code-w .cp.done { opacity: 1; }
+@media (hover: none) { .code-w .cp { opacity: 1; } }
+pre .c { color: #7f796f; } pre .s { color: #9fd49a; } pre .k { color: #c9a0ff; } pre .n { color: #ffd479; } pre .u { color: #ff9b72; }
+.win-foot { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; justify-content: space-between; padding: 14px 18px; border-top: 1px solid var(--term-line); font-size: 13.5px; color: var(--term-muted); }
+.win-foot a { color: var(--term-fg); }
+.win-foot .gets { display: flex; flex-wrap: wrap; gap: 6px; }
+.win-foot .gets span { font: 500 12px var(--font-mono); padding: 3px 8px; border-radius: 6px; border: 1px solid var(--term-line); color: var(--term-fg); }
+@media (prefers-reduced-motion: no-preference) { .win.swap .win-body { animation: swap .35s var(--ease) both; } @keyframes swap { from { opacity: 0; transform: translateY(-6px); } } }
+.ways { border-top: 1px solid var(--line); }
+.ways-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: clamp(28px, 4vw, 48px); }
+@media (min-width: 900px) { .ways-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.ways .card { display: grid; gap: 14px; align-content: start; }
+.ways .card h3 { font-size: 20px; }
+.ways dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 14px; margin: 0; font-size: 14.5px; }
+.ways dt { color: var(--faint); }
+.ways dd { margin: 0; color: var(--ink); }
+.ways .card .btn { justify-self: start; }
+.ways .card.pick { border-color: color-mix(in srgb, var(--signal) 45%, var(--line)); }
+</style>
+
+<div class="wrap">
+  <div class="ig-head">
+    <div>
+      <a class="crumb" href="/integrations">{{i:plug}} Integrations</a>
+      <h1 data-r>Plug Qurren into the agent you already run.</h1>
+      <p class="lede" data-r style="--i:1">Seven setups, each one paste away. Run the open-source MCP server locally for free, point at the hosted MCP with an API key, or call the REST API from your own tools.</p>
+    </div>
+    <div class="seg" role="tablist" aria-label="How to connect" id="seg" data-r style="--i:2">
+      <span class="thumb" id="thumb" aria-hidden="true"></span>
+      <button role="tab" aria-selected="true" data-mode="free">Free MCP<small>Local, open source</small></button>
+      <button role="tab" aria-selected="false" data-mode="hosted">Hosted MCP<small>API key, no install</small><span class="badge new">New</span></button>
+      <button role="tab" aria-selected="false" data-mode="rest">REST API<small>Your own tools</small></button>
+    </div>
+  </div>
+
+  <div class="board">
+    <div class="tools" role="tablist" aria-label="Tool" id="tools">
+      <button role="tab" aria-selected="true" data-tool="claude-code"><span class="ico">{{i:terminal}}</span><span><b>Claude Code</b><small>Plugin or MCP</small></span><span class="arrow">{{i:chevron-right}}</span></button>
+      <button role="tab" aria-selected="false" data-tool="cursor"><span class="ico">{{i:code-xml}}</span><span><b>Cursor</b><small>mcp.json</small></span><span class="arrow">{{i:chevron-right}}</span></button>
+      <button role="tab" aria-selected="false" data-tool="codex"><span class="ico">{{i:cpu}}</span><span><b>Codex</b><small>config.toml</small></span><span class="arrow">{{i:chevron-right}}</span></button>
+      <button role="tab" aria-selected="false" data-tool="agent-sdk"><span class="ico">{{i:bot}}</span><span><b>Claude Agent SDK</b><small>TypeScript</small></span><span class="arrow">{{i:chevron-right}}</span></button>
+      <button role="tab" aria-selected="false" data-tool="openai-agents"><span class="ico">{{i:sparkles}}</span><span><b>OpenAI Agents</b><small>Python</small></span><span class="arrow">{{i:chevron-right}}</span></button>
+      <button role="tab" aria-selected="false" data-tool="ai-sdk"><span class="ico">{{i:blocks}}</span><span><b>Vercel AI SDK</b><small>TypeScript</small></span><span class="arrow">{{i:chevron-right}}</span></button>
+      <button role="tab" aria-selected="false" data-tool="langchain"><span class="ico">{{i:layers}}</span><span><b>LangChain</b><small>Python</small></span><span class="arrow">{{i:chevron-right}}</span></button>
+      <button role="tab" aria-selected="false" data-tool="http"><span class="ico">{{i:globe}}</span><span><b>Any language</b><small>curl, SDKs</small></span><span class="arrow">{{i:chevron-right}}</span></button>
+    </div>
+    <div class="win" id="win" role="tabpanel" aria-live="polite">
+      <div class="win-bar"><span class="fn">{{i:file-text}}<b id="fname">Terminal</b></span><button class="cp" type="button" data-copy-from="#allcode"><span class="no">{{i:copy}}</span><span class="ok">{{i:check}}</span><span class="lbl">Copy all</span></button></div>
+      <div class="win-body" id="body"></div>
+      <pre id="allcode" hidden></pre>
+      <div class="win-foot"><span class="gets" id="gets"></span><span id="footNote"></span></div>
+      <noscript><p style="padding:18px">The examples need JavaScript. They are also in the <a href="__APP_URL__/docs">API docs</a> and the <a href="https://github.com/borossdaniel/Qurren#install">README</a>.</p></noscript>
+    </div>
+  </div>
+</div>
+
+<section class="ways tight" aria-labelledby="waysT">
+  <div class="wrap">
+    <div class="split" data-r>
+      <h2 id="waysT">Three ways in. <span class="m">Same current facts.</span></h2>
+      <p class="body">Every way gives your agent the same answers: today's model names, package versions with the install command, GitHub Actions majors and runtimes, each with its source and the date it was checked.</p>
+    </div>
+    <div class="ways-grid">
+      <div class="card" data-r style="--i:1"><span class="ico">{{i:terminal}}</span><h3>Free MCP</h3><dl><dt>Runs</dt><dd>On your machine, via npx</dd><dt>Cost</dt><dd>Free, MIT licence</dd><dt>Key</dt><dd>None</dd><dt>Best for</dt><dd>Developers and coding agents on a laptop</dd></dl><a class="btn sm ghost" href="/">Open-source tool {{i:arrow-right}}</a></div>
+      <div class="card pick" data-r style="--i:2"><span class="ico">{{i:cloud}}</span><h3>Hosted MCP <span class="badge new">New</span></h3><dl><dt>Runs</dt><dd>api.qurren.com/mcp, Frankfurt</dd><dt>Cost</dt><dd>100 calls free, then __PRICE__ per call</dd><dt>Key</dt><dd>API key</dd><dt>Best for</dt><dd>Agents in the cloud, CI and products, with nothing to install</dd></dl><a class="btn sm" href="__APP_URL__/sign-up">Get an API key {{i:arrow-right}}</a></div>
+      <div class="card" data-r style="--i:3"><span class="ico">{{i:code-xml}}</span><h3>REST API</h3><dl><dt>Runs</dt><dd>api.qurren.com/v1, Frankfurt</dd><dt>Cost</dt><dd>100 calls free, then __PRICE__ per call</dd><dt>Key</dt><dd>API key</dd><dt>Best for</dt><dd>Your own tools, checks in CI, products built on agents</dd></dl><a class="btn sm ghost" href="__APP_URL__/docs">API docs {{i:arrow-right}}</a></div>
+    </div>
+  </div>
+</section>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const KEY = '${QURREN_API_KEY}';
+  // [label shown above the block, file name, language, code]
+  const X = {
+    'claude-code': {
+      free: { gets: ['check_package', 'current_facts', 'check_project', 'Stop hook'], steps: [
+        ['Set up every agent on this machine (Claude Code, Codex, Cursor)', 'Terminal', 'sh', 'npx -y qurren@latest setup'],
+        ['Or install only the Claude Code plugin', 'Claude Code', 'sh', '/plugin marketplace add borossdaniel/Qurren\n/plugin install qurren@qurren']] },
+      hosted: { gets: ['Same tools, hosted', 'No npx'], steps: [
+        ['Add the hosted server with your key', 'Terminal', 'sh', 'claude mcp add --transport http qurren https://api.qurren.com/mcp \\\n  --header "Authorization: Bearer $QURREN_API_KEY"']] },
+      rest: { note: 'In Claude Code the hosted MCP is the easiest way to use your key. For scripts and CI, call the API directly:', steps: [
+        ['Ask before installing', 'Terminal', 'sh', 'curl -s https://api.qurren.com/v1/packages/zod \\\n  -H "Authorization: Bearer $QURREN_API_KEY"']] },
+    },
+    cursor: {
+      free: { gets: ['check_package', 'current_facts', 'check_project'], steps: [
+        ['Add to your project', '.cursor/mcp.json', 'json', '{\n  "mcpServers": {\n    "qurren": {\n      "command": "npx",\n      "args": ["-y", "qurren@0", "mcp"]\n    }\n  }\n}']] },
+      hosted: { gets: ['Same tools, hosted'], steps: [
+        ['Add to your project, with QURREN_API_KEY in your environment', '.cursor/mcp.json', 'json', '{\n  "mcpServers": {\n    "qurren": {\n      "url": "https://api.qurren.com/mcp",\n      "headers": { "Authorization": "Bearer ${env:QURREN_API_KEY}" }\n    }\n  }\n}']] },
+      rest: { note: 'Cursor talks to tools over MCP, so use the hosted MCP with your key. The REST API is for your own code:', steps: [
+        ['Check a project before a pull request', 'Terminal', 'sh', 'curl -s https://api.qurren.com/v1/check \\\n  -H "Authorization: Bearer $QURREN_API_KEY" \\\n  -H "content-type: application/json" \\\n  -d "{\\"files\\": {\\"package.json\\": $(jq -Rs . < package.json)}}"']] },
+    },
+    codex: {
+      free: { gets: ['check_package', 'current_facts', 'check_project'], steps: [
+        ['Set it up with one command', 'Terminal', 'sh', 'npx -y qurren@latest setup'],
+        ['Or add it by hand', '~/.codex/config.toml', 'toml', '[mcp_servers.qurren]\ncommand = "npx"\nargs = ["-y", "qurren@0", "mcp"]']] },
+      hosted: { gets: ['Same tools, hosted'], steps: [
+        ['Point Codex at the hosted server; the key is read from your environment', '~/.codex/config.toml', 'toml', '[mcp_servers.qurren]\nurl = "https://api.qurren.com/mcp"\nbearer_token_env_var = "QURREN_API_KEY"']] },
+      rest: { note: 'In Codex, use the hosted MCP with your key. For scripts, the REST API:', steps: [
+        ['Today\u2019s values for your Dockerfile and CI', 'Terminal', 'sh', 'curl -s "https://api.qurren.com/v1/facts?topic=runtimes" \\\n  -H "Authorization: Bearer $QURREN_API_KEY"']] },
+    },
+    'agent-sdk': {
+      free: { gets: ['Local MCP over stdio'], steps: [
+        ['npm install @anthropic-ai/claude-agent-sdk', 'agent.ts', 'ts', "import { query } from '@anthropic-ai/claude-agent-sdk';\n\nfor await (const m of query({\n  prompt: 'Add zod and write a schema for the sign-up form',\n  options: {\n    mcpServers: {\n      qurren: { command: 'npx', args: ['-y', 'qurren@0', 'mcp'] },\n    },\n  },\n})) {\n  if (m.type === 'result') console.log(m.result);\n}"]] },
+      hosted: { gets: ['Hosted MCP over HTTP'], steps: [
+        ['npm install @anthropic-ai/claude-agent-sdk', 'agent.ts', 'ts', "import { query } from '@anthropic-ai/claude-agent-sdk';\n\nfor await (const m of query({\n  prompt: 'Add zod and write a schema for the sign-up form',\n  options: {\n    mcpServers: {\n      qurren: {\n        type: 'http',\n        url: 'https://api.qurren.com/mcp',\n        headers: { Authorization: `Bearer ${process.env.QURREN_API_KEY}` },\n      },\n    },\n  },\n})) {\n  if (m.type === 'result') console.log(m.result);\n}"]] },
+      rest: { note: 'Agents connect best over MCP. To call the API from your own code, see Any language.', steps: [
+        ['Fetch current facts before the run', 'facts.ts', 'ts', "const res = await fetch('https://api.qurren.com/v1/facts?topic=models', {\n  headers: { Authorization: `Bearer ${process.env.QURREN_API_KEY}` },\n});\nconst { models } = await res.json();\nconsole.log(models.anthropic.newest); // put these in your system prompt"]] },
+    },
+    'openai-agents': {
+      free: { gets: ['Local MCP over stdio'], steps: [
+        ['pip install openai-agents', 'agent.py', 'py', "import asyncio\nfrom agents import Agent, Runner\nfrom agents.mcp import MCPServerStdio\n\nasync def main():\n    async with MCPServerStdio(\n        name=\"qurren\",\n        params={\"command\": \"npx\", \"args\": [\"-y\", \"qurren@0\", \"mcp\"]},\n    ) as qurren:\n        agent = Agent(\n            name=\"Coder\",\n            model=\"gpt-6.2-sol\",\n            instructions=\"Ask Qurren before adding a dependency or writing a model name.\",\n            mcp_servers=[qurren],\n        )\n        result = await Runner.run(agent, \"Add zod to package.json\")\n        print(result.final_output)\n\nasyncio.run(main())"]] },
+      hosted: { gets: ['Hosted MCP, streamable HTTP'], steps: [
+        ['pip install openai-agents', 'agent.py', 'py', "import asyncio, os\nfrom agents import Agent, Runner\nfrom agents.mcp import MCPServerStreamableHttp\n\nasync def main():\n    async with MCPServerStreamableHttp(\n        name=\"qurren\",\n        params={\n            \"url\": \"https://api.qurren.com/mcp\",\n            \"headers\": {\"Authorization\": f\"Bearer {os.environ['QURREN_API_KEY']}\"},\n        },\n    ) as qurren:\n        agent = Agent(\n            name=\"Coder\",\n            model=\"gpt-6.2-sol\",\n            instructions=\"Ask Qurren before adding a dependency or writing a model name.\",\n            mcp_servers=[qurren],\n        )\n        result = await Runner.run(agent, \"Add zod to package.json\")\n        print(result.final_output)\n\nasyncio.run(main())"]] },
+      rest: { gets: ['function_tool'], steps: [
+        ['A function tool on the REST API', 'tools.py', 'py', "import os, json, urllib.request\nfrom agents import function_tool\n\n@function_tool\ndef current_package(name: str, ecosystem: str = \"npm\") -> str:\n    \"\"\"Current version and install command for an npm or PyPI package.\"\"\"\n    req = urllib.request.Request(\n        f\"https://api.qurren.com/v1/packages/{name}?ecosystem={ecosystem}\",\n        headers={\"Authorization\": f\"Bearer {os.environ['QURREN_API_KEY']}\"},\n    )\n    with urllib.request.urlopen(req, timeout=30) as r:\n        return json.dumps(json.load(r)[\"advice\"])"]] },
+    },
+    'ai-sdk': {
+      free: { gets: ['@ai-sdk/mcp, stdio'], steps: [
+        ['npm install ai @ai-sdk/mcp', 'agent.ts', 'ts', "import { createMCPClient } from '@ai-sdk/mcp';\nimport { StdioMCPTransport } from '@ai-sdk/mcp/mcp-stdio';\nimport { generateText, isStepCount } from 'ai';\n\nconst qurren = await createMCPClient({\n  transport: new StdioMCPTransport({ command: 'npx', args: ['-y', 'qurren@0', 'mcp'] }),\n});\ntry {\n  const { text } = await generateText({\n    model: 'anthropic/claude-sonnet-5-5',\n    tools: await qurren.tools(),\n    stopWhen: isStepCount(5),\n    prompt: 'Which zod version should I install, and what changed?',\n  });\n  console.log(text);\n} finally {\n  await qurren.close();\n}"]] },
+      hosted: { gets: ['@ai-sdk/mcp, HTTP'], steps: [
+        ['npm install ai @ai-sdk/mcp', 'agent.ts', 'ts', "import { createMCPClient } from '@ai-sdk/mcp';\nimport { generateText, isStepCount } from 'ai';\n\nconst qurren = await createMCPClient({\n  transport: {\n    type: 'http',\n    url: 'https://api.qurren.com/mcp',\n    headers: { Authorization: `Bearer ${process.env.QURREN_API_KEY}` },\n  },\n});\ntry {\n  const { text } = await generateText({\n    model: 'anthropic/claude-sonnet-5-5',\n    tools: await qurren.tools(),\n    stopWhen: isStepCount(5),\n    prompt: 'Which zod version should I install, and what changed?',\n  });\n  console.log(text);\n} finally {\n  await qurren.close();\n}"]] },
+      rest: { gets: ['tool() on the REST API'], steps: [
+        ['npm install ai zod', 'tools.ts', 'ts', "import { tool } from 'ai';\nimport { z } from 'zod';\n\nexport const currentPackage = tool({\n  description: 'Current version and install command for an npm or PyPI package',\n  inputSchema: z.object({ name: z.string(), ecosystem: z.enum(['npm', 'pypi']).default('npm') }),\n  execute: async ({ name, ecosystem }) => {\n    const res = await fetch(`https://api.qurren.com/v1/packages/${name}?ecosystem=${ecosystem}`, {\n      headers: { Authorization: `Bearer ${process.env.QURREN_API_KEY}` },\n    });\n    return res.json();\n  },\n});"]] },
+    },
+    langchain: {
+      free: { gets: ['langchain-mcp-adapters, stdio'], steps: [
+        ['pip install langchain langchain-mcp-adapters langchain-anthropic', 'agent.py', 'py', "import asyncio\nfrom langchain.agents import create_agent\nfrom langchain_mcp_adapters.client import MultiServerMCPClient\n\nasync def main():\n    client = MultiServerMCPClient({\n        \"qurren\": {\"transport\": \"stdio\", \"command\": \"npx\", \"args\": [\"-y\", \"qurren@0\", \"mcp\"]},\n    })\n    agent = create_agent(\"anthropic:claude-sonnet-5-5\", await client.get_tools())\n    result = await agent.ainvoke({\"messages\": [{\"role\": \"user\", \"content\": \"Which Node.js image should our Dockerfile use?\"}]})\n    print(result[\"messages\"][-1].content)\n\nasyncio.run(main())"]] },
+      hosted: { gets: ['langchain-mcp-adapters, HTTP'], steps: [
+        ['pip install langchain langchain-mcp-adapters langchain-anthropic', 'agent.py', 'py', "import asyncio, os\nfrom langchain.agents import create_agent\nfrom langchain_mcp_adapters.client import MultiServerMCPClient\n\nasync def main():\n    client = MultiServerMCPClient({\n        \"qurren\": {\n            \"transport\": \"streamable_http\",\n            \"url\": \"https://api.qurren.com/mcp\",\n            \"headers\": {\"Authorization\": f\"Bearer {os.environ['QURREN_API_KEY']}\"},\n        },\n    })\n    agent = create_agent(\"anthropic:claude-sonnet-5-5\", await client.get_tools())\n    result = await agent.ainvoke({\"messages\": [{\"role\": \"user\", \"content\": \"Which Node.js image should our Dockerfile use?\"}]})\n    print(result[\"messages\"][-1].content)\n\nasyncio.run(main())"]] },
+      rest: { gets: ['@tool on the REST API'], steps: [
+        ['pip install langchain', 'tools.py', 'py', "import os, json, urllib.request\nfrom langchain.tools import tool\n\n@tool\ndef current_facts(topic: str = \"runtimes\") -> str:\n    \"\"\"Today's models, runtimes or GitHub Actions versions, with sources.\"\"\"\n    req = urllib.request.Request(\n        f\"https://api.qurren.com/v1/facts?topic={topic}\",\n        headers={\"Authorization\": f\"Bearer {os.environ['QURREN_API_KEY']}\"},\n    )\n    with urllib.request.urlopen(req, timeout=30) as r:\n        return json.dumps(json.load(r))"]] },
+    },
+    http: {
+      free: { gets: ['CLI', 'GitHub Action'], steps: [
+        ['Check a project from the command line', 'Terminal', 'sh', 'npx -y qurren@latest check'],
+        ['Or on every pull request', '.github/workflows/qurren.yml', 'yml', 'on: pull_request\njobs:\n  qurren:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: borossdaniel/Qurren@v1']] },
+      hosted: { gets: ['Any MCP client'], steps: [
+        ['Any client that speaks streamable HTTP', 'MCP server', 'json', '{\n  "url": "https://api.qurren.com/mcp",\n  "headers": { "Authorization": "Bearer <your key>" }\n}']] },
+      rest: { gets: ['GET /v1/facts', 'GET /v1/packages/{name}', 'POST /v1/check'], note: 'Typed TypeScript and Python clients are in the repo under sdk/ (not on npm or PyPI yet).', steps: [
+        ['Current version and what agents get wrong', 'Terminal', 'sh', 'curl -s https://api.qurren.com/v1/packages/@supabase/supabase-js \\\n  -H "Authorization: Bearer $QURREN_API_KEY"'],
+        ['Check files for outdated values', 'Terminal', 'sh', 'curl -s https://api.qurren.com/v1/check \\\n  -H "Authorization: Bearer $QURREN_API_KEY" \\\n  -H "content-type: application/json" \\\n  -d \'{"files": {"src/agent.ts": "const model = \\"claude-sonnet-4-5\\";"}}\'']] },
+    },
+  };
+  const NOTE = {
+    free: 'Free and open source. Nothing leaves your machine unless you turn on sharing.',
+    hosted: 'Hosted in Frankfurt. 100 calls free, then __PRICE__ per call.',
+    rest: '100 calls free, then __PRICE__ per call. <a href="__APP_URL__/docs">Docs</a>',
+  };
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const RX = {
+    sh: /(#[^\n]*)|("(?:[^"\\]|\\.)*"|'[^']*')|(\$\{?[A-Z_:a-z]+\}?)|(\b(?:npx|curl|claude|jq)\b)/g,
+    json: /()("(?:[^"\\]|\\.)*")(?=\s*:)|()("(?:[^"\\]|\\.)*")/g,
+    toml: /(#[^\n]*)|("(?:[^"\\]|\\.)*")|(\[[^\]\n]+\])|(\b[a-z_]+\b(?=\s*=))/g,
+    yml: /(#[^\n]*)|("(?:[^"\\]|\\.)*")|(\b[a-z_-]+(?=:))|(@v\d+)/g,
+    ts: /(\/\/[^\n]*)|('(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)|(\b(?:import|from|const|await|for|of|if|try|finally|async|export|return)\b)|(\b(?:query|createMCPClient|generateText|isStepCount|tool|fetch|StdioMCPTransport)\b)/g,
+    py: /(#[^\n]*)|("""[\s\S]*?"""|f?"(?:[^"\\]|\\.)*"|f?'(?:[^'\\]|\\.)*')|(\b(?:import|from|async|def|with|as|await|return)\b)|(@\w+|\b(?:Agent|Runner|MCPServerStdio|MCPServerStreamableHttp|MultiServerMCPClient|create_agent)\b)/g,
+  };
+  const hl = (code, lang) => {
+    const rx = RX[lang];
+    if (!rx) return esc(code);
+    let out = '', last = 0;
+    if (lang === 'json') {
+      code.replace(/"(?:[^"\\]|\\.)*"(\s*:)?/g, (m, colon, i) => { out += esc(code.slice(last, i)) + `<span class="${colon ? 'k' : 's'}">${esc(colon ? m.slice(0, -colon.length) : m)}</span>${colon || ''}`; last = i + m.length; return m; });
+      return out + esc(code.slice(last));
+    }
+    code.replace(rx, (m, c, s, k, n, i) => {
+      const cls = c ? 'c' : s ? 's' : k ? 'k' : 'n';
+      out += esc(code.slice(last, i)) + `<span class="${cls}">${esc(m)}</span>`;
+      last = i + m.length;
+      return m;
+    });
+    return out + esc(code.slice(last));
+  };
+  const COPY = document.querySelector('.win-bar .cp').innerHTML.replace('Copy all', 'Copy');
+  let mode = 'free', toolId = 'claude-code';
+  const render = (animate) => {
+    const x = X[toolId][mode];
+    const win = $('win');
+    $('body').innerHTML = (x.note ? `<div class="ig-step"><span>${x.note}</span></div>` : '') + x.steps.map(([label, file, lang, code], i) => `
+      <div class="ig-step"><i>${i + 1}</i><span><b>${esc(file)}</b> · ${esc(label)}</span></div>
+      <div class="code-w"><pre id="c${i}">${hl(code, lang)}</pre><button class="cp" type="button" data-copy-from="#c${i}">${COPY}</button></div>`).join('');
+    $('fname').textContent = x.steps[x.steps.length - 1][1];
+    $('allcode').textContent = x.steps.map((s) => s[3]).join('\n\n');
+    $('gets').innerHTML = (x.gets || []).map((g) => `<span>${esc(g)}</span>`).join('');
+    $('footNote').innerHTML = NOTE[mode];
+    if (animate) { win.classList.remove('swap'); void win.offsetWidth; win.classList.add('swap'); }
+  };
+  const seg = $('seg');
+  const moveThumb = () => {
+    const i = [...seg.querySelectorAll('button')].findIndex((b) => b.dataset.mode === mode);
+    $('thumb').style.transform = `translateX(${i * 100}%)`;
+  };
+  seg.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    mode = b.dataset.mode;
+    seg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+    moveThumb(); render(true);
+    history.replaceState(null, '', `#${toolId}/${mode}`);
+  });
+  $('tools').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    toolId = b.dataset.tool;
+    $('tools').querySelectorAll('button').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+    render(true);
+    history.replaceState(null, '', `#${toolId}/${mode}`);
+  });
+  // Arrow keys within each tab list
+  for (const list of [seg, $('tools')]) list.addEventListener('keydown', (e) => {
+    if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key)) return;
+    const bs = [...list.querySelectorAll('button')];
+    const i = bs.indexOf(document.activeElement);
+    if (i < 0) return;
+    e.preventDefault();
+    const n = bs[(i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length];
+    n.focus(); n.click();
+  });
+  // Deep links: /integrations#cursor/hosted
+  const [t, m] = location.hash.slice(1).split('/');
+  if (X[t]) document.querySelector(`[data-tool="${t}"]`).click();
+  if (m && X['claude-code'][m]) document.querySelector(`[data-mode="${m}"]`).click();
+  moveThumb();
+  render(false);
+})();
+</script>

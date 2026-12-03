@@ -1,0 +1,24 @@
+[build-system]
+requires = ["hatchling>=1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+# Placeholder name: Daniel picks the final name before publishing. Not published yet.
+name = "qurren"
+version = "0.1.0"
+description = "Typed client for the Qurren API (api.qurren.com). Not published yet."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = []
+classifiers = [
+  "Private :: Do Not Upload",
+  "Programming Language :: Python :: 3",
+  "Typing :: Typed",
+]
+
+[project.urls]
+Documentation = "https://www.qurren.com/docs"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/qurren"]

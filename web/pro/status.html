@@ -1,0 +1,190 @@
+<!-- {"title": "Status", "desc": "Live status of the Qurren API, dashboard, facts feed and website, with response times and 90 days of uptime."} -->
+<style>
+/* Status: one big state, a refresh ring, then a row per component with its response time, a live
+   sparkline (this visit) and 90 days of uptime bars. */
+.st-hero { padding-block: clamp(48px, 7vw, 96px) clamp(28px, 4vw, 48px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px 48px; align-items: end; }
+@media (min-width: 960px) { .st-hero { grid-template-columns: minmax(0, 1fr) auto; } }
+.state { display: flex; align-items: center; gap: clamp(16px, 2vw, 26px); }
+.orb { width: clamp(44px, 5vw, 64px); aspect-ratio: 1; border-radius: 50%; background: var(--faint); position: relative; flex: none; transition: background .4s; }
+.orb::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; opacity: .35; }
+@media (prefers-reduced-motion: no-preference) { .orb::after { animation: halo 2.6s var(--ease) infinite; } @keyframes halo { 0% { transform: scale(1); opacity: .45; } 100% { transform: scale(2.1); opacity: 0; } } }
+.orb.up { background: var(--pass); } .orb.degraded { background: #f2c14e; } .orb.down { background: #ff5a5a; }
+.state h1 { font-size: clamp(38px, 5.6vw, 80px); }
+.st-sub { margin-top: 18px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-size: 15px; }
+.st-sub span { display: inline-flex; gap: 7px; align-items: center; }
+.refresh { display: flex; align-items: center; gap: 14px; }
+.ring { width: 44px; height: 44px; position: relative; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 3; }
+.ring .bg { stroke: var(--line-2); }
+.ring .fg { stroke: var(--signal); stroke-linecap: round; stroke-dasharray: 113.1; transition: stroke-dashoffset 1s linear; }
+.ring b { position: absolute; inset: 0; display: grid; place-items: center; font: 600 12px var(--font-mono); }
+.comps { border: 1px solid var(--line); border-radius: 22px; overflow: hidden; background: var(--raise); }
+.comp { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px 28px; padding: 20px 22px; border-bottom: 1px solid var(--line); align-items: center; transition: background .25s; }
+.comp:last-child { border-bottom: 0; }
+.comp:hover { background: color-mix(in srgb, var(--wash) 70%, transparent); }
+@media (min-width: 900px) { .comp { grid-template-columns: minmax(0, 3.4fr) minmax(250px, 3fr) minmax(0, 5.6fr); } }
+.c-name { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.c-name .ico { width: 38px; height: 38px; font-size: 18px; }
+.c-name b { display: block; font-weight: 600; }
+.c-name small { display: block; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.c-live { display: flex; align-items: center; gap: 12px; }
+.pill-s { display: inline-flex; align-items: center; gap: 6px; font: 600 12.5px var(--font-body); padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--muted); white-space: nowrap; }
+.pill-s i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.pill-s.up { color: var(--pass); border-color: color-mix(in srgb, var(--pass) 35%, transparent); }
+.pill-s.degraded { color: #f2c14e; border-color: color-mix(in srgb, #f2c14e 35%, transparent); }
+.pill-s.down { color: #ff6a6a; border-color: color-mix(in srgb, #ff6a6a 35%, transparent); }
+.ms { font: 600 15px var(--font-mono); font-variant-numeric: tabular-nums; }
+.ms small { color: var(--faint); font-weight: 400; font-size: 12px; margin-left: 2px; }
+.spark { width: 84px; height: 26px; flex: none; overflow: hidden; }
+.spark path { fill: none; stroke: var(--signal); stroke-width: 1.5; stroke-linejoin: round; }
+.spark .area { fill: color-mix(in srgb, var(--signal) 12%, transparent); stroke: none; }
+.ubars { display: grid; grid-template-columns: repeat(90, minmax(0, 1fr)); gap: 2px; height: 34px; align-items: stretch; }
+.ubars i { border-radius: 2px; background: var(--line-2); position: relative; transition: transform .2s var(--ease), filter .2s; transform-origin: bottom; }
+.ubars i.ok { background: var(--pass); opacity: .85; }
+.ubars i.part { background: #f2c14e; }
+.ubars i.bad { background: #ff5a5a; }
+.ubars i:hover { transform: scaleY(1.18); filter: brightness(1.2); }
+.bars-l { display: flex; justify-content: space-between; font: 12px var(--font-mono); color: var(--faint); margin-top: 6px; }
+.bars-l .l45 { display: none; }
+@media (max-width: 560px) { .ubars { grid-template-columns: repeat(45, minmax(0, 1fr)); } .ubars i:nth-child(-n+45) { display: none; } .bars-l .l90 { display: none; } .bars-l .l45 { display: inline; } }
+.tip { position: fixed; z-index: 70; pointer-events: none; background: var(--ink); color: var(--paper); font: 12.5px/1.45 var(--font-body); padding: 8px 10px; border-radius: 10px; opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s; max-width: 220px; }
+.tip.on { opacity: 1; transform: none; }
+.st-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 20px; }
+@media (min-width: 900px) { .st-foot { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.st-foot .card p { font-size: 14.5px; }
+.note-h { margin: 14px 2px 0; font-size: 13.5px; color: var(--muted); }
+.skel { display: inline-block; width: 56px; height: 14px; border-radius: 6px; background: linear-gradient(90deg, var(--wash), var(--line-2), var(--wash)); background-size: 200% 100%; }
+@media (prefers-reduced-motion: no-preference) { .skel { animation: sk 1.2s linear infinite; } @keyframes sk { to { background-position: -200% 0; } } }
+</style>
+
+<div class="wrap">
+  <div class="st-hero">
+    <div>
+      <a class="crumb" href="/status">{{i:activity}} Status</a>
+      <div class="state"><span class="orb" id="orb" aria-hidden="true"></span><h1 id="stateT" aria-live="polite">Checking…</h1></div>
+      <div class="st-sub"><span>{{i:map-pin}} Checked from <b id="region">Frankfurt</b></span><span>{{i:clock}} <span id="ago">just now</span></span><span>{{i:history}} <span id="uptime90">90-day uptime loading</span></span></div>
+    </div>
+    <div class="refresh no-print">
+      <div class="ring" title="Next check"><svg viewBox="0 0 40 40"><circle class="bg" cx="20" cy="20" r="18"/><circle class="fg" id="ringFg" cx="20" cy="20" r="18"/></svg><b id="count">30</b></div>
+      <button class="btn sm ghost" type="button" id="now">{{i:refresh-cw}} Check now</button>
+    </div>
+  </div>
+
+  <div class="comps" id="comps" aria-live="polite">
+    <div class="comp" data-id="api"><div class="c-name"><span class="ico">{{i:zap}}</span><div><b>API</b><small>GET /v1 on api.qurren.com</small></div></div><div class="c-live"><span class="pill-s">…</span><span class="ms"><span class="skel"></span></span></div><div><div class="ubars"></div><div class="bars-l"><span class="l90">90 days ago</span><span class="l45">45 days ago</span><span class="u"></span><span>Today</span></div></div></div>
+    <div class="comp" data-id="app"><div class="c-name"><span class="ico">{{i:layers}}</span><div><b>Dashboard and docs</b><small>api.qurren.com/docs</small></div></div><div class="c-live"><span class="pill-s">…</span><span class="ms"><span class="skel"></span></span></div><div><div class="ubars"></div><div class="bars-l"><span class="l90">90 days ago</span><span class="l45">45 days ago</span><span class="u"></span><span>Today</span></div></div></div>
+    <div class="comp" data-id="facts"><div class="c-name"><span class="ico">{{i:database}}</span><div><b>Facts feed</b><small>qurren.com/facts.json, used by every install</small></div></div><div class="c-live"><span class="pill-s">…</span><span class="ms"><span class="skel"></span></span></div><div><div class="ubars"></div><div class="bars-l"><span class="l90">90 days ago</span><span class="l45">45 days ago</span><span class="u"></span><span>Today</span></div></div></div>
+    <div class="comp" data-id="site"><div class="c-name"><span class="ico">{{i:globe}}</span><div><b>Website</b><small>www.qurren.com</small></div></div><div class="c-live"><span class="pill-s">…</span><span class="ms"><span class="skel"></span></span></div><div><div class="ubars"></div><div class="bars-l"><span class="l90">90 days ago</span><span class="l45">45 days ago</span><span class="u"></span><span>Today</span></div></div></div>
+  </div>
+  <p class="note-h" id="histNote">Bars: one per day, from checks every 5 minutes. Grey means no checks stored for that day yet.</p>
+
+  <div class="st-foot">
+    <div class="card" data-r><h3><span class="ico">{{i:timer}}</span>How it's checked</h3><p>A function in Frankfurt calls each component and times the full answer. Slower than 2.5 s counts as degraded; an error or 8 s timeout counts as down. Live results refresh every 30 seconds.</p></div>
+    <div class="card" data-r style="--i:1"><h3><span class="ico">{{i:history}}</span>Uptime history</h3><p>Every 5 minutes a scheduled job stores one round of checks. Each bar is the share of a day's checks that passed. Days with no stored checks are grey, not counted as up.</p></div>
+    <div class="card" data-r style="--i:2"><h3><span class="ico">{{i:mail}}</span>Something wrong?</h3><p>If you see errors this page doesn't, tell us at <a href="mailto:__COMPANY_EMAIL__?subject=Status">__COMPANY_EMAIL__</a> with the time and the request ID. Security issues: <a href="/trust#disclosure">security@qurren.com</a>.</p></div>
+  </div>
+</div>
+<section class="tight" aria-hidden="true" style="padding-block:clamp(24px,4vw,48px)"></section>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const EVERY = 30;
+  const LABEL = { up: 'Operational', degraded: 'Degraded', down: 'Down' };
+  const TITLE = { up: 'All systems normal', degraded: 'Partly degraded', down: 'Outage in progress' };
+  const samples = {};
+  let checkedAt = null;
+  let left = EVERY;
+
+  const spark = (vals) => {
+    if (vals.length < 2) vals = [vals[0], vals[0]];
+    const w = 84, h = 26, max = Math.max(...vals, 50) * 1.15, min = 0;
+    const pts = vals.map((v, i) => [vals.length === 1 ? w : (i / (vals.length - 1)) * w, h - 2 - ((v - min) / (max - min)) * (h - 4)]);
+    const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
+    return `<svg class="spark" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path class="area" d="${d}L${w} ${h}L0 ${h}Z"/><path d="${d}"/></svg>`;
+  };
+
+  async function check(fresh) {
+    left = EVERY;
+    $('now').disabled = true;
+    try {
+      const j = await fetch(fresh ? `/api/status?t=${Date.now()}` : '/api/status').then((r) => r.json());
+      checkedAt = new Date(j.checkedAt);
+      $('orb').className = 'orb ' + j.overall;
+      $('stateT').textContent = TITLE[j.overall];
+      $('region').textContent = j.region === 'fra1' ? 'Frankfurt' : j.region;
+      for (const c of j.components) {
+        const row = document.querySelector(`.comp[data-id="${c.id}"]`);
+        if (!row) continue;
+        (samples[c.id] ||= []).push(c.ms);
+        if (samples[c.id].length > 20) samples[c.id].shift();
+        row.querySelector('.c-live').innerHTML = `<span class="pill-s ${c.status}"><i></i>${LABEL[c.status]}</span><span class="ms">${c.status === 'down' && !c.code ? c.error : c.ms + '<small>ms</small>'}</span>${spark(samples[c.id])}`;
+      }
+    } catch {
+      $('stateT').textContent = 'Status check failed';
+      $('orb').className = 'orb down';
+    }
+    $('now').disabled = false;
+  }
+
+  async function historyBars() {
+    let h;
+    try { h = await fetch('/api/status?history=1').then((r) => r.json()); } catch { h = { days: [] }; }
+    const today = new Date(); today.setUTCHours(0, 0, 0, 0);
+    const days = [...Array(90)].map((_, i) => new Date(today.getTime() - (89 - i) * 864e5).toISOString().slice(0, 10));
+    const by = {};
+    for (const r of h.days || []) (by[r.component] ||= {})[r.day] = r;
+    let up = 0, n = 0;
+    document.querySelectorAll('.comp').forEach((row) => {
+      const id = row.dataset.id;
+      let cu = 0, cn = 0;
+      row.querySelector('.ubars').innerHTML = days.map((d) => {
+        const r = by[id]?.[d];
+        if (!r) return `<i data-d="${d}" data-t="No checks stored"></i>`;
+        cu += r.up; cn += r.n; up += r.up; n += r.n;
+        const pct = (r.up / r.n) * 100;
+        const cls = pct >= 99.5 ? 'ok' : pct >= 95 ? 'part' : 'bad';
+        return `<i class="${cls}" data-d="${d}" data-t="${pct.toFixed(2)}% up · ${r.n} checks · ${r.ms} ms avg"></i>`;
+      }).join('');
+      row.querySelector('.bars-l .u').textContent = cn ? `${((cu / cn) * 100).toFixed(2)}% uptime` : '';
+    });
+    const since = h.since && new Date(h.since) > new Date(days[0]) ? ` since ${new Date(h.since).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : ', 90 days';
+    $('uptime90').textContent = n ? `${((up / n) * 100).toFixed(2)}% uptime${since}` : 'Uptime history starts with the first stored checks';
+    if (!n) $('histNote').textContent = 'Uptime history: checks are stored every 5 minutes once the scheduled job runs; days before that show grey. Live checks above work now.';
+  }
+
+  // Tooltip for the bars
+  const tip = $('tip');
+  document.addEventListener('pointerover', (e) => {
+    const b = e.target.closest('.ubars i');
+    if (!b) return tip.classList.remove('on');
+    const d = new Date(b.dataset.d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+    tip.innerHTML = `<b>${d}</b><br>${b.dataset.t}`;
+    const r = b.getBoundingClientRect();
+    tip.style.left = Math.min(innerWidth - 230, Math.max(8, r.left - 100)) + 'px';
+    tip.style.top = (r.top - 58) + 'px';
+    tip.classList.add('on');
+  });
+
+  // Countdown ring and "x s ago"
+  const fg = $('ringFg');
+  setInterval(() => {
+    if (document.hidden) return;
+    left -= 1;
+    if (left <= 0) check();
+    $('count').textContent = Math.max(left, 0);
+    fg.style.strokeDashoffset = String(113.1 * (1 - left / EVERY));
+    if (checkedAt) {
+      const s = Math.round((Date.now() - checkedAt) / 1000);
+      $('ago').textContent = s < 5 ? 'just now' : `${s} s ago`;
+    }
+  }, 1000);
+  $('now').addEventListener('click', () => check(true));
+  if (reduce) fg.style.transition = 'none';
+  check();
+  historyBars();
+})();
+</script>

@@ -1,0 +1,210 @@
+<!-- {"title": "Changelog", "desc": "What shipped in Qurren: the rename from OneShot, release 0.6.0, the Qurren API and its dashboard, and every earlier release."} -->
+<style>
+/* Changelog: a date rail on the left that stays with you, entries on a vertical line, filters by product. */
+.cl-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px 64px; align-items: end; padding-block: clamp(48px, 7vw, 96px) clamp(28px, 3vw, 44px); }
+@media (min-width: 1040px) { .cl-head { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); } }
+.cl-head h1 { font-size: clamp(44px, 6vw, 86px); }
+.cl-head .lede { margin-top: 20px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.filters button { display: inline-flex; align-items: center; gap: 8px; font: 600 14px var(--font-body); padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--raise); color: var(--ink); cursor: pointer; transition: background .2s, color .2s, border-color .2s, transform .15s; }
+.filters button:hover { border-color: var(--ink); }
+.filters button:active { transform: scale(.96); }
+.filters button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.filters button i { width: 8px; height: 8px; border-radius: 50%; }
+.filters small { font: 500 12px var(--font-mono); opacity: .6; }
+.feed { position: relative; padding-bottom: clamp(64px, 8vw, 120px); }
+.feed::before { content: ""; position: absolute; top: 8px; bottom: 0; left: 7px; width: 1px; background: linear-gradient(var(--line-2), var(--line) 80%, transparent); }
+@media (min-width: 900px) { .feed::before { left: 207px; } }
+.ent { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px 48px; padding: 0 0 clamp(36px, 4vw, 56px) 34px; transition: opacity .3s, transform .3s var(--ease); }
+@media (min-width: 900px) { .ent { grid-template-columns: 160px minmax(0, 1fr); padding-left: 0; } }
+.ent.hide { display: none; }
+.ent::before { content: ""; position: absolute; left: 1px; top: 6px; width: 13px; height: 13px; border-radius: 50%; background: var(--paper); border: 2px solid var(--line-2); transition: border-color .3s, background .3s, transform .3s var(--ease); }
+@media (min-width: 900px) { .ent::before { left: 201px; } }
+.ent:hover::before { border-color: var(--signal); transform: scale(1.2); }
+.ent.major::before { background: var(--signal); border-color: var(--signal); box-shadow: 0 0 0 6px var(--signal-soft); }
+.when { font: 500 13.5px var(--font-mono); color: var(--muted); padding-top: 2px; }
+@media (min-width: 900px) { .when { position: sticky; top: 92px; align-self: start; text-align: right; } }
+.when b { display: block; color: var(--ink); font-weight: 600; font-size: 14px; }
+.body-e { min-width: 0; }
+@media (min-width: 900px) { .body-e { padding-left: 48px; } }
+.cl-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.cl-tag { display: inline-flex; align-items: center; gap: 6px; font: 600 12px var(--font-body); padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--muted); }
+.cl-tag i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.cl-tag.oss { color: #9fd49a; } .cl-tag.api { color: var(--signal-text); } .cl-tag.site { color: #b6b0ff; }
+.cl-tag.ver { font-family: var(--font-mono); color: var(--ink); background: var(--wash); }
+.body-e h2 { font-size: clamp(24px, 2.6vw, 34px); letter-spacing: -0.025em; line-height: 1.12; max-width: 22em; }
+.body-e > p { color: var(--muted); margin: 10px 0 0; max-width: 46em; }
+.body-e ul { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; max-width: 48em; }
+.body-e li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; color: color-mix(in srgb, var(--ink) 84%, var(--muted)); font-size: 15.5px; }
+.body-e li .i { color: var(--signal-text); font-size: 15px; transform: translateY(3px); }
+.body-e .cl-more { margin-top: 14px; display: inline-flex; gap: 6px; align-items: center; font-weight: 600; font-size: 14.5px; text-decoration: none; }
+.body-e .cl-more .i { transition: transform .25s var(--ease); }
+.body-e .cl-more:hover .i { transform: translateX(3px); }
+.stat3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 18px; max-width: 40em; }
+.stat3 div { border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: var(--raise); }
+.stat3 b { display: block; font: 700 clamp(22px, 2.6vw, 30px)/1 var(--font-display); letter-spacing: -0.03em; }
+.stat3 span { display: block; color: var(--muted); font-size: 13px; margin-top: 6px; }
+@media (max-width: 520px) { .stat3 { grid-template-columns: 1fr; } }
+.empty-f { display: none; color: var(--muted); padding: 0 0 48px 34px; }
+@media (min-width: 900px) { .empty-f { padding-left: 256px; } }
+.subscribe { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; color: var(--muted); font-size: 14.5px; }
+</style>
+
+<div class="wrap">
+  <div class="cl-head">
+    <div>
+      <a class="crumb" href="/changelog">{{i:history}} Changelog</a>
+      <h1 data-r>What shipped.</h1>
+      <p class="lede" data-r style="--i:1">Every release of the open-source tool, the API and the website, newest first. Breaking API changes are announced by email at least 30 days ahead; there have been none.</p>
+    </div>
+    <div data-r style="--i:2">
+      <div class="filters" id="filters" role="group" aria-label="Filter">
+        <button type="button" aria-pressed="true" data-f="all">All <small id="nAll"></small></button>
+        <button type="button" aria-pressed="false" data-f="oss"><i style="background:#9fd49a"></i>Open source</button>
+        <button type="button" aria-pressed="false" data-f="api"><i style="background:var(--signal)"></i>API</button>
+        <button type="button" aria-pressed="false" data-f="site"><i style="background:#b6b0ff"></i>Website</button>
+      </div>
+      <p class="subscribe" style="margin-top:16px">{{i:git-commit-horizontal}} Every change is also on <a href="https://github.com/borossdaniel/Qurren/commits/main" target="_blank" rel="noopener">GitHub</a> and in <a href="https://github.com/borossdaniel/Qurren/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG.md</a>.</p>
+    </div>
+  </div>
+
+  <div class="feed" id="feed">
+    <article class="ent major" data-k="api" data-r>
+      <div class="when"><b>3 Dec 2026</b>Dashboard</div>
+      <div class="body-e">
+        <div class="cl-tags"><span class="cl-tag api"><i></i>API</span></div>
+        <h2>The dashboard: keys, usage, cost, limits and a playground</h2>
+        <ul>
+          <li>{{i:check}}<span>A page per API key with its usage, cost, refused calls, endpoints and what Qurren caught.</span></li>
+          <li>{{i:check}}<span>Usage and cost by date range, filtered by key and endpoint, with CSV export.</span></li>
+          <li>{{i:check}}<span>A monthly spend limit and per-key rate limits, now 600 calls a minute by default.</span></li>
+          <li>{{i:check}}<span>A playground for every endpoint: edit the request, copy it as curl, Node or Python.</span></li>
+          <li>{{i:check}}<span>Optional key expiry and renaming; anonymous statistics with an opt-out in Settings.</span></li>
+        </ul>
+        <a class="cl-more" href="__APP_URL__/dashboard">Open the dashboard {{i:arrow-right}}</a>
+      </div>
+    </article>
+
+    <article class="ent major" data-k="api" data-r>
+      <div class="when"><b>3 Dec 2026</b>Launch</div>
+      <div class="body-e">
+        <div class="cl-tags"><span class="cl-tag api"><i></i>API</span><span class="cl-tag ver">v1</span></div>
+        <h2>The Qurren API is live</h2>
+        <p>Current facts over HTTPS for products built on agents, hosted in Frankfurt. Every value comes with its source and the time it was checked.</p>
+        <div class="stat3"><div><b>4</b><span>endpoints: facts, packages, check, usage</span></div><div><b>100</b><span>free calls, no card</span></div><div><b>__PRICE__</b><span>per call after that</span></div></div>
+        <ul>
+          <li>{{i:check}}<span><code>GET /v1/facts</code>, <code>GET /v1/packages/{name}</code>, <code>POST /v1/check</code> and the free <code>GET /v1/usage</code>.</span></li>
+          <li>{{i:check}}<span>Invoiced monthly through Stripe; sign in with Google, GitHub or an emailed code.</span></li>
+        </ul>
+        <a class="cl-more" href="/teams">See the API {{i:arrow-right}}</a>
+      </div>
+    </article>
+
+    <article class="ent major" data-k="oss" data-r>
+      <div class="when"><b>3 Dec 2026</b>0.6.0</div>
+      <div class="body-e">
+        <div class="cl-tags"><span class="cl-tag oss"><i></i>Open source</span><span class="cl-tag ver">qurren 0.6.0</span></div>
+        <h2>OneShot is now Qurren, and 0.6.0 ships four measured features</h2>
+        <p>The npm package is <code>qurren</code>, the website qurren.com and the repo borossdaniel/Qurren. <code>npx qurren setup</code> replaces old OneShot entries, with a backup of every file it edits; <code>oneshot-agent</code> keeps working and points here.</p>
+        <ul>
+          <li>{{i:check}}<span><b>Package notes after an install</b>: two or three calm lines on what changed in 32 packages with recent breaking changes, each with its source.</span></li>
+          <li>{{i:check}}<span><b>Model facts and <code>check_request</code></b>: prices, limits and the documented 400 rules for current Claude and GPT models; check a request body offline.</span></li>
+          <li>{{i:check}}<span><b>Repo health</b>: scheduled workflows that stopped running and release versions that drifted apart.</span></li>
+          <li>{{i:check}}<span><b><code>qurren doctor</code></b>: what your Claude Code setup loads into every session, and what it costs in tokens.</span></li>
+        </ul>
+        <div class="stat3"><div><b>18/18</b><span>correct on the six live tasks</span></div><div><b>$0.34</b><span>agent cost per correct result</span></div><div><b>60 s</b><span>per correct result</span></div></div>
+        <a class="cl-more" href="https://github.com/borossdaniel/Qurren/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Full release notes {{i:arrow-right}}</a>
+      </div>
+    </article>
+
+    <article class="ent" data-k="site" data-r>
+      <div class="when"><b>3 Dec 2026</b>qurren.com</div>
+      <div class="body-e">
+        <div class="cl-tags"><span class="cl-tag site"><i></i>Website</span></div>
+        <h2>A new look, and a home for the API</h2>
+        <ul>
+          <li>{{i:check}}<span>The dark design with a replayed agent session, the leaderboard and the measured numbers.</span></li>
+          <li>{{i:check}}<span><a href="/teams">/teams</a>: the API's page, with a price calculator from one constant.</span></li>
+          <li>{{i:check}}<span>The Qurren mark; oneshotagent.dev redirects here and keeps answering older installs.</span></li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="ent" data-k="oss" data-r>
+      <div class="when"><b>2 Dec 2026</b>0.5.1 – 0.5.3</div>
+      <div class="body-e">
+        <div class="cl-tags"><span class="cl-tag oss"><i></i>Open source</span><span class="cl-tag ver">0.5.3</span></div>
+        <h2>One line sets up every agent on the machine</h2>
+        <ul>
+          <li>{{i:check}}<span><code>setup</code> adds Qurren to Claude Code, Codex and Cursor in one go, and asks once about sharing.</span></li>
+          <li>{{i:check}}<span>The Stop hook only blocks on what the agent added or changed in that turn.</span></li>
+          <li>{{i:check}}<span>Codex: <code>init --codex</code> writes only the AGENTS.md line.</span></li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="ent" data-k="oss" data-r>
+      <div class="when"><b>1 Dec 2026</b>0.5.0</div>
+      <div class="body-e">
+        <div class="cl-tags"><span class="cl-tag oss"><i></i>Open source</span><span class="cl-tag ver">0.5.0</span></div>
+        <h2>Opt-in sharing, open data and a field study</h2>
+        <p>Turn sharing on and Qurren sends anonymous notes about the outdated values it finds and fixes; mistakes seen on three or more machines flow back into the advice for everyone.</p>
+        <ul>
+          <li>{{i:check}}<span><code>qurren stats</code>: what Qurren fixed on your machine, sharing or not.</span></li>
+          <li>{{i:check}}<span><a href="/data">Open data</a> under CC BY 4.0, and a study of 199 public repos written with agents: 65% had something outdated.</span></li>
+          <li>{{i:check}}<span>A daily watcher of providers' deprecation pages that proposes updates for review.</span></li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="ent" data-k="oss" data-r>
+      <div class="when"><b>27 Nov 2026</b>0.4.3</div>
+      <div class="body-e">
+        <div class="cl-tags"><span class="cl-tag oss"><i></i>Open source</span><span class="cl-tag ver">0.4.3</span></div>
+        <h2>Listed in the MCP Registry</h2>
+        <ul>
+          <li>{{i:check}}<span>Listed in the official MCP Registry and on GitHub Marketplace.</span></li>
+          <li>{{i:check}}<span>An ignore list for values you keep on purpose.</span></li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="ent" data-k="oss" data-r>
+      <div class="when"><b>26 Nov 2026</b>0.4.0</div>
+      <div class="body-e">
+        <div class="cl-tags"><span class="cl-tag oss"><i></i>Open source</span><span class="cl-tag ver">0.4.0</span></div>
+        <h2>Hosted facts, the Claude Code plugin and a GitHub Action</h2>
+        <ul>
+          <li>{{i:check}}<span>Facts refreshed on the server, so installs stay current without an update.</span></li>
+          <li>{{i:check}}<span>A Claude Code plugin, one-click Cursor setup and team rules.</span></li>
+          <li>{{i:check}}<span>A retirement guard and the <code>borossdaniel/Qurren@v1</code> Action for pull requests.</span></li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="ent" data-k="oss" data-r>
+      <div class="when"><b>26 Nov 2026</b>0.2.0</div>
+      <div class="body-e">
+        <div class="cl-tags"><span class="cl-tag oss"><i></i>Open source</span><span class="cl-tag ver">0.2.0</span></div>
+        <h2>First release</h2>
+        <p>An MCP server and CLI that give coding agents the current version of a package before they install it, and today's model names, Actions and runtimes before they write them.</p>
+      </div>
+    </article>
+    <p class="empty-f" id="emptyF">No entries for this filter yet.</p>
+  </div>
+</div>
+
+<script>
+(() => {
+  const ents = [...document.querySelectorAll('.ent')];
+  document.getElementById('nAll').textContent = ents.length;
+  const f = document.getElementById('filters');
+  f.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    f.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    let shown = 0;
+    ents.forEach((en) => { const on = b.dataset.f === 'all' || en.dataset.k === b.dataset.f; en.classList.toggle('hide', !on); if (on) { shown++; en.classList.add('in'); } });
+    document.getElementById('emptyF').style.display = shown ? 'none' : 'block';
+  });
+})();
+</script>

@@ -1,0 +1,187 @@
+<!-- {"title": "Contact sales", "desc": "Annual plans, custom limits, invoicing and a signed DPA for the Qurren API. Tell us about your volume and we reply within one working day."} -->
+<style>
+/* Contact sales: the pitch on the left on a slow grid, the form on the right as a raised card;
+   the card flips to a confirmation with a drawn check when it's sent. */
+.cs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px 72px; padding-block: clamp(40px, 6vw, 88px) clamp(64px, 8vw, 120px); align-items: start; }
+@media (min-width: 1040px) { .cs { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+.cs h1 { font-size: clamp(44px, 6vw, 84px); max-width: 9em; }
+.cs .lede { margin-top: 20px; }
+.gets { list-style: none; margin: 36px 0 0; padding: 0; display: grid; gap: 4px; }
+.gets li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); align-items: start; }
+.gets li:last-child { border-bottom: 1px solid var(--line); }
+.gets .ico { width: 40px; height: 40px; }
+.gets b { display: block; font-weight: 600; }
+.gets span { color: var(--muted); font-size: 15px; }
+.gets li:hover .ico { transform: rotate(-6deg) scale(1.06); }
+.gets .ico { transition: transform .35s var(--ease); }
+.call { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin-top: 28px; padding: 18px 20px; border: 1px dashed var(--line-2); border-radius: 18px; }
+.call p { margin: 0; flex: 1 1 220px; color: var(--muted); font-size: 15px; }
+.call p b { color: var(--ink); display: block; }
+.formcard { position: relative; background: var(--raise); border: 1px solid var(--line-2); border-radius: 26px; padding: clamp(22px, 3vw, 34px); box-shadow: var(--frame-shadow); overflow: hidden; }
+@media (min-width: 1040px) { .formcard { position: sticky; top: 88px; } }
+.formcard h2 { font-size: 26px; letter-spacing: -0.02em; }
+.formcard > p { color: var(--muted); margin: 6px 0 22px; font-size: 15px; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+@media (min-width: 620px) { .grid2 { grid-template-columns: 1fr 1fr; } }
+.f { position: relative; display: block; }
+.f input, .f textarea { width: 100%; font: 16px var(--font-body); color: var(--ink); background: var(--paper); border: 1px solid var(--line-2); border-radius: 14px; padding: 24px 14px 9px; transition: border-color .2s, box-shadow .2s; }
+.f textarea { min-height: 120px; resize: vertical; line-height: 1.5; }
+.f span { position: absolute; left: 15px; top: 16px; color: var(--faint); font-size: 15.5px; pointer-events: none; transition: transform .2s var(--ease), color .2s, font-size .2s; transform-origin: left top; }
+.f input:focus, .f textarea:focus { outline: none; border-color: var(--signal); box-shadow: 0 0 0 4px color-mix(in srgb, var(--signal) 16%, transparent); }
+.f input:focus + span, .f input:not(:placeholder-shown) + span, .f textarea:focus + span, .f textarea:not(:placeholder-shown) + span { transform: translateY(-9px) scale(.78); color: var(--muted); }
+.f input:focus + span, .f textarea:focus + span { color: var(--signal-text); }
+.f.bad input, .f.bad textarea { border-color: #ff6a6a; }
+.f .err { display: none; position: static; transform: none; font-size: 13px; color: #ff8a8a; margin: 6px 2px 0; }
+.f.bad .err { display: block; }
+.f .f-hint { display: none; position: static; transform: none; font-size: 13px; color: var(--muted); margin: 6px 2px 0; }
+.f.free .f-hint { display: block; }
+fieldset { border: 0; padding: 0; margin: 18px 0 0; }
+legend { font-size: 14.5px; color: var(--muted); margin-bottom: 10px; padding: 0; }
+.vol { display: flex; flex-wrap: wrap; gap: 8px; }
+.vol label { cursor: pointer; }
+.vol input { position: absolute; opacity: 0; pointer-events: none; }
+.vol span { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line-2); font: 600 14px var(--font-body); color: var(--ink); background: var(--paper); transition: background .2s, border-color .2s, color .2s, transform .15s; }
+.vol label:hover span { border-color: var(--ink); }
+.vol label:active span { transform: scale(.96); }
+.vol input:checked + span { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.vol input:focus-visible + span { outline: 2px solid var(--signal); outline-offset: 3px; }
+.vol-est { font: 500 13px var(--font-mono); color: var(--muted); margin-top: 10px; min-height: 1.4em; }
+.vol-est b { color: var(--signal-text); font-weight: 600; }
+fieldset.bad legend { color: #ff8a8a; }
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.sendrow { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 22px; }
+.sendrow small { color: var(--muted); font-size: 13px; flex: 1 1 220px; }
+.btn .spin { display: none; }
+.btn.busy .spin { display: inline-block; }
+.btn.busy svg:last-child { display: none; }
+@media (prefers-reduced-motion: no-preference) { .btn .spin { animation: rot .8s linear infinite; } @keyframes rot { to { transform: rotate(360deg); } } }
+.formerr { display: none; margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, #ff5a5a 12%, transparent); color: #ffb0a6; font-size: 14.5px; }
+.formerr.on { display: block; }
+.done { display: none; text-align: left; }
+.formcard.sent form, .formcard.sent > h2, .formcard.sent > p { display: none; }
+.formcard.sent .done { display: block; }
+@media (prefers-reduced-motion: no-preference) { .formcard.sent .done { animation: rise .6s var(--ease) both; } @keyframes rise { from { opacity: 0; transform: translateY(10px); } } }
+.tick-big { width: 72px; height: 72px; }
+.tick-big circle { fill: color-mix(in srgb, var(--pass) 14%, transparent); stroke: var(--pass); stroke-width: 2; }
+.tick-big path { fill: none; stroke: var(--pass); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 40; stroke-dashoffset: 40; }
+.formcard.sent .tick-big path { animation: draw .55s .25s var(--ease) forwards; }
+@media (prefers-reduced-motion: reduce) { .formcard.sent .tick-big path { animation: none; stroke-dashoffset: 0; } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.done h2 { font-size: clamp(28px, 3vw, 38px); margin-top: 18px; }
+.done p { color: var(--muted); }
+.done dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; margin: 20px 0; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); font-size: 14.5px; }
+.done dt { color: var(--muted); }
+.done dd { margin: 0; overflow-wrap: anywhere; }
+.done .done-row { display: flex; flex-wrap: wrap; gap: 10px; }
+</style>
+
+<div class="wrap cs">
+  <div>
+    <a class="crumb" href="/teams">{{i:zap}} Qurren API / Contact sales</a>
+    <h1 data-r>Bigger volume? <span class="m">Let's talk.</span></h1>
+    <p class="lede" data-r style="--i:1">The API is pay as you go, with no minimum. For annual commitments, custom limits, invoicing by bank transfer or a signed DPA, tell us a little about what you're building. A person reads every message and replies within one working day.</p>
+    <ul class="gets">
+      <li data-r style="--i:1"><span class="ico">{{i:receipt}}</span><div><b>Annual plans and volume pricing</b><span>A committed volume at a lower per-call price, invoiced yearly or quarterly.</span></div></li>
+      <li data-r style="--i:2"><span class="ico">{{i:gauge}}</span><div><b>Custom limits</b><span>Higher per-key rate limits than the standard 600 calls a minute, and spend limits that fit your plan.</span></div></li>
+      <li data-r style="--i:3"><span class="ico">{{i:file-signature}}</span><div><b>DPA and security review</b><span>A signed <a href="/legal/dpa">data processing agreement</a>, answers to your questionnaire, and the <a href="/trust">trust centre</a> to start from.</span></div></li>
+      <li data-r style="--i:4"><span class="ico">{{i:headset}}</span><div><b>A direct line</b><span>Email support from the people who build Qurren, and a say in what ships next.</span></div></li>
+    </ul>
+    <div class="call" data-r style="--i:5">
+      <p><b>Rather talk it through?</b>A 20-minute call about your agents, volume and setup.</p>
+      <a class="btn sm ghost" href="__BOOK_CALL_URL__">{{i:calendar}} Book a call</a>
+    </div>
+  </div>
+
+  <div class="formcard" id="card" data-r style="--i:1">
+    <h2>Tell us about your team</h2>
+    <p>Read by the people who build Qurren. We use it only to reply. Prefer email? <a href="mailto:__COMPANY_EMAIL__">__COMPANY_EMAIL__</a></p>
+    <form id="form" novalidate>
+      <div class="grid2">
+        <label class="f" data-f="name"><input name="name" autocomplete="name" placeholder=" " required maxlength="120"><span>Your name</span><em class="err">Please add your name.</em></label>
+        <label class="f" data-f="email"><input name="email" type="email" autocomplete="email" placeholder=" " required maxlength="254"><span>Work email</span><em class="err">Please add a valid work email.</em><em class="f-hint">A work address helps us reply with the right details.</em></label>
+      </div>
+      <label class="f" data-f="company" style="margin-top:14px"><input name="company" autocomplete="organization" placeholder=" " required maxlength="160"><span>Company</span><em class="err">Please add your company.</em></label>
+      <fieldset id="volSet">
+        <legend>Expected calls per month</legend>
+        <div class="vol">
+          <label><input type="radio" name="volume" value="under-10k"><span>Under 10k</span></label>
+          <label><input type="radio" name="volume" value="10k-100k"><span>10k–100k</span></label>
+          <label><input type="radio" name="volume" value="100k-1m"><span>100k–1M</span></label>
+          <label><input type="radio" name="volume" value="over-1m"><span>1M+</span></label>
+          <label><input type="radio" name="volume" value="not-sure"><span>Not sure</span></label>
+        </div>
+        <div class="vol-est" id="est" aria-live="polite"></div>
+      </fieldset>
+      <label class="f" style="margin-top:18px"><textarea name="message" placeholder=" " maxlength="4000"></textarea><span>What are you building? (optional)</span></label>
+      <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+      <div class="sendrow">
+        <button class="btn" type="submit" id="send"><svg class="i spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg><span class="lbl">Send to sales</span>{{i:send}}</button>
+        <small>By sending, you agree that we store this message to reply to you. See the <a href="__APP_URL__/privacy">privacy policy</a>.</small>
+      </div>
+      <div class="formerr" id="formErr" role="alert"></div>
+    </form>
+    <div class="done" id="done" tabindex="-1">
+      <svg class="tick-big" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34"/><path d="M23 37l9 9 18-19"/></svg>
+      <h2>Thanks, it's with us.</h2>
+      <p>We'll reply to <b id="dEmail"></b> within one working day. Nothing else to do.</p>
+      <dl><dt>Reference</dt><dd id="dRef">–</dd><dt>Company</dt><dd id="dCo"></dd><dt>Volume</dt><dd id="dVol"></dd></dl>
+      <div class="done-row"><a class="btn sm" href="/trust">{{i:shield-check}} Read the trust centre</a><a class="btn sm ghost" href="__APP_URL__/sign-up">Try 100 free calls meanwhile</a></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const form = $('form');
+  const PER_CALL = __PRICE_CENTS__ / 100;
+  const EST = { 'under-10k': [1000, 10000], '10k-100k': [10000, 100000], '100k-1m': [100000, 1000000], 'over-1m': [1000000, null] };
+  const LABEL = { 'under-10k': 'Under 10,000 a month', '10k-100k': '10,000–100,000 a month', '100k-1m': '100,000–1M a month', 'over-1m': 'Over 1M a month', 'not-sure': 'Not sure yet' };
+  const eur = (v) => '€' + v.toLocaleString('en-IE', { maximumFractionDigits: 0 });
+  const FREE = /@(gmail|googlemail|hotmail|outlook|live|yahoo|icloud|me|proton|protonmail|gmx|aol)\./i;
+  form.addEventListener('change', (e) => {
+    if (e.target.name !== 'volume') return;
+    $('volSet').classList.remove('bad');
+    const r = EST[e.target.value];
+    $('est').innerHTML = r ? `Pay as you go today: <b>${eur(r[0] * PER_CALL)}${r[1] ? '–' + eur(r[1] * PER_CALL) : '+'}</b> a month at __PRICE__ per call` : 'No problem, we can estimate it together.';
+  });
+  form.addEventListener('input', (e) => {
+    const f = e.target.closest('.f');
+    if (f) f.classList.remove('bad');
+    if (e.target.name === 'email') e.target.closest('.f').classList.toggle('free', FREE.test(e.target.value));
+  });
+  const fail = (field) => {
+    if (field === 'volume') { $('volSet').classList.add('bad'); return; }
+    const f = form.querySelector(`[data-f="${field}"]`);
+    if (f) { f.classList.add('bad'); f.querySelector('input').focus(); }
+  };
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('formErr').classList.remove('on');
+    const d = Object.fromEntries(new FormData(form));
+    if ((d.name || '').trim().length < 2) return fail('name');
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test((d.email || '').trim())) return fail('email');
+    if ((d.company || '').trim().length < 2) return fail('company');
+    if (!d.volume) return fail('volume');
+    const btn = $('send');
+    btn.classList.add('busy'); btn.disabled = true; btn.querySelector('.lbl').textContent = 'Sending…';
+    try {
+      const r = await fetch('/api/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { if (j.field) fail(j.field); throw new Error(j.error || 'Could not send right now. Email __COMPANY_EMAIL__ instead.'); }
+      $('dEmail').textContent = d.email.trim();
+      $('dRef').textContent = j.ref || '–';
+      $('dCo').textContent = d.company.trim();
+      $('dVol').textContent = LABEL[d.volume];
+      $('card').classList.add('sent');
+      $('done').focus({ preventScroll: true });
+      $('card').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+    } catch (err) {
+      $('formErr').textContent = err.message;
+      $('formErr').classList.add('on');
+    } finally {
+      btn.classList.remove('busy'); btn.disabled = false; btn.querySelector('.lbl').textContent = 'Send to sales';
+    }
+  });
+})();
+</script>

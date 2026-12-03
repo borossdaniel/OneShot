@@ -1,0 +1,15 @@
+name: Status checks (uptime history)
+# Every 5 minutes: www.qurren.com/api/status checks the API, the dashboard and docs, the facts feed and the
+# website, and stores the round (at most one per 4 minutes) in the site's database. /status shows 90 days of it.
+# GitHub may delay or skip scheduled runs when it is busy; a missed round is a gap, not downtime.
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: curl -fsS --max-time 30 "https://www.qurren.com/api/status?record=1"

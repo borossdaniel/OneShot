@@ -166,20 +166,18 @@
 .trust3 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px 48px; margin-top: 48px; }
 @media (min-width: 900px) { .trust3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .trust3 p { color: var(--muted); margin: 8px 0 0; }
+.sales-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; margin-top: 18px; padding: 16px 18px; border: 1px solid var(--line-2); border-radius: 16px; color: var(--ink); text-decoration: none; transition: border-color .25s, background .25s, transform .2s var(--ease); }
+.sales-row:hover { border-color: var(--signal); background: var(--signal-soft); color: var(--ink); }
+.sales-row:active { transform: scale(.99); }
+.sales-row b { display: block; font-weight: 600; }
+.sales-row small { display: block; color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+.sales-row .go { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14.5px; color: var(--signal-text); white-space: nowrap; }
+.sales-row .go .i { transition: transform .25s var(--ease); }
+.sales-row:hover .go .i { transform: translateX(3px); }
+@media (max-width: 560px) { .sales-row { grid-template-columns: auto minmax(0, 1fr); } .sales-row .go { grid-column: 2; } }
 </style>
 
-<header class="nav" id="nav">
-  <div class="wrap">
-    <a class="brand" href="/" aria-label="Qurren home">__MARK__Qurren</a>
-    <nav class="navlinks" aria-label="Main">
-      <a class="hide-s" href="/">Open source</a>
-      <a class="hide-s" href="#pricing">Pricing</a>
-      <a class="hide-s" href="__APP_URL__/docs">Docs</a>
-      <a class="hide-s" href="__APP_URL__/sign-in">Sign in</a>
-      <a class="pill" href="__APP_URL__/sign-up">Get an API key</a>
-    </nav>
-  </div>
-</header>
+__NAV__
 
 <main>
 <section class="t-hero" aria-labelledby="tTitle">
@@ -388,8 +386,9 @@
           <li>One price for every endpoint, including <code>POST /v1/check-request</code> when it ships</li>
           <li>Card through Stripe, invoice on the 1st of each month</li>
           <li>Set a monthly limit; cancel any time</li>
-          <li>120 calls per minute per key (more on request)</li>
+          <li>600 calls per minute per key (more on request)</li>
         </ul>
+        <a class="sales-row" href="/contact-sales"><span class="ico">{{i:building-2}}</span><span><b>Annual plans and custom limits</b><small>Invoicing by bank transfer, a signed DPA, higher rate limits.</small></span><span class="go">Contact sales {{i:arrow-right}}</span></a>
       </div>
     </div>
   </div>
@@ -399,12 +398,12 @@
   <div class="wrap">
     <div class="split" data-r>
       <h2 id="ctTitle">What your security team will ask.</h2>
-      <p class="body">The short answers. The open-source tool's own rules are on the <a href="/#trust">home page</a>.</p>
+      <p class="body">The short answers. The full picture, sub-processors and the DPA are in the <a href="/trust">trust centre</a>.</p>
     </div>
     <div class="trust3">
       <div data-r style="--i:1"><h3>Every value names its source</h3><p>Model names from the providers' official SDK model lists and deprecation pages, versions from the npm registry, PyPI and deps.dev, runtimes from endoflife.date, Actions from GitHub releases, each with the time it was checked.</p></div>
-      <div data-r style="--i:2"><h3>We store counts, not content</h3><p>Files sent to /v1/check go to a temporary folder for the check and are deleted straight after. We keep call counts per key and hour for billing, not the content of requests.</p></div>
-      <div data-r style="--i:3"><h3>Hosted in the EU</h3><p>Functions in Frankfurt (Vercel), the database in Frankfurt (Neon). Payments by Stripe, sign-in by Clerk.</p></div>
+      <div data-r style="--i:2"><h3>We store counts, not content</h3><p>Files sent to /v1/check are deleted straight after the check. We keep call counts per key and hour for billing, and the public names of what a check flagged. Never code, paths or repository names.</p></div>
+      <div data-r style="--i:3"><h3>Hosted in the EU</h3><p>Functions in Frankfurt (Vercel), the database in Frankfurt (Neon). Payments by Stripe, sign-in by Supabase (Frankfurt). <a href="/trust">Trust centre</a>.</p></div>
     </div>
   </div>
 </section>
@@ -418,7 +417,7 @@
       <details><summary>Do you keep the files I send to /v1/check?</summary><p>No. Files are written to a temporary folder for the check and deleted straight after. We store counts per key and hour, not the content of requests.</p></details>
       <details><summary>How does billing work?</summary><p>The first 100 calls are free and need no card. Then you add a card through Stripe; calls are counted per month and invoiced on the 1st. You can set a monthly limit so a runaway agent can't run up the bill.</p></details>
       <details><summary>Where does the data come from?</summary><p>Model names from the providers' official SDK model lists and deprecation pages, versions from the npm registry, PyPI and deps.dev, runtimes from endoflife.date, Actions from GitHub releases. Every answer says where a value came from and when it was checked.</p></details>
-      <details><summary>Where is it hosted?</summary><p>In the EU: functions in Frankfurt (Vercel), the database in Frankfurt (Neon). Payments by Stripe, sign-in by Clerk.</p></details>
+      <details><summary>Where is it hosted?</summary><p>In the EU: functions in Frankfurt (Vercel), the database in Frankfurt (Neon). Payments by Stripe, sign-in by Supabase. Every sub-processor is listed in the <a href="/trust#subprocessors">trust centre</a>.</p></details>
     </div>
   </div>
 </section>
@@ -443,13 +442,7 @@
 </section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <span>Qurren API, hosted in the EU. The open-source tool is free under the MIT licence.</span>
-    <nav aria-label="Legal and data"><a href="/">Open source</a><a href="__APP_URL__/docs">Docs</a><a href="/data">Open data</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/imprint">Imprint</a></nav>
-    <span class="credits">Effects adapted from Magic UI, React Bits, Motion Primitives and trink-ui (MIT; React Bits under MIT with the Commons Clause). <a href="https://github.com/borossdaniel/Qurren/blob/main/web/CREDITS.md">Credits</a></span>
-  </div>
-</footer>
+__FOOTER__
 
 <script>
 (() => {

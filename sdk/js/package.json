@@ -1,0 +1,30 @@
+{
+  "name": "@qurren/sdk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Typed client for the Qurren API (api.qurren.com). Not published yet.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test \"test/*.unit.test.ts\"",
+    "test:live": "node --test \"test/*.live.test.ts\"",
+    "prepare": "npm run build"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}

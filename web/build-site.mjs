@@ -31,6 +31,20 @@ const favicon = 'data:image/svg+xml,' + encodeURIComponent(readFileSync(join(her
 
 // One canonical host: www (the apex redirects there).
 const SITE = 'https://www.qurren.com';
+
+// Lucide icons (ISC licence, lucide-static 1.87.0): web/lucide.json holds the ones the site uses.
+// Write {{i:name}} in any page and it becomes the inline SVG.
+const LUCIDE = JSON.parse(readFileSync(join(here, 'lucide.json'), 'utf8'));
+const icon = (n, cls = 'i') => {
+  if (!LUCIDE[n]) throw new Error(`No Lucide icon "${n}" in web/lucide.json`);
+  return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LUCIDE[n]}</svg>`;
+};
+const icons = (t) => t.replace(/\{\{i:([a-z0-9-]+)\}\}/g, (_, n) => icon(n));
+// The shared shell (web/shell.css + web/shell.js): nav, phone menu, footer, buttons, copy feedback.
+const SHELL_CSS = readFileSync(join(here, 'shell.css'), 'utf8').trim();
+const SHELL_JS = readFileSync(join(here, 'shell.js'), 'utf8').trim();
+// Who runs Qurren: the same details as the API app's lib/company.ts.
+const COMPANY = { name: 'Findwell', address: 'Van Vollenhovenstraat 3-213, 3016 BE Rotterdam, the Netherlands', kvk: '92838812', vat: 'NL004923839B69', email: 'hello@qurren.com' };
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 function shareTags({ title, desc, path, noindex, themeColor = '#ffffff' }) {
   const url = SITE + path;
@@ -70,6 +84,64 @@ const THEME = process.env.SITE_THEME === 'light' ? 'light' : 'dark';
 // The paid API's app (sign-up, sign-in, docs, /v1): every "Get an API key", "Sign in" and docs link on both
 // pages comes from here (or set QURREN_APP_URL, for example to an API preview).
 const APP_URL = (process.env.QURREN_APP_URL || 'https://api.qurren.com').replace(/\/$/, '');
+// "Book a call" on /contact-sales: a calendar link once there is one (Cal.com, Calendly ...); until then an email.
+const BOOK_CALL_URL = process.env.QURREN_BOOK_CALL_URL || 'mailto:hello@qurren.com?subject=Book%20a%20call%20about%20the%20Qurren%20API';
+
+// One nav for /teams and every new page. The home page keeps its own section links.
+const NAV = [
+  { href: '/', label: 'Open source', icon: 'terminal', note: 'CLI, MCP, Action' },
+  { href: '/teams', label: 'API', icon: 'zap', note: 'Pay per call' },
+  { href: '/integrations', label: 'Integrations', icon: 'plug' },
+  { href: `${APP_URL}/docs`, label: 'Docs', icon: 'book-open' },
+  { href: '/trust', label: 'Trust', icon: 'shield-check' },
+];
+const MORE = [
+  { href: '/changelog', label: 'Changelog', icon: 'history' },
+  { href: '/status', label: 'Status', icon: 'activity' },
+  { href: '/contact-sales', label: 'Contact sales', icon: 'message-square-text' },
+  { href: `${APP_URL}/sign-in`, label: 'Sign in', icon: 'key-round' },
+];
+function navHtml(active) {
+  const cur = (h) => (h === active ? ' aria-current="page"' : '');
+  return `<header class="nav shell-nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Qurren home">${mark(30)}Qurren</a>
+    <nav class="navlinks" aria-label="Main">
+${NAV.map((n) => `      <a class="hide-m" href="${n.href}"${cur(n.href)}>${n.label}</a>`).join('\n')}
+      <a class="sales" href="/contact-sales"${cur('/contact-sales')}>Contact sales</a>
+      <a class="pill" href="${APP_URL}/sign-up">Get an API key</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Menu">${icon('menu', 'i m')}${icon('x', 'i x')}</button>
+    </nav>
+  </div>
+</header>
+<nav class="mnav" id="mnav" aria-label="Menu">
+${[...NAV, ...MORE].map((n) => `  <a href="${n.href}"${cur(n.href)}>${icon(n.icon)}${n.label}${n.note ? `<small>${n.note}</small>` : ''}</a>`).join('\n')}
+</nav>`;
+}
+function footerHtml() {
+  const col = (title, links) => `<div class="ft-col"><h3>${title}</h3><ul>${links.map(([h, t]) => `<li><a href="${h}"${h.startsWith('http') && !h.startsWith(APP_URL) ? ' target="_blank" rel="noopener"' : ''}>${t}${icon('arrow-up-right')}</a></li>`).join('')}</ul></div>`;
+  return `<footer class="sitefoot">
+  <div class="wrap">
+    <div class="ft-top">
+      <div class="ft-brand">
+        <a class="brand" href="/" aria-label="Qurren home">${mark(26)}Qurren</a>
+        <p>Today's model names, package versions, GitHub Actions and runtimes for AI coding agents. Free and open source for developers, a pay-per-call API for companies. Built and hosted in the EU.</p>
+        <a class="ft-status" href="/status" data-s="unknown"><i></i><span>System status</span></a>
+      </div>
+      <div class="ft-cols">
+        ${col('Product', [['/', 'Open-source tool'], ['/teams', 'API for teams'], ['/integrations', 'Integrations'], [`${APP_URL}/docs`, 'API docs'], ['/changelog', 'Changelog'], ['/status', 'Status']])}
+        ${col('Company', [['/contact-sales', 'Contact sales'], ['/trust', 'Trust centre'], ['/trust#disclosure', 'Report a vulnerability'], ['/data', 'Open data'], ['https://github.com/borossdaniel/Qurren', 'GitHub']])}
+        ${col('Legal', [['/legal/dpa', 'DPA'], ['/privacy', 'Privacy (open source)'], [`${APP_URL}/privacy`, 'Privacy (API)'], ['/terms', 'Terms'], ['/imprint', 'Imprint']])}
+      </div>
+    </div>
+    <div class="ft-bottom">
+      <span>© 2026 ${COMPANY.name}, ${COMPANY.address}. KvK ${COMPANY.kvk}, VAT ${COMPANY.vat}.</span>
+      <span>Icons by <a href="https://lucide.dev" target="_blank" rel="noopener">Lucide</a> (ISC). Effects adapted from Magic UI, React Bits, Motion Primitives and trink-ui. <a href="https://github.com/borossdaniel/Qurren/blob/main/web/CREDITS.md">Credits</a></span>
+    </div>
+  </div>
+</footer>`;
+}
+const FOOTER = footerHtml();
 // The API's price per call, in euro cents, and the free calls every account gets once. Every price on the
 // home page and /teams (text, table, colour block, calculator) is filled in from these two lines.
 const PRICE_CENTS = 0.5;
@@ -94,15 +166,18 @@ const html = `<!doctype html>
 ${head.replace('<title>Qurren</title>', `<title>${title}</title>`)}
 <meta name="description" content="${desc}">
 ${shareTags({ title, desc, path: '/', themeColor: THEME === 'dark' ? '#0b0b0a' : '#ffffff' })}
-<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}
+${SHELL_CSS}</style>
 </head>
 <body>
 ${body
+  .replace('__FOOTER__', () => FOOTER)
   .replaceAll('__MARK__', mark(30))
   .replaceAll('__APP_URL__', APP_URL)
   .replace(/__[A-Z0-9_]+__/g, (m) => PRICE[m] ?? m)
   .replace('<script type="application/json" id="field">{}</script>', () => `<script type="application/json" id="field">${fieldJson}</script>`)
   .replace('<script type="application/json" id="seed">{}</script>', () => `<script type="application/json" id="seed">${seedJson}</script>`)}
+<script>${SHELL_JS}</script>
 </body>
 </html>
 `;
@@ -115,6 +190,8 @@ const teamsTitle = 'Qurren API: current facts for products built on agents';
 const teamsDesc = 'Today\'s AI models, package versions, GitHub Actions and runtimes over HTTPS, with a source and date on every value, plus one check before an agent says done. 100 calls free, then __PRICE__ per call. Hosted in the EU.';
 const teamsBody = readFileSync(join(here, 'teams.html'), 'utf8').replace(/^<!--[\s\S]*?-->\n/, '')
   .replace('{{CHECKED}}', teamsArt.checked).replace('{{STALE}}', teamsArt.stale).replace('{{BILL}}', teamsArt.bill)
+  .replace('__NAV__', () => navHtml('/teams'))
+  .replace('__FOOTER__', () => FOOTER)
   .replaceAll('__MARK__', mark(30))
   .replaceAll('__APP_URL__', APP_URL);
 writeFileSync(join(out, 'teams.html'), `<!doctype html>
@@ -123,10 +200,12 @@ writeFileSync(join(out, 'teams.html'), `<!doctype html>
 ${head.replace('<title>Qurren</title>', `<title>${teamsTitle}</title>`)}
 <meta name="description" content="${esc(fillPrices(teamsDesc))}">
 ${shareTags({ title: teamsTitle, desc: fillPrices(teamsDesc), path: '/teams', themeColor: THEME === 'dark' ? '#0b0b0a' : '#ffffff' })}
-<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}
+${SHELL_CSS}</style>
 </head>
 <body>
-${fillPrices(teamsBody)}
+${icons(fillPrices(teamsBody))}
+<script>${SHELL_JS}</script>
 </body>
 </html>
 `);
@@ -136,56 +215,60 @@ cpSync(join(here, 'fonts'), join(out, 'fonts'), { recursive: true });
 // Static files: share image, icons, robots.txt.
 for (const f of readdirSync(join(here, 'static'))) copyFileSync(join(here, 'static', f), join(out, f));
 
-// Small pages (privacy, imprint, terms, 404): body fragments in web/pages, one shared look.
-const PAGE_CSS = `:root { color-scheme: light; --bg: #ffffff; --fg: #161412; --muted: #625e58; --line: #e7e4df; --signal: #c2390f; --wash: #f5f5f4; }
-html, body { margin: 0; }
-body { background: var(--bg); color: var(--fg); font: 16px/1.65 "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; padding: max(28px, env(safe-area-inset-top)) 20px max(48px, env(safe-area-inset-bottom)); }
-main { max-width: 680px; margin: 0 auto; }
-a { color: var(--signal); text-underline-offset: 3px; }
-.home { font: 700 15px/1 "Archivo", system-ui, sans-serif; font-stretch: 108%; letter-spacing: -0.01em; color: var(--fg); text-decoration: none; display: inline-flex; gap: 6px; align-items: center; }
-.home .mark { display: block; height: 22px; width: auto; transform: translateY(-1px); }
-h1 { font: 800 clamp(34px, 7vw, 52px)/1.05 "Archivo", "Arial Black", system-ui, sans-serif; letter-spacing: -0.02em; margin: 36px 0 10px; }
-h2 { font: 700 20px/1.3 "Archivo", system-ui, sans-serif; margin: 36px 0 8px; }
-.lead { color: var(--muted); margin: 0 0 8px; }
-.short { border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; margin: 24px 0; background: var(--wash); }
-.short ul { margin: 0; padding-left: 20px; }
-code { font: 14px "IBM Plex Mono", ui-monospace, Menlo, monospace; background: var(--wash); padding: 2px 6px; border-radius: 5px; overflow-wrap: anywhere; }
-.facts { display: grid; grid-template-columns: minmax(0, 220px) 1fr; gap: 10px 20px; margin: 28px 0; padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--wash); }
-.facts dt { color: var(--muted); }
-.facts dd { margin: 0; }
-@media (max-width: 520px) { .facts { grid-template-columns: 1fr; gap: 2px; } .facts dd { margin-bottom: 12px; } }
-.btn { display: inline-block; margin-top: 12px; padding: 12px 20px; border-radius: 999px; background: #ff4f1f; color: #160700; font-weight: 600; text-decoration: none; }
-footer { color: var(--muted); font-size: 14px; margin-top: 48px; border-top: 1px solid var(--line); padding-top: 16px; }
-footer a { color: inherit; }`;
+// Every other page is a fragment with a JSON comment on its first line ({"title", "desc", "path"?, "noindex"?}),
+// rendered on the same shell: the landing page's styles, the shared nav and footer.
+//   web/pages/*.html  small text pages (privacy, terms, imprint, data, 404), set as prose
+//   web/pro/*.html    the company pages (trust, DPA, status, contact sales, integrations, changelog)
 const sitemap = ['/', '/teams'];
-for (const f of readdirSync(join(here, 'pages'))) {
-  const src = readFileSync(join(here, 'pages', f), 'utf8');
+const fill = (t) => icons(fillPrices(t))
+  .replaceAll('__MARK__', mark(30))
+  .replaceAll('__APP_URL__', APP_URL)
+  .replaceAll('__BOOK_CALL_URL__', BOOK_CALL_URL)
+  .replaceAll('__COMPANY_NAME__', COMPANY.name)
+  .replaceAll('__COMPANY_ADDRESS__', COMPANY.address)
+  .replaceAll('__COMPANY_KVK__', COMPANY.kvk)
+  .replaceAll('__COMPANY_VAT__', COMPANY.vat)
+  .replaceAll('__COMPANY_EMAIL__', COMPANY.email);
+function renderPage(file, dir, prose) {
+  const src = readFileSync(join(here, dir, file), 'utf8');
   const meta = JSON.parse(src.match(/^<!--\s*(\{.*\})\s*-->/)[1]);
-  const name = f.replace(/\.html$/, '');
-  const path = name === '404' ? '/404' : `/${name}`;
+  const name = file.replace(/\.html$/, '');
+  const path = meta.path || (name === '404' ? '/404' : `/${name}`);
   if (!meta.noindex) sitemap.push(path);
-  const t = `${meta.title} · Qurren`;
-  writeFileSync(join(out, f), `<!doctype html>
-<html lang="en">
+  const t = meta.fullTitle || `${meta.title} · Qurren`;
+  const content = fill(src.replace(/^<!--.*?-->\n/, ''));
+  const target = join(out, `${path.slice(1)}.html`);
+  mkdirSync(dirname(target), { recursive: true });
+  writeFileSync(target, `<!doctype html>
+<html lang="en" data-theme="${THEME}">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${esc(t)}</title>
+${head.replace('<title>Qurren</title>', `<title>${esc(t)}</title>`)}
 <meta name="description" content="${esc(meta.desc)}">
-${shareTags({ title: t, desc: meta.desc, path, noindex: meta.noindex })}
-<link rel="stylesheet" href="/fonts/fonts.css">
-<style>${PAGE_CSS}</style>
+${shareTags({ title: t, desc: meta.desc, path, noindex: meta.noindex, themeColor: THEME === 'dark' ? '#0b0b0a' : '#ffffff' })}
+<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}
+${SHELL_CSS}</style>
 </head>
-<body>
-<main>
-<a class="home" href="/">${mark(22)}Qurren</a>
-${src.replace(/^<!--.*?-->\n/, '')}
-<footer>Qurren · open source, MIT · <a href="/">Home</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/imprint">Imprint</a></footer>
-</main>
+<body data-shell="full">
+${navHtml(path)}
+${prose ? `<main class="wrap prose">\n${content}\n</main>` : `<main>\n${content}\n</main>`}
+${FOOTER}
+<script>${SHELL_JS}</script>
 </body>
 </html>
 `);
 }
+for (const f of readdirSync(join(here, 'pages'))) renderPage(f, 'pages', true);
+for (const f of readdirSync(join(here, 'pro'))) renderPage(f, 'pro', false);
+// Responsible disclosure (RFC 9116), linked from /trust.
+mkdirSync(join(out, '.well-known'), { recursive: true });
+const securityTxt = `Contact: mailto:security@qurren.com
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: en, nl
+Canonical: ${SITE}/.well-known/security.txt
+Policy: ${SITE}/trust#disclosure
+`;
+writeFileSync(join(out, '.well-known', 'security.txt'), securityTxt);
+writeFileSync(join(out, 'security.txt'), securityTxt);
 writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${sitemap.map((p) => `  <url><loc>${SITE}${p}</loc></url>`).join('\n')}
@@ -199,7 +282,7 @@ for (const f of ['models.json', 'retirements.json']) copyFileSync(join(here, '..
 copyFileSync(join(here, 'api', 'scan.js'), join(out, 'api', 'scan.js'));
 copyFileSync(join(here, 'api', 'badge.js'), join(out, 'api', 'badge.js'));
 // Shared corrections (opt-in): intake, public numbers, open dataset.
-for (const f of ['events.js', 'data.js', 'field.js', '_db.js', '_stats.js']) copyFileSync(join(here, 'api', f), join(out, 'api', f));
+for (const f of ['events.js', 'data.js', 'field.js', '_db.js', '_stats.js', 'status.js', 'contact.js']) copyFileSync(join(here, 'api', f), join(out, 'api', f));
 cpSync(join(here, '..', 'src'), join(out, 'api', '_lib', 'src'), { recursive: true });
 cpSync(join(here, '..', 'data'), join(out, 'api', '_lib', 'data'), { recursive: true });
 // The only dependency, for the website's functions (not the npm package): the Neon driver.
@@ -214,6 +297,8 @@ const oldDomainRedirects = OLD_HOSTS.flatMap((host) => [
 ]);
 writeFileSync(join(out, 'vercel.json'), JSON.stringify({
   cleanUrls: true,
+  // Functions run in Frankfurt, next to the database (Neon, Frankfurt); the trust centre says so.
+  regions: ['fra1'],
   redirects: oldDomainRedirects,
   rewrites: [
     { source: '/facts.json', destination: '/api/facts' },
@@ -228,10 +313,18 @@ writeFileSync(join(out, 'vercel.json'), JSON.stringify({
     'api/events.js': { maxDuration: 15, includeFiles: 'api/_lib/src/**' },
     'api/data.js': { maxDuration: 30, includeFiles: 'api/_lib/data/coverage.json' },
     'api/field.js': { maxDuration: 10, includeFiles: 'api/_lib/data/field.json' },
+    'api/status.js': { maxDuration: 20 },
+    'api/contact.js': { maxDuration: 15 },
   },
   headers: [
     { source: '/data.json', headers: [{ key: 'Cache-Control', value: 'public, max-age=300' }] },
-    { source: '/(.*)', headers: [{ key: 'X-Content-Type-Options', value: 'nosniff' }, { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' }] },
+    { source: '/(.well-known/)?security.txt', headers: [{ key: 'Content-Type', value: 'text/plain; charset=utf-8' }] },
+    { source: '/(.*)', headers: [
+      { key: 'X-Content-Type-Options', value: 'nosniff' },
+      { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+      { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+      { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+    ] },
   ],
 }, null, 2) + '\n');
 console.log(`site built → ${out} (${Math.round(html.length / 1024)} KB)`);

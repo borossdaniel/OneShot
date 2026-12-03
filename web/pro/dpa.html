@@ -1,0 +1,291 @@
+<!-- {"title": "Data Processing Agreement (draft)", "path": "/legal/dpa", "noindex": true, "desc": "Draft Data Processing Agreement under GDPR Art. 28 between Qurren API customers (controller) and Findwell, the company behind Qurren (processor)."} -->
+<style>
+/* DPA: a document. Clause index on the left (follows your reading position), the text in a narrow measure,
+   annexes as tables. Prints as plain black on white (the shell's print rules plus the ones below). */
+.draft { background: #f7d046; color: #1c1600; }
+.draft .wrap { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding-block: 12px; font-size: 14.5px; }
+.draft b { font-weight: 700; display: inline-flex; gap: 8px; align-items: center; }
+.draft a { color: #1c1600; font-weight: 600; }
+.doc-head { padding-block: clamp(40px, 6vw, 88px) clamp(24px, 3vw, 40px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px 48px; align-items: end; }
+@media (min-width: 1000px) { .doc-head { grid-template-columns: minmax(0, 1fr) auto; } }
+.doc-head h1 { font-size: clamp(38px, 5.4vw, 76px); max-width: 13em; }
+.doc-head .lede { margin-top: 18px; }
+.doc-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.doc-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.doc-meta span { display: inline-flex; gap: 7px; align-items: center; font: 500 13px var(--font-mono); color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; }
+.doc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px 72px; padding-bottom: clamp(64px, 8vw, 120px); border-top: 1px solid var(--line); padding-top: clamp(32px, 4vw, 56px); }
+@media (min-width: 1000px) { .doc { grid-template-columns: 260px minmax(0, 1fr); } }
+.toc { position: sticky; top: 88px; align-self: start; font-size: 14px; }
+.toc b { display: block; font: 600 13px var(--font-body); color: var(--faint); margin-bottom: 10px; }
+.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; border-left: 1px solid var(--line); }
+.toc a { display: block; padding: 6px 12px; margin-left: -1px; border-left: 2px solid transparent; color: var(--muted); text-decoration: none; transition: color .2s, border-color .2s, background .2s; }
+.toc a:hover { color: var(--ink); }
+.toc a.on { color: var(--ink); border-left-color: var(--signal); background: linear-gradient(90deg, var(--signal-soft), transparent); }
+@media (max-width: 999px) { .toc { position: static; } .toc ol { display: flex; flex-wrap: wrap; gap: 6px; border: 0; } .toc a { border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; margin: 0; font-size: 13px; } .toc a.on { border-color: var(--signal); background: var(--signal-soft); } }
+.text { max-width: 44em; counter-reset: cl; }
+.text section { padding: 0; scroll-margin-top: 90px; }
+.text section + section { margin-top: 44px; }
+.text h2 { font-size: clamp(22px, 2.2vw, 28px); letter-spacing: -0.02em; line-height: 1.2; display: flex; gap: 14px; align-items: baseline; }
+.text h2 .n { font: 500 14px var(--font-mono); color: var(--signal-text); min-width: 2.2em; }
+.text p, .text li { color: color-mix(in srgb, var(--ink) 84%, var(--muted)); }
+.text ol.cl { padding-left: 0; list-style: none; counter-reset: sub; margin: 14px 0 0; display: grid; gap: 10px; }
+.text ol.cl > li { counter-increment: sub; display: grid; grid-template-columns: 2.8em minmax(0, 1fr); }
+.text ol.cl > li::before { content: attr(data-n) "." counter(sub); font: 500 13px/1.9 var(--font-mono); color: var(--faint); }
+.text ul { padding-left: 20px; }
+.parties { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 18px; }
+@media (min-width: 760px) { .parties { grid-template-columns: 1fr 1fr; } }
+.party { border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; background: var(--raise); }
+.party h3 { font-size: 15px; display: flex; gap: 8px; align-items: center; color: var(--muted); font-weight: 600; }
+.party h3 .i { color: var(--signal-text); }
+.party p { margin: 10px 0 0; }
+.fillin { display: inline-block; min-width: 14em; border-bottom: 1px dashed var(--faint); color: var(--faint); }
+.anx { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; margin-top: 16px; }
+.anx table { width: 100%; min-width: 0; border-collapse: collapse; font-size: 14.5px; }
+.anx th, .anx td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.anx th { width: 32%; font-weight: 600; color: var(--muted); background: var(--raise); }
+.anx thead th { width: auto; font-weight: 500; font-size: 13px; }
+.anx tr:last-child th, .anx tr:last-child td { border-bottom: 0; }
+@media (max-width: 640px) { .anx table, .anx tbody { display: block; } .anx th, .anx td { display: block; width: auto; border-bottom: 0; } .anx tr { display: block; border-bottom: 1px solid var(--line); } .anx thead { display: none; } }
+.sign { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 18px; }
+@media (min-width: 760px) { .sign { grid-template-columns: 1fr 1fr; } }
+.sign div { border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; display: grid; gap: 16px; }
+.sign span { display: block; border-bottom: 1px solid var(--line-2); padding-bottom: 4px; font-size: 13px; color: var(--faint); min-height: 34px; display: flex; align-items: flex-end; }
+@media print {
+  .draft { background: none; border: 2px solid #000; color: #000; }
+  .draft .wrap { padding: 8px 12px; }
+  .doc { display: block; border: 0; padding-top: 0; }
+  .toc, .doc-actions { display: none !important; }
+  .doc-head { padding: 0 0 12px; display: block; }
+  .doc-head h1 { font-size: 26pt; }
+  .text { max-width: none; }
+  .text section { break-inside: avoid-page; }
+  .text section + section { margin-top: 18pt; }
+  .anx, .party, .sign div { border-color: #999; background: none; }
+  .anx th { background: #f2f2f2; }
+  .text h2 .n { color: #000; }
+  .wrap { padding-inline: 0 !important; max-width: none !important; }
+  @page { margin: 18mm 16mm; }
+}
+</style>
+
+<div class="draft" role="note">
+  <div class="wrap">
+    <b>{{i:circle-alert}} Draft, not yet in force.</b>
+    <span>This agreement is awaiting legal review. Ask for the signed version at <a href="mailto:__COMPANY_EMAIL__?subject=DPA">__COMPANY_EMAIL__</a>.</span>
+  </div>
+</div>
+
+<div class="wrap">
+  <header class="doc-head">
+    <div>
+      <a class="crumb" href="/trust">{{i:shield-check}} Trust centre / DPA</a>
+      <h1>Data Processing Agreement</h1>
+      <p class="lede">Between you, the customer of the Qurren API (controller), and __COMPANY_NAME__, the company behind Qurren (processor), under Article 28 of the GDPR.</p>
+      <div class="doc-meta"><span>{{i:calendar}} Draft of 3 December 2026</span><span>{{i:scale}} Dutch law, EU GDPR</span><span>{{i:file-text}} 12 clauses, 3 annexes</span></div>
+    </div>
+    <div class="doc-actions no-print">
+      <button class="btn sm" type="button" onclick="print()">{{i:printer}} Print or save as PDF</button>
+      <a class="btn sm ghost" href="/contact-sales">{{i:file-signature}} Request a signed copy</a>
+    </div>
+  </header>
+
+  <div class="doc">
+    <nav class="toc" aria-label="Clauses">
+      <b>Contents</b>
+      <ol>
+        <li><a href="#parties">Parties</a></li>
+        <li><a href="#c1">1. Definitions</a></li>
+        <li><a href="#c2">2. Scope and roles</a></li>
+        <li><a href="#c3">3. Instructions</a></li>
+        <li><a href="#c4">4. Confidentiality</a></li>
+        <li><a href="#c5">5. Security</a></li>
+        <li><a href="#c6">6. Sub-processors</a></li>
+        <li><a href="#c7">7. International transfers</a></li>
+        <li><a href="#c8">8. Assistance</a></li>
+        <li><a href="#c9">9. Personal data breaches</a></li>
+        <li><a href="#c10">10. Audits</a></li>
+        <li><a href="#c11">11. Term, return and deletion</a></li>
+        <li><a href="#c12">12. Liability, law and order of precedence</a></li>
+        <li><a href="#a1">Annex 1. Processing</a></li>
+        <li><a href="#a2">Annex 2. Security measures</a></li>
+        <li><a href="#a3">Annex 3. Sub-processors</a></li>
+        <li><a href="#sign">Signatures</a></li>
+      </ol>
+    </nav>
+
+    <article class="text">
+      <section id="parties">
+        <h2><span class="n">§</span>Parties</h2>
+        <div class="parties">
+          <div class="party"><h3>{{i:building-2}} Controller ("Customer")</h3><p>The legal entity that accepted the Qurren API terms, as named in its account or order form.<br><span class="fillin">Company name</span><br><span class="fillin">Registered address</span></p></div>
+          <div class="party"><h3>{{i:server}} Processor ("Qurren")</h3><p><b>__COMPANY_NAME__</b><br>__COMPANY_ADDRESS__<br>Chamber of Commerce (KvK) __COMPANY_KVK__<br>VAT __COMPANY_VAT__<br><a href="mailto:__COMPANY_EMAIL__">__COMPANY_EMAIL__</a></p></div>
+        </div>
+        <p>This agreement ("DPA") forms part of the agreement under which Qurren provides the Qurren API, the dashboard and the hosted MCP server (together, the "Service") to the Customer (the "Main Agreement").</p>
+      </section>
+
+      <section id="c1">
+        <h2><span class="n">1</span>Definitions</h2>
+        <p>"GDPR" means Regulation (EU) 2016/679. "Personal data", "processing", "controller", "processor", "data subject", "personal data breach" and "supervisory authority" have the meanings given in the GDPR. "Customer Personal Data" means personal data that Qurren processes on behalf of the Customer in providing the Service, as described in Annex 1. "Sub-processor" means a processor engaged by Qurren to process Customer Personal Data. "SCCs" means the standard contractual clauses approved by the European Commission in Implementing Decision (EU) 2021/914.</p>
+      </section>
+
+      <section id="c2">
+        <h2><span class="n">2</span>Scope and roles</h2>
+        <ol class="cl">
+          <li data-n="2">The Customer is the controller and Qurren is the processor of Customer Personal Data. Annex 1 describes the subject matter, duration, nature and purpose of the processing, the types of personal data and the categories of data subjects.</li>
+          <li data-n="2">Qurren is a separate controller for the personal data it needs to run the Customer's account, bill the Customer, secure the Service and meet legal obligations (account and contact details, usage counts, invoices, technical logs), as described in the Qurren API privacy policy. This DPA does not apply to that data.</li>
+          <li data-n="2">Anonymous statistics: Qurren may derive statistics from findings (for example "model X was written after it was retired, n times on day D") that contain no account, key or customer identifier and cannot be linked to the Customer or any person. These statistics are not personal data. The Customer can turn them off in Settings → Data &amp; privacy, or in the Main Agreement.</li>
+          <li data-n="2">The Service is designed to receive project files such as manifests, workflows and code, not personal data. The Customer will not send special categories of personal data (Art. 9 GDPR) or data about criminal convictions (Art. 10 GDPR) to the Service.</li>
+        </ol>
+      </section>
+
+      <section id="c3">
+        <h2><span class="n">3</span>Instructions</h2>
+        <ol class="cl">
+          <li data-n="3">Qurren processes Customer Personal Data only on the Customer's documented instructions, including with regard to transfers outside the European Economic Area, unless EU or Member State law requires otherwise; in that case Qurren informs the Customer first, unless the law prohibits it.</li>
+          <li data-n="3">The Main Agreement, this DPA and the Customer's use and configuration of the Service are the Customer's complete instructions. Further instructions must be in writing and consistent with the Main Agreement.</li>
+          <li data-n="3">Qurren informs the Customer without delay if, in its opinion, an instruction infringes the GDPR or other EU or Member State data protection law.</li>
+        </ol>
+      </section>
+
+      <section id="c4">
+        <h2><span class="n">4</span>Confidentiality</h2>
+        <p>Qurren ensures that every person authorised to process Customer Personal Data is bound by confidentiality, by contract or by law, and processes it only as needed to provide the Service.</p>
+      </section>
+
+      <section id="c5">
+        <h2><span class="n">5</span>Security</h2>
+        <ol class="cl">
+          <li data-n="5">Qurren implements the technical and organisational measures in Annex 2 to ensure a level of security appropriate to the risk, as required by Article 32 GDPR.</li>
+          <li data-n="5">Qurren may update these measures as technology develops, provided the overall level of security does not decrease.</li>
+        </ol>
+      </section>
+
+      <section id="c6">
+        <h2><span class="n">6</span>Sub-processors</h2>
+        <ol class="cl">
+          <li data-n="6">The Customer gives Qurren general written authorisation to engage sub-processors. The sub-processors at the date of this DPA are listed in Annex 3 and at <a href="/trust#subprocessors">qurren.com/trust</a>.</li>
+          <li data-n="6">Qurren announces any intended addition or replacement on that page, and by email to Customers who ask for it, at least 30 days before the change. The Customer may object on reasonable data protection grounds within that period; if the parties cannot resolve the objection, the Customer may terminate the affected part of the Service without penalty.</li>
+          <li data-n="6">Qurren imposes on each sub-processor, by written contract, data protection obligations that offer at least the same protection as this DPA, and remains liable to the Customer for each sub-processor's performance.</li>
+        </ol>
+      </section>
+
+      <section id="c7">
+        <h2><span class="n">7</span>International transfers</h2>
+        <ol class="cl">
+          <li data-n="7">Qurren stores and processes Customer Personal Data in the European Union (Frankfurt, Germany, and Dublin, Ireland for payments).</li>
+          <li data-n="7">Some sub-processors are established in, or may give support access from, the United States (Annex 3). Where Customer Personal Data is transferred to a country without an adequacy decision, the transfer is covered by the EU-U.S. Data Privacy Framework where the recipient is certified, and otherwise by the SCCs (Module 3, processor to processor) concluded between Qurren and the sub-processor, together with supplementary measures where needed.</li>
+        </ol>
+      </section>
+
+      <section id="c8">
+        <h2><span class="n">8</span>Assistance</h2>
+        <ol class="cl">
+          <li data-n="8">Taking into account the nature of the processing, Qurren assists the Customer with appropriate technical and organisational measures in responding to requests from data subjects exercising their rights under Chapter III GDPR. Qurren forwards to the Customer any such request it receives about Customer Personal Data and does not respond to it itself, except to refer the data subject to the Customer.</li>
+          <li data-n="8">Qurren assists the Customer in meeting its obligations under Articles 32 to 36 GDPR (security, breach notification, data protection impact assessments and prior consultation), taking into account the information available to Qurren.</li>
+        </ol>
+      </section>
+
+      <section id="c9">
+        <h2><span class="n">9</span>Personal data breaches</h2>
+        <ol class="cl">
+          <li data-n="9">Qurren notifies the Customer without undue delay, and in any case within 48 hours, after becoming aware of a personal data breach affecting Customer Personal Data.</li>
+          <li data-n="9">The notification describes, as far as known, the nature of the breach, the categories and approximate number of data subjects and records concerned, the likely consequences and the measures taken or proposed. Information that is not yet available is provided in phases.</li>
+          <li data-n="9">Qurren takes reasonable steps to contain and remedy the breach and to mitigate its effects.</li>
+        </ol>
+      </section>
+
+      <section id="c10">
+        <h2><span class="n">10</span>Audits</h2>
+        <ol class="cl">
+          <li data-n="10">Qurren makes available to the Customer all information necessary to demonstrate compliance with Article 28 GDPR, including this DPA, the trust centre, its sub-processors' certifications and reports, and written answers to reasonable security questionnaires.</li>
+          <li data-n="10">Where that information is not sufficient, or a supervisory authority requires it, the Customer may carry out an audit, itself or through an independent auditor bound by confidentiality, once per year, on 30 days' written notice, during business hours and without disrupting the Service. Each party bears its own costs, unless the audit reveals a material breach of this DPA by Qurren.</li>
+        </ol>
+      </section>
+
+      <section id="c11">
+        <h2><span class="n">11</span>Term, return and deletion</h2>
+        <ol class="cl">
+          <li data-n="11">This DPA applies for as long as Qurren processes Customer Personal Data under the Main Agreement.</li>
+          <li data-n="11">Files sent to the Service for a check are deleted as soon as the response has been sent. On termination, Qurren deletes the remaining Customer Personal Data within 30 days, unless EU or Member State law requires it to be stored. Before termination, the Customer can export its data from the dashboard or delete its account in Settings at any time.</li>
+        </ol>
+      </section>
+
+      <section id="c12">
+        <h2><span class="n">12</span>Liability, law and order of precedence</h2>
+        <ol class="cl">
+          <li data-n="12">Each party's liability under this DPA is subject to the limitations of liability in the Main Agreement, except where the GDPR provides otherwise.</li>
+          <li data-n="12">If this DPA conflicts with the Main Agreement, this DPA prevails with respect to the processing of Customer Personal Data. If the SCCs apply and conflict with this DPA, the SCCs prevail.</li>
+          <li data-n="12">This DPA is governed by the laws of the Netherlands. The courts of Rotterdam have exclusive jurisdiction, without prejudice to the rights of data subjects and supervisory authorities under the GDPR.</li>
+        </ol>
+      </section>
+
+      <section id="a1">
+        <h2><span class="n">A1</span>Annex 1. Description of the processing</h2>
+        <div class="anx"><table><tbody>
+          <tr><th>Subject matter</th><td>Providing the Qurren API, dashboard and hosted MCP server: answering requests for current model names, package versions, GitHub Actions and runtimes, and checking project files for outdated values.</td></tr>
+          <tr><th>Duration</th><td>For the term of the Main Agreement; files sent for a check only for the length of that request.</td></tr>
+          <tr><th>Nature and purpose</th><td>Receiving, reading and checking files and requests sent by the Customer; storing per-organisation records of what checks flagged so the Customer can see them in its dashboard.</td></tr>
+          <tr><th>Types of personal data</th><td>Any personal data the Customer chooses to include in files sent for a check (for example names or email addresses in code comments or author fields); names and email addresses of the Customer's team members invited to its organisation; identifiers of API keys.</td></tr>
+          <tr><th>Categories of data subjects</th><td>The Customer's employees and contractors; any person whose data the Customer includes in files it sends.</td></tr>
+          <tr><th>Special categories</th><td>None. The Customer will not send them (clause 2.4).</td></tr>
+          <tr><th>Not processed</th><td>Source code, file paths, repository, project and customer names are not stored after a check.</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section id="a2">
+        <h2><span class="n">A2</span>Annex 2. Technical and organisational measures</h2>
+        <div class="anx"><table><tbody>
+          <tr><th>Encryption</th><td>HTTPS only (TLS 1.2 or higher, HSTS); databases and backups encrypted at rest with AES-256 by the hosting providers.</td></tr>
+          <tr><th>Data minimisation</th><td>Files for a check are held in a temporary folder for the request and deleted after it. Only public names of flagged values are kept; private package names are counted, not named.</td></tr>
+          <tr><th>Access control</th><td>Production access limited to Qurren's operators, through provider accounts protected by two-factor authentication. Customer sign-in by Google, GitHub or a one-time emailed code; two-factor sign-in, teams and roles are being introduced.</td></tr>
+          <tr><th>API keys</th><td>Stored as SHA-256 hashes and shown once; optional expiry; revocation at any time; per-key rate limits and a monthly spend limit.</td></tr>
+          <tr><th>Separation</th><td>Each customer's records are tied to its organisation and only returned to authenticated members of that organisation.</td></tr>
+          <tr><th>Availability</th><td>Managed hosting with automatic failover and backups by the providers; public status page with checks every 5 minutes.</td></tr>
+          <tr><th>Logging</th><td>Technical logs (IP address, time, path, status code) kept by the hosting provider for a few days, for security and debugging.</td></tr>
+          <tr><th>Vulnerability management</th><td>Responsible disclosure at security@qurren.com (see qurren.com/trust); dependencies kept current; the checking engine is open source.</td></tr>
+          <tr><th>Incident response</th><td>Breach notification to the Customer within 48 hours (clause 9).</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section id="a3">
+        <h2><span class="n">A3</span>Annex 3. Sub-processors</h2>
+        <div class="anx"><table>
+          <thead><tr><th>Sub-processor</th><th>Purpose</th><th>Location</th><th>Transfer safeguard</th></tr></thead>
+          <tbody>
+            <tr><td>Vercel Inc. (USA)</td><td>Hosting of the website, API and dashboard</td><td>Frankfurt, Germany</td><td>Data Privacy Framework; SCCs</td></tr>
+            <tr><td>Neon (Databricks), USA</td><td>Database</td><td>Frankfurt, Germany</td><td>EU storage; SCCs for support access</td></tr>
+            <tr><td>Supabase Inc. (USA)</td><td>Sign-in and sessions</td><td>Frankfurt, Germany</td><td>SCCs</td></tr>
+            <tr><td>Stripe Payments Europe Ltd. (Ireland)</td><td>Payments and invoices</td><td>Ireland</td><td>SCCs within the Stripe group</td></tr>
+            <tr><td>Resend Inc. (USA)</td><td>Sign-in and account emails</td><td>USA</td><td>Data Privacy Framework; SCCs</td></tr>
+            <tr><td>Cloudflare Inc. (USA)</td><td>DNS for Qurren's domains</td><td>Global</td><td>Data Privacy Framework; SCCs</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section id="sign">
+        <h2><span class="n">✎</span>Signatures</h2>
+        <div class="sign">
+          <div><b>For the Customer</b><span>Name</span><span>Title</span><span>Date and signature</span></div>
+          <div><b>For __COMPANY_NAME__</b><span>Name</span><span>Title</span><span>Date and signature</span></div>
+        </div>
+      </section>
+    </article>
+  </div>
+</div>
+
+<script>
+(() => {
+  // Clause index follows the reading position.
+  const links = [...document.querySelectorAll('.toc a')];
+  const byId = new Map(links.map((a) => [a.getAttribute('href').slice(1), a]));
+  if (!('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver((es) => {
+    es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      links.forEach((a) => a.classList.remove('on'));
+      byId.get(e.target.id)?.classList.add('on');
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('.text section[id]').forEach((s) => io.observe(s));
+})();
+</script>
