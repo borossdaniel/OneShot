@@ -200,6 +200,67 @@
 .trust3 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px 48px; margin-top: 48px; }
 @media (min-width: 900px) { .trust3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .trust3 p { color: var(--muted); margin: 8px 0 0; }
+/* Hosted, measured, managed: three pillars as one ruled band; then "Connect in 30 seconds" as three steps. */
+.hmm-pillars { display: grid; grid-template-columns: minmax(0, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-top: clamp(28px, 4vw, 48px); }
+@media (min-width: 900px) { .hmm-pillars { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.pillar { padding: 28px 28px 30px 0; display: grid; gap: 14px; align-content: start; }
+.pillar + .pillar { border-top: 1px solid var(--line); }
+@media (min-width: 900px) { .pillar { padding: 32px 32px 34px; } .pillar:first-child { padding-left: 0; } .pillar + .pillar { border-top: 0; border-left: 1px solid var(--line); } }
+.pillar .pw { display: flex; align-items: center; gap: 12px; font: 700 clamp(30px, 3.2vw, 44px)/1 var(--font-display); font-stretch: 108%; letter-spacing: -0.035em; }
+.pillar .pw .i { font-size: .62em; color: var(--signal-text); stroke-width: 2; transition: transform .4s var(--ease); }
+.pillar:hover .pw .i { transform: rotate(-8deg) scale(1.08); }
+.pillar ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; color: var(--muted); font-size: 15.5px; }
+.pillar li { position: relative; padding-left: 18px; }
+.pillar li::before { content: ""; position: absolute; left: 0; top: .62em; width: 7px; height: 7px; border-radius: 2px; background: var(--signal); opacity: .8; }
+.pillar .proofl { justify-self: start; display: inline-flex; align-items: center; gap: 6px; font: 500 12.5px var(--font-mono); color: var(--ink); text-decoration: none; border: 1px solid var(--line-2); border-radius: 999px; padding: 6px 11px; transition: border-color .2s, transform .2s var(--ease); }
+.pillar .proofl:hover { border-color: var(--signal); transform: translateY(-1px); }
+.connect-t { font-size: clamp(22px, 2.2vw, 28px); letter-spacing: -0.02em; margin: clamp(40px, 5vw, 64px) 0 0; }
+.connect { margin-top: 18px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+@media (min-width: 1100px) { .connect { grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(0, 3fr); align-items: stretch; } }
+.cstep { border: 1px solid var(--line); border-radius: 20px; background: var(--raise); padding: 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; min-width: 0; }
+.cstep .sn { display: inline-flex; align-items: center; gap: 10px; font: 600 13px var(--font-body); color: var(--muted); }
+.cstep .sn i { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font: 700 12px var(--font-mono); font-style: normal; background: var(--signal); color: #160700; }
+.cstep h3 { font-size: 20px; }
+.cstep p { margin: 0; color: var(--muted); font-size: 14.5px; }
+.ctabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.ctabs button { font: 600 13px var(--font-body); padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line-2); background: transparent; color: var(--ink); cursor: pointer; transition: background .2s, color .2s, border-color .2s, transform .15s; }
+.ctabs button:hover { border-color: var(--ink); }
+.ctabs button:active { transform: scale(.96); }
+.ctabs button[aria-selected="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.ccode { position: relative; background: var(--term); border: 1px solid var(--term-line); border-radius: 14px; }
+.ccode pre { margin: 0; padding: 14px 16px 16px; font: 13px/1.7 var(--font-mono); color: var(--term-fg); white-space: pre; overflow-x: auto; min-height: 96px; }
+.ccode .cp { position: absolute; top: 8px; right: 8px; }
+.ccode .lbl2 { display: block; padding: 10px 16px 0; font: 12px var(--font-body); color: var(--term-muted); }
+@media (prefers-reduced-motion: no-preference) { .ccode.swap pre { animation: cswap .3s var(--ease) both; } @keyframes cswap { from { opacity: 0; transform: translateY(-4px); } } }
+.dash { border: 1px solid var(--line); border-radius: 14px; background: var(--paper); padding: 14px; display: grid; gap: 10px; font-size: 13px; }
+.dash .dh { display: flex; justify-content: space-between; color: var(--faint); font: 11.5px var(--font-mono); }
+.dash .kp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.dash .kp div { border: 1px solid var(--line); border-radius: 10px; padding: 8px; }
+.dash .kp b { display: block; font: 700 18px/1.1 var(--font-display); }
+.dash .kp span { color: var(--faint); font-size: 11.5px; }
+.dash .spark2 { height: 38px; display: flex; align-items: flex-end; gap: 3px; }
+.dash .spark2 i { flex: 1; border-radius: 3px 3px 0 0; background: color-mix(in srgb, var(--signal) 70%, transparent); height: var(--h); transform-origin: bottom; }
+@media (prefers-reduced-motion: no-preference) { .js .dash .spark2 i { transform: scaleY(0); transition: transform .6s var(--ease); transition-delay: calc(var(--k) * 40ms); } .js .dash.in .spark2 i { transform: none; } }
+/* Free vs Team */
+.fvt { margin-top: clamp(28px, 4vw, 48px); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
+.fvt table { width: 100%; min-width: 0; border-collapse: collapse; font-size: 15px; }
+.fvt th, .fvt td { text-align: left; padding: 15px 20px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.fvt thead th { font: 600 15px var(--font-body); background: var(--raise); }
+.fvt thead th small { display: block; font: 400 13px var(--font-body); color: var(--muted); margin-top: 2px; }
+.fvt thead th.team { color: var(--signal-text); }
+.fvt tbody th { width: 18%; font-weight: 500; color: var(--muted); font-size: 14px; }
+.fvt td.team { background: color-mix(in srgb, var(--signal) 5%, transparent); }
+.fvt tbody tr:last-child th, .fvt tbody tr:last-child td { border-bottom: 0; }
+.fvt tbody tr { transition: background .2s; }
+.fvt tbody tr:hover { background: var(--raise); }
+@media (max-width: 700px) {
+  .fvt thead { display: none; }
+  .fvt tr { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); }
+  .fvt tbody th { grid-column: 1 / -1; width: auto; padding-bottom: 0; border: 0; }
+  .fvt td { border: 0; padding-top: 6px; }
+  .fvt td::before { content: attr(data-l); display: block; font-size: 12px; color: var(--faint); margin-bottom: 2px; }
+}
+
 .ptable { display: flex; flex-direction: column; }
 /* Bottom of the price card: the "what counts" note, a trust row and the sales card sit at the bottom, so any
    spare height (the calculator is taller) opens up between the checklist and them, not under them. */
@@ -227,10 +288,10 @@ __NAV__
 <main>
 <section class="t-hero" aria-labelledby="tTitle">
   <div class="wrap">
-    <span class="tick">Qurren API, for products built on agents</span>
+    <span class="tick">For products and pipelines that run agents: app builders, review bots, CI agents</span>
     <h1 id="tTitle" class="words" data-words>Your agents,<br> <span class="m">right the<br class="br2"> first time.</span></h1>
     <div class="row">
-      <p class="lede">Today's AI models, package versions, GitHub Actions and runtimes, with a source and date on every value. Plus one check that catches what an agent got wrong before it says "done".</p>
+      <p class="lede"><b>Qurren for every agent in your product or team. Hosted, measured, managed.</b> Today's AI models, package versions, GitHub Actions and runtimes, each with a source and a date, plus one check that catches what an agent got wrong before it says "done".</p>
       <div>
         <div class="cta">
           <span class="mag" data-mag><a class="btn" href="__APP_URL__/sign-up">Get an API key</a></span>
@@ -259,6 +320,54 @@ __NAV__
 </section>
 
 <div class="wrap"><div class="srcstrip" aria-label="Sources"><span>npm registry</span><span>PyPI</span><span>deps.dev</span><span>endoflife.date</span><span>GitHub releases</span><span>Anthropic SDK</span><span>OpenAI SDK</span></div></div>
+
+<section class="rule" id="team" aria-labelledby="hmmTitle">
+  <div class="wrap">
+    <div class="split" data-r>
+      <h2 id="hmmTitle">Hosted. Measured. <span class="m">Managed.</span></h2>
+      <p class="body">The open-source tool helps one developer's agent. The API is for every agent you run: inside your product, in your pipelines and on your team's machines, under one key.</p>
+    </div>
+    <div class="hmm-pillars">
+      <div class="pillar" data-r style="--i:1"><div class="pw">{{i:cloud}}Hosted</div><ul>
+        <li>No install: one URL for MCP and REST</li>
+        <li>Works in CI, sandboxes and serverless agents</li>
+        <li>Frankfurt, with a status page and 600 calls a minute per key</li></ul>
+        <a class="proofl" href="__APP_URL__/docs/mcp">api.qurren.com/mcp {{i:arrow-up-right}}</a></div>
+      <div class="pillar" data-r style="--i:2"><div class="pw">{{i:gauge}}Measured</div><ul>
+        <li>The Value dashboard: what Qurren caught and what it saved</li>
+        <li>"Measure my ROI": a fair test on your own tasks, with a 5% holdout</li>
+        <li>Pass rate, cost and time per task, with 95% intervals</li></ul>
+        <a class="proofl" href="__APP_URL__/docs/value">How we measure {{i:arrow-up-right}}</a></div>
+      <div class="pillar" data-r style="--i:3"><div class="pw">{{i:users}}Managed</div><ul>
+        <li>Teams with roles: owner, admin, billing, member</li>
+        <li>Two-factor sign-in, per-key limits and a monthly spend limit</li>
+        <li>DPA, sub-processor list and a public status page</li></ul>
+        <a class="proofl" href="/trust">Trust centre {{i:arrow-up-right}}</a></div>
+    </div>
+    <h3 class="connect-t" data-r>Connect in 30 seconds.</h3>
+    <div class="connect" id="connect">
+      <div class="cstep" data-r style="--i:1"><span class="sn"><i>1</i>Get a key</span><h3>100 calls free</h3><p>Sign up with GitHub, Google or email. No card until you need more.</p><a class="btn sm" href="__APP_URL__/sign-up">Get a free key {{i:arrow-right}}</a></div>
+      <div class="cstep" data-r style="--i:2"><span class="sn"><i>2</i>Paste one line</span>
+        <div class="ctabs" role="tablist" aria-label="Where">
+          <button role="tab" aria-selected="true" data-c="claude">Claude Code</button>
+          <button role="tab" aria-selected="false" data-c="cursor">Cursor</button>
+          <button role="tab" aria-selected="false" data-c="sdk">Agent SDK</button>
+          <button role="tab" aria-selected="false" data-c="rest">REST</button>
+          <button role="tab" aria-selected="false" data-c="team">Whole team</button>
+        </div>
+        <div class="ccode" id="ccode" role="tabpanel"><span class="lbl2" id="clbl"></span><pre id="cpre"></pre><button class="cp" type="button" data-copy-from="#cpre"><span class="no">{{i:copy}}</span><span class="ok">{{i:check}}</span><span class="lbl">Copy</span></button></div>
+      </div>
+      <div class="cstep" data-r style="--i:3"><span class="sn"><i>3</i>See the dashboard</span>
+        <div class="dash" id="cdash" aria-hidden="true">
+          <div class="dh"><span>Overview · this month</span><span>example</span></div>
+          <div class="kp"><div><b>1,840</b><span>calls</span></div><div><b>37</b><span>caught</span></div><div><b>€9.20</b><span>cost</span></div></div>
+          <div class="spark2"><i style="--h:30%;--k:0"></i><i style="--h:45%;--k:1"></i><i style="--h:38%;--k:2"></i><i style="--h:60%;--k:3"></i><i style="--h:52%;--k:4"></i><i style="--h:74%;--k:5"></i><i style="--h:66%;--k:6"></i><i style="--h:88%;--k:7"></i><i style="--h:80%;--k:8"></i><i style="--h:96%;--k:9"></i></div>
+        </div>
+        <p>Calls, catches and cost per key, the Value page and your members, in one place.</p>
+      </div>
+    </div>
+  </div>
+</section>
 
 <section aria-labelledby="sTitle">
   <div class="wrap">
@@ -392,6 +501,29 @@ __NAV__
       <a data-r style="--i:2" href="__APP_URL__/docs"><span class="dot"></span><span class="tick">Every answer</span><h3>Engine version included</h3><p>Each response names the qurren version that produced it.</p></a>
       <a data-r style="--i:3" href="#packages"><span class="dot" style="background:var(--faint);box-shadow:none"></span><span class="tick">Next</span><h3>API cards in /v1/packages</h3><p>How to use and test a package, in the card field.</p></a>
       <a data-r style="--i:4" href="__APP_URL__/docs/reference#checkRequest"><span class="dot"></span><span class="tick">Live</span><h3>POST /v1/requests/check</h3><p>Check a Claude or OpenAI request body before it's sent: accepted, or the exact error, plus the cost.</p></a>
+    </div>
+  </div>
+</section>
+
+<section class="rule" id="free-vs-team" aria-labelledby="fvtTitle">
+  <div class="wrap">
+    <div class="split" data-r>
+      <h2 id="fvtTitle">Free tool or Team? <span class="m">Both use the same engine.</span></h2>
+      <p class="body">The open-source tool stays free. Team is for when agents run in your product, your pipelines or across a team, and someone has to see, prove and control it.</p>
+    </div>
+    <div class="fvt" data-r style="--i:1">
+      <table>
+        <thead><tr><th></th><th>Free<small>Open source, MIT</small></th><th class="team">Team<small>The API, hosted</small></th></tr></thead>
+        <tbody>
+          <tr><th>Where it runs</th><td data-l="Free">On each machine, through npx</td><td class="team" data-l="Team">Hosted in Frankfurt: one URL for MCP and REST, no install</td></tr>
+          <tr><th>Who it serves</th><td data-l="Free">One developer's agent</td><td class="team" data-l="Team">Every agent in your product, CI and team, under one key</td></tr>
+          <tr><th>Visibility</th><td data-l="Free">Local stats on that machine</td><td class="team" data-l="Team">A dashboard: calls, catches and cost per key</td></tr>
+          <tr><th>Proof</th><td data-l="Free">Our public benchmark</td><td class="team" data-l="Team">The Value page and "Measure my ROI" on your own tasks</td></tr>
+          <tr><th>Control</th><td data-l="Free">Settings on each machine</td><td class="team" data-l="Team">Roles, two-factor sign-in, per-key and spend limits</td></tr>
+          <tr><th>Procurement</th><td data-l="Free">MIT licence</td><td class="team" data-l="Team">Monthly invoices, a DPA, sub-processors, status page</td></tr>
+          <tr><th>Price</th><td data-l="Free">Free</td><td class="team" data-l="Team">100 calls free, then __PRICE__ per call</td></tr>
+        </tbody>
+      </table>
     </div>
   </div>
 </section>
@@ -677,6 +809,39 @@ __FOOTER__
       for (const [id, v] of [['cMonth', (calls * cents) / 100], ['cFirst', (Math.max(calls - free, 0) * cents) / 100]]) { const b = $(id); b.textContent = fmt(v); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
     };
     r.addEventListener('input', upd); upd();
+  })();
+
+  // Connect in 30 seconds: one line per place, copy button, dashboard bars grow when seen.
+  (() => {
+    const SNIP = {
+      claude: ['Claude Code, with QURREN_API_KEY in your environment', 'claude mcp add --transport http qurren https://api.qurren.com/mcp \\\n  --header "Authorization: Bearer $QURREN_API_KEY"'],
+      cursor: ['~/.cursor/mcp.json', '{\n  "mcpServers": {\n    "qurren": {\n      "url": "https://api.qurren.com/mcp",\n      "headers": { "Authorization": "Bearer ${env:QURREN_API_KEY}" }\n    }\n  }\n}'],
+      sdk: ['Claude Agent SDK (TypeScript)', "mcpServers: {\n  qurren: {\n    type: 'http',\n    url: 'https://api.qurren.com/mcp',\n    headers: { Authorization: `Bearer ${process.env.QURREN_API_KEY}` },\n  },\n}"],
+      rest: ['Any language', 'curl https://api.qurren.com/v1/packages/zod \\\n  -H "Authorization: Bearer $QURREN_API_KEY"'],
+      team: ['Whole team: commit the .mcp.json this writes; the key stays a placeholder, each engineer sets QURREN_API_KEY', "claude mcp add --scope project --transport http qurren https://api.qurren.com/mcp \\\n  --header 'Authorization: Bearer ${QURREN_API_KEY}'"],
+    };
+    const box = $('ccode'), pre = $('cpre'), lbl = $('clbl');
+    if (!box) return;
+    const tabs = [...document.querySelectorAll('.ctabs [role=tab]')];
+    const show = (k, anim) => {
+      [lbl.textContent, pre.textContent] = SNIP[k];
+      tabs.forEach((t) => { const on = t.dataset.c === k; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
+      if (anim) { box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap'); }
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => show(t.dataset.c, true));
+      t.addEventListener('keydown', (e) => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; e.preventDefault(); const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); show(n.dataset.c, true); });
+    });
+    show('claude');
+    document.addEventListener('click', async (e) => {
+      const b = e.target.closest('#connect [data-copy-from]');
+      if (!b) return;
+      try { await navigator.clipboard.writeText(pre.textContent); } catch { /* ignore */ }
+      const l = b.querySelector('.lbl'); b.classList.add('done'); l.textContent = 'Copied';
+      clearTimeout(b._t); b._t = setTimeout(() => { b.classList.remove('done'); l.textContent = 'Copy'; }, 1600);
+    });
+    const dash = $('cdash');
+    if ('IntersectionObserver' in window) { const io = new IntersectionObserver(([en]) => { if (en.isIntersecting) { dash.classList.add('in'); io.disconnect(); } }); io.observe(dash); } else dash.classList.add('in');
   })();
 
   // Value: agent cost avoided and time saved, from the measured numbers in build-site.mjs (VALUE).

@@ -623,6 +623,7 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px var(--
 .cmd .copy { background: transparent; color: var(--term-fg); border-color: #3a3632; }
 .cmd .copy:hover { border-color: var(--term-fg); }
 .hint { font-size: 14.5px; color: var(--muted); margin: 14px 2px 0; }
+.panel .cta-key { margin-top: 14px; min-height: 42px; padding: 0 18px; font-size: 14.5px; }
 
 /* Install window: opens from the button that was clicked (a bottom sheet on phones). */
 .pop-shade { position: fixed; inset: 0; z-index: 60; background: rgba(10, 9, 8, 0); transition: background .3s; }
@@ -1127,6 +1128,7 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
     <div>
       <div class="pills" role="tablist" aria-label="Where to install">
         <button role="tab" aria-selected="true" data-k="terminal" id="t-terminal">Terminal</button>
+        <button role="tab" aria-selected="false" data-k="team" id="t-team">Team (hosted)</button>
         <button role="tab" aria-selected="false" data-k="claude" id="t-claude">Claude Code</button>
         <button role="tab" aria-selected="false" data-k="codex" id="t-codex">Codex</button>
         <button role="tab" aria-selected="false" data-k="mcp" id="t-mcp">Cursor / MCP</button>
@@ -1584,20 +1586,27 @@ __FOOTER__
   const INSTALL = {
     terminal: { title: 'Terminal', cmds: [{ t: 'npx -y qurren@latest setup' }],
       hint: 'One line for every agent: Claude Code, Codex, Cursor. Then one question about sharing (default: no).' },
+    team: { title: 'Hosted MCP, with your API key', cmds: [
+        { t: 'export QURREN_API_KEY=qk_live_your_key', l: 'Your key, from the dashboard (keep it in the environment, not in a file)' },
+        { t: 'claude mcp add --transport http qurren https://api.qurren.com/mcp \\\n  --header "Authorization: Bearer $QURREN_API_KEY"', l: 'Claude Code' },
+        { t: '{\n  "mcpServers": {\n    "qurren": {\n      "url": "https://api.qurren.com/mcp",\n      "headers": { "Authorization": "Bearer ${env:QURREN_API_KEY}" }\n    }\n  }\n}', l: 'Cursor and other MCP apps (mcp.json)' }],
+      cta: { href: '__APP_URL__/sign-up', text: 'Get a free key (100 calls)' },
+      hint: 'Hosted, no install: works in CI, sandboxes and every engineer\'s agent under one key, with a team dashboard.',
+      link: { href: '__APP_URL__/docs/mcp', text: 'Codex, Agent SDK and more' } },
     claude: { title: 'Claude Code', cmds: [{ t: '/plugin marketplace add borossdaniel/Qurren' }, { t: '/plugin install qurren@qurren' }],
       hint: 'Paste one line, press Enter, then the next. Both at once won\'t work.' },
     codex: { title: 'Terminal', cmds: [{ t: 'codex mcp add qurren -- npx -y qurren@0 mcp', l: 'Add the tools' }, { t: 'npx -y qurren@latest init --codex', l: 'Optional: the AGENTS.md line, in your project folder' }],
       hint: 'Codex asks before each tool call; choose Always allow for qurren. The notes after an install and the check before "done" are Claude Code only.' },
     mcp: { title: 'MCP settings (JSON)', cmds: [{ t: '{\n  "mcpServers": {\n    "qurren": { "command": "npx", "args": ["-y", "qurren@0", "mcp"] }\n  }\n}' }],
       hint: 'Cursor, Claude Desktop and other MCP apps. In VS Code, put the same JSON in .mcp.json at the project root.',
-      link: { href: 'https://cursor.com/en/install-mcp?name=qurren&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIm9uZXNob3QtYWdlbnRAMCIsIm1jcCJdfQ==', text: 'Add to Cursor in one click' } },
+      link: { href: 'https://cursor.com/en/install-mcp?name=qurren&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsInF1cnJlbkAwIiwibWNwIl19', text: 'Add to Cursor in one click' } },
     ci: { title: 'Workflow step', cmds: [{ t: '- uses: borossdaniel/Qurren@v1' }],
       hint: 'Add as a step after actions/checkout. Flags retired models and end-of-life runtimes on the exact line of every pull request.',
       link: { href: 'https://github.com/borossdaniel/oneshot-demo/actions/workflows/oneshot.yml', text: 'See it on a demo repo' } },
     cli: { title: 'Terminal', cmds: [{ t: 'npx -y qurren check', l: 'Scan this project' }, { t: 'npx -y qurren doctor', l: 'What your Claude Code setup loads' }, { t: 'npx -y qurren check-request request.json', l: 'Check an API request offline' }],
       hint: 'No install, no account.' },
   };
-  const LABELS = { terminal: 'Terminal', claude: 'Claude Code', codex: 'Codex', mcp: 'Cursor / MCP', ci: 'GitHub Action', cli: 'CLI' };
+  const LABELS = { terminal: 'Terminal', team: 'Team (hosted)', claude: 'Claude Code', codex: 'Codex', mcp: 'Cursor / MCP', ci: 'GitHub Action', cli: 'CLI' };
   // One renderer for both places the options appear: the Install section and the install window.
   const mountInstall = (tabsEl, panel, hint, idp, makeTabs) => {
     if (makeTabs) for (const k of Object.keys(INSTALL)) { const b = el('button', null, LABELS[k]); b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.k = k; b.id = `${idp}-${k}`; b.setAttribute('aria-controls', panel.id); tabsEl.append(b); }
@@ -1614,6 +1623,7 @@ __FOOTER__
         const b = el('button', 'copy', 'Copy'); b.type = 'button'; b.dataset.copy = c.t; b.setAttribute('aria-label', `Copy: ${c.t.split('\n')[0]}`);
         row.append(left, b); panel.append(row);
       }
+      if (v.cta) { const a = el('a', 'btn cta-key', v.cta.text); a.href = v.cta.href; panel.append(a); }
       panel.classList.toggle('swap', !!anim);
       hint.replaceChildren(v.hint + ' ');
       if (v.link) { const a = el('a', null, v.link.text); a.href = v.link.href; a.target = '_blank'; a.rel = 'noopener'; hint.append(a); }
