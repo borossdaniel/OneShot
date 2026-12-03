@@ -10,7 +10,6 @@ import { startMcpServer } from './mcp.js';
 import { currentFacts, formatFacts } from './livefacts.js';
 import { writeReport } from './report.js';
 import { AgentUnavailableError, loadTasks, runAll, runTrial, VERSION } from './runner.js';
-import { hostedCheck, hostedFacts, hostedOr, hostedPackage, hostedRequest, setKey, teamOff, teamStatus } from './team.js';
 import { config, detectAgent, flush, formatStats, installHash, pendingShared, record, recordCheck, saveConfig, shareState, stats } from './usage.js';
 
 const HELP = `qurren ${VERSION}: your AI agent, current on the first try
@@ -23,12 +22,11 @@ Usage (for your project):
   qurren setup [--yes] [--dry-run]                    Add Qurren to every agent found on this machine
                                                       (Claude Code, Codex, Cursor); shows the plan and
                                                       asks first; safe to run twice
-  qurren setup --key <qk_live_…> [--yes]              Team mode: check and save your team's API key
-                                                      (~/.qurren, only you can read it), then set up as
-                                                      above; tools answer from the Qurren API so usage
-                                                      shows in the team dashboard. QURREN_API_KEY also
-                                                      works. --key - reads it from stdin; --key off removes it
-  qurren team [status|off]                            Is team mode on (which key, first 13 characters)?
+  qurren setup --key <qk_live_…> [--yes]              Qurren Team: check your organisation's key, keep it
+                                                      in ~/.qurren (only you can read it) and switch Claude
+                                                      Code, Cursor and Codex to the hosted server, so usage
+                                                      shows in your team dashboard
+  qurren setup --remove [--yes]                       Undo it: delete the key, put the local server back
   qurren init [--local] [--rules]                     Add Qurren to this project (MCP tools, Claude Code
                                                       Stop hook, one line in CLAUDE.md)
   qurren init --codex                                 Only the instruction line in AGENTS.md (for Codex and
@@ -92,37 +90,20 @@ export async function main(argv) {
     } else text = readFileSync(src, 'utf8');
     const { checkRequest } = await import('./requests.js');
     const provider = rest.find((a) => a.startsWith('--provider='))?.slice(11);
-    const r = await hostedOr((key) => hostedRequest(key, text, { provider }), () => checkRequest(text, { provider }));
+    const r = checkRequest(text, { provider });
     console.log(rest.includes('--json') ? JSON.stringify(r, null, 2) : r.text);
     return r.accepted === false ? 1 : 0;
   }
   if (cmd === 'facts') {
-    const topic = rest.find((a) => !a.startsWith('--')) || 'all';
-    const f = await hostedOr((key) => hostedFacts(key, topic), () => currentFacts(topic));
+    const f = await currentFacts(rest.find((a) => !a.startsWith('--')) || 'all');
     console.log(rest.includes('--json') ? JSON.stringify(f, null, 2) : formatFacts(f, { full: rest.includes('--full') }));
     return 0;
   }
-  if (cmd === 'team') {
-    const sub = rest[0] || 'status';
-    if (sub === 'off') return teamOff();
-    if (sub === 'status') {
-      console.log(teamStatus().line);
-      if (!teamStatus().on) console.log('Turn it on with your team\'s key: qurren setup --key qk_live_…  (or set QURREN_API_KEY)');
-      return 0;
-    }
-    console.error('Use: qurren team [status|off]   (turn it on with: qurren setup --key qk_live_…)');
-    return 2;
+  if (cmd === 'setup' && (rest.includes('--key') || rest.includes('--remove'))) {
+    const tty = Boolean(process.stdin.isTTY && process.stdout.isTTY);
+    return (await import('./team.js')).teamSetup(rest, { tty });
   }
   if (cmd === 'setup') {
-    const ki = rest.findIndex((a) => a === '--key' || a.startsWith('--key='));
-    if (ki >= 0) {
-      const value = rest[ki].startsWith('--key=') ? rest[ki].slice(6) : rest[ki + 1];
-      const code = await setKey(value?.startsWith('--') ? undefined : value);
-      const off = /^(off|none|remove)$/i.test(value || '');
-      if (code !== 0 || off) return code;
-      rest.splice(ki, rest[ki].startsWith('--key=') ? 1 : 2);
-      console.log('');
-    }
     const { setup } = await import('./setup.js');
     const tty = Boolean(process.stdin.isTTY && process.stdout.isTTY);
     return setup(rest, { tty, afterApply: async () => { if (tty && shareState() === null) await askShare(); } });
@@ -183,7 +164,7 @@ async function cmdCheck(args) {
   const names = args.filter((a) => !a.startsWith('--'));
   if (!names.length) {
     const dir = args.find((a) => a.startsWith('--path='))?.slice(7) || process.cwd();
-    const rep = await hostedOr((key) => hostedCheck(key, dir), () => checkProject(dir));
+    const rep = await checkProject(dir);
     const github = args.includes('--format=github');
     const { fixed } = recordCheck(dir, rep, { tool: github ? 'action' : 'cli', agent: detectAgent() });
     await flush({ timeoutMs: 2500 }).catch(() => {});
@@ -219,7 +200,6 @@ async function cmdCheck(args) {
       }
     } else {
       console.log(formatProjectReport(rep));
-      if (rep.notSent?.length) console.log(`(${rep.notSent.length} file${rep.notSent.length === 1 ? ' was' : 's were'} not checked: over the Qurren API's size limits.)`);
       if (fixed.length) console.log(`\n${fixed.length} outdated value${fixed.length === 1 ? '' : 's'} from your last check ${fixed.length === 1 ? 'is' : 'are'} fixed now. See: qurren stats`);
       shareHint();
     }
@@ -227,10 +207,7 @@ async function cmdCheck(args) {
     return errors || (args.includes('--strict') && warnings) ? 1 : 0;
   }
   const system = args.includes('--pypi') || args.includes('--python') ? 'pypi' : 'npm';
-  const out = await Promise.all(names.map((n) => {
-    const [sys, pkg] = parseTarget(n, system);
-    return hostedOr((key) => hostedPackage(key, pkg, sys), () => adviseOne(pkg, sys));
-  }));
+  const out = await Promise.all(names.map((n) => adviseOne(...parseTarget(n, system).reverse())));
   for (const o of out) if (o.exists) record('lookup', { kind: 'package', system: o.system || 'npm', name: o.package, current: String(o.latestMajor ?? ''), tool: 'cli', agent: detectAgent() });
   if (json) console.log(JSON.stringify(out, null, 2));
   else console.log(out.map((o) => o.advice).join('\n\n'));

@@ -22,17 +22,20 @@ import { homedir } from 'node:os';
 import { delimiter, join } from 'node:path';
 
 export const SERVER = { command: 'npx', args: ['-y', 'qurren@0', 'mcp'] };
-const TOML_BLOCK = '[mcp_servers.qurren]\ncommand = "npx"\nargs = ["-y", "qurren@0", "mcp"]\n';
+export const TOML_BLOCK = '[mcp_servers.qurren]\ncommand = "npx"\nargs = ["-y", "qurren@0", "mcp"]\n';
 const HAS_TOML = /^\s*\[\s*mcp_servers\s*\.\s*(?:qurren|"qurren")\s*[\].]/m;
 const OLD_TOML = /^\s*\[\s*mcp_servers\s*\.\s*(?:oneshot|"oneshot")\s*[\].]/m;
 const OLD_TABLE = /^\s*\[\s*mcp_servers\s*\.\s*(?:oneshot|"oneshot")\s*(?:\]|\.)/;
 
 /** The config without its [mcp_servers.oneshot] table (and sub-tables); everything else kept as written. */
-export function dropOldToml(text) {
+export const dropOldToml = (text) => dropToml(text, OLD_TABLE);
+
+/** The config without the tables whose header matches `table` (and their sub-tables). */
+export function dropToml(text, table) {
   const out = [];
   let skipping = false;
   for (const line of text.split('\n')) {
-    if (/^\s*\[/.test(line)) skipping = OLD_TABLE.test(line);
+    if (/^\s*\[/.test(line)) skipping = table.test(line);
     if (!skipping) out.push(line);
   }
   return out.join('\n').replace(/\n{3,}/g, '\n\n');
@@ -41,7 +44,7 @@ export function dropOldToml(text) {
 /** Entries an earlier OneShot setup wrote: the "oneshot" key, or any server that runs oneshot-agent. */
 const oldServerKeys = (servers) => Object.keys(servers || {}).filter((k) => k === 'oneshot' || /oneshot-agent/.test(JSON.stringify(servers[k])));
 // Server lists written as one [mcp_servers] table or an inline table: appending our block could clash.
-const OTHER_TOML_FORM = /^\s*(?:\[\s*mcp_servers\s*\]|mcp_servers\s*=)/m;
+export const OTHER_TOML_FORM = /^\s*(?:\[\s*mcp_servers\s*\]|mcp_servers\s*=)/m;
 
 /** Path of an executable on PATH, or null. */
 export function findOnPath(name, env = process.env, platform = process.platform) {
@@ -60,11 +63,12 @@ export function findOnPath(name, env = process.env, platform = process.platform)
   return null;
 }
 
-const tilde = (p, home) => (p.startsWith(home) ? '~' + p.slice(home.length) : p);
+export const tilde = (p, home) => (p.startsWith(home) ? '~' + p.slice(home.length) : p);
 const stamp = () => new Date().toISOString().replace(/[-:]/g, '').replace(/\..*/, '').replace('T', '-');
 
-function backup(file) {
-  const to = `${file}.qurren-backup-${stamp()}`;
+export function backup(file) {
+  let to = `${file}.qurren-backup-${stamp()}`;
+  for (let i = 2; existsSync(to); i++) to = `${file}.qurren-backup-${stamp()}-${i}`; // never overwrite an earlier backup
   copyFileSync(file, to);
   return to;
 }
@@ -178,7 +182,7 @@ export function plan({ home = homedir(), env = process.env, platform = process.p
   return agents;
 }
 
-function defaultRun(bin, args, env) {
+export function defaultRun(bin, args, env) {
   const r = spawnSync(bin, args, { encoding: 'utf8', env, timeout: 180_000, shell: process.platform === 'win32' && /\.(cmd|bat)$/i.test(bin) });
   return { status: r.status ?? 1, stdout: r.stdout || '', stderr: r.stderr || (r.error ? String(r.error.message) : '') };
 }
@@ -244,7 +248,7 @@ export function apply(agents, { home = homedir(), env = process.env, run = defau
   return results;
 }
 
-const names = (list) => (list.length <= 1 ? list.join('') : `${list.slice(0, -1).join(', ')} and ${list.at(-1)}`);
+export const names = (list) => (list.length <= 1 ? list.join('') : `${list.slice(0, -1).join(', ')} and ${list.at(-1)}`);
 
 /** The whole command. `io` is injectable for tests. */
 export async function setup(args = [], io = {}) {
@@ -309,7 +313,7 @@ export async function setup(args = [], io = {}) {
   return failed.length ? 1 : 0;
 }
 
-async function askLine(q) {
+export async function askLine(q) {
   const { createInterface } = await import('node:readline/promises');
   const rl = createInterface({ input: process.stdin, output: process.stdout });
   try {

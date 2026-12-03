@@ -1,355 +1,274 @@
-// Team mode: one Qurren API key for every engineer, so a company sees all usage in its dashboard.
-//
-//   qurren setup --key qk_live_…   checks the key with a free call (GET /v1/usage) and saves it in
-//                                  ~/.qurren/config.json (file 0600, folder 0700). Never in a project.
-//   QURREN_API_KEY=qk_live_…       the same without saving; the environment wins over the file.
-//   qurren setup --key off         removes the saved key (qurren team off does the same).
-//
-// With a key, the MCP tools and the CLI answer from the hosted API (api.qurren.com) instead of the
-// local engine, with the same wording. If the API can't answer (unreachable, 5xx, 429, a refused
-// key, no card), Qurren answers locally and says why once on stderr. Without a key nothing here
-// runs and nothing is sent. Only the MCP server and the CLI commands use this module: the engine
-// itself (advisor, livefacts, requests) stays local, because the hosted API runs it too.
+// Qurren Team: one organisation key, the hosted MCP server in every agent, usage in the team dashboard.
+// `qurren setup --key <k>` checks the key, stores it and wires https://api.qurren.com/mcp into Claude Code,
+// Cursor and Codex. `qurren setup --remove` undoes it. The plain `qurren setup` (setup.js) is unchanged.
 
 import './env.js';
-import { chmodSync, existsSync, readFileSync } from 'node:fs';
-import { join, relative, resolve, sep } from 'node:path';
+import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { askLine, backup, defaultRun, dropToml, findOnPath, names, OTHER_TOML_FORM, SERVER, tilde, TOML_BLOCK } from './setup.js';
 import { config, qurrenHome, saveConfig } from './usage.js';
 
-const VERSION = (() => {
-  try {
-    return JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
-  } catch {
-    return '0';
-  }
-})();
+export const API = 'https://api.qurren.com';
+export const MCP_URL = `${API}/mcp`;
+export const KEYS_PAGE = `${API}/dashboard/keys`;
+export const DASHBOARD = 'api.qurren.com/dashboard';
 
-// The API's own format (oneshot-api lib/keys.ts): qk_test_ / qk_live_ + 32 base64url characters.
-// Keys from before the rename start with osk_test_ and still work.
-export const KEY_RE = /^(?:qk_(?:test|live)|osk_test)_[A-Za-z0-9_-]{32}$/;
+// The API's key format (oneshot-api lib/keys.ts): qk_live_ / qk_test_ + 32 base64url characters.
+// Keys made before the rename start with osk_test_ and still work.
+const KEY_RE = /^(?:qk_(?:test|live)|osk_test)_[A-Za-z0-9_-]{32}$/;
 export const isKeyFormat = (k) => typeof k === 'string' && KEY_RE.test(k);
 /** What the dashboard shows of a key: its first 13 characters. Never print more. */
-export const maskKey = (k) => (k ? `${String(k).slice(0, 13)}…` : '');
-export const apiBase = () => (process.env.QURREN_API_URL || 'https://api.qurren.com').replace(/\/$/, '');
+export const maskKey = (k) => `${String(k).slice(0, 13)}…`;
 
-/** The key in use: QURREN_API_KEY wins over the saved one. { key, source } or null. */
-export function teamKey() {
-  const env = (process.env.QURREN_API_KEY || '').trim();
-  if (env) {
-    if (/^(off|0|false|no)$/i.test(env)) return null; // QURREN_API_KEY=off: team mode off for this run
-    if (isKeyFormat(env)) return { key: env, source: 'env' };
-    note('bad-env-key', 'Qurren: QURREN_API_KEY is set but is not a Qurren API key (qk_live_… or qk_test_… and 32 more characters). Answering locally.');
-    return null;
-  }
+/** Checks the key with the free GET /v1/usage. 'ok', 'refused' (401/403) or 'unreachable' (with why). */
+export async function verifyKey(key, { timeoutMs = 10_000 } = {}) {
   try {
-    const k = config().apiKey;
-    if (isKeyFormat(k)) return { key: k, source: 'file' };
-  } catch {
-    /* no config: no key */
+    const r = await fetch(`${API}/v1/usage`, { headers: { authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(timeoutMs) });
+    if (r.ok) return { status: 'ok' };
+    if (r.status === 401 || r.status === 403) return { status: 'refused' };
+    return { status: 'unreachable', why: `it answered ${r.status}` };
+  } catch (err) {
+    return { status: 'unreachable', why: err?.name === 'TimeoutError' ? 'no answer' : 'no connection' };
   }
-  return null;
 }
 
-/** For `qurren team` and `qurren doctor`: one line, never the whole key. */
-export function teamStatus() {
-  const t = teamKey();
-  if (!t) return { on: false, line: 'Team mode: off (answers come from the local engine; nothing is sent to the Qurren API).' };
-  const from = t.source === 'env' ? 'QURREN_API_KEY' : `${tilde(join(qurrenHome(), 'config.json'))}`;
-  return { on: true, key: maskKey(t.key), source: t.source, line: `Team mode: on (${maskKey(t.key)}, from ${from}). Tools answer from ${apiBase().replace(/^https?:\/\//, '')}; usage shows in your team's dashboard.` };
-}
-
-const tilde = (p) => {
-  const home = process.env.HOME || process.env.USERPROFILE || '';
-  return home && p.startsWith(home) ? '~' + p.slice(home.length) : p;
+export const savedKey = () => {
+  const k = config().apiKey;
+  return isKeyFormat(k) ? k : null;
 };
 
-// ---------- notes on stderr, each once per process ----------
-
-const said = new Set();
-export const notes = []; // what was said, for tests
-export function note(id, text) {
-  if (said.has(id)) return;
-  said.add(id);
-  notes.push(text);
-  try {
-    process.stderr.write(text + '\n');
-  } catch {
-    /* no stderr: fine */
-  }
-}
-export function resetNotes() {
-  said.clear();
-  notes.length = 0;
-}
-
-// ---------- the API ----------
-
-export class ApiFailure extends Error {
-  constructor(status, code, message, docs) {
-    super(message);
-    this.status = status;
-    this.code = code;
-    this.docs = docs;
-  }
-}
-
-/** One call to the hosted API. Resolves to the JSON body; throws ApiFailure (status 0 = unreachable). */
-export async function apiCall(method, path, { key, body, timeoutMs = 10_000 } = {}) {
-  let res;
-  try {
-    res = await fetch(apiBase() + path, {
-      method,
-      headers: { authorization: `Bearer ${key}`, 'user-agent': `qurren/${VERSION}`, ...(body !== undefined ? { 'content-type': 'application/json' } : {}) },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
-      signal: AbortSignal.timeout(timeoutMs),
-    });
-  } catch (err) {
-    throw new ApiFailure(0, err?.name === 'TimeoutError' ? 'timeout' : 'unreachable', err?.name === 'TimeoutError' ? `no answer within ${Math.round(timeoutMs / 1000)} s` : 'could not connect');
-  }
-  let data = null;
-  try {
-    data = await res.json();
-  } catch {
-    /* not JSON */
-  }
-  if (!res.ok) {
-    const e = data?.error || {};
-    const docs = e.docs ? (/^https?:/.test(e.docs) ? e.docs : apiBase() + e.docs) : undefined;
-    throw new ApiFailure(res.status, e.code || `http_${res.status}`, e.message || `answered ${res.status}`, docs);
-  }
-  if (!data || typeof data !== 'object') throw new ApiFailure(res.status, 'bad_answer', 'answered with something that is not JSON');
-  return data;
-}
-
-/** Say once why this answer came from the local engine. */
-function explain(err, key) {
-  const s = err.status;
-  if (s === 402) return note(`api-${err.code}`, `Qurren team mode: ${err.message}${err.docs ? ` (${err.docs})` : ''} Answering locally until then.`);
-  if (s === 401 || s === 403) return note('api-key', `Qurren team mode: the API refused the key ${maskKey(key)} (${err.code}: ${err.message}) Answering locally. Set a new key with: qurren setup --key <key>, or turn team mode off: qurren setup --key off`);
-  if (s === 0 || s >= 500 || s === 429) return note('api-down', `Qurren team mode: the Qurren API ${s === 429 ? 'is rate limiting this key' : s ? `answered ${s}` : `is unreachable (${err.message})`}; answering locally.`);
-  return note(`api-${err.code}`, `Qurren team mode: the API refused this request (${err.code}: ${err.message}); answered locally.`);
-}
-
-/**
- * The hosted answer when team mode is on, else (or when the API can't answer) the local one.
- * hosted(key) and local() return the same shape.
- */
-export async function hostedOr(hosted, local) {
-  const t = teamKey();
-  if (!t) return local();
-  try {
-    return (await hosted(t.key)) ?? local();
-  } catch (err) {
-    if (!(err instanceof ApiFailure)) {
-      note('api-bad', `Qurren team mode: could not read the API's answer (${err.message}); answering locally.`);
-      return local();
-    }
-    explain(err, t.key);
-    return local();
-  }
-}
-
-// ---------- setup --key / team off ----------
-
-/** `qurren setup --key <k|off|->`. Checks and saves the key, or removes it. Returns an exit code. */
-export async function setKey(value, { log = console.log, readStdin } = {}) {
-  if (value === undefined || value === '' || value === true) {
-    log('Give the key: qurren setup --key qk_live_…  (or --key - to read it from stdin; --key off removes it)');
-    return 2;
-  }
-  if (/^(off|none|remove)$/i.test(value)) return teamOff({ log });
-  let key = String(value).trim();
-  if (key === '-') key = String((await (readStdin || readAllStdin)()) || '').trim();
-  if (!isKeyFormat(key)) {
-    log("That isn't a Qurren API key: keys look like qk_live_… or qk_test_… followed by 32 letters, digits, - or _. Copy the whole key from the dashboard (API keys). Nothing was saved.");
-    return 2;
-  }
-  let usage;
-  try {
-    usage = await apiCall('GET', '/v1/usage', { key, timeoutMs: 10_000 }); // free, not counted
-  } catch (err) {
-    if (err.status === 401 || err.status === 403) log(`The Qurren API refused the key ${maskKey(key)} (${err.code}): ${err.message} Nothing was saved.`);
-    else log(`Could not check the key with ${apiBase()} (${err.status ? `answered ${err.status}` : err.message}). Nothing was saved. Try again, or set QURREN_API_KEY in the environment instead.`);
-    return 1;
-  }
-  saveConfig({ apiKey: key, apiKeySavedAt: new Date().toISOString() });
+/** ~/.qurren/config.json is written 0600 (usage.js); the folder is tightened to 0700 here. */
+export function storeKey(key) {
+  saveConfig({ apiKey: key });
   try {
     chmodSync(qurrenHome(), 0o700);
   } catch {
     /* Windows: fine */
   }
-  const file = tilde(join(qurrenHome(), 'config.json'));
-  log(`Team mode is on: ${maskKey(key)} saved to ${file} (readable only by you; never in a project).`);
-  log("Qurren's tools and commands now answer from the Qurren API, so your team sees the usage in its dashboard.");
-  if (usage?.cardOnFile === false) log('Note: this organisation has no card yet. After the free calls Qurren answers locally until an owner adds one (dashboard → Billing).');
-  if (process.env.QURREN_API_KEY && teamKey()?.source === 'env') log('Note: QURREN_API_KEY is set in this environment and wins over the saved key.');
-  log('Turn it off any time: qurren setup --key off');
-  return 0;
 }
 
-export function teamOff({ log = console.log } = {}) {
-  const had = Boolean(config().apiKey);
-  if (had) saveConfig({ apiKey: undefined, apiKeySavedAt: undefined });
-  log(had ? 'Team mode is off: the saved key was removed. Qurren answers from the local engine again.' : 'No saved key; team mode was already off.');
-  if ((process.env.QURREN_API_KEY || '').trim() && teamKey()) log('Note: QURREN_API_KEY is still set in this environment, so team mode stays on where it is set. Unset it to turn it off there.');
-  return 0;
-}
+export const forgetKey = () => saveConfig({ apiKey: undefined });
 
-async function readAllStdin() {
-  const chunks = [];
-  for await (const c of process.stdin) chunks.push(c);
-  return Buffer.concat(chunks).toString('utf8');
-}
+// ---------- wiring the hosted server into the agents ----------
+//
+//   Claude Code  user scope, through its own CLI: `claude mcp add --transport http --scope user qurren
+//                <url> --header "Authorization: Bearer <key>"` (~/.claude.json), and the local plugin
+//                is disabled so the agent doesn't get the tools twice
+//   Cursor       ~/.cursor/mcp.json: "qurren": { "url", "headers": { "Authorization" } }
+//   Codex        ~/.codex/config.toml: [mcp_servers.qurren] url + http_headers
+// Static headers, so GUI apps work without an environment variable. Every file that ends up holding the
+// key is set to 0600, and every file edited is backed up first. --remove puts the free local entries back.
 
-// ---------- hosted answers, mapped to the local shapes ----------
+const QURREN_TABLE = /^\s*\[\s*mcp_servers\s*\.\s*(?:qurren|"qurren"|oneshot|"oneshot")\s*(?:\]|\.)/;
+const hostedToml = (key) => `[mcp_servers.qurren]\nurl = "${MCP_URL}"\nhttp_headers = { "Authorization" = "Bearer ${key}" }\n`;
+const HOSTED_TOML = /^\s*\[mcp_servers\.qurren\]\s*\n(?:[^[]*\n)?\s*url\s*=\s*"https:\/\/api\.qurren\.com\/mcp"/m;
+const hostedJson = (key) => ({ url: MCP_URL, headers: { Authorization: `Bearer ${key}` } });
+const isHosted = (entry) => entry?.url === MCP_URL;
 
-/** current_facts: GET /v1/facts, turned into what formatFacts reads. Project-specific parts stay local. */
-export async function hostedFacts(key, topic = 'all', dir = process.cwd()) {
-  const lf = await import('./livefacts.js');
-  const data = await apiCall('GET', `/v1/facts?topic=${encodeURIComponent(topic)}`, { key });
-  await lf.loadHosted(); // the public facts file: retirement dates for the "retiring soon" line
-  const want = (t) => topic === 'all' || topic === t;
-  const day = (s) => (s ? String(s).slice(0, 10) : undefined);
-  const out = {};
-  if (data.models) {
-    const providers = {};
-    for (const [p, m] of Object.entries(data.models)) providers[p] = { newest: m.newest || [], alsoCurrent: m.alsoCurrent || [], notes: m.notes, outdatedExamples: m.outdatedExamples || [], source: m.source };
-    out.models = { providers, checkedAt: day(Object.values(data.models)[0]?.checkedAt || data.generatedAt) };
+function readJsonFile(p) {
+  try {
+    return JSON.parse(readFileSync(p, 'utf8'));
+  } catch {
+    return undefined;
   }
-  if (want('models') && !/^(off|0|false|no)$/i.test(process.env.QURREN_MODEL_DETAILS || '')) {
+}
+function tighten(p) {
+  try {
+    chmodSync(p, 0o600);
+  } catch {
+    /* Windows: fine */
+  }
+}
+
+/** What --key (key given) or --remove (key null) would change, per agent found. Reads only. */
+export function teamPlan(key, { home = homedir(), env = process.env, platform = process.platform, apps = ['/Applications/Cursor.app'], run = defaultRun } = {}) {
+  const on = Boolean(key);
+  const agents = [];
+  const show = (k) => maskKey(k);
+
+  // Claude Code
+  const claude = findOnPath('claude', env, platform);
+  if (claude) {
+    const a = { id: 'claude', name: 'Claude Code', bin: claude, file: join(env.CLAUDE_CONFIG_DIR || home, '.claude.json') }; // where `claude mcp add --scope user` writes
+    let plugin;
+    let markets = [];
     try {
-      out.modelDetails = (await import('./requests.js')).modelDetailLines();
+      const list = run(claude, ['plugin', 'list', '--json'], env);
+      if (list.status !== 0) throw new Error();
+      plugin = JSON.parse(list.stdout || '[]').find((p) => p.id === 'qurren@qurren') || null;
+      markets = JSON.parse(run(claude, ['plugin', 'marketplace', 'list', '--json'], env).stdout || '[]');
     } catch {
-      /* optional */
+      plugin = undefined;
+    }
+    const user = readJsonFile(a.file)?.mcpServers?.qurren;
+    const pluginOn = plugin && plugin.enabled !== false;
+    if (plugin === undefined) Object.assign(a, { state: 'skip', why: 'could not list Claude Code plugins (`claude plugin list --json` failed)' });
+    else if (on) {
+      const same = user?.type === 'http' && isHosted(user) && user.headers?.Authorization === `Bearer ${key}`;
+      a.steps = [
+        ...(pluginOn ? [['plugin', 'disable', 'qurren@qurren']] : []),
+        ...(user && !same ? [['mcp', 'remove', 'qurren', '--scope', 'user']] : []),
+        ...(same ? [] : [['mcp', 'add', '--transport', 'http', '--scope', 'user', 'qurren', MCP_URL, '--header', `Authorization: Bearer ${key}`]]),
+      ];
+    } else {
+      a.steps = [
+        ...(isHosted(user) ? [['mcp', 'remove', 'qurren', '--scope', 'user']] : []),
+        ...(isHosted(user) || plugin ? (plugin ? (pluginOn ? [] : [['plugin', 'enable', 'qurren@qurren']]) : [...(markets.some((m) => m.name === 'qurren') ? [] : [['plugin', 'marketplace', 'add', 'borossdaniel/Qurren']]), ['plugin', 'install', 'qurren@qurren']]) : []),
+      ];
+    }
+    if (a.steps) {
+      a.state = a.steps.length ? 'todo' : 'done';
+      a.does = 'run ' + a.steps.map((s) => `\`claude ${s.map((x) => (key && x.includes(key) ? `"${x.replace(key, show(key))}"` : x)).join(' ')}\``).join(', then ');
+    }
+    agents.push(a);
+  }
+
+  // Cursor
+  const cursorDir = join(home, '.cursor');
+  if (existsSync(cursorDir) || apps.some((p) => existsSync(p))) {
+    const file = join(cursorDir, 'mcp.json');
+    const a = { id: 'cursor', name: 'Cursor', file };
+    const json = existsSync(file) ? readJsonFile(file) : {};
+    const servers = json?.mcpServers;
+    if (!json || typeof json !== 'object' || Array.isArray(json) || (servers !== undefined && (typeof servers !== 'object' || servers === null || Array.isArray(servers)))) {
+      Object.assign(a, { state: 'skip', why: `${tilde(file, home)} isn't plain JSON Qurren can safely edit. Left as is` });
+    } else {
+      const want = on ? hostedJson(key) : SERVER;
+      const cur = servers?.qurren;
+      const needed = on ? JSON.stringify(cur) !== JSON.stringify(want) || servers?.oneshot : isHosted(cur);
+      Object.assign(a, needed ? { state: 'todo', does: `set "qurren" in ${tilde(file, home)} to ${on ? MCP_URL : 'the local server'}` } : { state: 'done' });
+    }
+    agents.push(a);
+  }
+
+  // Codex
+  const codexDir = join(home, '.codex');
+  if (findOnPath('codex', env, platform) || existsSync(codexDir)) {
+    const file = join(codexDir, 'config.toml');
+    const a = { id: 'codex', name: 'Codex', file };
+    let text = '';
+    try {
+      text = existsSync(file) ? readFileSync(file, 'utf8') : '';
+    } catch {
+      text = null;
+    }
+    if (text === null) Object.assign(a, { state: 'skip', why: `could not read ${tilde(file, home)}` });
+    else if (OTHER_TOML_FORM.test(text)) Object.assign(a, { state: 'skip', why: `${tilde(file, home)} lists its MCP servers in a form Qurren doesn't edit. Left as is` });
+    else {
+      const needed = on ? !text.includes(hostedToml(key)) || /^\s*\[\s*mcp_servers\s*\.\s*"?oneshot/m.test(text) : HOSTED_TOML.test(text);
+      Object.assign(a, needed ? { state: 'todo', does: `set [mcp_servers.qurren] in ${tilde(file, home)} to ${on ? MCP_URL : 'the local server'}` } : { state: 'done' });
+    }
+    agents.push(a);
+  }
+  return agents;
+}
+
+/** Carry out the 'todo' items. One result per agent; the key never appears in a result. */
+export function teamApply(agents, key, { home = homedir(), env = process.env, run = defaultRun } = {}) {
+  const on = Boolean(key);
+  const scrub = (s) => (key ? String(s).split(key).join(maskKey(key)) : String(s));
+  const results = [];
+  for (const a of agents) {
+    if (a.state !== 'todo') continue;
+    try {
+      if (a.id === 'claude') {
+        for (const step of a.steps) {
+          const r = run(a.bin, step, env);
+          if (r.status !== 0) throw new Error(`\`claude ${step[0]} ${step[1]}\` failed: ${(r.stderr || r.stdout).trim().split('\n').pop() || 'exit ' + r.status}`);
+        }
+        if (existsSync(a.file)) tighten(a.file);
+      } else if (a.id === 'cursor') {
+        mkdirSync(dirname(a.file), { recursive: true });
+        let json = {};
+        if (existsSync(a.file)) {
+          json = JSON.parse(readFileSync(a.file, 'utf8'));
+          a.backup = backup(a.file);
+        }
+        const servers = { ...(json.mcpServers || {}) };
+        delete servers.oneshot;
+        servers.qurren = on ? hostedJson(key) : { ...SERVER };
+        json.mcpServers = servers;
+        writeFileSync(a.file, JSON.stringify(json, null, 2) + '\n', { mode: 0o600 });
+        tighten(a.file);
+      } else if (a.id === 'codex') {
+        mkdirSync(dirname(a.file), { recursive: true });
+        let text = '';
+        if (existsSync(a.file)) {
+          text = readFileSync(a.file, 'utf8');
+          a.backup = backup(a.file);
+        }
+        text = dropToml(text, QURREN_TABLE).replace(/\n*$/, '');
+        writeFileSync(a.file, (text ? text + '\n\n' : '') + (on ? hostedToml(key) : TOML_BLOCK), { mode: 0o600 });
+        tighten(a.file);
+      }
+      results.push({ a, ok: true });
+    } catch (err) {
+      results.push({ a, ok: false, line: scrub(err.message) });
     }
   }
-  if (data.runtimes) out.runtimes = data.runtimes;
-  if (data.githubActions) out.actions = Object.fromEntries(Object.entries(data.githubActions).map(([a, v]) => [a, Number(v?.major ?? v)]));
-  out.rules = await (await import('./rules.js')).loadRules(dir);
-  out.topic = topic;
-  out.providers = lf.projectProviders(dir);
-  out.usedActions = lf.projectActions(dir);
-  out.checked = { models: out.models?.checkedAt || day(data.generatedAt), runtimes: day(data.generatedAt), actions: day(data.generatedAt) };
-  return { ...out, errors: [], hosted: true };
+  return results;
 }
 
-/** check_package: GET /v1/packages/{name}?ecosystem=. The API returns the engine's own advice text. */
-export async function hostedPackage(key, name, system = 'npm') {
-  const path = String(name).split('/').map(encodeURIComponent).join('/');
-  const d = await apiCall('GET', `/v1/packages/${path}?ecosystem=${system === 'pypi' ? 'pypi' : 'npm'}`, { key });
-  if (typeof d.advice !== 'string') throw new ApiFailure(200, 'bad_answer', 'the package answer had no advice text');
-  return { package: d.package || name, system: d.ecosystem || system, exists: d.exists !== false, latest: d.latest ?? undefined, latestMajor: d.latestMajor ?? null, install: d.install ?? undefined, notes: d.agentNotes || [], advice: d.advice, hosted: true };
-}
-
-/** check_request: POST /v1/requests/check. body may be an object or the JSON text. */
-export async function hostedRequest(key, body, { provider } = {}) {
-  const d = await apiCall('POST', '/v1/requests/check', { key, body: { body, ...(provider ? { provider } : {}) } });
-  if (typeof d.text !== 'string') throw new ApiFailure(200, 'bad_answer', 'the request check had no text');
-  return { provider: d.provider ?? undefined, model: d.model ?? undefined, accepted: d.accepted ?? null, errors: d.errors || [], cost: d.cost ?? null, text: d.text, hosted: true };
-}
-
-// POST /v1/check limits (oneshot-api lib/endpoints.ts CHECK_LIMITS).
-export const CHECK_LIMITS = { files: 500, fileBytes: 512 * 1024, totalBytes: 3 * 1024 * 1024 };
-const MANIFESTS = ['package.json', 'requirements.txt', 'requirements-dev.txt', 'requirements/base.txt', 'pyproject.toml'];
-const SECRETISH = /(key|token|secret|passw|credential|auth)/i;
-
-/**
- * What the hosted check needs, read the way the local scanner reads the project:
- *   - manifests (package.json, requirements*.txt, pyproject.toml) and the team rules (.qurren.json) as they are
- *   - workflow files and Dockerfiles as they are
- *   - every other file the scanner reads only when it names an AI model, and then only the model names:
- *     each line becomes the model IDs on it (or stays empty), so line numbers match and no code is sent
- * Files the team rules ignore aren't sent. Stays inside the API's limits (500 files, 512 KB each, 3 MB).
- */
-export async function checkPayload(dir) {
-  const lf = await import('./livefacts.js');
-  const { loadRules } = await import('./rules.js');
-  const { ignoreMatcher } = await import('./advisor.js');
-  dir = resolve(dir);
-  const rel = (f) => relative(dir, f).split(sep).join('/');
-  const rules = await loadRules(dir);
-  const skip = ignoreMatcher(rules?.ignore);
-  const files = [];
-  const left = [];
-  let total = 0;
-  const add = (path, content) => {
-    if (!path || path.startsWith('..') || path.length > 300 || /[\0-\x1f\\]/.test(path) || path.split('/').includes('node_modules') || files.some((f) => f.path === path)) return;
-    const bytes = Buffer.byteLength(content, 'utf8');
-    if (files.length >= CHECK_LIMITS.files || bytes > CHECK_LIMITS.fileBytes || total + bytes > CHECK_LIMITS.totalBytes) return left.push(path);
-    total += bytes;
-    files.push({ path, content });
-  };
-  const read = (p) => {
-    try {
-      return readFileSync(p, 'utf8');
-    } catch {
-      return null;
+/** `qurren setup --key <k>` and `qurren setup --remove`. `io` is injectable for tests. */
+export async function teamSetup(args = [], io = {}) {
+  const log = io.log || ((s) => console.log(s));
+  const tty = io.tty ?? (process.stdin.isTTY && process.stdout.isTTY);
+  const opts = { home: io.home || homedir(), env: io.env || process.env, platform: io.platform || process.platform, ...(io.apps ? { apps: io.apps } : {}), ...(io.run ? { run: io.run } : {}) };
+  const remove = args.includes('--remove');
+  let key = null;
+  if (!remove) {
+    key = args[args.indexOf('--key') + 1];
+    if (!isKeyFormat(key)) {
+      log(`That isn't a Qurren API key (they start with qk_live_). Copy it from ${KEYS_PAGE}, then run: npx qurren setup --key <key>`);
+      return 1;
     }
-  };
-  for (const m of [...MANIFESTS, rules?.source && !/^https?:/.test(rules.source) ? rules.source : null].filter(Boolean)) {
-    const p = join(dir, m);
-    const t = existsSync(p) ? read(p) : null;
-    if (t != null) add(m, t);
+    const v = await verifyKey(key);
+    if (v.status === 'refused') {
+      log(`That key was refused (revoked, expired or mistyped). Create one at ${KEYS_PAGE}, then run: npx qurren setup --key <new key>`);
+      return 1;
+    }
+    if (v.status === 'unreachable') {
+      log(`Couldn't reach ${API} to check the key (${v.why}). Nothing was changed; run the same command again when you're online.`);
+      return 1;
+    }
   }
-  const { code, workflows, dockerfiles } = lf.scanFiles(dir);
-  for (const f of [...workflows, ...dockerfiles]) {
-    const r = rel(f);
-    if (skip(r)) continue;
-    const t = read(f);
-    if (t != null) add(r, t);
-  }
-  for (const f of code) {
-    const r = rel(f);
-    if (skip(r) || files.some((x) => x.path === r)) continue;
-    const t = read(f);
-    if (t == null) continue;
-    const env = /(^|\/)\.env(\.[\w-]+)?$/.test(r);
-    let any = false;
-    const lines = t.split('\n').map((line) => {
-      if (env && SECRETISH.test(line.split('=')[0] || '')) return '';
-      const ids = [...line.matchAll(lf.MODEL_ID)].map((x) => x[1]);
-      const os = lf.MODEL_CONTEXT.test(line) ? [...line.matchAll(lf.O_MODEL_ID)].map((x) => x[1]) : [];
-      if (!ids.length && !os.length) return '';
-      any = true;
-      return [...new Set(ids)].join(' ') + (os.length ? `${ids.length ? ' ' : ''}model: ${[...new Set(os)].map((o) => `"${o}"`).join(' ')}` : '');
-    });
-    if (any) add(r, lines.join('\n'));
-  }
-  return { files, left };
-}
 
-/** check_project: POST /v1/check, mapped back to checkProject's report so formatProjectReport reads it. */
-export async function hostedCheck(key, dir = process.cwd(), { workflows = true } = {}) {
-  const { files, left } = await checkPayload(dir);
-  if (!files.length) return null; // nothing to check: the local answer says so, without a call
-  const d = await apiCall('POST', '/v1/check', { key, body: { files }, timeoutMs: 30_000 });
-  if (!Array.isArray(d.findings) || !Array.isArray(d.outdated)) throw new ApiFailure(200, 'bad_answer', 'the check answer had no findings');
-  // Checks that need this machine (other manifests' versions, GitHub's workflow state) stay local.
-  const { releaseVersionFacts, scheduledWorkflowFacts } = await import('./repohealth.js');
-  const { loadRules } = await import('./rules.js');
-  const { ignoreMatcher } = await import('./advisor.js');
-  const skip = ignoreMatcher((await loadRules(dir))?.ignore);
-  const facts = d.findings.map((f) => ({ ...f }));
-  const seen = new Set(facts.map((f) => `${f.kind}|${f.file}|${f.found}`));
-  const extra = releaseVersionFacts(dir).filter((f) => !skip(f.file));
-  let workflowsSkipped = null;
-  if (workflows) {
-    const wf = await scheduledWorkflowFacts(dir).catch((e) => ({ facts: [], skipped: e.message }));
-    extra.push(...wf.facts.filter((f) => !skip(f.file)));
-    if (wf.skipped && !/^(no scheduled workflows|switched off)$/.test(wf.skipped)) workflowsSkipped = wf.skipped;
+  const agents = teamPlan(key, opts);
+  const label = key ? `Qurren Team (${maskKey(key)})` : 'the local Qurren server';
+  if (!agents.length) {
+    log('No supported agent found (Claude Code, Cursor, Codex). Nothing was changed.');
+    return 0;
   }
-  for (const f of extra) if (!seen.has(`${f.kind}|${f.file}|${f.found}`)) facts.push(f);
-  const outdated = d.outdated.map((o) => ({ name: o.name, range: o.declared, system: o.ecosystem || 'npm', declaredMajor: o.declaredMajor, latest: o.latest, latestMajor: o.latestMajor, behind: o.behind, notes: o.agentNotes || [] }));
-  const hasDeps = files.some((f) => MANIFESTS.includes(f.path));
-  return {
-    dir,
-    found: hasDeps || facts.length > 0 || outdated.length > 0,
-    outdated,
-    checked: Array.from({ length: Number(d.checkedPackages) || 0 }, () => ({})), // the API sends the count only
-    skipped: (d.skipped || []).map((s) => ({ name: s.name, range: s.declared, system: s.ecosystem || 'npm', reason: s.reason })),
-    facts,
-    workflowsSkipped,
-    notSent: left,
-    hosted: true,
-  };
+  const todo = agents.filter((a) => a.state === 'todo');
+  if (remove && !todo.length && !savedKey()) {
+    log('Qurren Team is not set up on this machine. Nothing was changed.');
+    return 0;
+  }
+  if (todo.length) {
+    log(key ? `Qurren Team setup for ${maskKey(key)}\n` : 'Qurren Team removal\n');
+    for (const a of agents) log(`  ${a.name}: ${a.state === 'todo' ? `will ${a.does}` : a.state === 'done' ? 'already done' : `skipped, ${a.why}`}`);
+    if (!args.includes('--yes') && !args.includes('-y')) {
+      if (!tty) {
+        log(`\nNo terminal to ask in, so nothing changed. Add --yes to run it from a script.`);
+        return 0;
+      }
+      const answer = ((await (io.ask || askLine)(`\n${key ? 'Switch these agents to Qurren Team' : 'Put the local Qurren server back'}? [Y/n] `)) || '').trim().toLowerCase();
+      if (answer && answer !== 'y' && answer !== 'yes') {
+        log('Nothing changed.');
+        return 0;
+      }
+    }
+  }
+  const results = teamApply(todo, key, opts);
+  if (key) storeKey(key);
+  else forgetKey();
+  const ok = [...results.filter((r) => r.ok).map((r) => r.a), ...agents.filter((a) => a.state === 'done')];
+  if (ok.length) log(`${todo.length ? '\n' : ''}✓ ${names(ok.map((a) => a.name))} ${key ? `now use ${label}. Usage shows at ${DASHBOARD}.` : `use ${label} again; the team key was deleted.`} Restart your agents.`);
+  else if (!key) log('✓ The team key was deleted.');
+  for (const r of results.filter((x) => !x.ok)) log(`✗ ${r.a.name}: ${r.line}`);
+  for (const a of agents.filter((x) => x.state === 'skip')) log(`- ${a.name}: skipped, ${a.why}`);
+  const backups = results.filter((r) => r.a.backup).map((r) => tilde(r.a.backup, opts.home));
+  if (backups.length) log(`Backups: ${backups.join(', ')}`);
+  return results.some((r) => !r.ok) ? 1 : 0;
 }

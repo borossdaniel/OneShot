@@ -1,15 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.7.0
 
-### Team mode: one key for every engineer
-- `qurren setup --key qk_live_…` checks the key with the free `GET /v1/usage` call, saves it in `~/.qurren/config.json` (file 0600, folder 0700) and then sets up the agents as before. `QURREN_API_KEY` works too and wins over the saved key. `--key -` reads it from stdin, `--key off` or `qurren team off` removes it, `qurren team` shows the status. Only the first 13 characters of a key are ever printed.
-- With a key, `current_facts`, `check_package`, `check_project` and `check_request` (MCP) and `qurren facts`, `check`, `check-request` (CLI) answer from the hosted API (`/v1/facts`, `/v1/packages`, `/v1/check`, `/v1/requests/check`) with the same wording, so usage shows in the team dashboard. A project check sends dependency files, `.qurren.json`, workflows and Dockerfiles, and from other files only the model names on each line, within the API's limits (500 files, 512 KB each, 3 MB). The Stop hook and install notes stay local.
-- If the API is unreachable, answers 5xx or 429, refuses the key or wants a card (402), Qurren answers locally and says why once on stderr.
-- Claude Code: the SessionStart hook calls `POST /v1/runs/start`. In a holdout session ("Measure my ROI", 5%) the MCP server lists no tools and the Stop hook never checks or blocks. A new SessionEnd hook reports the session with `POST /v1/runs` (model, tokens, active time from the transcript, outcome `unknown`, `used_qurren`; numbers only); a session whose end was missed is reported at the next start. Every call has a 3 s limit and errors are swallowed.
-- `qurren doctor` shows whether team mode is on. Without a key nothing changes and nothing is sent to the API.
+### Qurren Team
+- `npx qurren setup --key qk_live_…` checks the key (free `GET /v1/usage`), keeps it in `~/.qurren/config.json` (only you can read it) and switches Claude Code, Cursor and Codex to the hosted server at `https://api.qurren.com/mcp`, so the team's usage shows in its dashboard. A refused key or an unreachable API changes nothing.
+- `npx qurren setup --remove` deletes the key and puts the local server back. Every file it edits is backed up first.
+- `qurren doctor` says when Qurren Team is on.
+- Backups made in the same second no longer overwrite each other.
 
-## 0.6.0 (unreleased)
+## 0.6.0
 
 ### Renamed: OneShot is now Qurren
 - npm package `qurren` (was `oneshot-agent`), command `qurren`, MCP server and Claude Code plugin `qurren` (`/plugin install qurren@qurren`), website qurren.com, repo borossdaniel/Qurren.

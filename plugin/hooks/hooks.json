@@ -22,17 +22,6 @@
         ]
       }
     ],
-    "SessionEnd": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "sh -c 'i=$(cat); if [ -n \"$QURREN_API_KEY$ONESHOT_API_KEY\" ] || grep -qs apiKey \"${QURREN_HOME:-$HOME/.qurren}/config.json\" \"$HOME/.oneshot/config.json\"; then printf \"%s\" \"$i\" | npx -y qurren@0 hook; fi; exit 0'",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
     "PostToolUse": [
       {
         "matcher": "Bash",

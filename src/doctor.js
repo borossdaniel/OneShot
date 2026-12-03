@@ -262,9 +262,12 @@ export async function doctor(args = [], io = {}) {
       log(`(Could not measure: ${err.message})`);
     }
   }
-  const { teamStatus } = await import('./team.js');
-  const team = teamStatus(); // never the whole key: the first 13 characters, like the dashboard
-  if (args.includes('--json')) log(JSON.stringify({ inventory: inv, usage: use, rows: d.rows, knownTokens: d.knownTokens, measured, team: { on: team.on, key: team.key || null, source: team.source || null } }, null, 2));
-  else log(`${formatDoctor(inv, use, d, measured)}\n\n${team.line}`);
+  if (args.includes('--json')) log(JSON.stringify({ inventory: inv, usage: use, rows: d.rows, knownTokens: d.knownTokens, measured }, null, 2));
+  else {
+    log(formatDoctor(inv, use, d, measured));
+    const { maskKey, savedKey } = await import('./team.js');
+    const key = savedKey();
+    if (key) log(`\nQurren Team: on (${maskKey(key)}); your agents use the hosted server. Undo: npx qurren setup --remove`);
+  }
   return 0;
 }
