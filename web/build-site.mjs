@@ -22,7 +22,10 @@ const title = 'Qurren: your AI agent, current on the first try';
 const desc = 'Coding agents install outdated libraries and write old model names, CI and Docker versions from memory. Qurren gives your agent today\'s values so it gets it right the first time. Free.';
 // The logo mark lives in one file (web/brand/mark.svg); see web/brand/README.md to swap it.
 const MARK_SVG = readFileSync(join(here, 'brand', 'mark.svg'), 'utf8').trim();
-const mark = (size, cls = 'mark') => MARK_SVG.replace('<svg ', `<svg class="${cls}" width="${size}" height="${size}" aria-hidden="true" focusable="false" `);
+// Next to the wordmark: mark-nav.svg (cropped to the ink, a touch heavier so it matches the letters' weight at 22-30 px).
+const MARK_NAV = readFileSync(join(here, 'brand', 'mark-nav.svg'), 'utf8').trim();
+const [, , NAV_W, NAV_H] = MARK_NAV.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number);
+const mark = (height, cls = 'mark') => MARK_NAV.replace('<svg ', `<svg class="${cls}" width="${Math.round((height * NAV_W) / NAV_H)}" height="${height}" aria-hidden="true" focusable="false" `);
 // Tab icon: the mark in white on a near-black rounded square (favicon.svg, thicker stroke so it reads at 16 px).
 const favicon = 'data:image/svg+xml,' + encodeURIComponent(readFileSync(join(here, 'brand', 'favicon.svg'), 'utf8').trim());
 
@@ -95,7 +98,7 @@ ${shareTags({ title, desc, path: '/', themeColor: THEME === 'dark' ? '#0b0b0a' :
 </head>
 <body>
 ${body
-  .replaceAll('__MARK__', mark(24))
+  .replaceAll('__MARK__', mark(30))
   .replaceAll('__APP_URL__', APP_URL)
   .replace(/__[A-Z0-9_]+__/g, (m) => PRICE[m] ?? m)
   .replace('<script type="application/json" id="field">{}</script>', () => `<script type="application/json" id="field">${fieldJson}</script>`)
@@ -112,7 +115,7 @@ const teamsTitle = 'Qurren API: current facts for products built on agents';
 const teamsDesc = 'Today\'s AI models, package versions, GitHub Actions and runtimes over HTTPS, with a source and date on every value, plus one check before an agent says done. 100 calls free, then __PRICE__ per call. Hosted in the EU.';
 const teamsBody = readFileSync(join(here, 'teams.html'), 'utf8').replace(/^<!--[\s\S]*?-->\n/, '')
   .replace('{{CHECKED}}', teamsArt.checked).replace('{{STALE}}', teamsArt.stale).replace('{{BILL}}', teamsArt.bill)
-  .replaceAll('__MARK__', mark(24))
+  .replaceAll('__MARK__', mark(30))
   .replaceAll('__APP_URL__', APP_URL);
 writeFileSync(join(out, 'teams.html'), `<!doctype html>
 <html lang="en" data-theme="${THEME}">
@@ -139,7 +142,8 @@ html, body { margin: 0; }
 body { background: var(--bg); color: var(--fg); font: 16px/1.65 "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; padding: max(28px, env(safe-area-inset-top)) 20px max(48px, env(safe-area-inset-bottom)); }
 main { max-width: 680px; margin: 0 auto; }
 a { color: var(--signal); text-underline-offset: 3px; }
-.home { font: 600 14px "IBM Plex Mono", ui-monospace, Menlo, monospace; color: var(--fg); text-decoration: none; display: inline-flex; gap: 8px; align-items: center; }
+.home { font: 700 15px/1 "Archivo", system-ui, sans-serif; font-stretch: 108%; letter-spacing: -0.01em; color: var(--fg); text-decoration: none; display: inline-flex; gap: 6px; align-items: center; }
+.home .mark { display: block; height: 22px; width: auto; transform: translateY(-1px); }
 h1 { font: 800 clamp(34px, 7vw, 52px)/1.05 "Archivo", "Arial Black", system-ui, sans-serif; letter-spacing: -0.02em; margin: 36px 0 10px; }
 h2 { font: 700 20px/1.3 "Archivo", system-ui, sans-serif; margin: 36px 0 8px; }
 .lead { color: var(--muted); margin: 0 0 8px; }
@@ -174,7 +178,7 @@ ${shareTags({ title: t, desc: meta.desc, path, noindex: meta.noindex })}
 </head>
 <body>
 <main>
-<a class="home" href="/">${mark(20)}Qurren</a>
+<a class="home" href="/">${mark(22)}Qurren</a>
 ${src.replace(/^<!--.*?-->\n/, '')}
 <footer>Qurren · open source, MIT · <a href="/">Home</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/imprint">Imprint</a></footer>
 </main>

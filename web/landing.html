@@ -111,8 +111,11 @@ section { padding-block: var(--sec); }
 .nav { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--paper) 78%, transparent); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid transparent; transition: border-color .3s; }
 .nav.stuck { border-bottom-color: var(--line); }
 .nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; }
-.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 700 18px/1 var(--font-display); font-stretch: 108%; letter-spacing: -0.01em; }
-.brand .mark { width: 24px; height: 24px; flex: none; display: block; }
+/* Lockup: the mark about 1.5x the wordmark's cap height, gap about 0.3x the mark's width, nudged up 1px so its
+   centre sits on the letters' optical centre rather than the line box's. */
+.brand { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; font: 700 19px/1 var(--font-display); font-stretch: 108%; letter-spacing: -0.01em; }
+.brand .mark { height: 30px; width: auto; flex: none; display: block; transform: translateY(-1px); }
+@media (max-width: 640px) { .brand { font-size: 17px; gap: 7px; } .brand .mark { height: 26px; } }
 .navlinks { display: flex; gap: 26px; align-items: center; font-size: 14.5px; }
 .navlinks a { color: var(--muted); text-decoration: none; transition: color .2s; }
 .navlinks a:hover { color: var(--ink); }
