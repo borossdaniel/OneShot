@@ -1,0 +1,619 @@
+<!-- /teams: the OneShot API's landing page. Built by web/build-site.mjs on top of landing.html's styles
+     (same tokens, type and motion). Ported from the oneshot-api repo (branch site-v3, app/page.tsx and
+     app/components/home/*). __APP_URL__ is replaced at build time with APP_URL (the API app: sign-up,
+     sign-in, docs, /v1). Figures match the home page and results/SELLING-POINTS.md. -->
+<style>
+.t-hero { position: relative; padding-block: clamp(56px, 8vw, 120px) 0; overflow: hidden; }
+.t-hero .tick { display: block; margin-bottom: 22px; }
+.t-hero h1 { max-width: 12em; }
+.t-hero .row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px 64px; align-items: end; margin-top: 32px; }
+@media (min-width: 1040px) { .t-hero .row { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); } }
+.t-hero .cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line-2); }
+.btn.ghost:hover { background: var(--wash); color: var(--ink); border-color: var(--ink); }
+.t-hero .note { font-size: 14px; color: var(--muted); margin: 14px 0 0; }
+/* Agent session (API) */
+.sess { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 420px; }
+@media (min-width: 900px) { .sess { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); } }
+.sess ol { list-style: none; margin: 0; padding: 22px 24px; display: grid; gap: 14px; align-content: start; }
+.sess li { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; opacity: .18; transition: opacity .5s var(--ease), transform .5s var(--ease); transform: translateY(-4px); }
+.sess li.on { opacity: 1; transform: none; }
+.sess li.now .who { color: #fff; }
+.sess .who { font: 12px/1.9 var(--font-mono); color: var(--term-muted); }
+.sess li p { margin: 0; font: 14px/1.6 var(--font-body); color: var(--term-fg); }
+.sess li code { display: inline-block; margin-top: 6px; font: 13px var(--font-mono); background: var(--term-2); border: 1px solid var(--term-line); border-radius: 6px; padding: 3px 8px; color: #ffd479; }
+.sess li.err p { color: #ff8a66; } .sess li.ok p { color: #9fd49a; }
+.sess li.err .who, .sess li.ok .who { color: #ff6a3d; }
+.resp { border-top: 1px solid var(--term-line); background: var(--term-2); display: flex; flex-direction: column; min-width: 0; }
+@media (min-width: 900px) { .resp { border-top: 0; border-left: 1px solid var(--term-line); } }
+.resp-head { display: flex; justify-content: space-between; padding: 12px 18px; border-bottom: 1px solid var(--term-line); font: 12.5px var(--font-mono); color: var(--term-muted); }
+.resp-head b { font-weight: 500; }
+.resp.err .resp-head b { color: #ff8a66; } .resp.ok .resp-head b { color: #9fd49a; }
+.resp pre { margin: 0; padding: 14px 18px; font: 12.5px/1.65 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; flex: 1; color: var(--term-fg); min-height: 220px; }
+.resp .srcs { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 18px 16px; border-top: 1px solid var(--term-line); }
+.resp .srcs span { font: 11.5px var(--font-mono); color: var(--term-muted); border: 1px solid var(--term-line); border-radius: 999px; padding: 3px 9px; transition: color .4s, border-color .4s; transition-delay: calc(var(--i) * 80ms); }
+.resp.lit .srcs span { color: var(--term-fg); border-color: #4a443e; }
+.j-k { color: #c9a0ff; } .j-s { color: #9fd49a; } .j-n { color: #ffd479; } .j-b { color: #ff9e7a; } .j-c { color: var(--term-muted); }
+@media (prefers-reduced-motion: no-preference) { .cascade .line { display: inline; animation: lnin .4s var(--ease) both; animation-delay: calc(var(--i) * 28ms); } }
+.srcstrip { display: flex; flex-wrap: wrap; gap: 10px 28px; padding: 28px 0; border-bottom: 1px solid var(--line); font: 13.5px var(--font-mono); color: var(--muted); }
+/* Figures */
+.figs { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: clamp(48px, 6vw, 88px); border-top: 1px solid var(--line); }
+@media (min-width: 900px) { .figs { grid-template-columns: repeat(3, minmax(0, 1fr)); } .figs > * + * { border-left: 1px solid var(--line); } }
+.figs figure { margin: 0; padding: 28px; display: flex; flex-direction: column; }
+@media (max-width: 899px) { .figs figure { padding-inline: 0; } .figs figure + figure { border-top: 1px solid var(--line); } }
+.iso { display: block; width: 100%; max-width: 380px; height: clamp(200px, 19vw, 260px); margin: 14px auto 22px; overflow: visible; color: var(--art); }
+.iso .e { fill: none; stroke: currentColor; stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.iso .f { fill: var(--paper); }
+.iso .dim { opacity: .6; }
+.iso .acc { stroke: var(--signal); }
+.iso .accf { fill: color-mix(in srgb, var(--signal) 14%, var(--paper)); }
+.i-label { font: 500 11px var(--font-mono); fill: var(--muted); letter-spacing: .04em; }
+.i-label-acc { fill: var(--signal); font-weight: 700; }
+.figs figcaption b { display: block; font: 650 19px/1.3 var(--font-display); font-stretch: 108%; color: var(--ink); margin-bottom: 6px; }
+.figs figcaption span { color: var(--muted); font-size: 15.5px; }
+@media (prefers-reduced-motion: no-preference) {
+  .in .i-float { animation: iFloat 5s ease-in-out infinite; } @keyframes iFloat { 0%, 100% { transform: none; } 50% { transform: translateY(-7px); } }
+  .in .i-check { stroke-dasharray: 40; animation: iCheck 5s ease-in-out infinite; } @keyframes iCheck { 0%, 30% { stroke-dashoffset: 40; } 55%, 90% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 40; } }
+  .in .drop, .in .i-ghost { animation: iFlow 1.6s linear infinite; } @keyframes iFlow { to { stroke-dashoffset: -9; } }
+  .in .i-old { animation: iStale 6s ease-in-out infinite; } .in .i-old-1 { animation-delay: .4s; } .in .i-old-2 { animation-delay: .8s; }
+  @keyframes iStale { 0%, 100% { opacity: 1; } 35%, 70% { opacity: .3; } }
+  .in .i-grow { transform-box: fill-box; transform-origin: 50% 100%; animation: iGrow 6s cubic-bezier(.3,.8,.3,1) infinite; }
+  @keyframes iGrow { 0% { transform: scaleY(.15); opacity: .3; } 30%, 88% { transform: none; opacity: 1; } 100% { transform: scaleY(.15); opacity: .3; } }
+}
+/* Feature sections */
+.feat { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 64px; }
+@media (min-width: 960px) { .feat { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; } }
+.feat .tick { display: block; margin-bottom: 14px; color: var(--signal-text); }
+.feat .ref { display: inline-flex; gap: 6px; margin-top: 14px; font-weight: 600; font-size: 15px; text-decoration: none; }
+.frag { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: clamp(32px, 4vw, 48px); }
+@media (min-width: 900px) { .frag { grid-template-columns: repeat(3, minmax(0, 1fr)); } .frag > * + * { border-left: 1px solid var(--line); } }
+.frag > div { padding: clamp(20px, 2.6vw, 32px); min-width: 0; }
+@media (max-width: 899px) { .frag > div + div { border-top: 1px solid var(--line); } }
+.frag .k { font: 12.5px var(--font-mono); color: var(--muted); overflow-wrap: anywhere; }
+.frag .v { font: 700 clamp(22px, 2.2vw, 30px)/1.15 var(--font-display); font-stretch: 104%; letter-spacing: -0.02em; margin-top: 10px; overflow-wrap: anywhere; }
+.frag .v.acc { color: var(--signal-text); }
+.frag .s { font-size: 14px; color: var(--muted); margin-top: 8px; overflow-wrap: anywhere; }
+.frag .note { font-size: 15.5px; color: var(--ink); margin-top: 10px; }
+/* Request demo */
+.demo { margin-top: clamp(32px, 4vw, 48px); }
+.demo-tabs { display: grid; grid-template-columns: minmax(0, 1fr); border-bottom: 1px solid var(--line); }
+@media (min-width: 760px) { .demo-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); } .demo-tabs button + button { border-left: 1px solid var(--line); } }
+.demo-tabs button { text-align: left; padding: 18px 22px; background: transparent; border: 0; color: var(--muted); cursor: pointer; display: grid; gap: 4px; position: relative; transition: background .2s, color .2s; }
+.demo-tabs button:hover { background: var(--wash); color: var(--ink); }
+.demo-tabs button[aria-selected="true"] { color: var(--ink); }
+.demo-tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--signal); }
+.demo-tabs .verb { font: 600 11.5px var(--font-mono); color: var(--pass); margin-right: 8px; }
+.demo-tabs .verb.post { color: var(--signal-text); }
+.demo-tabs .p { font: 14px var(--font-mono); }
+.demo-tabs small { font-size: 13.5px; }
+.demo-body { display: grid; grid-template-columns: minmax(0, 1fr); background: var(--term); color: var(--term-fg); }
+@media (min-width: 960px) { .demo-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .demo-body > * + * { border-left: 1px solid var(--term-line); } }
+.demo-body > div { min-width: 0; }
+.demo-body > div + div { border-top: 1px solid var(--term-line); }
+@media (min-width: 960px) { .demo-body > div + div { border-top: 0; } }
+.pane-h { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--term-line); font: 12.5px var(--font-mono); color: var(--term-muted); }
+.pane-h button { font: 600 12.5px var(--font-body); color: var(--term-fg); background: transparent; border: 1px solid #3a3632; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.pane-h button:hover { border-color: var(--term-fg); }
+.pane-h b { font-weight: 500; color: #9fd49a; }
+.pane-h b.wait { color: var(--term-muted); }
+.demo-body pre { margin: 0; padding: 16px 18px 20px; font: 12.5px/1.65 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; min-height: 320px; }
+.caret { display: inline-block; width: 7px; height: 1.1em; background: var(--signal); vertical-align: -2px; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.demo-note { color: var(--muted); padding: 16px 22px; margin: 0; border-top: 1px solid var(--line); font-size: 15px; }
+/* Use cases */
+.uc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: clamp(32px, 4vw, 48px); }
+@media (min-width: 960px) { .uc { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px; } }
+.uc-list { display: grid; align-content: start; border-top: 1px solid var(--line); }
+.uc-list button { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; text-align: left; padding: 18px 4px; background: transparent; border: 0; border-bottom: 1px solid var(--line); color: var(--muted); cursor: pointer; position: relative; transition: color .2s, background .2s; }
+.uc-list button:hover { color: var(--ink); background: var(--wash); }
+.uc-list button b { display: block; color: var(--ink); font: 650 18px/1.3 var(--font-display); font-stretch: 106%; margin-bottom: 4px; }
+.uc-list button small { font-size: 14.5px; line-height: 1.5; display: block; }
+.uc-list .n { font: 12.5px/1.9 var(--font-mono); color: var(--faint); }
+.uc-list button[aria-selected="true"] .n { color: var(--signal-text); }
+.uc-list button:not([aria-selected="true"]) small { display: none; }
+.uc-list .timer { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--signal); width: 0; }
+@media (prefers-reduced-motion: no-preference) { .uc-list .timer.run { animation: ucTimer 5s linear forwards; } @keyframes ucTimer { to { width: 100%; } } }
+.uc-vis { min-width: 0; }
+.uc-vis pre { margin: 0; padding: 18px 20px 22px; font: 13px/1.7 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; min-height: 260px; }
+/* Pricing */
+.price-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: clamp(32px, 4vw, 48px); }
+@media (min-width: 960px) { .price-split { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); } }
+.calc { padding: clamp(22px, 3vw, 36px); }
+.calc label { font-size: 14px; color: var(--muted); }
+.calc .calls { font: 700 clamp(40px, 5vw, 64px)/1 var(--font-display); font-stretch: 112%; letter-spacing: -0.04em; margin: 8px 0 18px; font-variant-numeric: tabular-nums; }
+.calc input[type=range] { width: 100%; accent-color: var(--signal); }
+.calc .scale { display: flex; justify-content: space-between; font: 12px var(--font-mono); color: var(--faint); margin-top: 6px; }
+.calc-out { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 26px; border-top: 1px solid var(--line); padding-top: 22px; }
+.calc-out span { display: block; font-size: 13px; color: var(--muted); }
+.calc-out b { display: block; font: 700 clamp(22px, 2.4vw, 32px)/1.1 var(--font-display); font-stretch: 106%; letter-spacing: -0.02em; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.calc-out .first b { color: var(--signal-text); }
+@media (prefers-reduced-motion: no-preference) { .calc-out b.bump { animation: bump .35s var(--ease); } @keyframes bump { from { transform: translateY(-6px); opacity: .4; } } }
+.calc .foot { font-size: 13.5px; color: var(--muted); margin: 18px 0 0; }
+@media (max-width: 520px) { .calc-out { grid-template-columns: minmax(0, 1fr); } }
+.ptable table { min-width: 0; }
+.ptable td.n, .ptable th.n { text-align: right; font-variant-numeric: tabular-nums; }
+.ptable .soon { font: 500 11px var(--font-mono); padding: 2px 7px; border-radius: 999px; border: 1px dashed var(--muted); color: var(--muted); margin-left: 6px; white-space: nowrap; }
+.checks { list-style: none; margin: 0; padding: 18px 22px 24px; display: grid; gap: 8px; font-size: 15px; color: var(--muted); border-top: 1px solid var(--line); }
+.checks li { padding-left: 24px; position: relative; }
+.checks li::before { content: ""; position: absolute; left: 2px; top: .45em; width: 10px; height: 6px; border-left: 2px solid var(--signal); border-bottom: 2px solid var(--signal); transform: rotate(-45deg); }
+/* Colour blocks */
+.blocks4 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@media (min-width: 900px) { .blocks4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cb { border-radius: 24px; padding: clamp(26px, 3.4vw, 44px); min-height: 300px; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; color: #141311; transition: transform .4s var(--ease); }
+.cb:hover { transform: translateY(-4px); }
+.cb small { font: 500 13.5px var(--font-body); opacity: .75; }
+.cb .cbn { font: 700 clamp(64px, 8vw, 128px)/.9 var(--font-display); font-stretch: 112%; letter-spacing: -0.05em; }
+.cb p { margin: 0; font: 600 clamp(18px, 1.8vw, 22px)/1.3 var(--font-display); font-stretch: 104%; max-width: 22em; }
+.cb.orange { background: var(--orange); } .cb.cobalt { background: var(--cobalt); color: #fff; } .cb.lime { background: var(--lime); } .cb.lilac { background: var(--lilac); }
+.cb .pair { display: grid; gap: 16px; }
+.cb .pair b { display: block; font: 700 clamp(34px, 4vw, 56px)/1 var(--font-display); font-stretch: 108%; letter-spacing: -0.04em; }
+.cb .pair s { opacity: .55; }
+.cb .pair span { font-size: 14.5px; opacity: .85; }
+.cb .row { display: flex; flex-wrap: wrap; gap: 10px; }
+.cb .btn { background: #141311; color: #fff; }
+.cb .btn:hover { background: #2b2825; color: #fff; }
+.cb .btn.ghost { background: transparent; color: #141311; border-color: rgba(20,19,17,.35); }
+.cb .btn.ghost:hover { border-color: #141311; background: rgba(255,255,255,.2); }
+.cav { color: var(--muted); font-size: 13.5px; margin: 18px 0 0; max-width: 64em; }
+.more-list { list-style: none; padding: 0; margin: 32px 0 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
+.more-list li { padding: 16px 0; border-bottom: 1px solid var(--line); color: var(--muted); }
+.more-list li b { color: var(--ink); font-weight: 600; }
+.links { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 24px; font-size: 15px; font-weight: 600; }
+.links a { text-decoration: none; }
+.trust3 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px 48px; margin-top: 48px; }
+@media (min-width: 900px) { .trust3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.trust3 p { color: var(--muted); margin: 8px 0 0; }
+</style>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="OneShot home"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="6"/><circle cx="13" cy="13" r="8" fill="none" stroke="#ff4f1f" stroke-width="2.6"/><circle cx="13" cy="13" r="3.2" fill="#ff4f1f"/></svg>OneShot</a>
+    <nav class="navlinks" aria-label="Main">
+      <a class="hide-s" href="/">Open source</a>
+      <a class="hide-s" href="#pricing">Pricing</a>
+      <a class="hide-s" href="__APP_URL__/docs">Docs</a>
+      <a class="hide-s" href="__APP_URL__/sign-in">Sign in</a>
+      <a class="pill" href="__APP_URL__/sign-up">Get an API key</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="t-hero" aria-labelledby="tTitle">
+  <div class="wrap">
+    <span class="tick">OneShot API, for products built on agents</span>
+    <h1 id="tTitle" class="words" data-words>Your agents, current <span class="m">on the first try.</span></h1>
+    <div class="row">
+      <p class="lede">Today's AI models, package versions, GitHub Actions and runtimes, with a source and date on every value. Plus one check that catches what an agent got wrong before it says "done".</p>
+      <div>
+        <div class="cta">
+          <span class="mag" data-mag><a class="btn" href="__APP_URL__/sign-up">Get an API key</a></span>
+          <a class="btn ghost" href="__APP_URL__/docs#quickstart">Read the quickstart</a>
+        </div>
+        <p class="note">100 calls free, no card. Then €0.002 per call, invoiced monthly.</p>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="gridbg" id="gridbg" aria-hidden="true"></div>
+      <figure class="frame" id="sessFrame" style="margin:0" aria-label="An agent session using the OneShot API: the agent writes a retired Claude model, POST /v1/check returns the error and the fix, the agent fixes it and the check passes.">
+        <span class="beam" aria-hidden="true"><i></i></span>
+        <div class="frame-bar"><i></i><i></i><i></i><div class="tabs2"><span class="on">agent session</span><span>src/agent.ts</span><span>package.json</span><span>ci.yml</span></div></div>
+        <div class="sess">
+          <ol id="sessSteps" aria-hidden="true"></ol>
+          <div class="resp" id="resp" aria-hidden="true">
+            <div class="resp-head"><span>POST /v1/check</span><b id="respState">waiting</b></div>
+            <pre id="respBody"></pre>
+            <div class="srcs"><span style="--i:0">npm</span><span style="--i:1">PyPI</span><span style="--i:2">deps.dev</span><span style="--i:3">endoflife.date</span><span style="--i:4">GitHub releases</span><span style="--i:5">provider SDKs</span></div>
+          </div>
+        </div>
+      </figure>
+      <p class="scene-cap">The response is real engine output: claude-sonnet-4-5 was retired on 30 Nov 2026, and the check names the current model.</p>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="srcstrip" aria-label="Sources"><span>npm registry</span><span>PyPI</span><span>deps.dev</span><span>endoflife.date</span><span>GitHub releases</span><span>Anthropic SDK</span><span>OpenAI SDK</span></div></div>
+
+<section aria-labelledby="sTitle">
+  <div class="wrap">
+    <h2 id="sTitle" data-r style="max-width:22em">Agents write from memory. <span class="m">OneShot gives them today's values, checked, with a source and a date.</span></h2>
+    <div class="figs">
+      <figure data-r style="--i:1">{{CHECKED}}<figcaption><b>A call returns a checked fact</b><span>Ask for models, versions, Actions or runtimes; each value comes back with where it came from and when.</span></figcaption></figure>
+      <figure data-r style="--i:2">{{STALE}}<figcaption><b>Versions go stale</b><span>Last year's majors, retired models, old Actions. The check finds them, with the line and the fix.</span></figcaption></figure>
+      <figure data-r style="--i:3">{{BILL}}<figcaption><b>The bill shrinks</b><span>$1.32 → $0.34 agent cost per correct result, no help vs OneShot 0.6.0. And 33% less than letting the agent look things up.</span></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="rule" id="facts" aria-labelledby="fFacts">
+  <div class="wrap">
+    <div class="feat" data-r>
+      <div><span class="tick">GET /v1/facts</span><h2 id="fFacts">Today's values.</h2></div>
+      <div><p class="body"><b style="color:var(--ink)">Newest AI models per provider, Node.js and Python LTS with Docker images, GitHub Actions majors, model retirement dates.</b> Every group carries a source and the time it was checked.</p><a class="ref" href="__APP_URL__/docs#facts">Reference →</a></div>
+    </div>
+    <div class="fframe spot frag" data-r style="--i:1">
+      <div><div class="k">models.anthropic.newest[0]</div><div class="v acc">claude-opus-5-5</div><div class="s">official SDK model list (npm, latest)</div></div>
+      <div><div class="k">runtimes.node.docker</div><div class="v">node:26-alpine</div><div class="s">endoflife.date · LTS 26.14.0</div></div>
+      <div><div class="k">githubActions["actions/checkout"]</div><div class="v">actions/checkout@v7</div><div class="s">GitHub releases</div></div>
+    </div>
+    <div class="acc" data-r>
+      <div class="acc-row"><button type="button" class="acc-btn" aria-expanded="false">Models<span class="plus" aria-hidden="true"></span></button><div class="acc-panel"><div><div class="acc-body"><p>The newest names per provider from their official SDK model lists, with notes on which is most capable, balanced or fast.</p></div></div></div></div>
+      <div class="acc-row"><button type="button" class="acc-btn" aria-expanded="false">Runtimes<span class="plus" aria-hidden="true"></span></button><div class="acc-panel"><div><div class="acc-body"><p>Node.js and Python: current LTS and supported versions, the matching Docker image and the node-version line for CI.</p></div></div></div></div>
+      <div class="acc-row"><button type="button" class="acc-btn" aria-expanded="false">GitHub Actions<span class="plus" aria-hidden="true"></span></button><div class="acc-panel"><div><div class="acc-body"><p>The current major of 14 popular actions (checkout, setup-node, cache, upload-artifact, …), as a ready <code>uses:</code> line.</p></div></div></div></div>
+      <div class="acc-row"><button type="button" class="acc-btn" aria-expanded="false">Retirements<span class="plus" aria-hidden="true"></span></button><div class="acc-panel"><div><div class="acc-body"><p>Every model with a published shutdown date, its replacement and the provider's deprecation page (<code>topic=retirements</code>).</p></div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="packages" aria-labelledby="fPkg">
+  <div class="wrap">
+    <div class="feat" data-r>
+      <div><span class="tick">GET /v1/packages/{name}</span><h2 id="fPkg">Every package, current.</h2></div>
+      <div><p class="body"><b style="color:var(--ink)">Current version and install command for any npm or PyPI package,</b> how likely an agent is to write an old major, and the mistakes agents make with it.</p><a class="ref" href="__APP_URL__/docs#packages">Reference →</a></div>
+    </div>
+    <div class="fframe spot frag" data-r style="--i:1">
+      <div><div class="k">@supabase/supabase-js</div><div class="v acc">2.120.0</div><div class="s">npm install @supabase/supabase-js@latest</div></div>
+      <div><div class="k">risk · major since</div><div class="v">low · 2022-10-11</div><div class="s">previous major 1.35.7</div></div>
+      <div><div class="k">agentNotes[0]</div><div class="note">supabase-js v2: insert() does not return the row unless you chain .select().</div></div>
+    </div>
+    <div class="acc" data-r>
+      <div class="acc-row"><button type="button" class="acc-btn" aria-expanded="false">Version &amp; install<span class="plus" aria-hidden="true"></span></button><div class="acc-panel"><div><div class="acc-body"><p>The latest version from the npm registry or PyPI, and the exact install command to run.</p></div></div></div></div>
+      <div class="acc-row"><button type="button" class="acc-btn" aria-expanded="false">Risk<span class="plus" aria-hidden="true"></span></button><div class="acc-panel"><div><div class="acc-body"><p>high, medium, low or deprecated: how likely an agent is to install an outdated major, from the package's release history.</p></div></div></div></div>
+      <div class="acc-row"><button type="button" class="acc-btn" aria-expanded="false">Agent notes<span class="plus" aria-hidden="true"></span></button><div class="acc-panel"><div><div class="acc-body"><p>Short, checked notes on mistakes agents make with this package. A name that doesn't exist returns <code>exists: false</code>.</p></div></div></div></div>
+      <div class="acc-row"><button type="button" class="acc-btn" aria-expanded="false">API cards<span class="plus" aria-hidden="true"></span></button><div class="acc-panel"><div><div class="acc-body"><p>How to use and test a package, in the <code>card</code> field, as cards ship (null until then).</p></div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="check" aria-labelledby="fCheck">
+  <div class="wrap">
+    <div class="feat" data-r>
+      <div><span class="tick">POST /v1/check</span><h2 id="fCheck">One check before "done".</h2></div>
+      <div><p class="body"><b style="color:var(--ink)">Send package.json, requirements, workflows or code.</b> Get back outdated majors, retired models, old Actions and end-of-life runtimes, each with the line and the fix. Files are deleted straight after the check.</p><a class="ref" href="__APP_URL__/docs#check">Reference →</a></div>
+    </div>
+    <div class="fframe spot frag" data-r style="--i:1">
+      <div><div class="k">summary</div><div class="v">3 errors · 3 warnings</div><div class="s">3 files checked</div></div>
+      <div><div class="k">model-retired</div><div class="v acc">claude-sonnet-5-5</div><div class="s">was claude-sonnet-4-5 · src/agent.ts:1</div></div>
+      <div><div class="k">runtime</div><div class="v">node-version: 26</div><div class="s">was node-version 20</div></div>
+    </div>
+    <div class="acc" data-r>
+      <div class="acc-row"><button type="button" class="acc-btn" aria-expanded="false">Manifests<span class="plus" aria-hidden="true"></span></button><div class="acc-panel"><div><div class="acc-body"><p>package.json, requirements.txt and pyproject.toml: every dependency on an outdated major, with the install command that fixes it.</p></div></div></div></div>
+      <div class="acc-row"><button type="button" class="acc-btn" aria-expanded="false">Workflows &amp; Docker<span class="plus" aria-hidden="true"></span></button><div class="acc-panel"><div><div class="acc-body"><p>.github/workflows and Dockerfiles: old Actions majors, end-of-life Node.js and Python versions and images.</p></div></div></div></div>
+      <div class="acc-row"><button type="button" class="acc-btn" aria-expanded="false">Code<span class="plus" aria-hidden="true"></span></button><div class="acc-panel"><div><div class="acc-body"><p>Source files that name AI models: retired and older models, with the line and the current name.</p></div></div></div></div>
+      <div class="acc-row"><button type="button" class="acc-btn" aria-expanded="false">Team rules &amp; limits<span class="plus" aria-hidden="true"></span></button><div class="acc-panel"><div><div class="acc-body"><p><code>.oneshot.json</code> applies your rules. Up to 500 files, 512 KB each, 3 MB per request.</p></div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="rule" id="try" aria-labelledby="tryTitle">
+  <div class="wrap">
+    <div class="split" data-r>
+      <h2 id="tryTitle">Three endpoints. <span class="m">One key.</span></h2>
+      <p class="body">JSON in, JSON out. Every value carries its source and the time it was checked. Pick one.</p>
+    </div>
+    <div class="fframe demo" data-r style="--i:1">
+      <div class="demo-tabs" role="tablist" aria-label="Pick an endpoint" id="demoTabs"></div>
+      <div class="demo-body">
+        <div><div class="pane-h"><span>Request</span><button type="button" id="sendAgain" aria-label="Send the request again">↻ Send again</button></div><pre id="reqPre"></pre></div>
+        <div><div class="pane-h"><span>Response</span><b id="resState">200 OK</b></div><pre id="resPre" aria-live="polite"></pre></div>
+      </div>
+      <p class="demo-note" id="demoNote"></p>
+    </div>
+    <p class="cap">Responses recorded on 2 Dec 2026 from the same engine the API runs, shortened where marked with "…".</p>
+  </div>
+</section>
+
+<section class="big" id="proof" aria-labelledby="proofTitle">
+  <div class="wrap">
+    <div class="split" data-r>
+      <h2 id="proofTitle">Measured, not promised. <span class="m">Real agent runs and real repos.</span></h2>
+      <p class="body">Claude Code with Sonnet in a fresh, empty folder, graded by a hidden test that runs the code, never by an AI. The per-library results are on the <a href="/#data">leaderboard</a>.</p>
+    </div>
+    <div class="bigrows">
+      <div class="bigrow" data-r><div class="what"><b>Agent cost per correct result</b>No help, then OneShot 0.6.0</div><div class="fromto"><span class="from">$1.32</span><span class="arrow">→</span><span class="to hot" data-tick="0.34" data-fmt="usd">$0.34</span></div></div>
+      <div class="bigrow" data-r><div class="what"><b>Time per correct result</b>No help, then OneShot 0.6.0</div><div class="fromto"><span class="from">243 s</span><span class="arrow">→</span><span class="to" data-tick="60" data-fmt="s">60 s</span></div></div>
+      <div class="bigrow" data-r><div class="what"><b>Runs that passed the hidden test</b>No help: 17 of 60. OneShot 0.6.0: 18 of 18.</div><div class="fromto"><span class="from">28%</span><span class="arrow">→</span><span class="to" data-tick="100" data-fmt="pct">100%</span></div></div>
+    </div>
+    <ul class="more-list">
+      <li data-r><b>−33% cost and −29% time per correct result vs telling the agent to look things up</b> ($0.51 → $0.34, 85 s → 60 s), at 100% vs 90% correct.</li>
+      <li data-r><b>66% of 200 public repos with a CLAUDE.md</b> contain at least one outdated value; 10.5% name a retired AI model; 50% use old GitHub Actions majors.</li>
+      <li data-r><b>Package notes and API cards: −28% agent cost per correct result,</b> same accuracy (up to −53% on the Vercel AI SDK).</li>
+      <li data-r><b>Model facts with an offline request check: 5/5 correct at $0.75</b> vs 4/5 at $2.11 per correct result with no help.</li>
+    </ul>
+    <p class="cav" data-r>Measured with Claude Code (Sonnet) on OneShot's own benchmark tasks with hidden tests, 3–10 runs per setup, Dec 2026. The agent could search the web in every setup. Your results will vary. No help: 10 runs per task, late Nov. OneShot 0.6.0: 3 runs per task, 2 Dec.</p>
+    <div class="links" data-r><a href="/#data">The leaderboard →</a><a href="/#data">How we test →</a><a href="/#trust">How the open-source tool works →</a></div>
+  </div>
+</section>
+
+<section class="rule" id="use-cases" aria-labelledby="ucTitle">
+  <div class="wrap">
+    <div class="split" data-r>
+      <h2 id="ucTitle">Built for companies <span class="m">that ship agents.</span></h2>
+      <p class="body">One HTTPS call from your agent loop, your CI or your review bot. No SDK needed.</p>
+    </div>
+    <div class="uc" data-r style="--i:1">
+      <div class="uc-list" role="tablist" aria-label="Use cases" id="ucList"></div>
+      <div class="term uc-vis"><div class="termbar"><i></i><i></i><i></i><span id="ucFile"></span></div><pre id="ucPre" aria-live="polite"></pre></div>
+    </div>
+  </div>
+</section>
+
+<section class="rule" id="next" aria-labelledby="nextTitle">
+  <div class="wrap">
+    <h2 id="nextTitle" data-r>Now and next</h2>
+    <div class="strip">
+      <a data-r style="--i:1" href="#try"><span class="dot"></span><span class="tick">Live</span><h3>facts, packages, check</h3><p>Three endpoints, hosted in the EU (Frankfurt), a source and date on every value.</p></a>
+      <a data-r style="--i:2" href="__APP_URL__/docs"><span class="dot"></span><span class="tick">Every answer</span><h3>Engine version included</h3><p>Each response names the oneshot-agent version that produced it.</p></a>
+      <a data-r style="--i:3" href="#packages"><span class="dot" style="background:var(--faint);box-shadow:none"></span><span class="tick">Next</span><h3>API cards in /v1/packages</h3><p>How to use and test a package, in the card field.</p></a>
+      <a data-r style="--i:4" href="/#rules"><span class="dot" style="background:var(--faint);box-shadow:none"></span><span class="tick">Planned</span><h3>POST /v1/check-request</h3><p>Check an AI API request offline, €0.005 per call.</p></a>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="pricing" aria-labelledby="priceTitle">
+  <div class="wrap">
+    <div class="split" data-r>
+      <h2 id="priceTitle">Pay per call. <span class="m">Nothing else.</span></h2>
+      <p class="body">No subscription fee, no minimum, no seats. Prices exclude VAT.</p>
+    </div>
+    <div class="price-split">
+      <div class="fframe spot calc" data-r style="--i:1">
+        <label for="calls">Calls per month</label>
+        <div class="calls" id="callsN">25,000</div>
+        <input type="range" id="calls" min="0" max="9" step="1" value="4" aria-valuetext="25,000 calls per month">
+        <div class="scale"><span>1k</span><span>10k</span><span>100k</span><span>1M</span></div>
+        <div class="calc-out">
+          <div><span>Every month</span><b id="cMonth">€50</b></div>
+          <div class="first"><span>First month (100 free)</span><b id="cFirst">€49.80</b></div>
+          <div><span>Per 1,000 calls</span><b>€2.00</b></div>
+        </div>
+        <p class="foot">Excl. VAT. Invoiced on the 1st, for the month before. Set a monthly limit any time.</p>
+      </div>
+      <div class="fframe ptable" data-r style="--i:2">
+        <table>
+          <thead><tr><th>Endpoint</th><th class="n">Per call</th><th class="n">Per 10,000</th></tr></thead>
+          <tbody>
+            <tr><td><code>GET /v1/facts</code></td><td class="n">€0.002</td><td class="n">€20</td></tr>
+            <tr><td><code>GET /v1/packages/{name}</code></td><td class="n">€0.002</td><td class="n">€20</td></tr>
+            <tr><td><code>POST /v1/check</code></td><td class="n">€0.002</td><td class="n">€20</td></tr>
+            <tr><td><code>GET /v1/usage</code></td><td class="n">free</td><td class="n">free</td></tr>
+            <tr><td><code>POST /v1/check-request</code><span class="soon">planned</span></td><td class="n">€0.005</td><td class="n">€50</td></tr>
+          </tbody>
+        </table>
+        <ul class="checks">
+          <li>No card to start; sign up with email or GitHub</li>
+          <li>Then €0.002 per call, counted per key</li>
+          <li>Card through Stripe, invoice on the 1st of each month</li>
+          <li>Set a monthly limit; cancel any time</li>
+          <li>120 calls per minute per key (more on request)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="company-trust" aria-labelledby="ctTitle">
+  <div class="wrap">
+    <div class="split" data-r>
+      <h2 id="ctTitle">What your security team will ask.</h2>
+      <p class="body">The short answers. The open-source tool's own rules are on the <a href="/#trust">home page</a>.</p>
+    </div>
+    <div class="trust3">
+      <div data-r style="--i:1"><h3>Every value names its source</h3><p>Model names from the providers' official SDK model lists and deprecation pages, versions from the npm registry, PyPI and deps.dev, runtimes from endoflife.date, Actions from GitHub releases, each with the time it was checked.</p></div>
+      <div data-r style="--i:2"><h3>We store counts, not content</h3><p>Files sent to /v1/check go to a temporary folder for the check and are deleted straight after. We keep call counts per key and hour for billing, not the content of requests.</p></div>
+      <div data-r style="--i:3"><h3>Hosted in the EU</h3><p>Functions in Frankfurt (Vercel), the database in Frankfurt (Neon). Payments by Stripe, sign-in by Clerk.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="rule" aria-labelledby="tfaq">
+  <div class="wrap faq">
+    <div data-r><h2 id="tfaq">Questions teams ask first.</h2></div>
+    <div data-r style="--i:1">
+      <details><summary>Is OneShot still free for developers?</summary><p>Yes. The open-source oneshot-agent (MIT) stays free: the CLI, the MCP server and the GitHub Action. The API is the hosted, metered version for companies that build products on agents.</p></details>
+      <details><summary>What counts as a call?</summary><p>Every successful (200) answer from /v1/facts, /v1/packages or /v1/check. Invalid requests, refused calls (no key, rate limit, no card) and failures on our side are not counted. /v1/usage is free.</p></details>
+      <details><summary>Do you keep the files I send to /v1/check?</summary><p>No. Files are written to a temporary folder for the check and deleted straight after. We store counts per key and hour, not the content of requests.</p></details>
+      <details><summary>How does billing work?</summary><p>The first 100 calls are free and need no card. Then you add a card through Stripe; calls are counted per month and invoiced on the 1st. You can set a monthly limit so a runaway agent can't run up the bill.</p></details>
+      <details><summary>Where does the data come from?</summary><p>Model names from the providers' official SDK model lists and deprecation pages, versions from the npm registry, PyPI and deps.dev, runtimes from endoflife.date, Actions from GitHub releases. Every answer says where a value came from and when it was checked.</p></details>
+      <details><summary>Where is it hosted?</summary><p>In the EU: functions in Frankfurt (Vercel), the database in Frankfurt (Neon). Payments by Stripe, sign-in by Clerk.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="tight" aria-label="At a glance">
+  <div class="wrap">
+    <div class="blocks4">
+      <div class="cb orange" data-r><small>Start free</small><div><div class="cbn">100</div><p style="margin-top:10px">calls free. No card. Sign up, create a key, paste one curl command.</p></div><div class="row"><a class="btn" href="__APP_URL__/sign-up">Get an API key</a><a class="btn ghost" href="__APP_URL__/docs">Docs</a></div></div>
+      <div class="cb cobalt" data-r style="--i:1"><small>No help at all → OneShot 0.6.0</small><div class="pair"><div><b><s>$1.32</s> → $0.34</b><span>agent cost per correct result</span></div><div><b><s>243 s</s> → 60 s</b><span>time per correct result</span></div></div><small>No help: 17 of 60 correct</small></div>
+      <div class="cb lime" data-r style="--i:2"><small>Then</small><div class="cbn">€0.002</div><p>per call, for every endpoint. Excl. VAT.</p></div>
+      <div class="cb lilac" data-r style="--i:3"><small>Correct</small><div class="cbn">100%</div><p>of runs with OneShot 0.6.0 (18 of 18), against 28% with no help (17 of 60).</p></div>
+    </div>
+    <p class="cav">Measured with Claude Code (Sonnet) on OneShot's own benchmark tasks with hidden tests, 3–10 runs per setup, Dec 2026. Your results will vary.</p>
+  </div>
+</section>
+
+<section class="rule closing" aria-labelledby="tClose">
+  <div class="wrap">
+    <h2 id="tClose" data-r>Start with 100 free calls. <br><span class="m">Pay per call after that.</span></h2>
+    <div class="cta" data-r style="--i:1"><span class="mag" data-mag><a class="btn" href="__APP_URL__/sign-up">Get an API key</a></span><a class="btn ghost" href="__APP_URL__/docs#quickstart">Read the quickstart</a></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>OneShot API, hosted in the EU. The open-source tool is free under the MIT licence.</span>
+    <nav aria-label="Legal and data"><a href="/">Open source</a><a href="__APP_URL__/docs">Docs</a><a href="/data">Open data</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/imprint">Imprint</a></nav>
+    <span class="credits">Effects adapted from Magic UI, React Bits, Motion Primitives and trink-ui (MIT; React Bits under MIT with the Commons Clause). <a href="https://github.com/borossdaniel/OneShot/blob/main/web/CREDITS.md">Credits</a></span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const BASE = '__APP_URL__';
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const hlJson = (s) => esc(s).replace(/("(?:[^"\\]|\\.)*")(\s*:)?|\b(true|false|null)\b|(-?\d+(?:\.\d+)?)/g, (m, str, colon, b, n) => str ? (colon ? `<span class="j-k">${str}</span>${colon}` : `<span class="j-s">${str}</span>`) : b ? `<span class="j-b">${b}</span>` : `<span class="j-n">${n}</span>`);
+  const hlShell = (s) => esc(s).split('\n').map((l) => l.trimStart().startsWith('#') ? `<span class="j-c">${l}</span>` : l.replace(/('[^']*'|"[^"]*")/g, '<span class="j-s">$1</span>')).join('\n');
+  const cascade = (pre, html) => { pre.classList.remove('cascade'); void pre.offsetWidth; pre.innerHTML = html.split('\n').map((l, i) => `<span class="line" style="--i:${i}">${l}\n</span>`).join(''); pre.classList.add('cascade'); };
+
+  // Shared v3 behaviour: reveal, nav hairline, word reveal, spotlight, magnetic, + rows, number tickers, grid.
+  const rio = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); rio.unobserve(e.target); } }), { threshold: 0.12, rootMargin: '0px 0px -6% 0px' }) : null;
+  document.querySelectorAll('[data-r]').forEach((n) => (rio ? rio.observe(n) : n.classList.add('in')));
+  const nav = $('nav'); const ns = () => nav.classList.toggle('stuck', scrollY > 8); addEventListener('scroll', ns, { passive: true }); ns();
+  for (const h of document.querySelectorAll('[data-words]')) {
+    let k = 0;
+    const walk = (node) => { for (const n of [...node.childNodes]) { if (n.nodeType === 3) { const f = document.createDocumentFragment(); for (const p of n.textContent.split(/(\s+)/)) { if (!p) continue; if (/^\s+$/.test(p)) { f.append(p); continue; } const s = el('span', 'w', p); s.style.setProperty('--k', k++); f.append(s); } n.replaceWith(f); } else if (n.nodeType === 1) walk(n); } };
+    walk(h); requestAnimationFrame(() => requestAnimationFrame(() => h.classList.add('go')));
+  }
+  for (const s of document.querySelectorAll('.spot')) s.addEventListener('pointermove', (e) => { const r = s.getBoundingClientRect(); s.style.setProperty('--mx', `${e.clientX - r.left}px`); s.style.setProperty('--my', `${e.clientY - r.top}px`); }, { passive: true });
+  if (!reduce && matchMedia('(pointer: fine)').matches) for (const m of document.querySelectorAll('[data-mag]')) addEventListener('pointermove', (e) => { const r = m.getBoundingClientRect(); const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2); m.style.transform = Math.hypot(dx, dy) < 140 ? `translate(${(dx * .28).toFixed(1)}px, ${(dy * .28).toFixed(1)}px)` : ''; }, { passive: true });
+  for (const b of document.querySelectorAll('.acc-btn')) { const p = b.nextElementSibling; p.id ||= 'acc-' + Math.random().toString(36).slice(2, 8); b.setAttribute('aria-controls', p.id); b.addEventListener('click', () => { const o = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', String(o)); p.classList.toggle('open', o); }); }
+  (() => {
+    const fmtT = { usd: (x) => `$${x.toFixed(2)}`, s: (x) => `${Math.round(x)} s`, pct: (x) => `${Math.round(x)}%` }, start = { usd: 1.32, s: 243, pct: 28 };
+    if (reduce || !rio) return;
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; io.unobserve(e.target); const n = e.target, to = +n.dataset.tick, f = n.dataset.fmt, from = start[f], t0 = performance.now(); const st = (t) => { const k = Math.min(1, (t - t0) / 1400), q = 1 - Math.pow(1 - k, 4); n.textContent = fmtT[f](from + (to - from) * q); if (k < 1) requestAnimationFrame(st); }; requestAnimationFrame(st); }), { threshold: 0.6 });
+    document.querySelectorAll('[data-tick]').forEach((n) => io.observe(n));
+  })();
+  (() => {
+    const box = $('gridbg'); if (!box) return;
+    const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), cell = 48, sq = [];
+    let cols = 0, rows = 0;
+    const place = (r) => { r.setAttribute('x', Math.floor(Math.random() * cols) * cell + .5); r.setAttribute('y', Math.floor(Math.random() * rows) * cell + .5); };
+    const build = () => {
+      cols = Math.ceil(box.clientWidth / cell); rows = Math.ceil(box.clientHeight / cell);
+      svg.setAttribute('viewBox', `0 0 ${cols * cell} ${rows * cell}`); svg.setAttribute('preserveAspectRatio', 'xMidYMin slice'); svg.replaceChildren(); sq.length = 0;
+      for (let i = 0; i <= cols; i++) { const l = document.createElementNS(NS, 'line'); l.setAttribute('x1', i * cell); l.setAttribute('x2', i * cell); l.setAttribute('y1', 0); l.setAttribute('y2', rows * cell); svg.append(l); }
+      for (let j = 0; j <= rows; j++) { const l = document.createElementNS(NS, 'line'); l.setAttribute('y1', j * cell); l.setAttribute('y2', j * cell); l.setAttribute('x1', 0); l.setAttribute('x2', cols * cell); svg.append(l); }
+      for (let n = 0; n < 12; n++) { const r = document.createElementNS(NS, 'rect'); r.setAttribute('class', 'sq'); r.setAttribute('width', cell - 1); r.setAttribute('height', cell - 1); place(r); svg.append(r); sq.push(r); }
+    };
+    box.append(svg); build();
+    if (reduce) return;
+    let i = 0; setInterval(() => { const r = sq[i++ % sq.length]; if (r.classList.contains('on')) { r.classList.remove('on'); setTimeout(() => { place(r); r.classList.add('on'); }, 1700); } else r.classList.add('on'); }, 450);
+  })();
+
+  // Hero: an agent session using the API, step by step, on a loop (real engine output).
+  (() => {
+    const J = (v) => JSON.stringify(v, null, 2);
+    const ERR = J({ ok: false, summary: { errors: 1, warnings: 0 }, findings: [{ kind: 'model-retired', level: 'error', file: 'src/agent.ts', line: 1, found: 'claude-sonnet-4-5', fix: 'claude-sonnet-5-5', message: 'claude-sonnet-4-5 was retired on 2026-11-30. Requests to it fail. Use claude-sonnet-5-5.' }] });
+    const OK = J({ ok: true, summary: { errors: 0, warnings: 0 }, findings: [], outdated: [] });
+    const STEPS = [
+      ['', 'you', 'Add a summary step that uses Claude.'],
+      ['', 'agent', 'Writing src/agent.ts', 'const model = "claude-sonnet-4-5";'],
+      ['err', 'oneshot', 'POST /v1/check · 1 error', 'src/agent.ts:1 claude-sonnet-4-5 was retired on 2026-11-30', ERR],
+      ['', 'agent', 'Fixing the model name', 'const model = "claude-sonnet-5-5";'],
+      ['ok', 'oneshot', 'POST /v1/check · ok, 0 errors', null, OK],
+      ['', 'agent', 'Done. Every value is current.'],
+    ];
+    const ol = $('sessSteps'), resp = $('resp'), body = $('respBody'), st = $('respState');
+    const lis = STEPS.map(([k, who, text, code]) => { const li = el('li', k); li.append(el('span', 'who', who)); const d = el('div'); d.append(el('p', null, text)); if (code) d.append(el('code', null, code)); li.append(d); ol.append(li); return li; });
+    let lastResp;
+    const show = (step) => {
+      lis.forEach((li, i) => { li.classList.toggle('on', i <= step); li.classList.toggle('now', i === step); });
+      const r = [...STEPS.slice(0, step + 1)].reverse().find((x) => x[4]);
+      const status = step >= 4 ? 'ok' : step >= 2 ? 'err' : 'idle';
+      resp.className = 'resp ' + (status === 'idle' ? '' : status + ' lit');
+      st.textContent = status === 'idle' ? 'waiting' : '200 OK';
+      const txt = r ? r[4] : null;
+      if (txt !== lastResp) { lastResp = txt; if (txt) cascade(body, hlJson(txt)); else body.innerHTML = '<span class="j-c">// the agent hasn\'t asked yet</span>'; }
+    };
+    if (reduce || !rio) { show(STEPS.length - 1); return; }
+    show(0);
+    let visible = false, s = 0;
+    new IntersectionObserver(([e]) => (visible = e.isIntersecting), { threshold: 0.2 }).observe($('sessFrame'));
+    setInterval(() => { if (!visible) return; s = s >= STEPS.length + 2 ? 0 : s + 1; show(Math.min(s, STEPS.length - 1)); }, 1400);
+  })();
+
+  // Request demo: three endpoints, the request types itself, the response cascades in.
+  (() => {
+    const J = (v) => JSON.stringify(v, null, 2);
+    const auth = '-H "Authorization: Bearer $ONESHOT_API_KEY"';
+    const files = { 'package.json': '{"dependencies":{"openai":"^4.0.0","zod":"^3.23.0"}}', 'src/agent.ts': 'const model = "claude-sonnet-4-5";' };
+    const DEMO = [
+      { id: 'check', method: 'POST', path: '/v1/check', label: 'Check a project',
+        request: `curl ${BASE}/v1/check \\\n  ${auth} \\\n  -H "content-type: application/json" \\\n  -d '{ "files": {\n    "package.json": ${JSON.stringify(files['package.json'])},\n    ".github/workflows/ci.yml": "…",\n    "src/agent.ts": ${JSON.stringify(files['src/agent.ts'])}\n  } }'`,
+        response: J({ ok: false, summary: { errors: 3, warnings: 3 }, findings: [{ kind: 'model-retired', file: 'src/agent.ts', line: 1, found: 'claude-sonnet-4-5', fix: 'claude-sonnet-5-5' }, '…'], outdated: [{ name: 'openai', declared: '^4.0.0', latest: '7.68.0', fix: 'npm install openai@latest' }, '…'] }).replace(/,\n\s*"…"/g, ', …'),
+        note: 'Send package.json, requirements, workflows or code. Get back outdated majors, retired models, old Actions and end-of-life runtimes, each with the line and the fix.' },
+      { id: 'facts', method: 'GET', path: '/v1/facts', label: "Today's values",
+        request: `curl "${BASE}/v1/facts?topic=models" \\\n  ${auth}`,
+        response: J({ topic: 'models', generatedAt: '2026-12-02T12:47:48.256Z', models: { anthropic: { newest: ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5', 'claude-fable-5-2', 'claude-mythos-5-2'], notes: 'Most capable: claude-opus-5-5 (or claude-fable-5-2). Balanced: claude-sonnet-5-5. Fast and cheap: claude-haiku-5-5.', source: 'official SDK model list (npm, latest)', checkedAt: '2026-12-02' }, openai: '…' } }),
+        note: 'Newest AI models per provider, Node.js and Python LTS with Docker images, GitHub Actions majors, model retirement dates.' },
+      { id: 'packages', method: 'GET', path: '/v1/packages/{name}', label: 'One package',
+        request: `curl ${BASE}/v1/packages/@supabase/supabase-js \\\n  ${auth}`,
+        response: J({ package: '@supabase/supabase-js', ecosystem: 'npm', exists: true, latest: '2.120.0', latestMajor: 2, install: 'npm install @supabase/supabase-js@latest', risk: 'low', majorSince: '2022-10-11', previousVersion: '1.35.7', deprecated: null, agentNotes: ['supabase-js v2: insert() does not return the row unless you chain .select().', 'Check the returned error and throw it; queries do not throw on their own.'], checkedAt: '2026-12-02T15:30:09.551Z' }),
+        note: 'Current version and install command for any npm or PyPI package, how likely an agent is to write an old major, and the mistakes agents make with it.' },
+    ];
+    const tabs = $('demoTabs'), req = $('reqPre'), res = $('resPre'), state = $('resState'), note = $('demoNote');
+    let cur = 0, timer = null;
+    const render = (i, animate) => {
+      cur = i; const d = DEMO[i];
+      [...tabs.children].forEach((b, n) => { b.setAttribute('aria-selected', String(n === i)); b.tabIndex = n === i ? 0 : -1; });
+      note.textContent = d.note; clearInterval(timer);
+      const finish = () => { req.innerHTML = hlShell(d.request); state.textContent = '200 OK'; state.className = ''; cascade(res, hlJson(d.response)); };
+      if (!animate || reduce) { finish(); return; }
+      state.textContent = 'sending…'; state.className = 'wait'; res.innerHTML = '';
+      const t0 = performance.now(), len = d.request.length;
+      timer = setInterval(() => { const n = Math.min(len, Math.ceil(((performance.now() - t0) / 600) * len)); req.innerHTML = hlShell(d.request.slice(0, n)) + (n < len ? '<span class="caret"></span>' : ''); if (n >= len) { clearInterval(timer); finish(); } }, 16);
+    };
+    DEMO.forEach((d, i) => {
+      const b = el('button'); b.type = 'button'; b.setAttribute('role', 'tab');
+      const top = el('span'); top.append(el('span', 'verb' + (d.method === 'POST' ? ' post' : ''), d.method), el('span', 'p', d.path)); b.append(top, el('small', null, d.label));
+      b.addEventListener('click', () => render(i, true));
+      b.addEventListener('keydown', (e) => { const k = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!k) return; e.preventDefault(); const n = (i + k + DEMO.length) % DEMO.length; tabs.children[n].focus(); render(n, true); });
+      tabs.append(b);
+    });
+    $('sendAgain').addEventListener('click', () => render(cur, true));
+    render(0, false);
+  })();
+
+  // Use cases: rotate every 5 s until someone picks one or hovers.
+  (() => {
+    const auth = '-H "Authorization: Bearer $ONESHOT_API_KEY"';
+    const UC = [
+      { title: 'AI app builders', body: "Apps your users generate start on current SDKs, models and runtimes, not last year's. Check each build before you hand it over.", file: 'build-pipeline.sh', json: false,
+        snippet: `# before handing a generated app to the user\ncurl -s ${BASE}/v1/check ${auth} \\\n  -H "content-type: application/json" \\\n  -d @files.json | jq '.summary'\n\n# { "errors": 0, "warnings": 0 }  → ship it` },
+      { title: 'Code-review bots', body: 'Flag retired models, old majors, outdated GitHub Actions and end-of-life runtimes in every pull request, with the line and the fix.', file: 'review-bot.sh', json: false,
+        snippet: `# on every pull request: send the changed files\ncurl -s ${BASE}/v1/check ${auth} \\\n  -H "content-type: application/json" \\\n  -d @changed-files.json \\\n  | jq -r '.findings[] | "\\(.file):\\(.line) \\(.message)"'\n\n# src/agent.ts:1 claude-sonnet-4-5 was retired on 2026-11-30 …` },
+      { title: 'Background agents', body: "Look up the current version and known pitfalls before installing a package; run one check before the agent says it's done.", file: 'agent-step.sh', json: false,
+        snippet: `# before "npm install zod"\ncurl -s ${BASE}/v1/packages/zod ${auth} | jq -r '.install, .agentNotes[]'\n\n# npm install zod@latest\n# Zod 4 is current. Use z.email() and z.int(); … Do not pin zod@3.` },
+      { title: 'Agent platforms', body: "Give every agent on your platform one tool for today's facts. Pay per call, see usage per key, invoice monthly.", file: 'tool.json', json: true,
+        snippet: JSON.stringify({ name: 'current_facts', description: "Today's AI models, versions, GitHub Actions and runtimes, with source and date", endpoint: `GET ${BASE}/v1/facts?topic={topic}`, auth: 'Bearer osk_live_… (one key per customer)', billing: '€0.002 per call, usage per key in /v1/usage' }, null, 2) },
+    ];
+    const list = $('ucList'), pre = $('ucPre'), file = $('ucFile');
+    let cur = 0, held = false, t = null;
+    const btns = UC.map((u, i) => {
+      const b = el('button'); b.type = 'button'; b.setAttribute('role', 'tab');
+      const txt = el('span'); txt.append(el('b', null, u.title), el('small', null, u.body));
+      b.append(el('span', 'n', '0' + (i + 1)), txt, el('i', 'timer'));
+      b.addEventListener('click', () => { held = true; show(i); });
+      list.append(b); return b;
+    });
+    function show(i) {
+      cur = i; const u = UC[i];
+      btns.forEach((b, n) => { b.setAttribute('aria-selected', String(n === i)); const tm = b.querySelector('.timer'); tm.classList.remove('run'); if (n === i && !held && !reduce) { void tm.offsetWidth; tm.classList.add('run'); } });
+      file.textContent = u.file; cascade(pre, u.json ? hlJson(u.snippet) : hlShell(u.snippet));
+    }
+    show(0);
+    const box = list.parentElement;
+    box.addEventListener('pointerenter', () => { held = true; btns[cur].querySelector('.timer').classList.remove('run'); });
+    if (!reduce) t = setInterval(() => { if (!held) show((cur + 1) % UC.length); }, 5000);
+  })();
+
+  // Pricing calculator: €0.002 per call; the first 100 calls are free.
+  (() => {
+    const STOPS = [1000, 2500, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000];
+    const cents = 0.2, free = 100;
+    const fmt = (v) => { const whole = Math.abs(v - Math.round(v)) < 1e-9, d = whole && v >= 10 ? 0 : 2; return v.toLocaleString('en-IE', { style: 'currency', currency: 'EUR', maximumFractionDigits: d, minimumFractionDigits: d }); };
+    const r = $('calls');
+    const upd = () => {
+      const calls = STOPS[+r.value];
+      $('callsN').textContent = calls.toLocaleString('en');
+      r.setAttribute('aria-valuetext', `${calls.toLocaleString('en')} calls per month`);
+      for (const [id, v] of [['cMonth', (calls * cents) / 100], ['cFirst', (Math.max(calls - free, 0) * cents) / 100]]) { const b = $(id); b.textContent = fmt(v); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
+    };
+    r.addEventListener('input', upd); upd();
+  })();
+})();
+</script>

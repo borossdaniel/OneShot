@@ -60,9 +60,9 @@ const fieldJson = (() => {
 
 // Two looks from one page: dark is the default; SITE_THEME=light builds the light one.
 const THEME = process.env.SITE_THEME === 'light' ? 'light' : 'dark';
-// The paid API's address, used by every API link on the page (nav, Teams section, FAQ). Change it here
-// (or set ONESHOT_API_URL) when the final domain is ready.
-const API_URL = process.env.ONESHOT_API_URL || 'https://oneshot-api-v3-dark.vercel.app';
+// The paid API's app (sign-up, sign-in, docs, /v1): every "Get an API key", "Sign in" and docs link on both
+// pages comes from here. At go-live this becomes https://api.oneshotagent.dev (or set ONESHOT_APP_URL).
+const APP_URL = (process.env.ONESHOT_APP_URL || 'https://oneshot-api-v3-dark.vercel.app').replace(/\/$/, '');
 // The leaderboard rows (web/data.json) are baked in too, so the table shows without a second request.
 const seedJson = readFileSync(join(here, 'data.json'), 'utf8').trim().replace(/</g, '\\u003c');
 
@@ -76,13 +76,35 @@ ${shareTags({ title, desc, path: '/', themeColor: THEME === 'dark' ? '#0b0b0a' :
 </head>
 <body>
 ${body
-  .replaceAll('__API_URL__', API_URL)
+  .replaceAll('__APP_URL__', APP_URL)
   .replace('<script type="application/json" id="field">{}</script>', () => `<script type="application/json" id="field">${fieldJson}</script>`)
   .replace('<script type="application/json" id="seed">{}</script>', () => `<script type="application/json" id="seed">${seedJson}</script>`)}
 </body>
 </html>
 `;
 writeFileSync(join(out, 'index.html'), html);
+
+// /teams: the OneShot API's landing page (web/teams.html), on the same styles as the home page.
+// Not /api: /api/* are the site's functions, which installed clients call.
+const teamsArt = JSON.parse(readFileSync(join(here, 'teams-art.json'), 'utf8'));
+const teamsTitle = 'OneShot API: current facts for products built on agents';
+const teamsDesc = 'Today\'s AI models, package versions, GitHub Actions and runtimes over HTTPS, with a source and date on every value, plus one check before an agent says done. 100 calls free, then €0.002 per call. Hosted in the EU.';
+const teamsBody = readFileSync(join(here, 'teams.html'), 'utf8').replace(/^<!--[\s\S]*?-->\n/, '')
+  .replace('{{CHECKED}}', teamsArt.checked).replace('{{STALE}}', teamsArt.stale).replace('{{BILL}}', teamsArt.bill)
+  .replaceAll('__APP_URL__', APP_URL);
+writeFileSync(join(out, 'teams.html'), `<!doctype html>
+<html lang="en" data-theme="${THEME}">
+<head>
+${head.replace('<title>OneShot</title>', `<title>${teamsTitle}</title>`)}
+<meta name="description" content="${esc(teamsDesc)}">
+${shareTags({ title: teamsTitle, desc: teamsDesc, path: '/teams', themeColor: THEME === 'dark' ? '#0b0b0a' : '#ffffff' })}
+<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+${teamsBody}
+</body>
+</html>
+`);
 copyFileSync(join(here, 'data.json'), join(out, 'data.json'));
 copyFileSync(join(here, '..', 'data', 'coverage.json'), join(out, 'coverage.json'));
 cpSync(join(here, 'fonts'), join(out, 'fonts'), { recursive: true });
@@ -109,7 +131,7 @@ code { font: 14px "IBM Plex Mono", ui-monospace, Menlo, monospace; background: v
 .btn { display: inline-block; margin-top: 12px; padding: 12px 20px; border-radius: 999px; background: #ff4f1f; color: #160700; font-weight: 600; text-decoration: none; }
 footer { color: var(--muted); font-size: 14px; margin-top: 48px; border-top: 1px solid var(--line); padding-top: 16px; }
 footer a { color: inherit; }`;
-const sitemap = ['/'];
+const sitemap = ['/', '/teams'];
 for (const f of readdirSync(join(here, 'pages'))) {
   const src = readFileSync(join(here, 'pages', f), 'utf8');
   const meta = JSON.parse(src.match(/^<!--\s*(\{.*\})\s*-->/)[1]);
