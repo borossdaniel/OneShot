@@ -42,7 +42,7 @@ function shareTags({ title, desc, path, noindex }) {
     `<meta name="twitter:title" content="${esc(title)}">`,
     `<meta name="twitter:description" content="${esc(desc)}">`,
     `<meta name="twitter:image" content="${SITE}/og.png">`,
-    '<meta name="theme-color" content="#ffffff">',
+    `<meta name="theme-color" content="${process.env.SITE_THEME === 'dark' ? '#0e0d0c' : '#ffffff'}">`,
     `<link rel="icon" href="${favicon}" type="image/svg+xml">`,
     '<link rel="alternate icon" href="/favicon.ico" sizes="32x32">',
     '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
@@ -58,8 +58,13 @@ const fieldJson = (() => {
   }
 })();
 
+// Two looks from one page: SITE_THEME=dark builds the dark one; light is the default.
+const THEME = process.env.SITE_THEME === 'dark' ? 'dark' : 'light';
+// The leaderboard rows (web/data.json) are baked in too, so the table shows without a second request.
+const seedJson = readFileSync(join(here, 'data.json'), 'utf8').trim().replace(/</g, '\\u003c');
+
 const html = `<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="${THEME}">
 <head>
 ${head.replace('<title>OneShot</title>', `<title>${title}</title>`)}
 <meta name="description" content="${desc}">
@@ -67,7 +72,9 @@ ${shareTags({ title, desc, path: '/' })}
 <style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
-${body.replace('<script type="application/json" id="field">{}</script>', () => `<script type="application/json" id="field">${fieldJson}</script>`)}
+${body
+  .replace('<script type="application/json" id="field">{}</script>', () => `<script type="application/json" id="field">${fieldJson}</script>`)
+  .replace('<script type="application/json" id="seed">{}</script>', () => `<script type="application/json" id="seed">${seedJson}</script>`)}
 </body>
 </html>
 `;

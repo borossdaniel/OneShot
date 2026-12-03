@@ -4,10 +4,12 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preload" href="/fonts/Archivo-400-900-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css">
+<script>document.documentElement.classList.add('js');</script>
 <style>
-/* White page, one accent (signal orange), lots of space. The product (an agent session) comes first;
-   every number is drawn (dots, bars, squares), never a bare stat card. Placeholders (.ph) mark numbers
-   still waiting for the measuring session's final summary. */
+/* Two looks from one page: light (default) and dark (<html data-theme="dark">, set by build-site.mjs).
+   One accent (signal orange) on the page; two bright blocks (orange, cobalt) near the bottom.
+   Motion: sections fade in from above as they scroll into view; each drawing and demo has its own
+   small animation, and nothing moves for prefers-reduced-motion. */
 :root {
   color-scheme: light;
   --paper: #ffffff;
@@ -16,36 +18,80 @@
   --muted: #625e58;
   --faint: #a9a49c;
   --line: #e7e4df;
+  --bar: #cfcac3;
+  --sq: #dcd8d2;
   --signal: #ff4f1f;
   --signal-text: #c2390f;
   --signal-soft: #fff1ec;
+  --pass: #1f8f55;
   --term: #171513;
   --term-fg: #ece9e4;
   --term-muted: #9a958d;
+  --term-line: #2a2724;
+  --logo: #161412;
+  --band: #161412;
+  --band-fg: #f6f3ee;
+  --band-muted: #a39d94;
+  --orange: #ff4f1f;
+  --orange-ink: #1a0700;
+  --cobalt: #2448ff;
+  --cobalt-ink: #ffffff;
+  --shadow: 0 1px 0 rgba(0,0,0,.04), 0 30px 60px -30px rgba(40, 20, 10, .35);
   --font-display: "Archivo", "Arial Black", system-ui, sans-serif;
   --font-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
   --wrap: 1160px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0e0d0c;
+  --wash: #181614;
+  --ink: #f4f1ec;
+  --muted: #a7a198;
+  --faint: #6f6961;
+  --line: #2a2724;
+  --bar: #4a453f;
+  --sq: #2e2a26;
+  --signal: #ff5a26;
+  --signal-text: #ff7d52;
+  --signal-soft: #2b150c;
+  --pass: #5fd08f;
+  --term: #151311;
+  --term-line: #2c2926;
+  --logo: #24201d;
+  --band: #f4f1ec;
+  --band-fg: #161412;
+  --band-muted: #625e58;
+  --shadow: 0 0 0 1px #2a2724, 0 30px 60px -30px rgba(0, 0, 0, .8);
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-body { background: var(--paper); color: var(--ink); font: 17px/1.6 var(--font-body); -webkit-font-smoothing: antialiased; }
+body { background: var(--paper); color: var(--ink); font: 17px/1.6 var(--font-body); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 a { color: var(--signal-text); text-underline-offset: 3px; }
 a:hover { color: var(--ink); }
 :focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; border-radius: 6px; }
 code, pre, kbd { font-family: var(--font-mono); }
-p code, li code, summary code { font-size: 0.88em; background: var(--wash); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; overflow-wrap: anywhere; }
+p code, li code, summary code, td code { font-size: 0.88em; background: var(--wash); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; overflow-wrap: anywhere; }
 .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-left)) 0 max(16px, env(safe-area-inset-right)); }
 @media (min-width: 720px) { .wrap { padding: 0 32px; } }
-.ph { outline: 2px dashed var(--signal); outline-offset: 2px; border-radius: 4px; background: var(--signal-soft); color: var(--signal-text); font-weight: 600; }
+.ph { outline: 2px dashed currentColor; outline-offset: 2px; border-radius: 4px; font-weight: 600; }
+
+/* Reveal: fade in from above, once. Without JS (or with reduced motion) everything is simply there. */
+.js [data-r] { opacity: 0; transform: translateY(-18px); transition: opacity .8s var(--ease), transform .8s var(--ease); transition-delay: calc(var(--i, 0) * 110ms); }
+.js [data-r].in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .js [data-r] { transform: none; transition: opacity .3s linear; } }
 
 /* Nav */
 .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: max(20px, env(safe-area-inset-top)); padding-bottom: 20px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 800 19px/1 var(--font-display); letter-spacing: -0.01em; }
+.brand rect { fill: var(--logo); }
 .navlinks { display: flex; gap: 22px; align-items: center; font-size: 15px; }
-.navlinks a { color: var(--muted); text-decoration: none; }
+.navlinks a { color: var(--muted); text-decoration: none; position: relative; }
+.navlinks a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 1.5px; background: var(--signal); transform: scaleX(0); transform-origin: left; transition: transform .3s var(--ease); }
 .navlinks a:hover { color: var(--ink); }
+.navlinks a:hover::after { transform: none; }
 .navlinks .gh { color: var(--ink); font-weight: 600; }
 @media (max-width: 640px) { .navlinks .hide-s { display: none; } }
 
@@ -56,9 +102,9 @@ h1 { font: 850 clamp(48px, 8.4vw, 96px)/0.95 var(--font-display); letter-spacing
 .lede { font-size: clamp(18px, 2vw, 21px); line-height: 1.5; color: var(--muted); margin: 0 0 32px; max-width: 34em; }
 .lede b { color: var(--ink); font-weight: 600; }
 .cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border-radius: 999px; background: var(--signal); color: #160700; font-weight: 700; text-decoration: none; border: 0; font-size: 16px; cursor: pointer; }
-.btn:hover { background: #ff6a40; color: #160700; }
-.line { display: inline-flex; align-items: center; gap: 4px; min-height: 48px; padding: 0 6px 0 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--wash); font: 15px var(--font-mono); max-width: 100%; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border-radius: 999px; background: var(--signal); color: #160700; font-weight: 700; text-decoration: none; border: 0; font-size: 16px; cursor: pointer; transition: transform .2s var(--ease), background .2s; }
+.btn:hover { background: #ff6a40; color: #160700; transform: translateY(-1px); }
+.line { display: inline-flex; align-items: center; gap: 4px; min-height: 48px; padding: 0 6px 0 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--wash); color: var(--ink); font: 15px var(--font-mono); max-width: 100%; }
 .line code { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .line code::before { content: "$ "; color: var(--faint); }
 @media (max-width: 520px) { .line { border-radius: 16px; padding-block: 8px; } .line code { white-space: normal; overflow-wrap: anywhere; } }
@@ -67,14 +113,14 @@ h1 { font: 850 clamp(48px, 8.4vw, 96px)/0.95 var(--font-display); letter-spacing
 .small { font-size: 14px; color: var(--muted); margin: 14px 0 0; }
 
 /* Terminal (the product) */
-.term { background: var(--term); color: var(--term-fg); border-radius: 18px; overflow: hidden; box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 30px 60px -30px rgba(40, 20, 10, .35); min-width: 0; }
-.termbar { display: flex; align-items: center; gap: 7px; padding: 13px 16px; border-bottom: 1px solid #2a2724; }
+.term { background: var(--term); color: var(--term-fg); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); min-width: 0; }
+.termbar { display: flex; align-items: center; gap: 7px; padding: 13px 16px; border-bottom: 1px solid var(--term-line); }
 .termbar i { width: 11px; height: 11px; border-radius: 50%; background: #3a3632; }
 .termbar span { margin-left: 8px; font: 13px var(--font-body); color: var(--term-muted); }
 .term pre { margin: 0; padding: 20px 20px 24px; font: 13.5px/1.62 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 .term .u { color: #fff; }
 .term .t { color: var(--term-muted); }
-.term .o { color: var(--signal); }
+.term .o { color: #ff6a3d; }
 .term .ok { color: #9fd49a; }
 .term .note { display: block; border-left: 2px solid var(--signal); padding-left: 12px; margin: 4px 0 6px 2px; color: var(--term-fg); }
 .figcap { font-size: 14px; color: var(--muted); margin: 12px 4px 0; }
@@ -106,78 +152,340 @@ h1 { font: 850 clamp(48px, 8.4vw, 96px)/0.95 var(--font-display); letter-spacing
 .method { font-size: 14px; color: var(--muted); margin: 24px 0 0; max-width: 60em; }
 
 /* Sections */
-section { padding: 88px 0; }
+section { padding: 96px 0; }
 .rule { border-top: 1px solid var(--line); }
 h2 { font: 800 clamp(30px, 4.2vw, 46px)/1.05 var(--font-display); letter-spacing: -0.025em; margin: 0 0 18px; max-width: 18em; }
 h3 { font: 700 20px/1.3 var(--font-display); letter-spacing: -0.01em; margin: 0 0 8px; }
 .intro { color: var(--muted); max-width: 40em; margin: 0; font-size: 18px; }
-
-/* Feature rows: text left, measured picture right */
-.feat { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; align-items: start; }
-@media (min-width: 980px) { .feat { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 72px; } }
-.feat p { margin: 0 0 16px; max-width: 34em; }
-.feat .what { color: var(--muted); }
-.measured { border-left: 3px solid var(--signal); padding: 2px 0 2px 16px; margin: 24px 0; }
-.measured b { font-weight: 700; }
+.what { color: var(--muted); }
 .switch { font-size: 14px; color: var(--muted); }
-.fig { background: var(--wash); border-radius: 20px; padding: clamp(20px, 3vw, 32px); min-width: 0; }
-.fig h3 { font-size: 16px; font-family: var(--font-body); font-weight: 600; margin-bottom: 18px; }
-.fig .cap { font-size: 13.5px; color: var(--muted); margin: 18px 0 0; }
+.cap { font-size: 13.5px; color: var(--muted); margin: 16px 0 0; }
 
-/* Bars */
-.bars { display: grid; gap: 18px; }
+/* A. Three moments: one statement, three line drawings, each with its own loop */
+.statement { font: 800 clamp(32px, 5vw, 60px)/1.04 var(--font-display); letter-spacing: -0.03em; max-width: 20em; margin: 0; }
+.statement span { color: var(--faint); }
+.trio { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; margin-top: 64px; }
+@media (min-width: 860px) { .trio { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; } }
+.trio figure { margin: 0; }
+.trio a { display: block; color: inherit; text-decoration: none; border-radius: 18px; }
+.art { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; color: var(--ink); border-bottom: 1px solid var(--line); margin-bottom: 20px; overflow: visible; }
+.art * { vector-effect: non-scaling-stroke; }
+.art .s { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.art .f { fill: var(--paper); }
+.art .acc { stroke: var(--signal); }
+.art .dot { fill: var(--signal); }
+.trio figcaption { color: var(--muted); font-size: 16px; max-width: 26em; }
+.trio figcaption b { display: block; color: var(--ink); font: 700 19px/1.3 var(--font-display); margin-bottom: 6px; }
+.trio figcaption em { font-style: normal; color: var(--signal-text); font-weight: 600; font-size: 14px; display: table; margin-top: 10px; transition: transform .25s var(--ease); }
+.trio a:hover figcaption em { transform: translateX(4px); }
+.trio a:hover .art { color: var(--signal-text); }
+.art { transition: color .3s; }
+@media (max-width: 859px) { .art { max-width: 360px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .in .a-rise { animation: rise 4.2s var(--ease) infinite; }
+  @keyframes rise { 0%, 8% { transform: translateY(34px); } 38%, 78% { transform: translateY(0); } 100% { transform: translateY(34px); } }
+  .in .a-strike { stroke-dasharray: 60; animation: strike 4.8s ease-in-out infinite; }
+  @keyframes strike { 0%, 15% { stroke-dashoffset: 60; } 35%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 60; } }
+  .in .a-stamp { stroke-dasharray: 120; animation: stamp 4.8s ease-in-out infinite; }
+  @keyframes stamp { 0%, 35% { stroke-dashoffset: 120; } 60%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 120; } }
+  .in .a-tick { stroke-dasharray: 16; stroke-dashoffset: 16; animation: tick 5.4s ease-out infinite; animation-delay: calc(var(--k) * .45s); }
+  @keyframes tick { 0% { stroke-dashoffset: 16; } 10%, 80% { stroke-dashoffset: 0; } 90%, 100% { stroke-dashoffset: 16; } }
+  .in .a-pulse { transform-box: fill-box; transform-origin: center; animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.6); opacity: .35; } }
+  .in .a-hand { transform-box: view-box; transform-origin: 196px 52px; animation: hand 5.4s cubic-bezier(.5,0,.3,1) infinite; }
+  @keyframes hand { 0% { transform: rotate(0); } 45%, 100% { transform: rotate(300deg); } }
+}
+
+/* B. Package notes: pick a package, watch the note arrive */
+.notes-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 64px; align-items: end; }
+@media (min-width: 980px) { .notes-head { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); } }
+.notes-head h2 { margin: 0; }
+.notes-head p { margin: 0; }
+.pkgdemo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 48px; }
+@media (min-width: 860px) { .pkgdemo { grid-template-columns: 220px minmax(0, 1fr); gap: 24px; } }
+.pkglist { display: flex; flex-wrap: wrap; gap: 6px; align-content: start; }
+@media (min-width: 860px) { .pkglist { flex-direction: column; flex-wrap: nowrap; } }
+.pkglist button { display: flex; justify-content: space-between; align-items: center; gap: 12px; font: 500 15px var(--font-mono); text-align: left; color: var(--muted); background: transparent; border: 1px solid transparent; border-radius: 12px; padding: 10px 14px; cursor: pointer; transition: color .2s, background .2s, border-color .2s, padding .25s var(--ease); }
+.pkglist button small { font: 12px var(--font-mono); color: var(--faint); }
+.pkglist button:hover { color: var(--ink); background: var(--wash); }
+@media (min-width: 860px) { .pkglist button:hover { padding-left: 20px; } }
+.pkglist button[aria-selected="true"] { color: var(--ink); background: var(--wash); border-color: var(--line); }
+.pkglist button[aria-selected="true"] small { color: var(--signal-text); }
+.pkgterm { min-height: 300px; }
+.pkgterm pre { min-height: 250px; }
+.pkgterm .nl { display: block; }
+.pkgterm .src { display: block; color: var(--term-muted); margin-top: 6px; }
+@media (prefers-reduced-motion: no-preference) {
+  .pkgterm .nl, .pkgterm .src, .pkgterm .after { animation: type .45s var(--ease) both; animation-delay: calc(var(--k) * 260ms); }
+  @keyframes type { from { opacity: 0; transform: translateX(-10px); clip-path: inset(0 100% 0 0); } to { opacity: 1; transform: none; clip-path: inset(0 0 0 0); } }
+}
+.notes-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px 64px; margin-top: 48px; align-items: start; }
+@media (min-width: 980px) { .notes-foot { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+.measured { border-left: 3px solid var(--signal); padding: 2px 0 2px 16px; margin: 0 0 16px; }
+.measured b { font-weight: 700; }
+.bars { display: grid; gap: 16px; }
 .bar { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 6px 14px; align-items: center; }
 .bar > b { font-weight: 600; font-size: 15px; grid-row: span 2; }
 .track { display: flex; align-items: center; gap: 10px; font-size: 14px; font-variant-numeric: tabular-nums; }
-.track i { display: block; height: 14px; border-radius: 3px; background: #cfcac3; flex: none; }
+.track i { display: block; height: 14px; border-radius: 3px; background: var(--bar); flex: none; transform-origin: left; }
 .track.new i { background: var(--signal); }
 .track em { font-style: normal; color: var(--muted); white-space: nowrap; }
 .track.new em { color: var(--ink); font-weight: 600; }
-.key { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--muted); margin-bottom: 18px; }
-.key span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 7px; background: #cfcac3; vertical-align: -1px; }
+.key { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--muted); margin-bottom: 16px; }
+.key span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 7px; background: var(--bar); vertical-align: -1px; }
 .key span.new::before { background: var(--signal); }
 @media (max-width: 520px) { .bar { grid-template-columns: minmax(0, 1fr); } .bar > b { grid-row: auto; } }
+@media (prefers-reduced-motion: no-preference) {
+  .js .bars .track i { transform: scaleX(0); transition: transform 1.1s var(--ease); transition-delay: calc(var(--k) * 120ms + 200ms); }
+  .js .in .bars .track i, .js .bars.in .track i { transform: none; }
+}
 
-/* Small terminal inside a figure */
+/* C. Model rules: a request you can edit, and the verdict */
+.band { background: var(--wash); }
+.rules-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 44px; }
+@media (min-width: 980px) { .rules-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+.req { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px 20px; min-width: 0; }
+.req .ttl { font: 13px var(--font-body); color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; gap: 12px; }
+.req pre { margin: 0; font: 14px/1.75 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.req .k { color: var(--muted); }
+.tog { font: inherit; color: var(--ink); background: var(--signal-soft); border: 1px dashed var(--signal); border-radius: 6px; padding: 0 6px; cursor: pointer; transition: background .2s, color .2s, text-decoration-color .2s; text-align: left; }
+#tThink { margin-left: 4ch; max-width: calc(100% - 4ch); }
+.tog:hover { background: var(--signal); color: #160700; }
+.tog.fixed { background: transparent; border-color: var(--line); color: var(--pass); }
+.tog.fixed:hover { background: var(--wash); color: var(--pass); }
+.tog.off { background: transparent; border-color: var(--line); color: var(--faint); text-decoration: line-through; text-decoration-color: var(--signal); }
+.tog.off:hover { color: var(--ink); }
+.req .hintline { font-size: 13.5px; color: var(--muted); margin: 14px 0 0; }
+.verdict { position: relative; background: var(--term); color: var(--term-fg); border-radius: 18px; padding: 22px 22px 20px; min-width: 0; box-shadow: var(--shadow); perspective: 800px; }
+.verdict .state { font: 800 clamp(28px, 3.4vw, 40px)/1 var(--font-display); letter-spacing: -0.02em; margin-bottom: 14px; display: flex; align-items: center; gap: 12px; }
+.verdict .state i { width: 14px; height: 14px; border-radius: 50%; background: #ff6a3d; flex: none; }
+.verdict.ok .state { color: #9fd49a; }
+.verdict.ok .state i { background: #9fd49a; }
+.verdict.bad .state { color: #ff6a3d; }
+.verdict pre { margin: 0; font: 13px/1.6 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--term-fg); }
+.verdict pre .t { color: var(--term-muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .verdict.flip .state, .verdict.flip pre { animation: flip .5s var(--ease) both; }
+  .verdict.flip pre { animation-delay: .08s; }
+  @keyframes flip { from { opacity: 0; transform: rotateX(-70deg); transform-origin: top; } }
+}
+.duel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 56px; border-top: 1px solid var(--line); }
+@media (min-width: 860px) { .duel { grid-template-columns: repeat(2, minmax(0, 1fr)); } .duel > div + div { border-left: 1px solid var(--line); padding-left: 40px; } }
+.duel > div { padding: 28px 40px 0 0; }
+.duel h3 { font: 600 15px var(--font-body); color: var(--muted); margin-bottom: 18px; }
+.vs { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 14px 18px; align-items: center; }
+.vs .who { font-size: 15px; font-weight: 600; }
+.vs .who span { display: block; font-weight: 400; font-size: 13.5px; color: var(--muted); }
+.runs { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+@media (max-width: 520px) { .vs { grid-template-columns: minmax(0, 1fr); gap: 6px; } .vs .runs { margin-bottom: 14px; } }
+.runs i { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--bar); }
+.runs i.y { background: var(--signal); border-color: var(--signal); }
+.runs i.y.ink { background: var(--ink); border-color: var(--ink); }
+.runs b { font: 800 26px/1 var(--font-display); margin-left: 8px; font-variant-numeric: tabular-nums; }
+.runs small { flex-basis: 100%; font-size: 13.5px; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .js .duel .runs i.y { transform: scale(0); transition: transform .5s cubic-bezier(.34,1.56,.64,1); transition-delay: calc(var(--k) * 140ms + 300ms); }
+  .js .duel.in .runs i.y { transform: none; }
+}
+
+/* D. Repo health: every square is a repo; hover or tap one */
+.health { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px 72px; align-items: center; }
+@media (min-width: 980px) { .health { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } .health .copyside { order: 2; } }
+.repogrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; max-width: 560px; }
+.repogrid button { aspect-ratio: 1; border-radius: 8px; border: 1px solid var(--line); background: var(--wash); cursor: pointer; padding: 0; position: relative; transition: transform .2s var(--ease), background .2s, border-color .2s; }
+.repogrid button::after { content: ""; position: absolute; inset: 34%; border-radius: 50%; border: 1.5px solid var(--bar); transition: border-color .2s; }
+.repogrid button:hover { transform: translateY(-3px); border-color: var(--ink); }
+.repogrid button.hit::after { border-color: var(--signal); background: var(--signal); }
+.repogrid button.hit:hover, .repogrid button.hit[aria-pressed="true"] { background: var(--signal-soft); border-color: var(--signal); }
+.repogrid button[aria-pressed="true"] { border-color: var(--ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .js .repogrid button { opacity: 0; transform: translateY(-8px); transition: opacity .5s var(--ease), transform .5s var(--ease), background .2s, border-color .2s; transition-delay: calc(var(--k) * 22ms); }
+  .js .in .repogrid button { opacity: 1; transform: none; }
+  .js .in .repogrid button:hover { transform: translateY(-3px); transition-delay: 0s; }
+  .in .repogrid button.hit::after { animation: ping 2.6s ease-out infinite; animation-delay: calc(1.2s + var(--k) * 40ms); }
+  @keyframes ping { 0%, 70%, 100% { box-shadow: 0 0 0 0 rgba(255, 79, 31, .45); } 85% { box-shadow: 0 0 0 7px rgba(255, 79, 31, 0); } }
+}
+.repoinfo { margin-top: 18px; min-height: 3.2em; font-size: 15px; color: var(--muted); max-width: 34em; }
+.repoinfo b { color: var(--ink); }
+.tags { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 28px; font: 14px var(--font-mono); }
+.tags span { border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; background: var(--paper); }
+.tags span b { font-weight: 600; }
+.tags span.bad b { color: var(--signal-text); }
+.tags .ne { color: var(--signal-text); font-weight: 700; }
+@media (prefers-reduced-motion: no-preference) {
+  .in .tags .ne { display: inline-block; animation: wob 3s ease-in-out infinite; }
+  @keyframes wob { 0%, 70%, 100% { transform: none; } 78% { transform: rotate(-12deg) scale(1.2); } 86% { transform: rotate(10deg) scale(1.2); } }
+}
+.copyside .measured { margin-top: 24px; }
+
+/* E. Doctor: one switch, watch the session shrink */
+.doc-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px 40px; align-items: end; }
+.doc-head h2 { margin: 0; }
+.doc-head p { margin: 0; max-width: 30em; }
+.meter { margin-top: 44px; border: 1px solid var(--line); border-radius: 22px; padding: clamp(20px, 3vw, 32px); }
+.meter-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px 24px; margin-bottom: 22px; }
+.meter-top .big { font: 800 clamp(40px, 6vw, 72px)/1 var(--font-display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.meter-top .big small { font: 500 15px var(--font-body); color: var(--muted); letter-spacing: 0; margin-left: 8px; }
+.toggle { display: inline-flex; align-items: center; gap: 12px; font: 600 15px var(--font-body); color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px 8px 8px; cursor: pointer; transition: border-color .2s; }
+.toggle:hover { border-color: var(--ink); }
+.toggle .knob { width: 44px; height: 26px; border-radius: 999px; background: var(--signal); position: relative; transition: background .25s; flex: none; }
+.toggle .knob::after { content: ""; position: absolute; top: 3px; left: 21px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .25s var(--ease); }
+.toggle[aria-pressed="false"] .knob { background: var(--bar); }
+.toggle[aria-pressed="false"] .knob::after { left: 3px; }
+.tokbar { position: relative; display: flex; height: 44px; border-radius: 10px; overflow: hidden; background: var(--wash); }
+.tokbar i { display: block; height: 100%; transition: width .9s var(--ease); }
+.tokbar .base { background: var(--bar); }
+.tokbar .extra { background: var(--signal); }
+.tokbar .gap { background: repeating-linear-gradient(90deg, var(--signal) 0 4px, transparent 4px 8px); }
+.tokscale { position: relative; height: 34px; margin-top: 8px; font: 12.5px var(--font-mono); color: var(--muted); }
+.tokscale span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.tokscale span::before { content: ""; position: absolute; left: 50%; top: -12px; height: 10px; border-left: 1px solid var(--muted); }
+.tokscale span.clean { color: var(--ink); }
+.doc-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px 48px; margin-top: 36px; align-items: start; }
+@media (min-width: 980px) { .doc-foot { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
 .mini { background: var(--term); color: var(--term-fg); border-radius: 14px; padding: 16px 18px; font: 13px/1.6 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
 .mini .t { color: var(--term-muted); }
-.mini .o { color: var(--signal); }
-.mini .ok { color: #9fd49a; }
+.mini .o { color: #ff6a3d; }
 
-/* Repo squares */
-.grid35 { display: grid; grid-template-columns: repeat(18, minmax(0, 1fr)); gap: 5px; max-width: 520px; }
-.grid35 i { aspect-ratio: 1; border-radius: 4px; background: #dcd8d2; }
-.grid35 i.hit { background: var(--signal); }
-.legend2 { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13.5px; color: var(--muted); margin-top: 14px; }
-.legend2 span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 7px; background: #dcd8d2; vertical-align: -1px; }
-.legend2 span.hit::before { background: var(--signal); }
-.pair { display: grid; gap: 28px; }
+/* F. Release check: one dark band, three numbers that count up */
+.proof { background: var(--band); color: var(--band-fg); }
+.proof h2 { color: var(--band-fg); max-width: 22em; }
+.proof h2 span { color: var(--band-muted); }
+.nums { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; margin-top: 56px; }
+@media (min-width: 860px) { .nums { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; } .nums > div + div { border-left: 1px solid color-mix(in srgb, var(--band-fg) 18%, transparent); padding-left: 36px; } }
+.nums b { display: block; font: 850 clamp(56px, 7.2vw, 104px)/.9 var(--font-display); letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
+.nums b.hot { color: var(--signal); }
+.nums span { display: block; margin-top: 14px; color: var(--band-muted); font-size: 16px; max-width: 18em; }
+.nums span strong { color: var(--band-fg); font-weight: 600; }
+.proof .method { color: var(--band-muted); margin-top: 48px; }
 
-/* Token stack */
-.stack { display: grid; gap: 16px; }
-.stack .bar { grid-template-columns: 150px minmax(0, 1fr); }
-@media (max-width: 520px) { .stack .bar { grid-template-columns: minmax(0, 1fr); gap: 6px; } }
-.seg { display: flex; height: 18px; border-radius: 4px; overflow: hidden; }
-.seg i { display: block; height: 100%; }
-.seg .base { background: #cfcac3; }
-.seg .extra { background: var(--signal); }
-.seg .gap { background: repeating-linear-gradient(90deg, var(--signal) 0 4px, transparent 4px 7px); }
+/* G. The data: leaderboard, in the wild, every package, how we test */
+.xtabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 5px; border: 1px solid var(--line); border-radius: 999px; width: fit-content; max-width: 100%; margin: 36px 0 28px; }
+.xtabs button { font: 600 15px/1 var(--font-body); color: var(--muted); background: none; border: 0; border-radius: 999px; padding: 12px 18px; cursor: pointer; transition: color .2s, background .2s; }
+.xtabs button span { font: 500 12px var(--font-mono); margin-left: 6px; opacity: .7; }
+.xtabs button:hover { color: var(--ink); }
+.xtabs button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
+@media (max-width: 640px) { .xtabs { border-radius: 18px; } .xtabs button { padding: 11px 14px; font-size: 14px; } }
+.xpanel[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) { .xpanel.show { animation: drop .5s var(--ease) both; } @keyframes drop { from { opacity: 0; transform: translateY(-10px); } } }
+.boardnote { margin: 0 0 22px; max-width: 46em; font-size: 17px; }
+.boardnote b { color: var(--signal-text); font-weight: 600; }
+.boardbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 16px; }
+.search { position: relative; flex: 1 1 300px; max-width: 480px; }
+.search input { width: 100%; font: 16px var(--font-body); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 13px 18px 13px 46px; }
+.search input::placeholder { color: var(--faint); }
+.search input:focus { outline: none; border-color: var(--signal); box-shadow: 0 0 0 4px var(--signal-soft); }
+.search svg { position: absolute; left: 17px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips button { font: 500 14px/1 var(--font-body); color: var(--muted); background: var(--paper); border: 1px solid var(--line); padding: 10px 14px; border-radius: 999px; cursor: pointer; }
+.chips button:hover { color: var(--ink); border-color: var(--ink); }
+.chips button[aria-pressed="true"] { color: #160700; background: var(--signal); border-color: var(--signal); }
+.table { border: 1px solid var(--line); border-radius: 18px; overflow-x: auto; background: var(--paper); }
+table { width: 100%; border-collapse: collapse; min-width: 720px; }
+th, td { padding: 14px 18px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
+tbody tr:last-child td { border-bottom: 0; }
+th { font: 600 13px/1.2 var(--font-body); color: var(--muted); background: var(--wash); }
+tbody tr { transition: opacity .2s ease; }
+tbody tr:hover td { background: var(--wash); }
+#rows:hover tr:not(:hover) { opacity: .5; }
+@media (prefers-reduced-motion: reduce) { #rows:hover tr:not(:hover) { opacity: 1; } }
+tbody tr.lb { cursor: pointer; }
+.lib { display: flex; align-items: center; gap: 14px; }
+.lib svg, .lib .mono { width: 26px; height: 26px; flex: none; fill: currentColor; }
+.lib .mono { border-radius: 7px; border: 1.5px solid currentColor; display: grid; place-items: center; font: 600 13px/1 var(--font-mono); }
+.lib b { display: block; font-weight: 600; }
+.lib small { display: block; font: 13px var(--font-mono); color: var(--muted); }
+.lib small.fieldtag { color: var(--signal-text); }
+.scorecell { display: flex; align-items: center; gap: 14px; min-width: 220px; }
+.sbar { position: relative; flex: 1; height: 12px; border-radius: 4px; background: var(--line); overflow: hidden; display: flex; transition: height .18s ease; }
+.sbar i { display: block; height: 100%; transform-origin: left; }
+.sbar .p { background: var(--pass); }
+.sbar .o { background: var(--signal); }
+.sbar .x { background: repeating-linear-gradient(45deg, var(--faint) 0 3px, transparent 3px 6px); }
+tbody tr:hover .sbar { height: 18px; }
+.pct { font: 500 14px var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 48px; text-align: right; }
+.pct small { color: var(--muted); font-size: 12px; display: block; }
+@media (prefers-reduced-motion: no-preference) { .grow .sbar i { animation: grow .9s var(--ease) both; animation-delay: var(--d, 0ms); } @keyframes grow { from { transform: scaleX(0); } } }
+.tag { display: inline-block; font: 500 12.5px/1 var(--font-mono); padding: 7px 10px; border-radius: 999px; background: var(--signal-soft); color: var(--signal-text); white-space: nowrap; }
+.muted { color: var(--muted); }
+.num { font: 14px var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.empty { padding: 28px 18px; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-top: 14px; color: var(--muted); font-size: 13.5px; }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.more { margin-left: auto; font: 500 14px var(--font-body); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 9px 16px; cursor: pointer; text-decoration: none; }
+.more:hover { border-color: var(--ink); color: var(--ink); }
+tr.detail td { background: var(--wash); color: var(--muted); font-size: 14.5px; padding: 18px 20px 22px; }
+tr.detail .dgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 28px; }
+tr.detail b { display: block; color: var(--ink); font-weight: 600; margin-bottom: 4px; }
+tr.detail ul { margin: 0; padding-left: 18px; }
+@media (max-width: 760px) { tr.detail .dgrid { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: no-preference) { tr.detail td { animation: drop .35s var(--ease) both; } }
+.riskstats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+.riskstats div { border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+.riskstats b { display: block; font: 800 34px/1 var(--font-display); letter-spacing: -0.02em; margin-bottom: 8px; }
+.riskstats span { color: var(--muted); font-size: 14.5px; }
+@media (max-width: 760px) { .riskstats { grid-template-columns: 1fr; } }
+.cov .eco { font: 500 11px var(--font-mono); padding: 3px 7px; border-radius: 5px; border: 1px solid var(--line); color: var(--muted); margin-left: 8px; }
+.cov .deep { font: 500 11px var(--font-mono); padding: 3px 7px; border-radius: 5px; background: var(--ink); color: var(--paper); margin-left: 6px; }
+.cov small { display: block; color: var(--muted); font-size: 12.5px; max-width: 46ch; }
+.risk { display: inline-block; font: 500 12.5px/1 var(--font-mono); padding: 7px 10px; border-radius: 999px; white-space: nowrap; }
+.risk.high { background: var(--signal); color: #160700; }
+.risk.medium { background: var(--signal-soft); color: var(--signal-text); }
+.risk.low { color: var(--muted); border: 1px solid var(--line); }
+.risk.deprecated { color: var(--ink); border: 1px dashed var(--muted); }
+.wbar { display: flex; align-items: center; gap: 10px; font: 13px var(--font-mono); color: var(--muted); }
+.wbar i { display: block; height: 10px; border-radius: 3px; background: var(--signal); }
+.livestrip { margin-top: 16px; padding: 14px 18px; border: 1px dashed var(--line); border-radius: 14px; color: var(--muted); font-size: 15px; }
+.livestrip b { color: var(--ink); font-weight: 600; }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.step { border: 1px solid var(--line); border-radius: 18px; padding: 24px; min-width: 0; transition: border-color .2s, transform .25s var(--ease); }
+.step:hover { border-color: var(--ink); transform: translateY(-3px); }
+.step .n { font: 900 40px/1 var(--font-display); color: var(--signal); }
+.step h3 { margin: 16px 0 8px; font: 600 18px/1.3 var(--font-body); }
+.step p { margin: 0; color: var(--muted); font-size: 15px; }
+.sure { margin-top: 16px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; border: 1px solid var(--line); border-radius: 18px; padding: 26px; align-items: center; }
+.sure h3 { font: 600 18px/1.3 var(--font-body); }
+.sure p { margin: 0 0 10px; color: var(--muted); font-size: 15px; }
+.sure .now { color: var(--ink); }
+.sure label { display: block; font-size: 15px; margin-bottom: 12px; }
+.sure input[type=range] { width: 100%; accent-color: var(--signal); }
+.ci { position: relative; height: 28px; margin-top: 16px; background: var(--wash); border-radius: 999px; }
+.ci-range { position: absolute; top: 6px; bottom: 6px; background: var(--signal-soft); border: 1.5px solid var(--signal); border-radius: 999px; transition: left .25s, width .25s; }
+.ci-dot { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--signal); }
+.ci-scale { display: flex; justify-content: space-between; font: 12px var(--font-mono); color: var(--faint); margin-top: 6px; }
+.ci-text { margin: 12px 0 0 !important; font: 14px var(--font-mono) !important; color: var(--ink) !important; }
+@media (max-width: 760px) { .steps, .sure { grid-template-columns: 1fr; } }
 
-/* Opt-in sharing */
-.share { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; align-items: start; }
-@media (min-width: 980px) { .share { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 72px; } }
-.share .what { color: var(--muted); max-width: 34em; margin: 0 0 24px; }
-.share ul { margin: 24px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 15px; }
-.share li { padding-left: 22px; position: relative; color: var(--muted); }
-.share li::before { content: ""; position: absolute; left: 2px; top: 0.6em; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--signal); }
-.live { display: grid; gap: 28px; }
-.live .n { font: 800 44px/1 var(--font-display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.live .lbl { font-size: 15px; color: var(--muted); margin-top: 6px; }
-.machines { display: grid; grid-template-columns: repeat(auto-fill, 16px); gap: 6px; margin-top: 14px; max-width: 460px; }
-.machines i { aspect-ratio: 1; border-radius: 50%; border: 1.5px dashed #cfcac3; }
-.machines i.on { border: 0; background: var(--signal); }
-.livepair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; border-top: 1px solid var(--line); padding-top: 24px; }
-.live .stamp { font-size: 13.5px; color: var(--muted); margin: 0; }
+/* H. Bright blocks near the bottom */
+.block { border-radius: 28px; padding: clamp(28px, 5vw, 64px); position: relative; overflow: hidden; }
+.block h2 { max-width: 14em; }
+.block.orange { background: var(--orange); color: var(--orange-ink); }
+.block.cobalt { background: var(--cobalt); color: var(--cobalt-ink); }
+.block a { color: inherit; }
+.share { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px 64px; align-items: start; }
+@media (min-width: 980px) { .share { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); } }
+.share .lead { font-size: 18px; max-width: 32em; margin: 0 0 26px; }
+.share .line { background: rgba(255,255,255,.22); border-color: rgba(26,7,0,.25); color: var(--orange-ink); }
+.share .line code::before { color: rgba(26,7,0,.55); }
+.share .copy { background: var(--orange-ink); color: #fff; border-color: var(--orange-ink); }
+.share .copy:hover { background: #3a1405; }
+.share ul { margin: 26px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 15px; }
+.share li { padding-left: 24px; position: relative; }
+.share li::before { content: ""; position: absolute; left: 2px; top: 0.55em; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--orange-ink); }
+.share li code { background: rgba(255,255,255,.22); border-color: rgba(26,7,0,.2); color: inherit; }
+.live > * { min-width: 0; }
+.live { display: grid; gap: 24px; background: rgba(255,255,255,.16); border: 1px solid rgba(26,7,0,.18); border-radius: 22px; padding: clamp(20px, 3vw, 30px); }
+.live .n { font: 850 52px/1 var(--font-display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.live .lbl { font-size: 15px; margin-top: 6px; opacity: .8; }
+.machines { display: grid; grid-template-columns: repeat(auto-fill, 16px); gap: 6px; margin-top: 14px; max-width: 100%; }
+.machines i { aspect-ratio: 1; border-radius: 50%; border: 1.5px dashed rgba(26,7,0,.45); }
+.machines i.on { border: 0; background: var(--orange-ink); }
+@media (prefers-reduced-motion: no-preference) { .in .machines i.on { animation: pulse 2.4s ease-in-out infinite; animation-delay: calc(var(--k) * .3s); } }
+.livepair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; border-top: 1px solid rgba(26,7,0,.2); padding-top: 22px; }
+.live .stamp { font-size: 13.5px; margin: 0; opacity: .8; }
+.blocks-bottom { padding-top: 0; }
+
 /* Trust */
 .three { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; margin-top: 48px; }
 @media (min-width: 860px) { .three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; } }
@@ -195,7 +503,7 @@ h3 { font: 700 20px/1.3 var(--font-display); letter-spacing: -0.01em; margin: 0 
 .pills button { font: 600 14.5px var(--font-body); padding: 9px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; }
 .pills button:hover { border-color: var(--ink); }
 .pills button[aria-selected="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-.panel { background: var(--term); color: var(--term-fg); border-radius: 18px; padding: 20px; min-height: 150px; }
+.panel { background: var(--term); color: var(--term-fg); border-radius: 18px; padding: 20px; min-height: 150px; box-shadow: var(--shadow); }
 .panel .ttl { font: 13px var(--font-body); color: var(--term-muted); margin-bottom: 12px; }
 .cmd { display: flex; align-items: flex-start; gap: 10px; justify-content: space-between; padding: 6px 0; }
 .cmd pre { margin: 0; font: 14px/1.6 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
@@ -204,23 +512,33 @@ h3 { font: 700 20px/1.3 var(--font-display); letter-spacing: -0.01em; margin: 0 
 .cmd .copy:hover { border-color: var(--term-fg); }
 .hint { font-size: 14.5px; color: var(--muted); margin: 14px 2px 0; }
 
-/* Teams */
+/* Teams (cobalt block) */
 .teams { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: end; }
 @media (min-width: 900px) { .teams { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); } }
-.teams ul { margin: 18px 0 0; padding-left: 20px; color: var(--muted); }
+.teams .lead { font-size: 18px; margin: 0; max-width: 34em; opacity: .9; }
+.teams ul { margin: 18px 0 0; padding-left: 20px; opacity: .9; }
 .teams li { margin: 4px 0; }
-.outline { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 999px; border: 1.5px solid var(--ink); color: var(--ink); font-weight: 700; text-decoration: none; }
-.outline:hover { background: var(--ink); color: var(--paper); }
+.outline { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 24px; border-radius: 999px; background: #fff; color: var(--cobalt); font-weight: 700; text-decoration: none; transition: transform .2s var(--ease); }
+.block .outline, .block .outline:hover { color: var(--cobalt); }
+.outline:hover { transform: translateY(-2px); }
+.outline svg { transition: transform .25s var(--ease); }
+.outline:hover svg { transform: translateX(4px); }
+.teams .small { color: inherit; opacity: .85; }
+.orbit { position: absolute; right: -60px; top: -60px; width: 260px; height: 260px; opacity: .35; pointer-events: none; }
+.orbit circle { fill: none; stroke: #fff; stroke-width: 1.2; }
+.orbit .sat { fill: #fff; stroke: none; }
+@media (prefers-reduced-motion: no-preference) { .in .orbit g { transform-origin: 130px 130px; animation: spin 18s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } } }
 
 /* FAQ */
 .faq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 @media (min-width: 980px) { .faq { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 72px; } }
 details { border-bottom: 1px solid var(--line); }
 details:first-child { border-top: 1px solid var(--line); }
-summary { cursor: pointer; list-style: none; padding: 20px 40px 20px 0; font-weight: 600; position: relative; }
+summary { cursor: pointer; list-style: none; padding: 20px 40px 20px 0; font-weight: 600; position: relative; transition: color .2s; }
+summary:hover { color: var(--signal-text); }
 summary::-webkit-details-marker { display: none; }
-summary::after { content: "+"; position: absolute; right: 4px; top: 16px; font: 400 24px/1 var(--font-body); color: var(--muted); }
-details[open] summary::after { content: "−"; }
+summary::after { content: "+"; position: absolute; right: 4px; top: 16px; font: 400 24px/1 var(--font-body); color: var(--muted); transition: transform .25s var(--ease); }
+details[open] summary::after { transform: rotate(45deg); }
 details p { margin: 0 0 20px; color: var(--muted); max-width: 44em; }
 
 footer { border-top: 1px solid var(--line); padding: 32px 0 max(40px, env(safe-area-inset-bottom)); font-size: 14px; color: var(--muted); }
@@ -269,7 +587,7 @@ footer a { color: var(--muted); }
 <div class="wrap race" aria-labelledby="raceTitle">
   <h2 id="raceTitle">Same agent, same six tasks, 60 runs each.</h2>
   <p class="intro">Each square is one run, filled when the hidden test passed.</p>
-  <div class="rows" id="rows">
+  <div class="rows" id="raceRows">
     <div class="row"><div class="who">Just ask<span>no help</span></div><div class="dots" data-ok="17"></div><div class="score">17/60<span>$1.32 and 243 s per correct result</span></div></div>
     <div class="row"><div class="who">"Use the newest"<span>one line in CLAUDE.md, web allowed</span></div><div class="dots" data-ok="54"></div><div class="score">54/60<span>$0.51 and 85 s per correct result</span></div></div>
     <div class="row os"><div class="who">With OneShot<span>one-line setup</span></div><div class="dots" data-ok="60"></div><div class="score">60/60<span>$0.32 and 53 s per correct result</span></div></div>
@@ -277,120 +595,317 @@ footer a { color: var(--muted); }
   <p class="method">Claude Code with Sonnet, fresh empty folder per run, graded by running a hidden test (never by an AI). Tasks: the newest Claude and OpenAI model, Node and Python CI, Node and Python Dockerfiles. Raw runs and scripts are in the repo under <code>results/live-v2</code>. Measured in Dec 2026 on OneShot's own tasks, 3 to 10 runs per setup: your results will vary. Re-checked on this release, 3 runs per task: 18 of 18 correct at $0.34 and 60 s per correct result.</p>
 </div>
 
-<section class="rule" id="features" aria-labelledby="f1">
-  <div class="wrap feat">
-    <div>
+<section class="rule" id="features" aria-labelledby="mTitle">
+  <div class="wrap">
+    <h2 class="statement" id="mTitle" data-r>Agents guess at three moments. <span>OneShot answers each one with today's facts and where they came from.</span></h2>
+    <div class="trio">
+      <figure data-r style="--i:1"><a href="#notes">
+        <svg class="art" viewBox="0 0 240 160" role="img" aria-label="A package box with a short note rising out of it">
+          <path class="s" d="M64 78 L120 56 L176 78"/>
+          <g class="a-rise"><rect class="s f" x="90" y="28" width="60" height="54" rx="5"/><path class="s" d="M100 42 H140 M100 52 H132"/><path class="s acc" d="M100 62 H120"/></g>
+          <path class="s f" d="M64 78 L120 100 L120 148 L64 126 Z"/><path class="s f" d="M120 100 L176 78 L176 126 L120 148 Z"/>
+          <path class="s" d="M64 78 L42 90 L98 112 L120 100 M176 78 L198 90 L142 112 L120 100"/>
+        </svg>
+        <figcaption><b>After an install</b>Two or three lines on what changed in that package, with the version and the official page. <em>Pick a package</em></figcaption>
+      </a></figure>
+      <figure data-r style="--i:2"><a href="#rules">
+        <svg class="art" viewBox="0 0 240 160" role="img" aria-label="An API request with one setting struck out and a checked stamp">
+          <rect class="s f" x="46" y="20" width="124" height="120" rx="8"/>
+          <path class="s" d="M62 40 H112 M72 58 H150 M72 76 H136 M72 94 H146 M62 114 H92"/>
+          <path class="s acc a-strike" d="M66 76 H142"/>
+          <circle class="f" cx="170" cy="114" r="27"/>
+          <circle class="s acc a-stamp" cx="170" cy="114" r="24"/>
+          <path class="s acc a-stamp" d="M159 114 l8 8 l15 -16"/>
+        </svg>
+        <figcaption><b>Before the first API call</b>Model names, prices and the settings that return a 400, checked offline. <em>Edit a request</em></figcaption>
+      </a></figure>
+      <figure data-r style="--i:3"><a href="#health">
+        <svg class="art" viewBox="0 0 240 160" role="img" aria-label="A checklist with two ticks and one flagged item, next to a clock that has stopped">
+          <rect class="s f" x="34" y="22" width="124" height="118" rx="8"/>
+          <rect class="s" x="50" y="44" width="14" height="14" rx="3"/><path class="s" d="M76 51 H140"/>
+          <rect class="s" x="50" y="74" width="14" height="14" rx="3"/><path class="s" d="M76 81 H130"/>
+          <rect class="s" x="50" y="104" width="14" height="14" rx="3"/><path class="s acc" d="M76 111 H136"/>
+          <path class="s acc a-tick" style="--k:0" d="M53 51 l3 3 l6 -6"/>
+          <path class="s acc a-tick" style="--k:1" d="M53 81 l3 3 l6 -6"/>
+          <circle class="dot a-pulse" cx="57" cy="111" r="3.5"/>
+          <circle class="s f" cx="196" cy="52" r="22"/>
+          <path class="s a-hand" d="M196 52 V36"/><path class="s" d="M196 52 H206"/>
+          <circle class="dot" cx="196" cy="52" r="2.2"/>
+        </svg>
+        <figcaption><b>Before "done"</b>Outdated values, scheduled workflows that stopped, and release files that disagree on the version. <em>Find the stopped ones</em></figcaption>
+      </a></figure>
+    </div>
+  </div>
+</section>
+
+<section class="rule" id="notes" aria-labelledby="f1">
+  <div class="wrap">
+    <div class="notes-head" data-r>
       <h2 id="f1">Notes for the packages agents get wrong.</h2>
-      <p class="what">When your agent installs one of 32 packages with a recent breaking change (AI SDK, msw, marked, Next.js, Tailwind, Express and more), OneShot adds two or three short lines: what changed, the working pattern, and how to test without a key. Each line names the package version it applies to and its official source.</p>
-      <p class="measured"><b>28% cheaper per correct result</b> across six tasks, and 18% faster, with every run still correct (18 of 18 on both versions). The biggest wins were on the hardest packages: AI SDK and marked cost about half.</p>
-      <p class="switch">In Claude Code it arrives right after the install. Every other agent gets the same notes from <code>check_package</code>. Turn off with <code>ONESHOT_NOTES=off</code>.</p>
+      <p class="what">When your agent installs one of 32 packages with a recent breaking change, OneShot adds two or three short lines: what changed, the working pattern, and how to test without a key. Each line names the version it applies to and its official source.</p>
     </div>
-    <div class="fig">
-      <h3>Agent cost per correct result, 3 runs per task</h3>
-      <div class="key"><span>Without notes (0.5.3)</span><span class="new">With notes</span></div>
-      <div class="bars" data-max="1.17">
-        <div class="bar"><b>AI SDK 7</b><div class="track"><i data-v="1.17"></i><em>$1.17</em></div><div class="track new"><i data-v="0.55"></i><em>$0.55</em></div></div>
-        <div class="bar"><b>marked 18</b><div class="track"><i data-v="1.02"></i><em>$1.02</em></div><div class="track new"><i data-v="0.54"></i><em>$0.54</em></div></div>
-        <div class="bar"><b>All six tasks</b><div class="track"><i data-v="0.64"></i><em>$0.64, 115 s</em></div><div class="track new"><i data-v="0.46"></i><em>$0.46, 94 s</em></div></div>
+    <div class="pkgdemo" data-r style="--i:1">
+      <div class="pkglist" role="tablist" aria-label="Pick a package to see its note" id="pkglist"></div>
+      <div class="term pkgterm" role="tabpanel" id="pkgpanel" aria-live="polite">
+        <div class="termbar"><i></i><i></i><i></i><span>Claude Code</span></div>
+<pre id="pkgpre"><span class="t">●</span> Bash <span class="t">npm install ai</span>
+<span class="note"><span class="o">OneShot</span> notes for ai@7:
+<span class="nl">- ai 7.x: tools take inputSchema (not parameters), multi-step runs use stopWhen: stepCountIs(n) (not maxSteps), and structured results are in result.output (not experimental_output).</span><span class="src">– ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling</span></span></pre>
       </div>
-      <p class="cap">Next.js 16, Tailwind 4 and Express 5 moved by less than 10% either way; msw cost a little more while agents checked the rename locally. Three runs per task, so per-task gaps under about 30% are noise; the pooled row is the reliable one.</p>
+    </div>
+    <div class="notes-foot">
+      <div data-r>
+        <p class="measured"><b>28% cheaper per correct result</b> across six tasks, and 18% faster, with every run still correct (18 of 18 on both versions). The biggest wins were on the hardest packages: AI SDK and marked cost about half.</p>
+        <p class="switch">In Claude Code the note arrives right after the install. Every other agent gets the same notes from <code>check_package</code>. Turn off with <code>ONESHOT_NOTES=off</code>.</p>
+      </div>
+      <div data-r style="--i:1">
+        <div class="key"><span>Without notes (0.5.3)</span><span class="new">With notes</span></div>
+        <div class="bars" data-max="1.17">
+          <div class="bar"><b>AI SDK 7</b><div class="track"><i data-v="1.17" style="--k:0"></i><em>$1.17</em></div><div class="track new"><i data-v="0.55" style="--k:1"></i><em>$0.55</em></div></div>
+          <div class="bar"><b>marked 18</b><div class="track"><i data-v="1.02" style="--k:2"></i><em>$1.02</em></div><div class="track new"><i data-v="0.54" style="--k:3"></i><em>$0.54</em></div></div>
+          <div class="bar"><b>All six tasks</b><div class="track"><i data-v="0.64" style="--k:4"></i><em>$0.64, 115 s</em></div><div class="track new"><i data-v="0.46" style="--k:5"></i><em>$0.46, 94 s</em></div></div>
+        </div>
+        <p class="cap">Agent cost per correct result, 3 runs per task. Next.js 16, Tailwind 4 and Express 5 moved by less than 10% either way; msw cost a little more while agents checked the rename locally. Per-task gaps under about 30% are noise; the pooled row is the reliable one.</p>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="rule" aria-labelledby="f2">
-  <div class="wrap feat">
-    <div>
+<section class="band" id="rules" aria-labelledby="f2">
+  <div class="wrap">
+    <div class="notes-head" data-r>
       <h2 id="f2">Model rules, checked before the first API call.</h2>
-      <p class="what">Agents write model names, prices and parameters from memory, then need a real key to find out the request fails. OneShot knows each current Claude and GPT model's price, limits and the documented 400 errors. <code>check_request</code> takes a request body and answers offline: accepted, or the exact error the API would return, plus the cost.</p>
-      <p class="measured">Claude task: <b>5 of 5</b> correct at $0.75 and 130 s per correct result, against 4 of 5 at $2.11 and 274 s with no help. OpenAI task: <b>3 of 3</b>, against <b>0 of 3</b> with no help: every run sent <code>temperature</code>, which the newest models reject.</p>
-      <p class="switch">No key, nothing sent. Turn off with <code>ONESHOT_MODEL_DETAILS=off</code> or <code>ONESHOT_CHECK_REQUEST=off</code>.</p>
+      <p class="what">Agents write model names, prices and parameters from memory, then need a real key to find out the request fails. <code>check_request</code> takes a request body and answers offline: accepted, or the error the API would return, plus the cost.</p>
     </div>
-    <div class="fig">
-      <h3>A thinking budget on Sonnet 5.5, checked offline</h3>
-<pre class="mini"><span class="t">$ npx -y oneshot-agent check-request request.json</span>
-<span class="o">Would fail:</span> HTTP 400 invalid_request_error: "thinking.type.enabled" is not supported for this model. Use "thinking.type.adaptive" and "output_config.effort" to control thinking behavior. <span class="t">(exact API text, from the docs)</span>
-<span class="o">Also:</span> Non-default temperature, top_p or top_k returns a 400 on this model. Leave them out; control depth with output_config.effort.
-Estimated cost per call: up to $0.02 at $2 / $10 per MTok.
-<span class="t">(source: platform.claude.com/docs …; checked 2026-12-02. Offline check: no key, nothing sent.)</span></pre>
-      <p class="cap">Real output for <code>{"model": "claude-sonnet-5-5", "thinking": {"type": "enabled", "budget_tokens": 8000}, "temperature": 0.2, …}</code>. Agents reach for both settings by habit.</p>
+    <div class="rules-grid">
+      <div class="req" data-r style="--i:1">
+        <div class="ttl"><span>request.json</span><span>click the orange parts</span></div>
+<pre>{
+  <span class="k">"model":</span> "claude-sonnet-5-5",
+  <span class="k">"max_tokens":</span> 4000,
+  <span class="k">"thinking":</span>
+<button type="button" class="tog" id="tThink" aria-pressed="true" aria-label="Thinking setting: enabled with a budget. Click to switch to adaptive.">{ "type": "enabled", "budget_tokens": 8000 },</button>
+  <button type="button" class="tog" id="tTemp" aria-pressed="true" aria-label="Temperature 0.2 is in the request. Click to remove it.">"temperature": 0.2,</button>
+  <span class="k">"messages":</span> [{ "role": "user", "content": "hi" }]
+}</pre>
+        <p class="hintline">These are the two settings agents add by habit. Switch them and the verdict on the right updates.</p>
+      </div>
+      <div class="verdict bad" id="verdict" data-r style="--i:2" aria-live="polite">
+        <div class="state"><i></i><span id="vState">Would fail</span></div>
+        <pre id="vText"></pre>
+      </div>
+    </div>
+    <p class="switch" data-r>The verdicts are the real output of <code>npx -y oneshot-agent check-request request.json</code> for each version of this request. No key, nothing sent. Turn off with <code>ONESHOT_MODEL_DETAILS=off</code> or <code>ONESHOT_CHECK_REQUEST=off</code>.</p>
+    <div class="duel" data-r>
+      <div>
+        <h3>Claude task, 5 runs each</h3>
+        <div class="vs">
+          <div class="who">No help<span>$2.11 and 274 s per correct result</span></div>
+          <div class="runs"><i class="y ink" style="--k:0"></i><i class="y ink" style="--k:1"></i><i class="y ink" style="--k:2"></i><i class="y ink" style="--k:3"></i><i></i><b>4/5</b></div>
+          <div class="who">With OneShot<span>$0.75 and 130 s per correct result</span></div>
+          <div class="runs"><i class="y" style="--k:4"></i><i class="y" style="--k:5"></i><i class="y" style="--k:6"></i><i class="y" style="--k:7"></i><i class="y" style="--k:8"></i><b>5/5</b></div>
+        </div>
+      </div>
+      <div>
+        <h3>OpenAI task, 3 runs each</h3>
+        <div class="vs">
+          <div class="who">No help<span>every run sent <code>temperature</code>, which the newest models reject</span></div>
+          <div class="runs"><i></i><i></i><i></i><b>0/3</b></div>
+          <div class="who">With OneShot<span>$0.39 and 77 s per correct result</span></div>
+          <div class="runs"><i class="y" style="--k:2"></i><i class="y" style="--k:3"></i><i class="y" style="--k:4"></i><b>3/3</b></div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="rule" aria-labelledby="f3">
-  <div class="wrap feat">
-    <div>
+<section id="health" aria-labelledby="f3">
+  <div class="wrap health">
+    <div class="copyside" data-r>
       <h2 id="f3">Repo health your agent can't see.</h2>
-      <p class="what">Before your agent says it's done, OneShot also checks two things it never looks at: scheduled GitHub workflows that stopped running, and release manifests that disagree on the version.</p>
-      <p class="measured"><b>8 of 8</b> stopped scheduled workflows and <b>2 of 2</b> version mismatches found in public repos, with no false alarms.</p>
+      <p class="what">Before your agent says it's done, OneShot also checks two things it never looks at: scheduled GitHub workflows that stopped running, and release files that disagree on the version.</p>
+      <p class="measured"><b>8 of 8</b> stopped schedules and <b>2 of 2</b> version mismatches found in public repos, with no false alarms.</p>
       <p class="switch">The workflow check uses your GitHub token and is skipped without one. Turn off with <code>ONESHOT_WORKFLOWS=off</code> or <code>ONESHOT_RELEASE_CHECK=off</code>. Download and maintainer counts for new packages are off by default: in our runs agents read the caution and installed the tiny package anyway. <code>ONESHOT_TRUST=on</code> turns them on.</p>
     </div>
-    <div class="fig">
-      <div class="pair">
-        <div>
-          <h3>35 public repos with scheduled workflows</h3>
-          <div class="grid35" id="grid35" role="img" aria-label="35 squares, 8 orange: the repos where a scheduled workflow had stopped. OneShot flagged all 8 and no others."></div>
-          <div class="legend2"><span class="hit">A schedule had stopped: all 8 flagged</span><span>Running fine: none flagged</span></div>
-        </div>
-        <div>
-          <h3>4 repos with release manifests</h3>
-          <div class="grid35" id="grid4" role="img" aria-label="4 squares, 2 orange: the repos where package.json and server.json or plugin.json disagreed. Both flagged." style="grid-template-columns: repeat(18, minmax(0, 1fr))"></div>
-          <div class="legend2"><span class="hit">Versions disagreed: both flagged</span></div>
-        </div>
-      </div>
+    <div data-r style="--i:1">
+      <div class="repogrid" id="repogrid" role="group" aria-label="35 public repos with scheduled workflows. 8 had a schedule that stopped; OneShot flagged all 8 and no others. Select a square for details."></div>
+      <p class="repoinfo" id="repoinfo">35 public repos with scheduled workflows. Hover or tap a square: the orange ones had a schedule that stopped running.</p>
+      <div class="tags" aria-label="Release version mismatch example"><span>package.json <b>0.4.4</b></span><span class="ne" aria-hidden="true">≠</span><span class="bad">server.json <b>0.5.3</b></span><span class="muted" style="border:0;padding:0;background:none;font-family:var(--font-body)">It even caught OneShot's own checkout.</span></div>
       <p class="cap">From 200 public repos with a CLAUDE.md, checked against the GitHub API on 2 Dec 2026. Small samples, one point in time.</p>
     </div>
   </div>
 </section>
 
-<section class="rule" aria-labelledby="f4">
-  <div class="wrap feat">
-    <div>
+<section class="rule" id="doctor" aria-labelledby="f4">
+  <div class="wrap">
+    <div class="doc-head" data-r>
       <h2 id="f4">See what your setup costs every session.</h2>
-      <p class="what"><code>oneshot-agent doctor</code> lists what Claude Code loads before you type a word: plugins, skills, MCP servers, hooks and memory files, with an estimate of the tokens each one adds and which ones you never use. Read-only: it changes nothing.</p>
-      <p class="measured">On a real setup it pointed at one plugin. Turning just that plugin off removed <b>70–100% of the extra tokens</b>. It shows what your setup costs; it doesn't promise a saving. Following its advice made one small task 16% cheaper ($0.72 to $0.61).</p>
-      <p class="switch"><code>--measure</code> runs two one-line turns with your default model for the exact number.</p>
+      <p class="what"><code>oneshot-agent doctor</code> lists what Claude Code loads before you type a word: plugins, skills, MCP servers, hooks and memory files, with the tokens each one adds. Read-only: it changes nothing.</p>
     </div>
-    <div class="fig">
-      <h3>Prompt tokens of one "Reply OK" turn, Sonnet</h3>
-      <div class="stack" data-max="55000">
-        <div class="bar"><b>Clean Claude Code</b><div><div class="seg" data-total="37843"><i class="base" data-v="37843"></i></div><div class="track"><em>37.8K</em></div></div></div>
-        <div class="bar"><b>Full setup</b><div><div class="seg"><i class="base" data-v="37843"></i><i class="extra" data-v="12232"></i><i class="gap" data-v="4881"></i></div><div class="track"><em>50–55K</em></div></div></div>
-        <div class="bar"><b>Without the one plugin doctor named</b><div><div class="seg"><i class="base" data-v="37843"></i><i class="extra" data-v="588"></i><i class="gap" data-v="3612"></i></div><div class="track"><em>38–42K</em></div></div></div>
+    <div class="meter" data-r style="--i:1">
+      <div class="meter-top">
+        <div class="big" id="tokBig">50–55K<small>prompt tokens, one "Reply OK" turn, Sonnet</small></div>
+        <button type="button" class="toggle" id="plugTog" aria-pressed="true"><span class="knob" aria-hidden="true"></span><span id="plugLbl">The plugin doctor named: on</span></button>
       </div>
-<pre class="mini" style="margin-top:22px"><span class="t">$ npx -y oneshot-agent doctor</span>
+      <div class="tokbar" role="img" id="tokbar" aria-label="Full setup: 50 to 55 thousand prompt tokens, against 37.8 thousand for clean Claude Code.">
+        <i class="base" data-v="37843"></i><i class="extra" id="tokExtra"></i><i class="gap" id="tokGap"></i>
+      </div>
+      <div class="tokscale" aria-hidden="true"><span class="clean" style="left:68.8%">clean Claude Code 37.8K</span><span style="left:100%;transform:translateX(-100%)">55K</span></div>
+    </div>
+    <div class="doc-foot">
+      <div data-r>
+        <p class="measured">On a real setup it pointed at one plugin. Turning just that plugin off removed <b>70–100% of the extra tokens</b>. It shows what your setup costs; it doesn't promise a saving. Following its advice made one small task 16% cheaper ($0.72 to $0.61).</p>
+        <p class="switch"><code>--measure</code> runs two one-line turns with your default model for the exact number. Hatched: the range across repeated turns.</p>
+      </div>
+<pre class="mini" data-r style="--i:1"><span class="t">$ npx -y oneshot-agent doctor</span>
   plugin  vercel: ~3341 tokens (40 skills, 4 commands, 3 agents, 1 MCP server, hooks: 4 SessionStart …)
 <span class="o">Suggestions</span> (nothing is changed for you):
   - vercel: 4 SessionStart hooks add text to the start of every session, even unrelated ones.</pre>
-      <p class="cap">Hatched: the range across repeated turns. In an earlier benchmark the same full setup made a small task cost $0.72 instead of $0.22.</p>
     </div>
   </div>
 </section>
 
-<section class="rule" id="share" aria-labelledby="shareTitle">
-  <div class="wrap share">
-    <div>
-      <h2 id="shareTitle">Help others, help yourself.</h2>
-      <p class="what">Turn on sharing and OneShot sends a short anonymous note when it finds an outdated value in your project, and another when your agent fixes it. Those notes show which facts and package notes are missing, so OneShot gets more reliable for everyone, you included.</p>
-      <span class="line"><code>npx oneshot-agent share on</code><button type="button" class="copy" data-copy="npx oneshot-agent share on">Copy</button></span>
-      <ul>
-        <li>Only public names and versions, such as "zod 3 written, 4 is current". No code, file paths or repo names.</li>
-        <li>Your machine is a random ID, hashed again in the public dataset.</li>
-        <li><code>npx oneshot-agent share preview</code> prints exactly what would be sent. <code>share off</code> stops it.</li>
-      </ul>
+<section class="proof" id="release" aria-labelledby="pTitle">
+  <div class="wrap">
+    <h2 id="pTitle" class="statement" data-r>This release, re-checked on all six tasks. <span>Against telling the agent to look things up itself.</span></h2>
+    <div class="nums" id="nums">
+      <div data-r style="--i:1"><b data-to="18" data-fmt="frac">18/18</b><span><strong>correct.</strong> Told to look things up, the agent got 54 of 60.</span></div>
+      <div data-r style="--i:2"><b class="hot" data-to="33" data-fmt="neg">−33%</b><span><strong>cost per correct result:</strong> $0.34 against $0.51.</span></div>
+      <div data-r style="--i:3"><b data-to="29" data-fmt="neg">−29%</b><span><strong>time per correct result:</strong> 60 s against 85 s.</span></div>
     </div>
-    <div class="fig live" id="live" aria-live="polite">
+    <p class="method" data-r>Measured with Claude Code (Sonnet) on OneShot's own benchmark tasks with hidden tests, 3–10 runs per setup, Dec 2026. Your results will vary. This release: 3 runs per task; "look it up": 10 runs per task, one line in CLAUDE.md, web allowed.</p>
+  </div>
+</section>
+
+<section id="data" aria-labelledby="dTitle">
+  <div class="wrap">
+    <div class="notes-head" data-r>
+      <h2 id="dTitle">The leaderboard.</h2>
+      <p class="what">Every library we test: a plain request in an empty folder, Claude Code working alone, and a hidden test that runs the code. Plus what public repos actually contain, and every popular package rated for how likely agents are to slip.</p>
+    </div>
+    <div class="xtabs" role="tablist" aria-label="Explore the data" data-r style="--i:1">
+      <button role="tab" id="x-board" aria-selected="true" aria-controls="board">Leaderboard <span>31</span></button>
+      <button role="tab" id="x-wild" aria-selected="false" aria-controls="wild">In the wild <span id="wildN">200 repos</span></button>
+      <button role="tab" id="x-every" aria-selected="false" aria-controls="every">Every package <span>1,467</span></button>
+      <button role="tab" id="x-method" aria-selected="false" aria-controls="method">How we test</button>
+    </div>
+
+    <div class="xpanel" id="board" role="tabpanel" aria-labelledby="x-board" data-r style="--i:2">
+      <p class="boardnote" id="boardNote"></p>
+      <div class="boardbar">
+        <label class="search" for="q">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" type="search" placeholder="Search Stripe, Next.js, Supabase…" autocomplete="off" aria-label="Search libraries">
+        </label>
+        <div class="chips" role="group" aria-label="Filter" id="boardChips">
+          <button type="button" data-f="all" aria-pressed="true">All</button>
+          <button type="button" data-f="old" aria-pressed="false">Outdated installs</button>
+          <button type="button" data-f="fail" aria-pressed="false">Any failure</button>
+        </div>
+      </div>
+      <div class="table" id="boardTable">
+        <table>
+          <thead><tr><th>Library</th><th>Worked first try</th><th>Outdated install</th><th>Median time</th><th title="What Claude Code itself spent per run (median). OneShot is free.">Agent cost per run</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="empty" id="empty" hidden>No library matches. Tell us which one to test next on GitHub.</div>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--pass)"></i>Worked first try</span>
+        <span><i style="background:var(--signal)"></i>Outdated major</span>
+        <span><i style="background:repeating-linear-gradient(45deg,var(--faint) 0 3px,transparent 3px 6px)"></i>Failed</span>
+        <span>Click a row for details</span>
+        <span id="updated"></span>
+        <button type="button" class="more" id="boardMore">Show all</button>
+      </div>
+    </div>
+
+    <div class="xpanel" id="wild" role="tabpanel" aria-labelledby="x-wild" hidden>
+      <p class="boardnote" id="wildNote">What public repos that use coding agents actually contain.</p>
+      <div class="riskstats" id="wildStats"></div>
+      <div class="table">
+        <table class="cov">
+          <thead><tr><th>What's written</th><th>Current</th><th>Repos</th></tr></thead>
+          <tbody id="wildRows"></tbody>
+        </table>
+      </div>
+      <div class="livestrip" id="wildLive"></div>
+      <div class="legend"><span id="wildMeta"></span><a class="more" href="/data">All numbers, method and downloads</a></div>
+    </div>
+
+    <div class="xpanel" id="every" role="tabpanel" aria-labelledby="x-every" hidden>
+      <div class="riskstats" id="riskStats"></div>
+      <div class="boardbar">
+        <label class="search" for="q2">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q2" type="search" placeholder="Search any package: react, pydantic, prisma…" autocomplete="off" aria-label="Search packages">
+        </label>
+        <div class="chips" role="group" aria-label="Filter packages" id="covChips">
+          <button type="button" data-k="high" aria-pressed="true">Agents likely slip</button>
+          <button type="button" data-k="deprecated" aria-pressed="false">Deprecated</button>
+          <button type="button" data-k="all" aria-pressed="false">All</button>
+          <button type="button" data-s="p" aria-pressed="false" id="pyOnly">Python only</button>
+        </div>
+      </div>
+      <div class="table">
+        <table class="cov">
+          <thead><tr><th>Package</th><th>Current</th><th>This major since</th><th>Risk for agents</th></tr></thead>
+          <tbody id="covRows"></tbody>
+        </table>
+        <div class="empty" id="covEmpty" hidden>Not in our top list yet. OneShot still checks it live: <code>npx -y oneshot-agent check &lt;name&gt;</code></div>
+      </div>
+      <div class="legend"><span id="covMeta"></span><button type="button" class="more" id="covMore">Show more</button></div>
+    </div>
+
+    <div class="xpanel" id="method" role="tabpanel" aria-labelledby="x-method" hidden>
+      <div class="steps">
+        <div class="step"><div class="n">01</div><h3>Empty folder, plain request</h3><p>"Set up Stripe Checkout for a monthly plan." What a developer would type.</p></div>
+        <div class="step"><div class="n">02</div><h3>The agent works alone</h3><p>Nobody answers questions. It installs, writes and checks its own code.</p></div>
+        <div class="step"><div class="n">03</div><h3>A hidden test runs it</h3><p>Does it work, on the current major? Graded by running code, never by an AI.</p></div>
+      </div>
+      <div class="sure">
+        <div>
+          <h3>How sure are we?</h3>
+          <p>Agents don't do the same thing every time. Move the slider to see how precise a score gets with more runs.</p>
+          <p class="now" id="sureNow"></p>
+        </div>
+        <div>
+          <label for="runsSlider">Runs per library: <b id="runsVal">5</b></label>
+          <input type="range" id="runsSlider" min="5" max="100" step="5" value="5">
+          <div class="ci"><div class="ci-range" id="ciRange"></div><div class="ci-dot" id="ciDot"></div></div>
+          <div class="ci-scale"><span>0%</span><span>50%</span><span>100%</span></div>
+          <p class="ci-text" id="ciText"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="blocks-bottom" id="share" aria-labelledby="shareTitle">
+  <div class="wrap">
+    <div class="block orange share" data-r>
       <div>
-        <div class="n" id="lvMachines">&nbsp;</div>
-        <div class="lbl" id="lvMachinesLbl">machines shared in the last 90 days</div>
-        <div class="machines" id="lvDots" aria-hidden="true"></div>
+        <h2 id="shareTitle">Help others, help yourself.</h2>
+        <p class="lead">Turn on sharing and OneShot sends a short anonymous note when it finds an outdated value in your project, and another when your agent fixes it. Those notes show which facts and package notes are missing, so OneShot gets more reliable for everyone, you included.</p>
+        <span class="line"><code>npx oneshot-agent share on</code><button type="button" class="copy" data-copy="npx oneshot-agent share on">Copy</button></span>
+        <ul>
+          <li>Only public names and versions, such as "zod 3 written, 4 is current". No code, file paths or repo names.</li>
+          <li>Your machine is a random ID, hashed again in the public dataset.</li>
+          <li><code>npx oneshot-agent share preview</code> prints exactly what would be sent. <code>share off</code> stops it.</li>
+        </ul>
       </div>
-      <div class="livepair">
-        <div><div class="n" id="lvFound">&nbsp;</div><div class="lbl">outdated values reported in the last 90 days</div></div>
-        <div><div class="n" id="lvFixed">&nbsp;</div><div class="lbl" id="lvFixedLbl">fixed by agents after OneShot flagged them</div></div>
+      <div class="live" id="live" aria-live="polite">
+        <div>
+          <div class="n" id="lvMachines">&nbsp;</div>
+          <div class="lbl" id="lvMachinesLbl">machines shared in the last 90 days</div>
+          <div class="machines" id="lvDots" aria-hidden="true"></div>
+        </div>
+        <div class="livepair">
+          <div><div class="n" id="lvFound">&nbsp;</div><div class="lbl">outdated values reported in the last 90 days</div></div>
+          <div><div class="n" id="lvFixed">&nbsp;</div><div class="lbl" id="lvFixedLbl">fixed by agents after OneShot flagged them</div></div>
+        </div>
+        <p class="stamp" id="lvStamp">Live from <a href="/data">the open data page</a>. A value is published once 3 different machines report it.</p>
       </div>
-      <p class="stamp" id="lvStamp">Live from <a href="/data">the open data page</a>. A value is published once 3 different machines report it.</p>
     </div>
   </div>
 </section>
@@ -436,18 +951,21 @@ Estimated cost per call: up to $0.02 at $2 / $10 per MTok.
   </div>
 </section>
 
-<section class="rule" id="teams" aria-labelledby="teamsTitle">
-  <div class="wrap teams">
-    <div>
-      <h2 id="teamsTitle">For teams and platforms.</h2>
-      <p class="intro">The same checked facts as an API, for products that generate code or run agents for many users.</p>
-      <ul>
-        <li>Package checks, notes and model rules over HTTPS, with sources and dates.</li>
-        <li>Pay per call, with a free allowance to start.</li>
-        <li>The open-source tools stay free.</li>
-      </ul>
+<section class="blocks-bottom" id="teams" aria-labelledby="teamsTitle">
+  <div class="wrap">
+    <div class="block cobalt teams" data-r>
+      <svg class="orbit" viewBox="0 0 260 260" aria-hidden="true"><circle cx="130" cy="130" r="120"/><circle cx="130" cy="130" r="80"/><circle cx="130" cy="130" r="40"/><g><circle class="sat" cx="130" cy="10" r="6"/><circle class="sat" cx="210" cy="130" r="4"/><circle class="sat" cx="130" cy="170" r="3"/></g></svg>
+      <div>
+        <h2 id="teamsTitle">For teams and platforms.</h2>
+        <p class="lead">The same checked facts as an API, for products that generate code or run agents for many users.</p>
+        <ul>
+          <li>Package checks, notes and model rules over HTTPS, with sources and dates.</li>
+          <li>Pay per call, with a free allowance to start.</li>
+          <li>The open-source tools stay free.</li>
+        </ul>
+      </div>
+      <div><a class="outline" id="apiLink" href="https://api.oneshotagent.dev">See the OneShot API <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a><p class="small"><span class="ph">API address not final: needs Daniel</span></p></div>
     </div>
-    <div><a class="outline" id="apiLink" href="https://api.oneshotagent.dev">See the OneShot API</a><p class="small"><span class="ph">API address not final: needs Daniel</span></p></div>
   </div>
 </section>
 
@@ -474,8 +992,14 @@ Estimated cost per call: up to $0.02 at $2 / $10 per MTok.
 </footer>
 
 <script type="application/json" id="field">{}</script>
+<script type="application/json" id="seed">{}</script>
 <script>
 (() => {
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fmt = (n) => Number(n).toLocaleString('en-US');
+
   // Copy buttons
   document.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-copy]');
@@ -485,16 +1009,23 @@ Estimated cost per call: up to $0.02 at $2 / $10 per MTok.
     setTimeout(() => (b.textContent = 'Copy'), 1600);
   });
 
-  // The race: one square per run; the only animation on the page, once, when it scrolls into view.
+  // Reveal: sections below the hero fade in from above, once. Trust, install and FAQ get it too.
+  document.querySelectorAll('#trust .wrap > *, #install .inst > *, #faq .faq > *').forEach((n, i) => { n.setAttribute('data-r', ''); n.style.setProperty('--i', i % 3); });
+  const revealed = (n) => n.classList.add('in');
+  if ('IntersectionObserver' in window) {
+    const rio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { revealed(e.target); rio.unobserve(e.target); } }), { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    document.querySelectorAll('[data-r]').forEach((n) => rio.observe(n));
+  } else document.querySelectorAll('[data-r]').forEach(revealed);
+
+  // The race: one square per run; fills once when it scrolls into view.
   const rows = document.querySelectorAll('.dots[data-ok]');
   for (const d of rows) {
     const ok = +d.dataset.ok;
     for (let i = 0; i < 60; i++) { const s = document.createElement('i'); if (i < ok) { s.className = 'r'; s.style.setProperty('--n', i); } d.append(s); }
   }
-  const race = document.getElementById('rows');
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { rows.forEach((d) => d.classList.add('go')); io.disconnect(); } }, { threshold: 0.4 });
-    io.observe(race);
+    io.observe(document.querySelector('.race .rows'));
   }
 
   // Bars: width relative to the largest value in the chart.
@@ -502,34 +1033,368 @@ Estimated cost per call: up to $0.02 at $2 / $10 per MTok.
     const max = +chart.dataset.max;
     for (const i of chart.querySelectorAll('i[data-v]')) i.style.width = `calc((100% - 120px) * ${(+i.dataset.v / max).toFixed(4)})`;
   }
-  for (const chart of document.querySelectorAll('.stack[data-max]')) {
-    const max = +chart.dataset.max;
-    for (const i of chart.querySelectorAll('.seg i')) i.style.width = `${(100 * +i.dataset.v / max).toFixed(2)}%`;
+
+  // B. Package notes: real lines from data/cards.json (long lines shortened with …).
+  const PKG = [
+    ['ai', 7, 'AI SDK', ['ai 7.x: tools take inputSchema (not parameters), multi-step runs use stopWhen: stepCountIs(n) (not maxSteps), and structured results are in result.output (not experimental_output).', 'ai 7.x structured output: generateText({ model, prompt, output: Output.object({ schema }) }), then read result.output.'], 'ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling'],
+    ['msw', 3, 'msw', ["msw 3.x: the server.listen option for unmatched requests is onUnhandledFrame (renamed from onUnhandledRequest); with server.listen({ onUnhandledFrame: 'error' }) an unmatched fetch() rejects. …", "msw 3.x: http and HttpResponse from 'msw', setupServer from 'msw/node'. HttpResponse.json(body, { status: 201 }); HttpResponse.error() for a network error."], 'mswjs.io/docs/api/setup-server/listen'],
+    ['marked', 18, 'marked', ['marked 18.x: renderer methods take one token object, e.g. heading({ tokens, depth }) and link({ href, title, tokens }) (since 13).', 'marked 18.x in a renderer override: this.parser.parseInline(tokens) gives the inner HTML, this.parser.parseInline(tokens, this.parser.textRenderer) the plain text. …'], 'marked.js.org/using_pro'],
+    ['next', 16, 'Next.js', ['next 16.x: request interception lives in proxy.ts (or proxy.js) next to app/, exporting function proxy(request); middleware.ts is the deprecated name.', 'next 16.x: page and route params are Promises: const { slug } = await params.'], 'nextjs.org/docs/app/getting-started/proxy'],
+    ['tailwindcss', 4, 'Tailwind', ['tailwindcss 4.x: configuration lives in CSS, with no tailwind.config.js or init command: @import "tailwindcss"; @theme { --color-brand: #0e7490; } gives bg-brand and text-brand.', 'tailwindcss 4.x CLI: npm install tailwindcss @tailwindcss/cli, then npx @tailwindcss/cli -i src/input.css -o dist/output.css.'], 'tailwindcss.com/docs/theme'],
+    ['express', 5, 'Express', ["express 5.x: wildcards are named, e.g. app.get('/files/*filepath'); req.params.filepath is an array of segments (join('/') for the path).", 'express 5.x: a rejected promise from an async handler goes to the error middleware (err, req, res, next); no try/catch needed.'], 'expressjs.com/en/guide/migrating-5.html'],
+    ['zod', 4, 'zod', ['zod 4.x: z.email(), z.int() and z.flattenError(err) are the current forms (z.string().email() and err.flatten() are deprecated); issues are in err.issues (err.errors is gone).'], 'zod.dev/v4/changelog'],
+  ];
+  const pkglist = $('pkglist');
+  const pre = $('pkgpre');
+  let pkgI = 0, pkgTouched = false;
+  const showPkg = (i, focus) => {
+    pkgI = i;
+    const [name, major, , lines, src] = PKG[i];
+    pre.replaceChildren();
+    const t = (c, s) => el('span', c, s);
+    pre.append(t('t', '● '), 'Bash ', t('t', `npm install ${name}`), '\n');
+    const note = el('span', 'note');
+    note.append(t('o', 'OneShot'), ` notes for ${name}@${major}:\n`);
+    lines.forEach((l, k) => { const s = el('span', 'nl', '- ' + l); s.style.setProperty('--k', k); note.append(s); });
+    const so = el('span', 'src', '– ' + src); so.style.setProperty('--k', lines.length); note.append(so);
+    pre.append(note);
+    const after = el('span', 'after'); after.style.setProperty('--k', lines.length + 1);
+    after.append(t('t', '● '), 'Write ', t('t', 'src/…'), '\n', t('t', '● '), 'Bash ', t('t', 'npm test'), '\n  ', t('ok', '✓ passed'));
+    pre.append(after);
+    for (const b of pkglist.children) b.setAttribute('aria-selected', String(+b.dataset.i === i));
+    $('pkgpanel').setAttribute('aria-labelledby', `pk-${i}`);
+    if (focus) pkglist.children[i].focus();
+  };
+  PKG.forEach(([name, major, label], i) => {
+    const b = el('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.id = `pk-${i}`; b.dataset.i = i; b.setAttribute('aria-controls', 'pkgpanel');
+    b.append(document.createTextNode(name), el('small', null, `v${major}`));
+    b.setAttribute('aria-label', `${label} ${major}`);
+    b.addEventListener('click', () => { pkgTouched = true; showPkg(i); });
+    b.addEventListener('keydown', (e) => {
+      const d = ['ArrowDown', 'ArrowRight'].includes(e.key) ? 1 : ['ArrowUp', 'ArrowLeft'].includes(e.key) ? -1 : 0;
+      if (!d) return; e.preventDefault(); pkgTouched = true; showPkg((i + d + PKG.length) % PKG.length, true);
+    });
+    pkglist.append(b);
+  });
+  showPkg(0);
+  // Until someone picks one, the demo moves to the next package every few seconds while it is on screen.
+  if (!reduce && 'IntersectionObserver' in window) {
+    let timer = null;
+    const pio = new IntersectionObserver((es) => {
+      const on = es[0].isIntersecting;
+      clearInterval(timer);
+      if (on) timer = setInterval(() => { if (pkgTouched) return clearInterval(timer); showPkg((pkgI + 1) % PKG.length); }, 5200);
+    }, { threshold: 0.5 });
+    pio.observe($('pkgpanel'));
+    pkglist.addEventListener('pointerenter', () => { pkgTouched = true; });
   }
 
-  // Repo squares
-  const sq = (id, n, hits) => { const g = document.getElementById(id); for (let i = 0; i < n; i++) { const s = document.createElement('i'); if (i < hits) s.className = 'hit'; g.append(s); } };
-  sq('grid35', 35, 8);
-  sq('grid4', 4, 2);
+  // C. Model rules: the real check-request output for each version of the request (release 0.6.0).
+  const COST = 'Estimated cost per call: about under $0.0001 input (~12 tokens) + up to $0.04 output (4000 max tokens), at $2 / $10 per MTok.';
+  const SRC = (more) => `(source: platform.claude.com/docs/en/about-claude/models/overview${more}; checked 2026-12-02. Offline check: no key, nothing sent.)`;
+  const THINK = 'HTTP 400 invalid_request_error: "thinking.type.enabled" is not supported for this model. Use "thinking.type.adaptive" and "output_config.effort" to control thinking behavior. (exact API text, from the docs)';
+  const TEMP = 'Non-default temperature, top_p or top_k returns a 400 on this model (top_p default is 0.99; temperature and top_p together also fail). Leave them out; control depth with output_config.effort.';
+  const VERDICTS = {
+    'true,true': ['bad', 'Would fail', [['', 'Would fail: ' + THINK], ['', 'Also: ' + TEMP], ['', COST], ['t', SRC(', …/api/errors, …/build-with-claude/thinking')]]],
+    'false,true': ['bad', 'Would fail', [['', 'Would fail: HTTP 400 invalid_request_error: ' + TEMP + ' (the docs give the rule, not the exact text)'], ['', COST], ['t', SRC(', …/build-with-claude/thinking')]]],
+    'true,false': ['bad', 'Would fail', [['', 'Would fail: ' + THINK], ['', COST], ['t', SRC(', …/api/errors')]]],
+    'false,false': ['ok', 'Accepted', [['', 'Accepted: this Claude request passes every documented rule for claude-sonnet-5-5.'], ['', COST], ['t', SRC('')]]],
+  };
+  const tThink = $('tThink'), tTemp = $('tTemp'), verdict = $('verdict');
+  const renderVerdict = (anim) => {
+    const think = tThink.getAttribute('aria-pressed') === 'true', temp = tTemp.getAttribute('aria-pressed') === 'true';
+    const [cls, state, lines] = VERDICTS[`${think},${temp}`];
+    verdict.classList.remove('ok', 'bad', 'flip'); verdict.classList.add(cls);
+    $('vState').textContent = state;
+    const p = $('vText'); p.replaceChildren();
+    lines.forEach(([c, s], i) => { p.append(c ? el('span', c, s) : document.createTextNode(s)); if (i < lines.length - 1) p.append('\n'); });
+    if (anim) { void verdict.offsetWidth; verdict.classList.add('flip'); }
+  };
+  tThink.addEventListener('click', () => {
+    const on = tThink.getAttribute('aria-pressed') !== 'true';
+    tThink.setAttribute('aria-pressed', String(on));
+    tThink.textContent = on ? '{ "type": "enabled", "budget_tokens": 8000 },' : '{ "type": "adaptive" },';
+    tThink.classList.toggle('fixed', !on);
+    tThink.setAttribute('aria-label', on ? 'Thinking setting: enabled with a budget. Click to switch to adaptive.' : 'Thinking setting: adaptive. Click to switch back to enabled with a budget.');
+    renderVerdict(true);
+  });
+  tTemp.addEventListener('click', () => {
+    const on = tTemp.getAttribute('aria-pressed') !== 'true';
+    tTemp.setAttribute('aria-pressed', String(on));
+    tTemp.classList.toggle('off', !on);
+    tTemp.setAttribute('aria-label', on ? 'Temperature 0.2 is in the request. Click to remove it.' : 'Temperature removed. Click to add it back.');
+    renderVerdict(true);
+  });
+  renderVerdict(false);
 
-  // Opt-in sharing: live numbers from the open data summary. Small numbers are drawn as filled seats
-  // out of the next round milestone, so "2" reads as a start, not as nothing.
-  const fmt = (n) => n.toLocaleString('en-US');
-  const lv = (id) => document.getElementById(id);
+  // D. Repo health: 35 repos, 8 with a stopped schedule (positions are illustrative; the counts are real).
+  const HITS = new Set([3, 8, 12, 17, 21, 26, 29, 33]);
+  const grid = $('repogrid'), info = $('repoinfo');
+  const infoFor = (i) => HITS.has(i)
+    ? [`Repo ${i + 1} of 35: `, el('b', null, 'a scheduled workflow had stopped running'), ' (disabled by GitHub for inactivity, or it never ran). OneShot flagged it.']
+    : [`Repo ${i + 1} of 35: `, el('b', null, 'schedules running fine'), '. Nothing flagged, and nothing should be.'];
+  for (let i = 0; i < 35; i++) {
+    const b = el('button'); b.type = 'button'; b.className = HITS.has(i) ? 'hit' : ''; b.style.setProperty('--k', i);
+    b.setAttribute('aria-pressed', 'false');
+    b.setAttribute('aria-label', `Repo ${i + 1}: ${HITS.has(i) ? 'stopped schedule, flagged' : 'running, not flagged'}`);
+    const show = () => { info.replaceChildren(...infoFor(i)); for (const x of grid.children) x.setAttribute('aria-pressed', String(x === b)); };
+    b.addEventListener('mouseenter', show); b.addEventListener('focus', show); b.addEventListener('click', show);
+    grid.append(b);
+  }
+
+  // E. Doctor: the plugin switch. Numbers from one "Reply OK" turn with Sonnet; hatched = range across turns.
+  const TOK_MAX = 55000;
+  const TOK = { on: { extra: 12232, gap: 4881, big: '50–55K', lbl: 'The plugin doctor named: on', aria: 'Full setup: 50 to 55 thousand prompt tokens, against 37.8 thousand for clean Claude Code.' },
+                off: { extra: 588, gap: 3612, big: '38–42K', lbl: 'The plugin doctor named: off', aria: 'Without the plugin doctor named: 38 to 42 thousand prompt tokens, against 37.8 thousand for clean Claude Code.' } };
+  const plug = $('plugTog');
+  const setTok = (k) => {
+    const v = TOK[k];
+    document.querySelector('#tokbar .base').style.width = `${(100 * 37843 / TOK_MAX).toFixed(2)}%`;
+    $('tokExtra').style.width = `${(100 * v.extra / TOK_MAX).toFixed(2)}%`;
+    $('tokGap').style.width = `${(100 * v.gap / TOK_MAX).toFixed(2)}%`;
+    $('tokBig').firstChild.textContent = v.big;
+    $('plugLbl').textContent = v.lbl;
+    $('tokbar').setAttribute('aria-label', v.aria);
+    plug.setAttribute('aria-pressed', String(k === 'on'));
+  };
+  plug.addEventListener('click', () => setTok(plug.getAttribute('aria-pressed') === 'true' ? 'off' : 'on'));
+  setTok('on');
+
+  // F. Release numbers count up once, the first time they are on screen.
+  const countUp = (b) => {
+    const to = +b.dataset.to, f = b.dataset.fmt;
+    const out = (x) => (f === 'frac' ? `${Math.round(x)}/${to}` : `−${Math.round(x)}%`);
+    if (reduce) return;
+    const t0 = performance.now();
+    const step = (t) => { const k = Math.min(1, (t - t0) / 1100); b.textContent = out(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  };
+  if ('IntersectionObserver' in window) {
+    const nio = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { document.querySelectorAll('#nums b[data-to]').forEach(countUp); nio.disconnect(); } }, { threshold: 0.4 });
+    nio.observe($('nums'));
+  }
+
+  // G. The data. Leaderboard rows come from data.json (baked into the page, refreshed once on load).
+  let DATA = null; try { DATA = JSON.parse($('seed').textContent); } catch { DATA = null; }
+  let FIELD = null; try { FIELD = JSON.parse($('field').textContent); } catch { FIELD = null; }
+  let COV = null, covLoading = null, wildLive = null;
+  let filter = 'all', boardAll = false, openRow = null;
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const iconEl = (row) => {
+    if (row.icon) {
+      const svg = document.createElementNS(SVGNS, 'svg');
+      svg.setAttribute('viewBox', row.icon.viewBox || '0 0 24 24'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', row.icon.title);
+      for (const pd of row.icon.paths || [{ d: row.icon.path, rule: 'nonzero' }]) { const p = document.createElementNS(SVGNS, 'path'); p.setAttribute('d', pd.d); p.setAttribute('fill-rule', pd.rule || 'nonzero'); svg.append(p); }
+      return svg;
+    }
+    const m = el('span', 'mono', row.name[0].toUpperCase()); m.setAttribute('aria-hidden', 'true'); return m;
+  };
+  const pct = (x) => Math.round(x * 100) + '%';
+  const fmtAgo = (iso) => { const mins = Math.round((Date.now() - new Date(iso)) / 60000); if (mins < 60) return `${Math.max(1, mins)} min ago`; const h = Math.round(mins / 60); return h < 48 ? `${h} h ago` : new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); };
+  const matches = (r, term) => {
+    if (term && !(r.name.toLowerCase().includes(term) || (r.package || '').toLowerCase().includes(term) || r.id.includes(term))) return false;
+    if (filter === 'old') return r.old > 0;
+    if (filter === 'fail') return r.runs > r.ok;
+    return true;
+  };
+  function renderBoardNote() {
+    const tested = DATA.rows.filter((r) => r.runs);
+    const perfect = tested.filter((r) => r.ok === r.runs).length;
+    const totalOld = tested.reduce((a, r) => a + r.old, 0);
+    const worst = tested.slice().sort((a, b) => b.old - a.old).slice(0, 5);
+    const worstOld = worst.reduce((a, r) => a + r.old, 0);
+    const note = $('boardNote'); note.replaceChildren();
+    if (!totalOld) return;
+    note.append(`Most libraries work every time: ${perfect} of ${tested.length} were perfect. The trouble is concentrated: `, el('b', null, worst.map((r) => r.name.split(' (')[0]).join(', ')), ` caused ${worstOld} of all ${totalOld} outdated installs. You can't know in advance which library your agent will trip on, so OneShot checks every one.`);
+  }
+  function detailRow(r) {
+    const tr = el('tr', 'detail'); const td = el('td'); td.colSpan = 5;
+    const g = el('div', 'dgrid');
+    const a = el('div'); a.append(el('b', null, 'What agents installed'), r.old ? `${r.old} of ${r.runs} runs installed v${r.oldVersions.join(', v')}. Current is v${r.currentMajor}.` : `Every run installed the current major (v${r.currentMajor}).`);
+    const b = el('div'); b.append(el('b', null, 'How sure we are'), r.passCI ? `Worked ${pct(r.ok / r.runs)} of the time. With ${r.runs} runs the real rate is likely between ${pct(r.passCI[0])} and ${pct(r.passCI[1])}.` : '–');
+    const c = el('div'); c.append(el('b', null, 'What OneShot tells your agent'));
+    const ul = el('ul'); (r.notes?.length ? r.notes : [`Install the current version: npm install ${r.package}@latest`]).slice(0, 2).forEach((n) => ul.append(el('li', null, n))); c.append(ul);
+    g.append(a, b, c); td.append(g); tr.append(td); return tr;
+  }
+  function renderBoard() {
+    if (!DATA?.rows) return;
+    const term = $('q').value.trim().toLowerCase();
+    const list = DATA.rows.filter((r) => matches(r, term)).sort((a, b) => {
+      if (!a.runs !== !b.runs) return a.runs ? -1 : 1;
+      return b.old / (b.runs || 1) - a.old / (a.runs || 1) || a.ok / (a.runs || 1) - b.ok / (b.runs || 1) || a.name.localeCompare(b.name);
+    });
+    const tb = $('rows'); tb.replaceChildren();
+    const shown = (term || filter !== 'all' || boardAll) ? list : list.slice(0, 10);
+    for (const r of shown) {
+      const tr = el('tr');
+      if (r.runs) { tr.className = 'lb'; tr.tabIndex = 0; tr.setAttribute('aria-expanded', String(openRow === r.id)); }
+      const lib = el('div', 'lib'); lib.append(iconEl(r));
+      const txt = el('div'); txt.append(el('b', null, r.name), el('small', null, `${r.package}${r.currentMajor != null ? ` · current v${r.currentMajor}` : ''}`));
+      const fieldIt = (wildLive?.items || []).find((i) => i.kind === 'package' && i.system === 'npm' && i.name === r.package);
+      if (fieldIt) txt.append(el('small', 'fieldtag', `In the field: v${fieldIt.wroteMost} written on ${fieldIt.machines} machines, fixed on ${fieldIt.fixedOn}`));
+      lib.append(txt); const td1 = el('td'); td1.append(lib); tr.append(td1);
+      const td2 = el('td');
+      if (!r.runs) td2.append(el('span', 'muted', 'Queued for the next run'));
+      else {
+        const cell = el('div', 'scorecell'); const bar = el('div', 'sbar');
+        bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', `${r.ok} of ${r.runs} runs worked, ${r.old} installed an outdated version`);
+        for (const [cls, n] of [['p', r.ok], ['o', r.old], ['x', r.runs - r.ok - r.old]]) { if (n <= 0) continue; const s = el('i', cls); s.style.width = `${(100 * n) / r.runs}%`; bar.append(s); }
+        const sc = el('span', 'pct', `${Math.round((100 * r.ok) / r.runs)}%`); sc.append(el('small', null, `${r.ok}/${r.runs} runs`));
+        cell.append(bar, sc); td2.append(cell);
+        tr.style.setProperty('--d', `${Math.min(tb.children.length, 12) * 45}ms`);
+      }
+      tr.append(td2);
+      const td3 = el('td');
+      if (r.old) td3.append(el('span', 'tag', `${r.old}× installed v${r.oldVersions.map((v) => v.split('.')[0]).join(', v')}`));
+      else td3.append(el('span', 'muted', r.runs ? 'None' : '–'));
+      tr.append(td3, el('td', 'num', r.medianSec != null ? `${Math.round(r.medianSec)} s` : '–'), el('td', 'num', r.medianCost != null ? `$${r.medianCost.toFixed(2)}` : '–'));
+      tb.append(tr);
+      if (r.runs) {
+        const toggle = () => { openRow = openRow === r.id ? null : r.id; renderBoard(); };
+        tr.addEventListener('click', toggle);
+        tr.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+        if (openRow === r.id) tb.append(detailRow(r));
+      }
+    }
+    $('empty').hidden = list.length > 0;
+    const mb = $('boardMore'); mb.hidden = shown.length >= list.length; mb.textContent = `Show all ${list.length} libraries`;
+    $('updated').textContent = `${DATA.agent} · updated ${fmtAgo(DATA.updatedAt)}`;
+  }
+  $('q').addEventListener('input', renderBoard);
+  $('boardMore').addEventListener('click', () => { boardAll = true; renderBoard(); });
+  document.querySelectorAll('#boardChips button').forEach((btn) => btn.addEventListener('click', () => {
+    filter = btn.dataset.f;
+    document.querySelectorAll('#boardChips button').forEach((x) => x.setAttribute('aria-pressed', String(x === btn)));
+    renderBoard();
+  }));
+
+  // In the wild: public repos with a CLAUDE.md (field study, baked in) + opt-in shared corrections (live).
+  function renderWild() {
+    if (!FIELD?.repos) return;
+    const F = FIELD;
+    $('wildN').textContent = `${F.repos} repos`;
+    $('wildNote').replaceChildren('We scanned ', el('b', null, `${F.repos} public GitHub repos with a CLAUDE.md`), ` (${F.scannedAt}): the code people write together with coding agents.`);
+    const st = $('wildStats'); st.replaceChildren();
+    for (const [b, t] of [[`${Math.round(F.withAnything.pct)}%`, 'have at least one outdated model name, GitHub Action or runtime'], [`${Math.round(F.retiredModel.pct)}%`, 'call an AI model that is already retired: those requests fail'], [`${Math.round(F.oldAction.pct)}%`, 'use a GitHub Action a major version or more behind']]) {
+      const d = el('div'); d.append(el('b', null, b), el('span', null, t)); st.append(d);
+    }
+    const rowsEl = $('wildRows'); rowsEl.replaceChildren();
+    const max = Math.max(...F.top.map((t) => t.pct));
+    const short = (v) => String(v).replace(/^node-version:?\s*/, 'Node ');
+    for (const t of F.top.slice(0, 10)) {
+      const tr = el('tr');
+      const what = el('td'); what.append(el('code', null, short(t.found))); if (t.retired) what.append(' ', el('span', 'tag', 'retired'));
+      const cur = el('td'); cur.append(el('code', null, short(t.current)));
+      const bar = el('td'); const w = el('div', 'wbar'); const i = el('i'); i.style.width = `${Math.max(4, (120 * t.pct) / max)}px`; w.append(i, el('span', null, `${t.repos} · ${t.pct}%`)); bar.append(w);
+      tr.append(what, cur, bar); rowsEl.append(tr);
+    }
+    $('wildMeta').textContent = 'A repo counts once per value. Repos were cloned, scanned and deleted; only counts are kept.';
+    const live = $('wildLive'); live.replaceChildren();
+    const L = wildLive;
+    if (L?.live && L.totals.machines >= (L.minMachines || 3)) live.append('Live from OneShot users who share (opt-in): ', el('b', null, `${fmt(L.totals.fixed)} outdated values fixed`), ` after OneShot flagged them, ${fmt(L.totals.found)} found, on ${fmt(L.totals.machines)} machines. `);
+    else live.append('Next: live numbers from OneShot users who choose to share anonymous corrections. ');
+    live.append('Add yours: ', el('code', null, 'npx -y oneshot-agent share on'));
+  }
+
+  // Every package: the most-used npm + PyPI packages with their agent risk (loaded when the tab opens).
+  let covK = 'high', covPy = false, covLimit = 25;
+  const RISK_TEXT = { high: 'High', medium: 'Medium', low: 'Low', deprecated: 'Deprecated' };
+  const loadCoverage = () => (covLoading ||= fetch('/coverage.json').then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.rows) { COV = j; renderCoverage(); } }).catch(() => { covLoading = null; }));
+  function renderCoverage() {
+    if (!COV?.rows) { loadCoverage(); return; }
+    const npmTop = COV.rows.filter((r) => r.s === 'n');
+    const hiN = npmTop.filter((r) => r.k === 'high').length, depN = npmTop.filter((r) => r.k === 'deprecated').length;
+    const pyHi = COV.rows.filter((r) => r.s === 'p' && r.k === 'high').length;
+    const rs = $('riskStats'); rs.replaceChildren();
+    for (const [b, t] of [[`${hiN}`, `of the ${npmTop.length} most-used npm packages have a major version under a year old, or change majors often. That's where agents slip.`], [`${depN}`, 'popular npm packages are deprecated, but agents still suggest them.'], [fmt(COV.count), `npm and Python packages rated. Any other package is checked live; ${pyHi} of the top Python ones are high risk too.`]]) {
+      const d = el('div'); d.append(el('b', null, b), el('span', null, t)); rs.append(d);
+    }
+    const term = $('q2').value.trim().toLowerCase();
+    const list = COV.rows.filter((r) => (!covPy || r.s === 'p') && (term ? r.n.toLowerCase().includes(term) : covK === 'all' || r.k === covK));
+    list.sort((a, b) => (term ? (a.n.toLowerCase() === term ? -1 : b.n.toLowerCase() === term ? 1 : 0) : 0) || a.r - b.r || a.s.localeCompare(b.s));
+    const tb = $('covRows'); tb.replaceChildren();
+    for (const r of list.slice(0, covLimit)) {
+      const tr = el('tr');
+      const td1 = el('td'); td1.append(el('b', null, r.n), el('span', 'eco', r.s === 'n' ? 'npm' : 'PyPI'));
+      if (r.t) td1.append(el('span', 'deep', 'tested'));
+      if (r.x) td1.append(el('small', null, r.x));
+      const td4 = el('td'); td4.append(el('span', `risk ${r.k}`, RISK_TEXT[r.k]));
+      if (r.k === 'high' && r.pv) td4.append(el('small', null, `Agents tend to suggest v${String(r.pv).split('.')[0]}`));
+      tr.append(td1, el('td', 'num', r.v), el('td', 'num', r.m >= 1900 ? 'calendar versions' : `v${r.m} · ${r.a < 1 ? 'this month' : r.a + ' mo'}`), td4);
+      tb.append(tr);
+    }
+    $('covEmpty').hidden = list.length > 0;
+    $('covMeta').textContent = `Showing ${Math.min(covLimit, list.length)} of ${list.length} · release data from deps.dev · rebuilt daily`;
+    $('covMore').hidden = list.length <= covLimit;
+  }
+  $('q2').addEventListener('input', () => { covLimit = 25; renderCoverage(); });
+  $('covMore').addEventListener('click', () => { covLimit += 50; renderCoverage(); });
+  document.querySelectorAll('#covChips button[data-k]').forEach((b) => b.addEventListener('click', () => {
+    covK = b.dataset.k; covLimit = 25;
+    document.querySelectorAll('#covChips button[data-k]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    renderCoverage();
+  }));
+  $('pyOnly').addEventListener('click', (e) => { covPy = !covPy; e.currentTarget.setAttribute('aria-pressed', String(covPy)); covLimit = 25; renderCoverage(); });
+
+  // How we test: 95% Wilson range at the board's current outdated rate.
+  const wilson = (p, n, z = 1.96) => { const d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d, h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d; return [Math.max(0, c - h), Math.min(1, c + h)]; };
+  function renderSure() {
+    if (!DATA?.totals) return;
+    const t = DATA.totals; const p = t.runs ? t.oldInstalls / t.runs : 0.2;
+    const n = Number($('runsSlider').value);
+    $('runsVal').textContent = n;
+    const [lo, hi] = wilson(p, n);
+    $('ciRange').style.left = lo * 100 + '%'; $('ciRange').style.width = (hi - lo) * 100 + '%';
+    $('ciDot').style.left = p * 100 + '%';
+    $('ciText').textContent = `If agents slip ${pct(p)} of the time, ${n} runs tell you it's somewhere between ${pct(lo)} and ${pct(hi)}.`;
+    if (t.oldCI) $('sureNow').textContent = `Across all ${t.runs} runs so far: ${pct(p)} outdated installs, likely between ${pct(t.oldCI[0])} and ${pct(t.oldCI[1])}. We run at least 5 per library and add runs where results are close.`;
+  }
+  $('runsSlider').addEventListener('input', renderSure);
+
+  // Data tabs, with arrow keys.
+  const xtabs = [...document.querySelectorAll('.xtabs [role=tab]')];
+  const showTab = (b) => {
+    xtabs.forEach((x) => {
+      const on = x === b; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1;
+      const p = $(x.getAttribute('aria-controls')); p.hidden = !on; p.classList.toggle('show', on);
+    });
+    if (b.id === 'x-every') renderCoverage();
+  };
+  xtabs.forEach((b, i) => {
+    b.tabIndex = i ? -1 : 0;
+    b.addEventListener('click', () => showTab(b));
+    b.addEventListener('keydown', (e) => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; const n = xtabs[(i + d + xtabs.length) % xtabs.length]; n.focus(); showTab(n); });
+  });
+
+  const renderData = () => { if (!DATA?.rows) return; renderBoardNote(); renderBoard(); renderSure(); };
+  renderData(); renderWild();
+  // Score bars grow the first time the table is on screen.
+  if ('IntersectionObserver' in window) {
+    const tio = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { $('boardTable').classList.add('grow'); tio.disconnect(); } }, { threshold: 0.15 });
+    tio.observe($('boardTable'));
+  }
+  fetch('/data.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.rows && j.updatedAt !== DATA?.updatedAt) { DATA = j; renderData(); } }).catch(() => {});
+  fetch('/field.json').then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.repos && j.scannedAt >= (FIELD?.scannedAt || '')) { FIELD = j; renderWild(); } }).catch(() => {});
+
+  // H. Opt-in sharing: live numbers from the open data summary (also feeds the leaderboard's field notes).
   const drawLive = (t) => {
     const m = t.machines || 0;
     const goal = [10, 25, 50, 100, 250, 500, 1000].find((g) => g > m) || null;
-    lv('lvMachines').textContent = fmt(m);
+    $('lvMachines').textContent = fmt(m);
     const who = m === 1 ? 'machine shared' : 'machines shared';
-    lv('lvMachinesLbl').textContent = goal ? `${who} in the last 90 days. Next milestone: ${fmt(goal)}` : `${who} in the last 90 days`;
-    const dots = lv('lvDots');
-    dots.replaceChildren();
-    if (goal && goal <= 50) for (let i = 0; i < goal; i++) { const d = document.createElement('i'); if (i < m) d.className = 'on'; dots.append(d); }
-    lv('lvFound').textContent = fmt(t.found || 0);
-    lv('lvFixed').textContent = fmt(t.fixed || 0);
-    if (!t.fixed) lv('lvFixedLbl').textContent = 'fixed after a flag so far; the first fixes will show here';
+    $('lvMachinesLbl').textContent = goal ? `${who} in the last 90 days. Next milestone: ${fmt(goal)}` : `${who} in the last 90 days`;
+    const dots = $('lvDots'); dots.replaceChildren();
+    if (goal && goal <= 50) for (let i = 0; i < goal; i++) { const d = el('i'); if (i < m) { d.className = 'on'; d.style.setProperty('--k', i); } dots.append(d); }
+    $('lvFound').textContent = fmt(t.found || 0);
+    $('lvFixed').textContent = fmt(t.fixed || 0);
+    if (!t.fixed) $('lvFixedLbl').textContent = 'fixed after a flag so far; the first fixes will show here';
   };
-  fetch('/api/data').then((r) => (r.ok ? r.json() : null)).then((d) => { if (d?.totals) drawLive(d.totals); else lv('live').hidden = true; }).catch(() => { lv('live').hidden = true; });
+  fetch('/api/data').then((r) => (r.ok ? r.json() : null)).then((d) => {
+    wildLive = d || {};
+    if (d?.totals) drawLive(d.totals); else $('live').hidden = true;
+    renderWild();
+    if (wildLive.items?.some((i) => i.kind === 'package')) renderBoard();
+  }).catch(() => { wildLive = {}; $('live').hidden = true; });
 
   // Install pills
   const INSTALL = {
@@ -548,34 +1413,26 @@ Estimated cost per call: up to $0.02 at $2 / $10 per MTok.
     cli: { title: 'Terminal', cmds: [{ t: 'npx -y oneshot-agent check', l: 'Scan this project' }, { t: 'npx -y oneshot-agent doctor', l: 'What your Claude Code setup loads' }, { t: 'npx -y oneshot-agent check-request request.json', l: 'Check an API request offline' }],
       hint: 'No install, no account.' },
   };
-  const panel = document.getElementById('panel');
-  const hint = document.getElementById('hint');
+  const panel = $('panel'), hint = $('hint');
   const tabs = [...document.querySelectorAll('.pills [role=tab]')];
   const show = (k) => {
     const v = INSTALL[k];
-    panel.replaceChildren();
-    const ttl = document.createElement('div'); ttl.className = 'ttl'; ttl.textContent = v.title; panel.append(ttl);
+    panel.replaceChildren(el('div', 'ttl', v.title));
     for (const c of v.cmds) {
-      const row = document.createElement('div'); row.className = 'cmd';
-      const left = document.createElement('div'); left.style.minWidth = '0';
-      if (c.l) { const l = document.createElement('span'); l.className = 'lbl'; l.textContent = c.l; left.append(l); }
-      const pre = document.createElement('pre'); pre.textContent = c.t; left.append(pre);
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'copy'; b.dataset.copy = c.t; b.textContent = 'Copy';
-      b.setAttribute('aria-label', `Copy: ${c.t.split('\n')[0]}`);
+      const row = el('div', 'cmd'); const left = el('div'); left.style.minWidth = '0';
+      if (c.l) left.append(el('span', 'lbl', c.l));
+      left.append(el('pre', null, c.t));
+      const b = el('button', 'copy', 'Copy'); b.type = 'button'; b.dataset.copy = c.t; b.setAttribute('aria-label', `Copy: ${c.t.split('\n')[0]}`);
       row.append(left, b); panel.append(row);
     }
-    hint.replaceChildren(document.createTextNode(v.hint + ' '));
-    if (v.link) { const a = document.createElement('a'); a.href = v.link.href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = v.link.text; hint.append(a); }
+    hint.replaceChildren(v.hint + ' ');
+    if (v.link) { const a = el('a', null, v.link.text); a.href = v.link.href; a.target = '_blank'; a.rel = 'noopener'; hint.append(a); }
     for (const t of tabs) t.setAttribute('aria-selected', String(t.dataset.k === k));
     panel.setAttribute('aria-labelledby', `t-${k}`);
   };
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => show(t.dataset.k));
-    t.addEventListener('keydown', (e) => {
-      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-      if (!d) return;
-      const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); show(n.dataset.k);
-    });
+    t.addEventListener('keydown', (e) => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); show(n.dataset.k); });
   });
   show('terminal');
 })();
