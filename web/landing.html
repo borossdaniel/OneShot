@@ -6,137 +6,213 @@
 <link rel="stylesheet" href="/fonts/fonts.css">
 <script>document.documentElement.classList.add('js');</script>
 <style>
-/* Two looks from one page: light (default) and dark (<html data-theme="dark">, set by build-site.mjs).
-   One accent (signal orange) on the page; two bright blocks (orange, cobalt) near the bottom.
-   Motion: sections fade in from above as they scroll into view; each drawing and demo has its own
-   small animation, and nothing moves for prefers-reduced-motion. */
+/* OneShot v3. Light (default) and dark (<html data-theme="dark">, set by build-site.mjs).
+   Wide outer margins, a narrow text measure, one accent (signal orange) and saturated blocks near the end.
+   Effects adapted from open-source components (see web/CREDITS.md): border beam, animated grid and
+   number ticker (Magic UI, MIT), word reveal and spotlight hover (React Bits, MIT + Commons Clause),
+   magnetic button (Motion Primitives, MIT), accordion motion (trink-ui, MIT). Nothing moves for
+   prefers-reduced-motion. */
 :root {
   color-scheme: light;
   --paper: #ffffff;
-  --wash: #f5f5f4;
-  --ink: #161412;
-  --muted: #625e58;
-  --faint: #a9a49c;
-  --line: #e7e4df;
+  --raise: #ffffff;
+  --wash: #f4f4f2;
+  --ink: #141311;
+  --muted: #64605a;
+  --faint: #a6a19a;
+  --line: #e6e3de;
+  --line-2: #d7d3cc;
+  --art: #8f8a82;
   --bar: #cfcac3;
-  --sq: #dcd8d2;
   --signal: #ff4f1f;
   --signal-text: #c2390f;
-  --signal-soft: #fff1ec;
+  --signal-soft: #fff0ea;
   --pass: #1f8f55;
-  --term: #171513;
+  --term: #131210;
+  --term-2: #1b1917;
   --term-fg: #ece9e4;
-  --term-muted: #9a958d;
+  --term-muted: #8f8a83;
   --term-line: #2a2724;
-  --logo: #161412;
-  --band: #161412;
-  --band-fg: #f6f3ee;
-  --band-muted: #a39d94;
+  --logo: #141311;
+  --grid: rgba(20, 19, 17, .06);
+  --frame-shadow: 0 1px 0 rgba(0,0,0,.03), 0 40px 80px -40px rgba(40, 20, 10, .35);
+  --lime: #dff35c;
+  --lilac: #d8d4ff;
   --orange: #ff4f1f;
-  --orange-ink: #1a0700;
   --cobalt: #2448ff;
-  --cobalt-ink: #ffffff;
-  --shadow: 0 1px 0 rgba(0,0,0,.04), 0 30px 60px -30px rgba(40, 20, 10, .35);
+  --dark-ink: #141311;
   --font-display: "Archivo", "Arial Black", system-ui, sans-serif;
   --font-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
-  --wrap: 1160px;
+  --gut: clamp(20px, 6vw, 96px);
+  --max: 1280px;
+  --measure: 34em;
+  --sec: clamp(96px, 11vw, 168px);
   --ease: cubic-bezier(.2, .7, .2, 1);
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #0e0d0c;
-  --wash: #181614;
-  --ink: #f4f1ec;
-  --muted: #a7a198;
-  --faint: #6f6961;
-  --line: #2a2724;
-  --bar: #4a453f;
-  --sq: #2e2a26;
+  --paper: #0b0b0a;
+  --raise: #121110;
+  --wash: #151413;
+  --ink: #f3f1ed;
+  --muted: #9c978f;
+  --faint: #66625c;
+  --line: #22201e;
+  --line-2: #2e2b28;
+  --art: #7d786f;
+  --bar: #3f3b36;
   --signal: #ff5a26;
   --signal-text: #ff7d52;
-  --signal-soft: #2b150c;
+  --signal-soft: #2a140b;
   --pass: #5fd08f;
-  --term: #151311;
-  --term-line: #2c2926;
-  --logo: #24201d;
-  --band: #f4f1ec;
-  --band-fg: #161412;
-  --band-muted: #625e58;
-  --shadow: 0 0 0 1px #2a2724, 0 30px 60px -30px rgba(0, 0, 0, .8);
+  --term: #0f0e0d;
+  --term-2: #161513;
+  --logo: #24211e;
+  --grid: rgba(255, 255, 255, .05);
+  --frame-shadow: 0 0 0 1px #24211e, 0 40px 100px -40px rgba(0, 0, 0, .9);
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-body { background: var(--paper); color: var(--ink); font: 17px/1.6 var(--font-body); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+body { background: var(--paper); color: var(--ink); font: 17px/1.6 var(--font-body); -webkit-font-smoothing: antialiased; overflow-x: hidden; margin: 0; }
 a { color: var(--signal-text); text-underline-offset: 3px; }
 a:hover { color: var(--ink); }
 :focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; border-radius: 6px; }
 code, pre, kbd { font-family: var(--font-mono); }
-p code, li code, summary code, td code { font-size: 0.88em; background: var(--wash); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; overflow-wrap: anywhere; }
-.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-left)) 0 max(16px, env(safe-area-inset-right)); }
-@media (min-width: 720px) { .wrap { padding: 0 32px; } }
+p code, li code, summary code, td code, .acc-body code { font-size: 0.86em; background: var(--wash); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; overflow-wrap: anywhere; }
+.wrap { max-width: calc(var(--max) + 2 * var(--gut)); margin: 0 auto; padding-inline: max(var(--gut), env(safe-area-inset-left)) max(var(--gut), env(safe-area-inset-right)); }
 .ph { outline: 2px dashed currentColor; outline-offset: 2px; border-radius: 4px; font-weight: 600; }
+.muted { color: var(--muted); }
+.tick { font: 500 12.5px/1 var(--font-mono); color: var(--faint); letter-spacing: .02em; }
 
-/* Reveal: fade in from above, once. Without JS (or with reduced motion) everything is simply there. */
-.js [data-r] { opacity: 0; transform: translateY(-18px); transition: opacity .8s var(--ease), transform .8s var(--ease); transition-delay: calc(var(--i, 0) * 110ms); }
+/* Reveal: fade in from above, once. */
+.js [data-r] { opacity: 0; transform: translateY(-20px); transition: opacity .9s var(--ease), transform .9s var(--ease); transition-delay: calc(var(--i, 0) * 110ms); }
 .js [data-r].in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .js [data-r] { transform: none; transition: opacity .3s linear; } }
 
+/* Type */
+h1, h2, h3 { font-family: var(--font-display); font-stretch: 108%; margin: 0; }
+h1 { font-weight: 700; font-size: clamp(46px, 7.2vw, 108px); line-height: .96; letter-spacing: -0.045em; }
+h2 { font-weight: 700; font-size: clamp(34px, 4.6vw, 64px); line-height: 1.0; letter-spacing: -0.035em; }
+h2 .m, h1 .m { color: var(--faint); }
+h3 { font-weight: 650; font-size: 19px; line-height: 1.3; letter-spacing: -0.01em; }
+.lede { font-size: clamp(18px, 1.6vw, 20px); line-height: 1.55; color: var(--muted); max-width: var(--measure); margin: 0; }
+.lede b { color: var(--ink); font-weight: 600; }
+.body { color: var(--muted); max-width: var(--measure); margin: 0; }
+.cap { font-size: 13.5px; color: var(--muted); margin: 16px 0 0; max-width: 62em; }
+section { padding-block: var(--sec); }
+.rule { border-top: 1px solid var(--line); }
+.split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 64px; align-items: end; }
+@media (min-width: 960px) { .split { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+.split .body { justify-self: start; }
+
 /* Nav */
-.nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: max(20px, env(safe-area-inset-top)); padding-bottom: 20px; }
-.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 800 19px/1 var(--font-display); letter-spacing: -0.01em; }
+.nav { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--paper) 78%, transparent); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid transparent; transition: border-color .3s; }
+.nav.stuck { border-bottom-color: var(--line); }
+.nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 700 18px/1 var(--font-display); font-stretch: 108%; letter-spacing: -0.01em; }
 .brand rect { fill: var(--logo); }
-.navlinks { display: flex; gap: 22px; align-items: center; font-size: 15px; }
-.navlinks a { color: var(--muted); text-decoration: none; position: relative; }
-.navlinks a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 1.5px; background: var(--signal); transform: scaleX(0); transform-origin: left; transition: transform .3s var(--ease); }
+.navlinks { display: flex; gap: 26px; align-items: center; font-size: 14.5px; }
+.navlinks a { color: var(--muted); text-decoration: none; transition: color .2s; }
 .navlinks a:hover { color: var(--ink); }
-.navlinks a:hover::after { transform: none; }
-.navlinks .gh { color: var(--ink); font-weight: 600; }
-@media (max-width: 640px) { .navlinks .hide-s { display: none; } }
+.navlinks .pill { color: var(--paper); background: var(--ink); padding: 8px 14px; border-radius: 999px; font-weight: 600; }
+.navlinks .pill:hover { color: var(--paper); opacity: .85; }
+@media (max-width: 760px) { .navlinks .hide-s { display: none; } }
+
+/* Buttons and command line */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 0 26px; border-radius: 999px; background: var(--signal); color: #160700; font-weight: 700; text-decoration: none; border: 0; font-size: 16px; cursor: pointer; will-change: transform; }
+.btn:hover { color: #160700; background: #ff6a40; }
+.mag { display: inline-block; transition: transform .35s cubic-bezier(.2, .8, .2, 1.2); }
+.cmd-line { display: inline-flex; align-items: center; gap: 4px; min-height: 50px; padding: 0 6px 0 18px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--raise); color: var(--ink); font: 14.5px var(--font-mono); max-width: 100%; }
+.cmd-line code { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cmd-line code::before { content: "$ "; color: var(--faint); }
+@media (max-width: 520px) { .cmd-line { border-radius: 16px; padding-block: 8px; } .cmd-line code { white-space: normal; overflow-wrap: anywhere; } }
+.copy { font: 600 13px var(--font-body); color: var(--ink); background: var(--wash); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; cursor: pointer; margin-left: 6px; flex: none; }
+.copy:hover { border-color: var(--ink); }
 
 /* Hero */
-.hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; padding-block: 48px 24px; align-items: center; }
-@media (min-width: 980px) { .hero { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; padding-block: 72px 32px; } }
-h1 { font: 850 clamp(48px, 8.4vw, 96px)/0.95 var(--font-display); letter-spacing: -0.035em; margin: 0 0 24px; }
-.lede { font-size: clamp(18px, 2vw, 21px); line-height: 1.5; color: var(--muted); margin: 0 0 32px; max-width: 34em; }
-.lede b { color: var(--ink); font-weight: 600; }
-.cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border-radius: 999px; background: var(--signal); color: #160700; font-weight: 700; text-decoration: none; border: 0; font-size: 16px; cursor: pointer; transition: transform .2s var(--ease), background .2s; }
-.btn:hover { background: #ff6a40; color: #160700; transform: translateY(-1px); }
-.line { display: inline-flex; align-items: center; gap: 4px; min-height: 48px; padding: 0 6px 0 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--wash); color: var(--ink); font: 15px var(--font-mono); max-width: 100%; }
-.line code { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.line code::before { content: "$ "; color: var(--faint); }
-@media (max-width: 520px) { .line { border-radius: 16px; padding-block: 8px; } .line code { white-space: normal; overflow-wrap: anywhere; } }
-.copy { font: 600 13px var(--font-body); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; cursor: pointer; margin-left: 6px; flex: none; }
-.copy:hover { border-color: var(--ink); }
-.small { font-size: 14px; color: var(--muted); margin: 14px 0 0; }
+.hero { position: relative; padding-block: clamp(56px, 8vw, 120px) 0; overflow: hidden; }
+.hero-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px 64px; align-items: end; }
+@media (min-width: 1040px) { .hero-top { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); } }
+.hero h1 { max-width: 11.5em; }
+.hero .side { display: grid; gap: 22px; }
+.hero .cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.hero .small { font-size: 14px; color: var(--muted); margin: 0; }
+.words .w { display: inline-block; white-space: pre; }
+@media (prefers-reduced-motion: no-preference) {
+  .js .words .w { opacity: 0; filter: blur(12px); transform: translateY(-14px); transition: opacity .8s var(--ease), filter .8s var(--ease), transform .8s var(--ease); transition-delay: calc(var(--k) * 70ms + 120ms); }
+  .js .words.go .w { opacity: 1; filter: none; transform: none; }
+}
+.stage { position: relative; margin-top: clamp(48px, 6vw, 88px); padding-bottom: clamp(64px, 8vw, 120px); }
+.gridbg { position: absolute; inset: -8% -10% 0; z-index: 0; pointer-events: none; -webkit-mask-image: radial-gradient(70% 60% at 50% 40%, #000 30%, transparent 75%); mask-image: radial-gradient(70% 60% at 50% 40%, #000 30%, transparent 75%); }
+.gridbg svg { width: 100%; height: 100%; display: block; }
+.gridbg line { stroke: var(--grid); stroke-width: 1; }
+.gridbg rect.sq { fill: var(--signal); opacity: 0; transition: opacity 1.6s ease; }
+.gridbg rect.sq.on { opacity: .09; }
+.frame { position: relative; z-index: 1; border-radius: 18px; background: var(--term); color: var(--term-fg); box-shadow: var(--frame-shadow); overflow: hidden; }
+.frame-bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--term-line); font: 13px var(--font-body); color: var(--term-muted); }
+.frame-bar i { width: 11px; height: 11px; border-radius: 50%; background: #34302c; }
+.frame-bar .tabs2 { display: flex; gap: 2px; margin-left: 12px; min-width: 0; overflow: hidden; }
+.frame-bar .tabs2 span { padding: 4px 10px; border-radius: 7px; white-space: nowrap; }
+.frame-bar .tabs2 span.on { background: var(--term-2); color: var(--term-fg); }
+.frame-bar .replay { margin-left: auto; font: 600 12.5px var(--font-body); color: var(--term-fg); background: transparent; border: 1px solid #34302c; border-radius: 999px; padding: 5px 12px; cursor: pointer; flex: none; }
+.frame-bar .replay:hover { border-color: var(--term-fg); }
+.scene { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 440px; }
+@media (min-width: 900px) { .scene { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+.tx { padding: 22px 24px 26px; font: 13.5px/1.7 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; min-width: 0; }
+.tx .u { color: #fff; }
+.tx .t { color: var(--term-muted); }
+.tx .o { color: #ff6a3d; }
+.tx .ok { color: #9fd49a; }
+.tx .x { color: #ff7a59; }
+.tx .blk { display: block; border-left: 2px solid var(--signal); padding: 2px 0 2px 12px; margin: 6px 0 8px 2px; background: linear-gradient(90deg, rgba(255, 79, 31, .08), transparent 70%); }
+.tx .ln { display: block; }
+@media (prefers-reduced-motion: no-preference) { .tx .ln.new { animation: lnin .45s var(--ease) both; } @keyframes lnin { from { opacity: 0; transform: translateY(-6px); } } }
+.file { border-top: 1px solid var(--term-line); background: var(--term-2); min-width: 0; }
+@media (min-width: 900px) { .file { border-top: 0; border-left: 1px solid var(--term-line); } }
+.file-head { display: flex; justify-content: space-between; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--term-line); font: 12.5px var(--font-mono); color: var(--term-muted); }
+.file-head b { color: var(--term-fg); font-weight: 500; }
+.code { margin: 0; padding: 14px 0 18px; font: 13px/1.8 var(--font-mono); counter-reset: l; overflow-x: auto; }
+.code span.l { display: block; padding: 0 18px 0 52px; position: relative; white-space: pre; transition: background .4s; }
+.code span.l::before { counter-increment: l; content: counter(l); position: absolute; left: 0; width: 36px; text-align: right; color: #55504a; }
+.code .k { color: #c9a0ff; } .code .s { color: #9fd49a; } .code .f { color: #ffd479; } .code .c2 { color: var(--term-muted); }
+.code span.l.bad { background: rgba(255, 90, 38, .14); }
+.code span.l.bad .s { color: #ff8a66; text-decoration: underline wavy #ff5a26; text-underline-offset: 4px; }
+.code span.l.good { background: rgba(95, 208, 143, .12); }
+.code .gone { color: #8f8a83; text-decoration: line-through; }
+.scene-cap { position: relative; z-index: 1; font-size: 13.5px; color: var(--muted); margin: 16px 2px 0; max-width: 60em; }
+/* Border beam (after Magic UI's BorderBeam): a light that travels the frame's edge. */
+.beam { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2; border: 1px solid transparent; -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0); }
+.beam i { position: absolute; width: 140px; aspect-ratio: 1; background: linear-gradient(to left, var(--signal), #ffb38f, transparent); offset-path: rect(0 auto auto 0 round 18px); offset-anchor: 90% 50%; }
+@media (prefers-reduced-motion: no-preference) { .beam i { animation: beam 9s linear infinite; } @keyframes beam { from { offset-distance: 0%; } to { offset-distance: 100%; } } }
+@media (prefers-reduced-motion: reduce) { .beam { display: none; } }
 
-/* Terminal (the product) */
-.term { background: var(--term); color: var(--term-fg); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); min-width: 0; }
-.termbar { display: flex; align-items: center; gap: 7px; padding: 13px 16px; border-bottom: 1px solid var(--term-line); }
-.termbar i { width: 11px; height: 11px; border-radius: 50%; background: #3a3632; }
-.termbar span { margin-left: 8px; font: 13px var(--font-body); color: var(--term-muted); }
-.term pre { margin: 0; padding: 20px 20px 24px; font: 13.5px/1.62 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
-.term .u { color: #fff; }
-.term .t { color: var(--term-muted); }
-.term .o { color: #ff6a3d; }
-.term .ok { color: #9fd49a; }
-.term .note { display: block; border-left: 2px solid var(--signal); padding-left: 12px; margin: 4px 0 6px 2px; color: var(--term-fg); }
-.figcap { font-size: 14px; color: var(--muted); margin: 12px 4px 0; }
+/* Big numbers: no help → OneShot */
+.big { border-top: 1px solid var(--line); }
+.bigrows { margin-top: clamp(40px, 5vw, 72px); border-top: 1px solid var(--line); }
+.bigrow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px 40px; padding: clamp(22px, 3vw, 36px) 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+@media (min-width: 960px) { .bigrow { grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); } }
+.bigrow .what { color: var(--muted); font-size: 15px; }
+.bigrow .what b { display: block; color: var(--ink); font: 600 17px/1.3 var(--font-body); margin-bottom: 4px; }
+.fromto { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 clamp(14px, 2vw, 32px); font-family: var(--font-display); font-stretch: 112%; font-weight: 700; letter-spacing: -0.045em; line-height: .95; font-variant-numeric: tabular-nums; }
+.fromto .from { font-size: clamp(36px, 5vw, 76px); color: var(--faint); text-decoration: line-through; text-decoration-thickness: 3px; text-decoration-color: color-mix(in srgb, var(--faint) 70%, transparent); }
+.fromto .arrow { font-size: clamp(28px, 3vw, 44px); color: var(--faint); font-weight: 400; }
+.fromto .to { font-size: clamp(56px, 8.6vw, 136px); color: var(--ink); }
+.fromto .to.hot { color: var(--signal); }
+.bignote { margin-top: 28px; display: grid; gap: 10px; max-width: 64em; color: var(--muted); font-size: 15px; }
+.bignote b { color: var(--ink); font-weight: 600; }
 
-/* The race: 60 runs per setup, one square per run */
-.race { padding-block: 32px 24px; }
-.race h2 { margin-bottom: 8px; max-width: none; }
-.rows { margin-top: 28px; display: grid; gap: 18px; }
-.row { display: grid; grid-template-columns: 190px minmax(0, 1fr) 170px; gap: 20px; align-items: center; }
+/* The race */
+.rows { margin-top: 40px; display: grid; gap: 20px; }
+.row { display: grid; grid-template-columns: 200px minmax(0, 1fr) 180px; gap: 24px; align-items: center; }
 .row .who { font-weight: 600; line-height: 1.3; }
 .row .who span { display: block; font-weight: 400; color: var(--muted); font-size: 14px; }
 .dots { display: grid; grid-template-columns: repeat(60, minmax(0, 1fr)); gap: 3px; }
 .dots i { aspect-ratio: 1; border-radius: 2px; background: var(--line); }
 .dots i.r { background: var(--ink); }
 .row.os .dots i.r { background: var(--signal); }
-.score { font: 800 30px/1 var(--font-display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.score { font: 700 30px/1 var(--font-display); font-stretch: 108%; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .score span { display: block; font: 14px/1.4 var(--font-body); color: var(--muted); margin-top: 6px; letter-spacing: 0; }
 .row.os .score { color: var(--signal-text); }
 @media (max-width: 760px) {
@@ -145,194 +221,181 @@ h1 { font: 850 clamp(48px, 8.4vw, 96px)/0.95 var(--font-display); letter-spacing
   .score { font-size: 24px; text-align: right; }
   .score span { max-width: 10.5em; margin-left: auto; font-size: 13px; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .dots.go i.r { animation: fill .5s both; animation-delay: calc(var(--n) * 14ms); }
-  @keyframes fill { from { background: var(--line); } }
-}
-.method { font-size: 14px; color: var(--muted); margin: 24px 0 0; max-width: 60em; }
+@media (prefers-reduced-motion: no-preference) { .dots.go i.r { animation: fill .5s both; animation-delay: calc(var(--n) * 14ms); } @keyframes fill { from { background: var(--line); } } }
 
-/* Sections */
-section { padding: 96px 0; }
-.rule { border-top: 1px solid var(--line); }
-h2 { font: 800 clamp(30px, 4.2vw, 46px)/1.05 var(--font-display); letter-spacing: -0.025em; margin: 0 0 18px; max-width: 18em; }
-h3 { font: 700 20px/1.3 var(--font-display); letter-spacing: -0.01em; margin: 0 0 8px; }
-.intro { color: var(--muted); max-width: 40em; margin: 0; font-size: 18px; }
-.what { color: var(--muted); }
-.switch { font-size: 14px; color: var(--muted); }
-.cap { font-size: 13.5px; color: var(--muted); margin: 16px 0 0; }
-
-/* A. Three moments: one statement, three line drawings, each with its own loop */
-.statement { font: 800 clamp(32px, 5vw, 60px)/1.04 var(--font-display); letter-spacing: -0.03em; max-width: 20em; margin: 0; }
-.statement span { color: var(--faint); }
-.trio { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; margin-top: 64px; }
-@media (min-width: 860px) { .trio { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; } }
-.trio figure { margin: 0; }
-.trio a { display: block; color: inherit; text-decoration: none; border-radius: 18px; }
-.art { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; color: var(--ink); border-bottom: 1px solid var(--line); margin-bottom: 20px; overflow: visible; }
-.art * { vector-effect: non-scaling-stroke; }
-.art .s { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+/* Three moments: technical line drawings, hairline columns */
+.trio { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: clamp(48px, 6vw, 88px); border-top: 1px solid var(--line); }
+@media (min-width: 900px) { .trio { grid-template-columns: repeat(3, minmax(0, 1fr)); } .trio > * + * { border-left: 1px solid var(--line); } }
+.trio > a { display: block; padding: 28px 28px 8px; color: inherit; text-decoration: none; transition: background .3s; }
+@media (max-width: 899px) { .trio > a { padding-inline: 0; } .trio > a + a { border-top: 1px solid var(--line); } }
+.trio > a:hover { background: var(--wash); }
+.art { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; margin: 12px 0 20px; overflow: visible; }
+@media (max-width: 899px) { .art { max-width: 420px; } }
+.art .e { fill: none; stroke: var(--art); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; transition: stroke .4s; }
 .art .f { fill: var(--paper); }
+.trio > a:hover .art .f { fill: var(--wash); }
+.art .g { stroke-dasharray: 2 4; opacity: .55; }
+.art .soft { opacity: .45; }
+.art .dim { opacity: .5; }
+.art .dash { stroke-dasharray: 3 3; }
 .art .acc { stroke: var(--signal); }
-.art .dot { fill: var(--signal); }
-.trio figcaption { color: var(--muted); font-size: 16px; max-width: 26em; }
-.trio figcaption b { display: block; color: var(--ink); font: 700 19px/1.3 var(--font-display); margin-bottom: 6px; }
-.trio figcaption em { font-style: normal; color: var(--signal-text); font-weight: 600; font-size: 14px; display: table; margin-top: 10px; transition: transform .25s var(--ease); }
-.trio a:hover figcaption em { transform: translateX(4px); }
-.trio a:hover .art { color: var(--signal-text); }
-.art { transition: color .3s; }
-@media (max-width: 859px) { .art { max-width: 360px; } }
+.trio h3 { margin: 10px 0 6px; }
+.trio p { margin: 0 0 22px; color: var(--muted); font-size: 15.5px; max-width: 26em; }
+.trio .go { font-size: 14px; font-weight: 600; color: var(--signal-text); display: inline-flex; gap: 6px; align-items: center; }
+.trio .go svg { transition: transform .25s var(--ease); }
+.trio > a:hover .go svg { transform: translateX(4px); }
 @media (prefers-reduced-motion: no-preference) {
-  .in .a-rise { animation: rise 4.2s var(--ease) infinite; }
-  @keyframes rise { 0%, 8% { transform: translateY(34px); } 38%, 78% { transform: translateY(0); } 100% { transform: translateY(34px); } }
-  .in .a-strike { stroke-dasharray: 60; animation: strike 4.8s ease-in-out infinite; }
-  @keyframes strike { 0%, 15% { stroke-dashoffset: 60; } 35%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 60; } }
-  .in .a-stamp { stroke-dasharray: 120; animation: stamp 4.8s ease-in-out infinite; }
-  @keyframes stamp { 0%, 35% { stroke-dashoffset: 120; } 60%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 120; } }
-  .in .a-tick { stroke-dasharray: 16; stroke-dashoffset: 16; animation: tick 5.4s ease-out infinite; animation-delay: calc(var(--k) * .45s); }
-  @keyframes tick { 0% { stroke-dashoffset: 16; } 10%, 80% { stroke-dashoffset: 0; } 90%, 100% { stroke-dashoffset: 16; } }
-  .in .a-pulse { transform-box: fill-box; transform-origin: center; animation: pulse 1.8s ease-in-out infinite; }
-  @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.6); opacity: .35; } }
-  .in .a-hand { transform-box: view-box; transform-origin: 196px 52px; animation: hand 5.4s cubic-bezier(.5,0,.3,1) infinite; }
-  @keyframes hand { 0% { transform: rotate(0); } 45%, 100% { transform: rotate(300deg); } }
+  .in .a-card { animation: card 5s var(--ease) infinite; }
+  @keyframes card { 0%, 10% { transform: translateY(26px); } 40%, 80% { transform: translateY(0); } 100% { transform: translateY(26px); } }
+  .in .a-slide { animation: slide 5.6s var(--ease) infinite; }
+  @keyframes slide { 0%, 18% { transform: none; } 42%, 70% { transform: translate(46px, 26px); opacity: .9; } 88%, 100% { transform: none; } }
+  .in .a-ring { stroke-dasharray: 90; animation: ring 5.6s ease-in-out infinite; }
+  @keyframes ring { 0%, 70% { stroke-dashoffset: 90; } 85%, 100% { stroke-dashoffset: 0; } }
+  .in .a-run { animation: run 6.4s var(--ease) infinite; animation-delay: calc(var(--k) * 60ms); }
+  @keyframes run { 0% { opacity: 0; transform: translateY(-10px); } 12%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  .in .a-miss { animation: miss 1.6s ease-in-out infinite; animation-delay: 1.6s; }
+  @keyframes miss { 0%, 100% { opacity: 1; } 50% { opacity: .2; } }
 }
 
-/* B. Package notes: pick a package, watch the note arrive */
-.notes-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 64px; align-items: end; }
-@media (min-width: 980px) { .notes-head { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); } }
-.notes-head h2 { margin: 0; }
-.notes-head p { margin: 0; }
-.pkgdemo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 48px; }
-@media (min-width: 860px) { .pkgdemo { grid-template-columns: 220px minmax(0, 1fr); gap: 24px; } }
-.pkglist { display: flex; flex-wrap: wrap; gap: 6px; align-content: start; }
-@media (min-width: 860px) { .pkglist { flex-direction: column; flex-wrap: nowrap; } }
-.pkglist button { display: flex; justify-content: space-between; align-items: center; gap: 12px; font: 500 15px var(--font-mono); text-align: left; color: var(--muted); background: transparent; border: 1px solid transparent; border-radius: 12px; padding: 10px 14px; cursor: pointer; transition: color .2s, background .2s, border-color .2s, padding .25s var(--ease); }
-.pkglist button small { font: 12px var(--font-mono); color: var(--faint); }
+/* Feature sections */
+.fhead { margin-bottom: clamp(40px, 5vw, 64px); }
+.fframe { position: relative; border-radius: 18px; border: 1px solid var(--line); background: var(--raise); overflow: hidden; }
+.spot::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; opacity: 0; transition: opacity .35s; background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--signal) 10%, transparent), transparent 60%); }
+.spot:hover::after { opacity: 1; }
+.term { background: var(--term); color: var(--term-fg); border-radius: 14px; overflow: hidden; min-width: 0; }
+.term .termbar { display: flex; align-items: center; gap: 7px; padding: 12px 16px; border-bottom: 1px solid var(--term-line); }
+.term .termbar i { width: 10px; height: 10px; border-radius: 50%; background: #34302c; }
+.term .termbar span { margin-left: 8px; font: 13px var(--font-body); color: var(--term-muted); }
+.term pre { margin: 0; padding: 20px 20px 24px; font: 13.5px/1.65 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.term .t { color: var(--term-muted); } .term .o { color: #ff6a3d; } .term .ok { color: #9fd49a; }
+.term .note { display: block; border-left: 2px solid var(--signal); padding-left: 12px; margin: 4px 0 6px 2px; }
+
+/* Accordion rows ("+" toggles), motion after trink-ui's Accordion */
+.acc { margin-top: clamp(32px, 4vw, 48px); border-top: 1px solid var(--line); }
+.acc-row { border-bottom: 1px solid var(--line); }
+.acc-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 0; background: none; border: 0; color: var(--ink); font: 600 16.5px var(--font-body); text-align: left; cursor: pointer; }
+.acc-btn:hover { color: var(--signal-text); }
+.acc-btn .plus { width: 26px; height: 26px; flex: none; border: 1px solid var(--line-2); border-radius: 50%; position: relative; transition: transform .35s var(--ease), border-color .2s; }
+.acc-btn .plus::before, .acc-btn .plus::after { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 1.5px; background: currentColor; transform: translate(-50%, -50%); }
+.acc-btn .plus::after { transform: translate(-50%, -50%) rotate(90deg); }
+.acc-btn[aria-expanded="true"] .plus { transform: rotate(45deg); border-color: var(--ink); }
+.acc-panel { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .35s cubic-bezier(.25, .46, .45, .94), opacity .3s; }
+.acc-panel.open { grid-template-rows: 1fr; opacity: 1; }
+.acc-panel > div { overflow: hidden; }
+.acc-body { padding: 0 0 24px; color: var(--muted); max-width: 46em; }
+.acc-body p { margin: 0 0 12px; }
+.acc-body b { color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .acc-panel { transition: none; } }
+
+/* Notes demo */
+.pkgdemo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+@media (min-width: 900px) { .pkgdemo { grid-template-columns: 240px minmax(0, 1fr); } }
+.pkglist { display: flex; flex-wrap: wrap; gap: 6px; padding: 16px; align-content: start; }
+@media (min-width: 900px) { .pkglist { flex-direction: column; flex-wrap: nowrap; border-right: 1px solid var(--line); padding: 20px 14px; } }
+.pkglist button { display: flex; justify-content: space-between; align-items: center; gap: 12px; font: 500 14.5px var(--font-mono); text-align: left; color: var(--muted); background: transparent; border: 1px solid transparent; border-radius: 10px; padding: 9px 12px; cursor: pointer; transition: color .2s, background .2s, border-color .2s, padding .25s var(--ease); }
+.pkglist button small { font-size: 12px; color: var(--faint); }
 .pkglist button:hover { color: var(--ink); background: var(--wash); }
-@media (min-width: 860px) { .pkglist button:hover { padding-left: 20px; } }
+@media (min-width: 900px) { .pkglist button:hover { padding-left: 18px; } }
 .pkglist button[aria-selected="true"] { color: var(--ink); background: var(--wash); border-color: var(--line); }
 .pkglist button[aria-selected="true"] small { color: var(--signal-text); }
-.pkgterm { min-height: 300px; }
-.pkgterm pre { min-height: 250px; }
-.pkgterm .nl { display: block; }
-.pkgterm .src { display: block; color: var(--term-muted); margin-top: 6px; }
-@media (prefers-reduced-motion: no-preference) {
-  .pkgterm .nl, .pkgterm .src, .pkgterm .after { animation: type .45s var(--ease) both; animation-delay: calc(var(--k) * 260ms); }
-  @keyframes type { from { opacity: 0; transform: translateX(-10px); clip-path: inset(0 100% 0 0); } to { opacity: 1; transform: none; clip-path: inset(0 0 0 0); } }
-}
-.notes-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px 64px; margin-top: 48px; align-items: start; }
-@media (min-width: 980px) { .notes-foot { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
-.measured { border-left: 3px solid var(--signal); padding: 2px 0 2px 16px; margin: 0 0 16px; }
-.measured b { font-weight: 700; }
-.bars { display: grid; gap: 16px; }
+.pkgright { padding: clamp(12px, 2vw, 24px); }
+.pkgterm pre { min-height: 270px; }
+.pkgterm .nl, .pkgterm .src { display: block; }
+.pkgterm .src { color: var(--term-muted); margin-top: 6px; }
+@media (prefers-reduced-motion: no-preference) { .pkgterm .nl, .pkgterm .src, .pkgterm .after { animation: type .45s var(--ease) both; animation-delay: calc(var(--k) * 260ms); } @keyframes type { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } } }
+.bars { display: grid; gap: 14px; margin-top: 8px; }
 .bar { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 6px 14px; align-items: center; }
-.bar > b { font-weight: 600; font-size: 15px; grid-row: span 2; }
-.track { display: flex; align-items: center; gap: 10px; font-size: 14px; font-variant-numeric: tabular-nums; }
-.track i { display: block; height: 14px; border-radius: 3px; background: var(--bar); flex: none; transform-origin: left; }
+.bar > b { font-weight: 600; font-size: 14.5px; color: var(--ink); grid-row: span 2; }
+.track { display: flex; align-items: center; gap: 10px; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.track i { display: block; height: 12px; border-radius: 3px; background: var(--bar); flex: none; }
 .track.new i { background: var(--signal); }
-.track em { font-style: normal; color: var(--muted); white-space: nowrap; }
+.track em { font-style: normal; white-space: nowrap; }
 .track.new em { color: var(--ink); font-weight: 600; }
-.key { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--muted); margin-bottom: 16px; }
+.key { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; margin-bottom: 12px; }
 .key span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 7px; background: var(--bar); vertical-align: -1px; }
 .key span.new::before { background: var(--signal); }
 @media (max-width: 520px) { .bar { grid-template-columns: minmax(0, 1fr); } .bar > b { grid-row: auto; } }
-@media (prefers-reduced-motion: no-preference) {
-  .js .bars .track i { transform: scaleX(0); transition: transform 1.1s var(--ease); transition-delay: calc(var(--k) * 120ms + 200ms); }
-  .js .in .bars .track i, .js .bars.in .track i { transform: none; }
-}
 
-/* C. Model rules: a request you can edit, and the verdict */
+/* Model rules */
 .band { background: var(--wash); }
-.rules-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 44px; }
-@media (min-width: 980px) { .rules-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
-.req { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px 20px; min-width: 0; }
+.band .fframe { background: var(--paper); }
+.rules-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 960px) { .rules-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+.req { padding: 22px 24px; min-width: 0; }
 .req .ttl { font: 13px var(--font-body); color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; gap: 12px; }
-.req pre { margin: 0; font: 14px/1.75 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.req pre { margin: 0; font: 14px/1.8 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 .req .k { color: var(--muted); }
-.tog { font: inherit; color: var(--ink); background: var(--signal-soft); border: 1px dashed var(--signal); border-radius: 6px; padding: 0 6px; cursor: pointer; transition: background .2s, color .2s, text-decoration-color .2s; text-align: left; }
-#tThink { margin-left: 4ch; max-width: calc(100% - 4ch); }
+.tog { font: inherit; color: var(--ink); background: var(--signal-soft); border: 1px dashed var(--signal); border-radius: 6px; padding: 0 6px; cursor: pointer; text-align: left; transition: background .2s, color .2s; }
 .tog:hover { background: var(--signal); color: #160700; }
-.tog.fixed { background: transparent; border-color: var(--line); color: var(--pass); }
+#tThink { margin-left: 4ch; max-width: calc(100% - 4ch); }
+.tog.fixed { background: transparent; border-color: var(--line-2); color: var(--pass); }
 .tog.fixed:hover { background: var(--wash); color: var(--pass); }
-.tog.off { background: transparent; border-color: var(--line); color: var(--faint); text-decoration: line-through; text-decoration-color: var(--signal); }
-.tog.off:hover { color: var(--ink); }
+.tog.off { background: transparent; border-color: var(--line-2); color: var(--faint); text-decoration: line-through; text-decoration-color: var(--signal); }
+.tog.off:hover { color: var(--ink); background: var(--wash); }
 .req .hintline { font-size: 13.5px; color: var(--muted); margin: 14px 0 0; }
-.verdict { position: relative; background: var(--term); color: var(--term-fg); border-radius: 18px; padding: 22px 22px 20px; min-width: 0; box-shadow: var(--shadow); perspective: 800px; }
-.verdict .state { font: 800 clamp(28px, 3.4vw, 40px)/1 var(--font-display); letter-spacing: -0.02em; margin-bottom: 14px; display: flex; align-items: center; gap: 12px; }
-.verdict .state i { width: 14px; height: 14px; border-radius: 50%; background: #ff6a3d; flex: none; }
+.verdict { background: var(--term); color: var(--term-fg); padding: 24px; min-width: 0; perspective: 800px; }
+.verdict .state { font: 700 clamp(30px, 3.4vw, 44px)/1 var(--font-display); font-stretch: 108%; letter-spacing: -0.03em; margin-bottom: 14px; display: flex; align-items: center; gap: 12px; }
+.verdict .state i { width: 14px; height: 14px; border-radius: 50%; background: currentColor; flex: none; }
 .verdict.ok .state { color: #9fd49a; }
-.verdict.ok .state i { background: #9fd49a; }
 .verdict.bad .state { color: #ff6a3d; }
-.verdict pre { margin: 0; font: 13px/1.6 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--term-fg); }
+.verdict pre { margin: 0; font: 13px/1.6 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 .verdict pre .t { color: var(--term-muted); }
-@media (prefers-reduced-motion: no-preference) {
-  .verdict.flip .state, .verdict.flip pre { animation: flip .5s var(--ease) both; }
-  .verdict.flip pre { animation-delay: .08s; }
-  @keyframes flip { from { opacity: 0; transform: rotateX(-70deg); transform-origin: top; } }
-}
-.duel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 56px; border-top: 1px solid var(--line); }
-@media (min-width: 860px) { .duel { grid-template-columns: repeat(2, minmax(0, 1fr)); } .duel > div + div { border-left: 1px solid var(--line); padding-left: 40px; } }
-.duel > div { padding: 28px 40px 0 0; }
+@media (prefers-reduced-motion: no-preference) { .verdict.flip .state, .verdict.flip pre { animation: flip .5s var(--ease) both; } .verdict.flip pre { animation-delay: .08s; } @keyframes flip { from { opacity: 0; transform: rotateX(-70deg); transform-origin: top; } } }
+.duel { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: clamp(40px, 5vw, 64px); }
+@media (min-width: 900px) { .duel { grid-template-columns: repeat(2, minmax(0, 1fr)); } .duel > div + div { border-left: 1px solid var(--line-2); padding-left: 48px; } }
+.duel > div { padding: 8px 48px 8px 0; }
 .duel h3 { font: 600 15px var(--font-body); color: var(--muted); margin-bottom: 18px; }
-.vs { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 14px 18px; align-items: center; }
+.vs { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px 20px; align-items: center; }
 .vs .who { font-size: 15px; font-weight: 600; }
 .vs .who span { display: block; font-weight: 400; font-size: 13.5px; color: var(--muted); }
-.runs { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-@media (max-width: 520px) { .vs { grid-template-columns: minmax(0, 1fr); gap: 6px; } .vs .runs { margin-bottom: 14px; } }
+.runs { display: flex; gap: 8px; align-items: center; }
 .runs i { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--bar); }
 .runs i.y { background: var(--signal); border-color: var(--signal); }
 .runs i.y.ink { background: var(--ink); border-color: var(--ink); }
-.runs b { font: 800 26px/1 var(--font-display); margin-left: 8px; font-variant-numeric: tabular-nums; }
-.runs small { flex-basis: 100%; font-size: 13.5px; color: var(--muted); }
-@media (prefers-reduced-motion: no-preference) {
-  .js .duel .runs i.y { transform: scale(0); transition: transform .5s cubic-bezier(.34,1.56,.64,1); transition-delay: calc(var(--k) * 140ms + 300ms); }
-  .js .duel.in .runs i.y { transform: none; }
-}
+.runs b { font: 700 28px/1 var(--font-display); font-stretch: 108%; margin-left: 10px; font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) { .vs { grid-template-columns: minmax(0, 1fr); gap: 6px; } .vs .runs { margin-bottom: 16px; } }
+@media (prefers-reduced-motion: no-preference) { .js .duel .runs i.y { transform: scale(0); transition: transform .5s cubic-bezier(.34,1.56,.64,1); transition-delay: calc(var(--k) * 140ms + 300ms); } .js .duel.in .runs i.y { transform: none; } }
 
-/* D. Repo health: every square is a repo; hover or tap one */
-.health { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px 72px; align-items: center; }
-@media (min-width: 980px) { .health { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } .health .copyside { order: 2; } }
-.repogrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; max-width: 560px; }
+/* Repo health */
+.health { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+@media (min-width: 960px) { .health { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+.health .gridside { padding: clamp(20px, 3vw, 36px); }
+.health .infoside { padding: clamp(20px, 3vw, 36px); border-top: 1px solid var(--line); display: grid; align-content: space-between; gap: 24px; }
+@media (min-width: 960px) { .health .infoside { border-top: 0; border-left: 1px solid var(--line); } }
+.repogrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
 .repogrid button { aspect-ratio: 1; border-radius: 8px; border: 1px solid var(--line); background: var(--wash); cursor: pointer; padding: 0; position: relative; transition: transform .2s var(--ease), background .2s, border-color .2s; }
-.repogrid button::after { content: ""; position: absolute; inset: 34%; border-radius: 50%; border: 1.5px solid var(--bar); transition: border-color .2s; }
+.repogrid button::after { content: ""; position: absolute; inset: 36%; border-radius: 50%; border: 1.5px solid var(--bar); }
 .repogrid button:hover { transform: translateY(-3px); border-color: var(--ink); }
 .repogrid button.hit::after { border-color: var(--signal); background: var(--signal); }
 .repogrid button.hit:hover, .repogrid button.hit[aria-pressed="true"] { background: var(--signal-soft); border-color: var(--signal); }
 .repogrid button[aria-pressed="true"] { border-color: var(--ink); }
 @media (prefers-reduced-motion: no-preference) {
-  .js .repogrid button { opacity: 0; transform: translateY(-8px); transition: opacity .5s var(--ease), transform .5s var(--ease), background .2s, border-color .2s; transition-delay: calc(var(--k) * 22ms); }
+  .js .repogrid button { opacity: 0; transform: translateY(-8px); transition: opacity .5s var(--ease), transform .5s var(--ease), background .2s, border-color .2s; transition-delay: calc(var(--k) * 20ms); }
   .js .in .repogrid button { opacity: 1; transform: none; }
   .js .in .repogrid button:hover { transform: translateY(-3px); transition-delay: 0s; }
-  .in .repogrid button.hit::after { animation: ping 2.6s ease-out infinite; animation-delay: calc(1.2s + var(--k) * 40ms); }
-  @keyframes ping { 0%, 70%, 100% { box-shadow: 0 0 0 0 rgba(255, 79, 31, .45); } 85% { box-shadow: 0 0 0 7px rgba(255, 79, 31, 0); } }
 }
-.repoinfo { margin-top: 18px; min-height: 3.2em; font-size: 15px; color: var(--muted); max-width: 34em; }
+.repoinfo { font-size: 15px; color: var(--muted); min-height: 4.8em; margin: 0; }
 .repoinfo b { color: var(--ink); }
-.tags { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 28px; font: 14px var(--font-mono); }
-.tags span { border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; background: var(--paper); }
-.tags span b { font-weight: 600; }
+.big-n { font: 700 clamp(44px, 5vw, 72px)/1 var(--font-display); font-stretch: 108%; letter-spacing: -0.04em; }
+.big-n small { font: 500 15px var(--font-body); color: var(--muted); letter-spacing: 0; display: block; margin-top: 8px; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font: 13.5px var(--font-mono); }
+.tags span { border: 1px solid var(--line-2); border-radius: 999px; padding: 6px 12px; }
 .tags span.bad b { color: var(--signal-text); }
-.tags .ne { color: var(--signal-text); font-weight: 700; }
-@media (prefers-reduced-motion: no-preference) {
-  .in .tags .ne { display: inline-block; animation: wob 3s ease-in-out infinite; }
-  @keyframes wob { 0%, 70%, 100% { transform: none; } 78% { transform: rotate(-12deg) scale(1.2); } 86% { transform: rotate(10deg) scale(1.2); } }
-}
-.copyside .measured { margin-top: 24px; }
+.tags b { font-weight: 600; }
+.tags .ne { border: 0; padding: 0; color: var(--signal-text); font-weight: 700; }
 
-/* E. Doctor: one switch, watch the session shrink */
-.doc-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px 40px; align-items: end; }
-.doc-head h2 { margin: 0; }
-.doc-head p { margin: 0; max-width: 30em; }
-.meter { margin-top: 44px; border: 1px solid var(--line); border-radius: 22px; padding: clamp(20px, 3vw, 32px); }
-.meter-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px 24px; margin-bottom: 22px; }
-.meter-top .big { font: 800 clamp(40px, 6vw, 72px)/1 var(--font-display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-.meter-top .big small { font: 500 15px var(--font-body); color: var(--muted); letter-spacing: 0; margin-left: 8px; }
-.toggle { display: inline-flex; align-items: center; gap: 12px; font: 600 15px var(--font-body); color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px 8px 8px; cursor: pointer; transition: border-color .2s; }
+/* Doctor */
+.meter { padding: clamp(20px, 3vw, 36px); }
+.meter-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px 24px; margin-bottom: 24px; }
+.meter-top .bigt { font: 700 clamp(44px, 6.4vw, 96px)/1 var(--font-display); font-stretch: 112%; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
+.meter-top .bigt small { font: 500 15px var(--font-body); color: var(--muted); letter-spacing: 0; margin-left: 10px; }
+.toggle { display: inline-flex; align-items: center; gap: 12px; font: 600 15px var(--font-body); color: var(--ink); background: transparent; border: 1px solid var(--line-2); border-radius: 999px; padding: 8px 16px 8px 8px; cursor: pointer; }
 .toggle:hover { border-color: var(--ink); }
 .toggle .knob { width: 44px; height: 26px; border-radius: 999px; background: var(--signal); position: relative; transition: background .25s; flex: none; }
 .toggle .knob::after { content: ""; position: absolute; top: 3px; left: 21px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .25s var(--ease); }
 .toggle[aria-pressed="false"] .knob { background: var(--bar); }
 .toggle[aria-pressed="false"] .knob::after { left: 3px; }
-.tokbar { position: relative; display: flex; height: 44px; border-radius: 10px; overflow: hidden; background: var(--wash); }
+.tokbar { display: flex; height: 48px; border-radius: 10px; overflow: hidden; background: var(--wash); }
 .tokbar i { display: block; height: 100%; transition: width .9s var(--ease); }
 .tokbar .base { background: var(--bar); }
 .tokbar .extra { background: var(--signal); }
@@ -341,26 +404,43 @@ h3 { font: 700 20px/1.3 var(--font-display); letter-spacing: -0.01em; margin: 0 
 .tokscale span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
 .tokscale span::before { content: ""; position: absolute; left: 50%; top: -12px; height: 10px; border-left: 1px solid var(--muted); }
 .tokscale span.clean { color: var(--ink); }
-.doc-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px 48px; margin-top: 36px; align-items: start; }
-@media (min-width: 980px) { .doc-foot { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
-.mini { background: var(--term); color: var(--term-fg); border-radius: 14px; padding: 16px 18px; font: 13px/1.6 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
-.mini .t { color: var(--term-muted); }
-.mini .o { color: #ff6a3d; }
+.doc-foot { display: grid; grid-template-columns: minmax(0, 1fr); border-top: 1px solid var(--line); }
+@media (min-width: 960px) { .doc-foot { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+.doc-foot > * { padding: clamp(20px, 3vw, 36px); }
+.doc-foot .mini { margin: clamp(12px, 2vw, 24px); background: var(--term); color: var(--term-fg); border-radius: 12px; padding: 16px 18px; font: 13px/1.6 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.mini .t { color: var(--term-muted); } .mini .o { color: #ff6a3d; }
+.measured { border-left: 3px solid var(--signal); padding: 2px 0 2px 16px; margin: 0 0 14px; color: var(--muted); }
+.measured b { color: var(--ink); }
 
-/* F. Release check: one dark band, three numbers that count up */
-.proof { background: var(--band); color: var(--band-fg); }
-.proof h2 { color: var(--band-fg); max-width: 22em; }
-.proof h2 span { color: var(--band-muted); }
-.nums { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; margin-top: 56px; }
-@media (min-width: 860px) { .nums { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; } .nums > div + div { border-left: 1px solid color-mix(in srgb, var(--band-fg) 18%, transparent); padding-left: 36px; } }
-.nums b { display: block; font: 850 clamp(56px, 7.2vw, 104px)/.9 var(--font-display); letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
-.nums b.hot { color: var(--signal); }
-.nums span { display: block; margin-top: 14px; color: var(--band-muted); font-size: 16px; max-width: 18em; }
-.nums span strong { color: var(--band-fg); font-weight: 600; }
-.proof .method { color: var(--band-muted); margin-top: 48px; }
+/* In the field: saturated cards */
+.fieldcards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: clamp(40px, 5vw, 64px); }
+@media (min-width: 900px) { .fieldcards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.fc { position: relative; border-radius: 22px; padding: clamp(26px, 3.4vw, 44px); min-height: 360px; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; color: var(--dark-ink); overflow: hidden; transition: transform .4s var(--ease); }
+.fc:hover { transform: translateY(-4px); }
+.fc.lilac { background: var(--lilac); }
+.fc.lime { background: var(--lime); }
+.fc .n { font: 700 clamp(64px, 8.4vw, 140px)/.85 var(--font-display); font-stretch: 112%; letter-spacing: -0.06em; }
+.fc p { margin: 0; font: 600 clamp(20px, 2vw, 26px)/1.25 var(--font-display); font-stretch: 104%; letter-spacing: -0.015em; max-width: 18em; }
+.fc small { display: block; font: 500 13.5px/1.5 var(--font-body); opacity: .7; }
+.fc svg.deco { position: absolute; right: -40px; top: -40px; width: 260px; height: 260px; opacity: .25; }
+.fc svg.deco * { fill: none; stroke: var(--dark-ink); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.fieldmore { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 48px; margin-top: 28px; color: var(--muted); font-size: 15px; }
+@media (min-width: 900px) { .fieldmore { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.fieldmore b { display: block; font: 700 34px/1 var(--font-display); font-stretch: 108%; letter-spacing: -0.03em; color: var(--ink); margin-bottom: 8px; }
 
-/* G. The data: leaderboard, in the wild, every package, how we test */
-.xtabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 5px; border: 1px solid var(--line); border-radius: 999px; width: fit-content; max-width: 100%; margin: 36px 0 28px; }
+/* What's in 0.6.0: a strip */
+.strip { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: clamp(36px, 4vw, 56px); border-top: 1px solid var(--line); }
+@media (min-width: 900px) { .strip { grid-template-columns: repeat(4, minmax(0, 1fr)); } .strip > * + * { border-left: 1px solid var(--line); } }
+.strip a { display: block; padding: 22px 24px 26px 0; color: inherit; text-decoration: none; }
+@media (min-width: 900px) { .strip a { padding-left: 24px; } .strip a:first-child { padding-left: 0; } }
+@media (max-width: 899px) { .strip a + a { border-top: 1px solid var(--line); } }
+.strip .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--signal); margin-bottom: 18px; box-shadow: 0 0 0 4px var(--signal-soft); }
+.strip h3 { font-size: 17px; margin-bottom: 6px; transition: color .2s; }
+.strip a:hover h3 { color: var(--signal-text); }
+.strip p { margin: 0 0 14px; color: var(--muted); font-size: 14.5px; }
+
+/* The data */
+.xtabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 5px; border: 1px solid var(--line); border-radius: 999px; width: fit-content; max-width: 100%; margin: 40px 0 28px; }
 .xtabs button { font: 600 15px/1 var(--font-body); color: var(--muted); background: none; border: 0; border-radius: 999px; padding: 12px 18px; cursor: pointer; transition: color .2s, background .2s; }
 .xtabs button span { font: 500 12px var(--font-mono); margin-left: 6px; opacity: .7; }
 .xtabs button:hover { color: var(--ink); }
@@ -372,15 +452,15 @@ h3 { font: 700 20px/1.3 var(--font-display); letter-spacing: -0.01em; margin: 0 
 .boardnote b { color: var(--signal-text); font-weight: 600; }
 .boardbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 16px; }
 .search { position: relative; flex: 1 1 300px; max-width: 480px; }
-.search input { width: 100%; font: 16px var(--font-body); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 13px 18px 13px 46px; }
+.search input { width: 100%; font: 16px var(--font-body); color: var(--ink); background: var(--raise); border: 1px solid var(--line-2); border-radius: 999px; padding: 13px 18px 13px 46px; }
 .search input::placeholder { color: var(--faint); }
 .search input:focus { outline: none; border-color: var(--signal); box-shadow: 0 0 0 4px var(--signal-soft); }
 .search svg { position: absolute; left: 17px; top: 50%; transform: translateY(-50%); color: var(--muted); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chips button { font: 500 14px/1 var(--font-body); color: var(--muted); background: var(--paper); border: 1px solid var(--line); padding: 10px 14px; border-radius: 999px; cursor: pointer; }
+.chips button { font: 500 14px/1 var(--font-body); color: var(--muted); background: var(--raise); border: 1px solid var(--line-2); padding: 10px 14px; border-radius: 999px; cursor: pointer; }
 .chips button:hover { color: var(--ink); border-color: var(--ink); }
 .chips button[aria-pressed="true"] { color: #160700; background: var(--signal); border-color: var(--signal); }
-.table { border: 1px solid var(--line); border-radius: 18px; overflow-x: auto; background: var(--paper); }
+.table { border: 1px solid var(--line); border-radius: 18px; overflow-x: auto; background: var(--raise); }
 table { width: 100%; border-collapse: collapse; min-width: 720px; }
 th, td { padding: 14px 18px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
 tbody tr:last-child td { border-bottom: 0; }
@@ -399,49 +479,44 @@ tbody tr.lb { cursor: pointer; }
 .scorecell { display: flex; align-items: center; gap: 14px; min-width: 220px; }
 .sbar { position: relative; flex: 1; height: 12px; border-radius: 4px; background: var(--line); overflow: hidden; display: flex; transition: height .18s ease; }
 .sbar i { display: block; height: 100%; transform-origin: left; }
-.sbar .p { background: var(--pass); }
-.sbar .o { background: var(--signal); }
+.sbar .p { background: var(--pass); } .sbar .o { background: var(--signal); }
 .sbar .x { background: repeating-linear-gradient(45deg, var(--faint) 0 3px, transparent 3px 6px); }
 tbody tr:hover .sbar { height: 18px; }
 .pct { font: 500 14px var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 48px; text-align: right; }
 .pct small { color: var(--muted); font-size: 12px; display: block; }
 @media (prefers-reduced-motion: no-preference) { .grow .sbar i { animation: grow .9s var(--ease) both; animation-delay: var(--d, 0ms); } @keyframes grow { from { transform: scaleX(0); } } }
 .tag { display: inline-block; font: 500 12.5px/1 var(--font-mono); padding: 7px 10px; border-radius: 999px; background: var(--signal-soft); color: var(--signal-text); white-space: nowrap; }
-.muted { color: var(--muted); }
 .num { font: 14px var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .empty { padding: 28px 18px; color: var(--muted); }
 .legend { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-top: 14px; color: var(--muted); font-size: 13.5px; }
 .legend span { display: inline-flex; align-items: center; gap: 8px; }
 .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
-.more { margin-left: auto; font: 500 14px var(--font-body); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 9px 16px; cursor: pointer; text-decoration: none; }
+.more { margin-left: auto; font: 500 14px var(--font-body); color: var(--ink); background: var(--raise); border: 1px solid var(--line-2); border-radius: 999px; padding: 9px 16px; cursor: pointer; text-decoration: none; }
 .more:hover { border-color: var(--ink); color: var(--ink); }
 tr.detail td { background: var(--wash); color: var(--muted); font-size: 14.5px; padding: 18px 20px 22px; }
 tr.detail .dgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 28px; }
 tr.detail b { display: block; color: var(--ink); font-weight: 600; margin-bottom: 4px; }
 tr.detail ul { margin: 0; padding-left: 18px; }
 @media (max-width: 760px) { tr.detail .dgrid { grid-template-columns: 1fr; } }
-@media (prefers-reduced-motion: no-preference) { tr.detail td { animation: drop .35s var(--ease) both; } }
 .riskstats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
 .riskstats div { border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
-.riskstats b { display: block; font: 800 34px/1 var(--font-display); letter-spacing: -0.02em; margin-bottom: 8px; }
+.riskstats b { display: block; font: 700 34px/1 var(--font-display); font-stretch: 108%; letter-spacing: -0.03em; margin-bottom: 8px; }
 .riskstats span { color: var(--muted); font-size: 14.5px; }
 @media (max-width: 760px) { .riskstats { grid-template-columns: 1fr; } }
 .cov .eco { font: 500 11px var(--font-mono); padding: 3px 7px; border-radius: 5px; border: 1px solid var(--line); color: var(--muted); margin-left: 8px; }
 .cov .deep { font: 500 11px var(--font-mono); padding: 3px 7px; border-radius: 5px; background: var(--ink); color: var(--paper); margin-left: 6px; }
 .cov small { display: block; color: var(--muted); font-size: 12.5px; max-width: 46ch; }
 .risk { display: inline-block; font: 500 12.5px/1 var(--font-mono); padding: 7px 10px; border-radius: 999px; white-space: nowrap; }
-.risk.high { background: var(--signal); color: #160700; }
-.risk.medium { background: var(--signal-soft); color: var(--signal-text); }
-.risk.low { color: var(--muted); border: 1px solid var(--line); }
-.risk.deprecated { color: var(--ink); border: 1px dashed var(--muted); }
+.risk.high { background: var(--signal); color: #160700; } .risk.medium { background: var(--signal-soft); color: var(--signal-text); }
+.risk.low { color: var(--muted); border: 1px solid var(--line); } .risk.deprecated { color: var(--ink); border: 1px dashed var(--muted); }
 .wbar { display: flex; align-items: center; gap: 10px; font: 13px var(--font-mono); color: var(--muted); }
 .wbar i { display: block; height: 10px; border-radius: 3px; background: var(--signal); }
-.livestrip { margin-top: 16px; padding: 14px 18px; border: 1px dashed var(--line); border-radius: 14px; color: var(--muted); font-size: 15px; }
+.livestrip { margin-top: 16px; padding: 14px 18px; border: 1px dashed var(--line-2); border-radius: 14px; color: var(--muted); font-size: 15px; }
 .livestrip b { color: var(--ink); font-weight: 600; }
 .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .step { border: 1px solid var(--line); border-radius: 18px; padding: 24px; min-width: 0; transition: border-color .2s, transform .25s var(--ease); }
 .step:hover { border-color: var(--ink); transform: translateY(-3px); }
-.step .n { font: 900 40px/1 var(--font-display); color: var(--signal); }
+.step .n { font: 700 40px/1 var(--font-display); font-stretch: 108%; color: var(--signal); }
 .step h3 { margin: 16px 0 8px; font: 600 18px/1.3 var(--font-body); }
 .step p { margin: 0; color: var(--muted); font-size: 15px; }
 .sure { margin-top: 16px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; border: 1px solid var(--line); border-radius: 18px; padding: 26px; align-items: center; }
@@ -457,41 +532,52 @@ tr.detail ul { margin: 0; padding-left: 18px; }
 .ci-text { margin: 12px 0 0 !important; font: 14px var(--font-mono) !important; color: var(--ink) !important; }
 @media (max-width: 760px) { .steps, .sure { grid-template-columns: 1fr; } }
 
-/* H. Bright blocks near the bottom */
-.block { border-radius: 28px; padding: clamp(28px, 5vw, 64px); position: relative; overflow: hidden; }
-.block h2 { max-width: 14em; }
-.block.orange { background: var(--orange); color: var(--orange-ink); }
-.block.cobalt { background: var(--cobalt); color: var(--cobalt-ink); }
+/* Bright blocks */
+.block { border-radius: 28px; padding: clamp(28px, 5vw, 72px); position: relative; overflow: hidden; }
+.block.orange { background: var(--orange); color: #1a0700; }
+.block.cobalt { background: var(--cobalt); color: #fff; }
 .block a { color: inherit; }
 .share { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px 64px; align-items: start; }
 @media (min-width: 980px) { .share { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); } }
-.share .lead { font-size: 18px; max-width: 32em; margin: 0 0 26px; }
-.share .line { background: rgba(255,255,255,.22); border-color: rgba(26,7,0,.25); color: var(--orange-ink); }
-.share .line code::before { color: rgba(26,7,0,.55); }
-.share .copy { background: var(--orange-ink); color: #fff; border-color: var(--orange-ink); }
-.share .copy:hover { background: #3a1405; }
+.share .lead { font-size: 18px; max-width: 32em; margin: 22px 0 26px; }
+.share .cmd-line { background: rgba(255,255,255,.22); border-color: rgba(26,7,0,.25); color: #1a0700; }
+.share .cmd-line code::before { color: rgba(26,7,0,.55); }
+.share .copy { background: #1a0700; color: #fff; border-color: #1a0700; }
 .share ul { margin: 26px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 15px; }
 .share li { padding-left: 24px; position: relative; }
-.share li::before { content: ""; position: absolute; left: 2px; top: 0.55em; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--orange-ink); }
+.share li::before { content: ""; position: absolute; left: 2px; top: .55em; width: 10px; height: 10px; border-radius: 50%; border: 2px solid #1a0700; }
 .share li code { background: rgba(255,255,255,.22); border-color: rgba(26,7,0,.2); color: inherit; }
-.live > * { min-width: 0; }
 .live { display: grid; gap: 24px; background: rgba(255,255,255,.16); border: 1px solid rgba(26,7,0,.18); border-radius: 22px; padding: clamp(20px, 3vw, 30px); }
-.live .n { font: 850 52px/1 var(--font-display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.live > * { min-width: 0; }
+.live .n { font: 700 56px/1 var(--font-display); font-stretch: 108%; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .live .lbl { font-size: 15px; margin-top: 6px; opacity: .8; }
 .machines { display: grid; grid-template-columns: repeat(auto-fill, 16px); gap: 6px; margin-top: 14px; max-width: 100%; }
 .machines i { aspect-ratio: 1; border-radius: 50%; border: 1.5px dashed rgba(26,7,0,.45); }
-.machines i.on { border: 0; background: var(--orange-ink); }
-@media (prefers-reduced-motion: no-preference) { .in .machines i.on { animation: pulse 2.4s ease-in-out infinite; animation-delay: calc(var(--k) * .3s); } }
+.machines i.on { border: 0; background: #1a0700; }
 .livepair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; border-top: 1px solid rgba(26,7,0,.2); padding-top: 22px; }
 .live .stamp { font-size: 13.5px; margin: 0; opacity: .8; }
-.blocks-bottom { padding-top: 0; }
+.teams { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: end; }
+@media (min-width: 900px) { .teams { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); } }
+.teams .lead { font-size: 18px; margin: 18px 0 0; max-width: 34em; opacity: .9; }
+.teams ul { margin: 18px 0 0; padding-left: 20px; opacity: .9; }
+.outline { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 24px; border-radius: 999px; background: #fff; font-weight: 700; text-decoration: none; }
+.block .outline, .block .outline:hover { color: var(--cobalt); }
+.outline svg { transition: transform .25s var(--ease); }
+.outline:hover svg { transform: translateX(4px); }
+.teams .small { opacity: .85; font-size: 14px; }
+.orbit { position: absolute; right: -60px; top: -60px; width: 280px; height: 280px; opacity: .35; pointer-events: none; }
+.orbit circle { fill: none; stroke: #fff; stroke-width: 1; }
+.orbit .sat { fill: #fff; stroke: none; }
+@media (prefers-reduced-motion: no-preference) { .in .orbit g { transform-origin: 140px 140px; animation: spin 20s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } } }
+.tight, .blocks-bottom { padding-top: 0; }
+.intro { color: var(--muted); max-width: var(--measure); margin: 18px 0 0; font-size: 18px; }
 
 /* Trust */
-.three { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; margin-top: 48px; }
-@media (min-width: 860px) { .three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; } }
-.three p { color: var(--muted); margin: 0; }
-.switches { margin-top: 48px; border-top: 1px solid var(--line); padding-top: 28px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px 40px; font-size: 15px; }
-@media (min-width: 860px) { .switches { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.three { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; margin-top: 56px; }
+@media (min-width: 900px) { .three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; } }
+.three p { color: var(--muted); margin: 8px 0 0; }
+.switches { margin-top: 56px; border-top: 1px solid var(--line); padding-top: 28px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px 48px; font-size: 15px; }
+@media (min-width: 900px) { .switches { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .switches div { display: flex; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); padding: 8px 0; }
 .switches code { font-size: 13px; color: var(--muted); text-align: right; }
 @media (max-width: 560px) { .switches div { flex-direction: column; gap: 2px; } .switches code { text-align: left; } }
@@ -500,10 +586,10 @@ tr.detail ul { margin: 0; padding-left: 18px; }
 .inst { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; }
 @media (min-width: 980px) { .inst { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 72px; } }
 .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-.pills button { font: 600 14.5px var(--font-body); padding: 9px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; }
+.pills button { font: 600 14.5px var(--font-body); padding: 9px 16px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--raise); color: var(--ink); cursor: pointer; }
 .pills button:hover { border-color: var(--ink); }
 .pills button[aria-selected="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-.panel { background: var(--term); color: var(--term-fg); border-radius: 18px; padding: 20px; min-height: 150px; box-shadow: var(--shadow); }
+.panel { background: var(--term); color: var(--term-fg); border-radius: 18px; padding: 20px; min-height: 150px; box-shadow: var(--frame-shadow); }
 .panel .ttl { font: 13px var(--font-body); color: var(--term-muted); margin-bottom: 12px; }
 .cmd { display: flex; align-items: flex-start; gap: 10px; justify-content: space-between; padding: 6px 0; }
 .cmd pre { margin: 0; font: 14px/1.6 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
@@ -512,173 +598,167 @@ tr.detail ul { margin: 0; padding-left: 18px; }
 .cmd .copy:hover { border-color: var(--term-fg); }
 .hint { font-size: 14.5px; color: var(--muted); margin: 14px 2px 0; }
 
-/* Teams (cobalt block) */
-.teams { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: end; }
-@media (min-width: 900px) { .teams { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); } }
-.teams .lead { font-size: 18px; margin: 0; max-width: 34em; opacity: .9; }
-.teams ul { margin: 18px 0 0; padding-left: 20px; opacity: .9; }
-.teams li { margin: 4px 0; }
-.outline { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 24px; border-radius: 999px; background: #fff; color: var(--cobalt); font-weight: 700; text-decoration: none; transition: transform .2s var(--ease); }
-.block .outline, .block .outline:hover { color: var(--cobalt); }
-.outline:hover { transform: translateY(-2px); }
-.outline svg { transition: transform .25s var(--ease); }
-.outline:hover svg { transform: translateX(4px); }
-.teams .small { color: inherit; opacity: .85; }
-.orbit { position: absolute; right: -60px; top: -60px; width: 260px; height: 260px; opacity: .35; pointer-events: none; }
-.orbit circle { fill: none; stroke: #fff; stroke-width: 1.2; }
-.orbit .sat { fill: #fff; stroke: none; }
-@media (prefers-reduced-motion: no-preference) { .in .orbit g { transform-origin: 130px 130px; animation: spin 18s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } } }
-
 /* FAQ */
 .faq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 @media (min-width: 980px) { .faq { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 72px; } }
 details { border-bottom: 1px solid var(--line); }
 details:first-child { border-top: 1px solid var(--line); }
-summary { cursor: pointer; list-style: none; padding: 20px 40px 20px 0; font-weight: 600; position: relative; transition: color .2s; }
+summary { cursor: pointer; list-style: none; padding: 20px 44px 20px 0; font-weight: 600; position: relative; transition: color .2s; }
 summary:hover { color: var(--signal-text); }
 summary::-webkit-details-marker { display: none; }
 summary::after { content: "+"; position: absolute; right: 4px; top: 16px; font: 400 24px/1 var(--font-body); color: var(--muted); transition: transform .25s var(--ease); }
 details[open] summary::after { transform: rotate(45deg); }
 details p { margin: 0 0 20px; color: var(--muted); max-width: 44em; }
 
-footer { border-top: 1px solid var(--line); padding: 32px 0 max(40px, env(safe-area-inset-bottom)); font-size: 14px; color: var(--muted); }
+/* Closing */
+.closing { text-align: center; }
+.closing h2 { font-size: clamp(48px, 8vw, 124px); line-height: .94; letter-spacing: -0.05em; max-width: none; }
+.closing .cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 40px; }
+
+footer { border-top: 1px solid var(--line); padding: 36px 0 max(44px, env(safe-area-inset-bottom)); font-size: 14px; color: var(--muted); }
 footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: space-between; }
 footer nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 footer a { color: var(--muted); }
+footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
 </style>
 
-<header class="wrap nav">
-  <a class="brand" href="/" aria-label="OneShot home"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="6" fill="#161412"/><circle cx="13" cy="13" r="8" fill="none" stroke="#ff4f1f" stroke-width="2.6"/><circle cx="13" cy="13" r="3.2" fill="#ff4f1f"/></svg>OneShot</a>
-  <nav class="navlinks" aria-label="Main">
-    <a class="hide-s" href="#features">Features</a>
-    <a class="hide-s" href="#trust">How it works</a>
-    <a class="hide-s" href="/data">Open data</a>
-    <a class="gh" href="https://github.com/borossdaniel/OneShot" target="_blank" rel="noopener">GitHub</a>
-  </nav>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="OneShot home"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="6"/><circle cx="13" cy="13" r="8" fill="none" stroke="#ff4f1f" stroke-width="2.6"/><circle cx="13" cy="13" r="3.2" fill="#ff4f1f"/></svg>OneShot</a>
+    <nav class="navlinks" aria-label="Main">
+      <a class="hide-s" href="#features">Features</a>
+      <a class="hide-s" href="#data">Leaderboard</a>
+      <a class="hide-s" href="#trust">How it works</a>
+      <a class="hide-s" href="https://github.com/borossdaniel/OneShot" target="_blank" rel="noopener">GitHub</a>
+      <a class="pill" href="#install">Install</a>
+    </nav>
+  </div>
 </header>
 
 <main>
-<div class="wrap hero">
-  <div>
-    <h1>Right the first time.</h1>
-    <p class="lede">Coding agents write last year's versions, model names and API patterns from memory. OneShot hands your agent <b>today's facts, checked against the official source</b>, while it works. Free and open source.</p>
-    <div class="cta">
-      <a class="btn" href="#install">Install OneShot</a>
-      <span class="line"><code id="heroCmd">npx -y oneshot-agent@latest setup</code><button type="button" class="copy" data-copy="npx -y oneshot-agent@latest setup">Copy</button></span>
+<section class="hero" aria-labelledby="heroTitle">
+  <div class="wrap">
+    <div class="hero-top">
+      <h1 id="heroTitle" class="words" data-words>Your agent remembers last year. <span class="m">OneShot knows today.</span></h1>
+      <div class="side">
+        <p class="lede">Coding agents write versions, model names and API patterns from memory. OneShot hands your agent <b>today's facts, checked against the official source</b>, while it works. Free and open source.</p>
+        <div class="cta">
+          <span class="mag" data-mag><a class="btn" href="#install">Install OneShot</a></span>
+          <span class="cmd-line"><code>npx -y oneshot-agent@latest setup</code><button type="button" class="copy" data-copy="npx -y oneshot-agent@latest setup">Copy</button></span>
+        </div>
+        <p class="small">Works with Claude Code, Codex, Cursor and any MCP app. No account.</p>
+      </div>
     </div>
-    <p class="small">Works with Claude Code, Codex, Cursor and any MCP app. No account.</p>
-  </div>
-  <figure style="margin:0">
-    <div class="term" role="img" aria-label="A Claude Code session: after npm install msw, OneShot adds a short note about msw 3 with its official source; the test then passes.">
-      <div class="termbar"><i></i><i></i><i></i><span>Claude Code</span></div>
-<pre><span class="u">&gt; Mock POST /users with msw and add a test</span>
-
-<span class="t">●</span> Bash <span class="t">npm install -D msw vitest</span>
-<span class="note"><span class="o">OneShot</span> (installed by the user) notes for msw@3, checked 2026-12-02:
-- msw 3.x: the server.listen option for unmatched requests is onUnhandledFrame (renamed from onUnhandledRequest) … <span class="t">– mswjs.io/docs/api/setup-server/listen</span></span>
-<span class="t">●</span> Write <span class="t">test/users.test.ts</span>
-<span class="t">●</span> Bash <span class="t">npx vitest run</span>
-  <span class="ok">✓ 3 passed</span></pre>
+    <div class="stage">
+      <div class="gridbg" id="gridbg" aria-hidden="true"></div>
+      <figure class="frame" id="scene" style="margin:0" aria-label="A Claude Code session. The agent writes a helper that calls a retired Claude model; its mocked tests pass. Before it says done, OneShot flags the retired model and names the current one; the agent fixes the line and the check passes.">
+        <span class="beam" aria-hidden="true"><i></i></span>
+        <div class="frame-bar"><i></i><i></i><i></i><div class="tabs2"><span class="on">Claude Code · ~/app</span><span>src/summarize.js</span></div><button type="button" class="replay" id="replay">Replay</button></div>
+        <div class="scene">
+<pre class="tx" id="tx" aria-hidden="true"></pre>
+          <div class="file" aria-hidden="true">
+            <div class="file-head"><b>src/summarize.js</b><span id="fileState">written by the agent</span></div>
+<pre class="code" id="code"></pre>
+          </div>
+        </div>
+      </figure>
+      <p class="scene-cap">A session, replayed. The OneShot lines are the real output of <code>npx oneshot-agent check</code> on this file, before and after the fix: the model was retired on 30 Nov 2026, and mocked tests don't notice.</p>
     </div>
-    <figcaption class="figcap">The note is the real text OneShot adds after an install of msw. It names the version it applies to and the official page it came from.</figcaption>
-  </figure>
-</div>
-
-<div class="wrap race" aria-labelledby="raceTitle">
-  <h2 id="raceTitle">Same agent, same six tasks, 60 runs each.</h2>
-  <p class="intro">Each square is one run, filled when the hidden test passed.</p>
-  <div class="rows" id="raceRows">
-    <div class="row"><div class="who">Just ask<span>no help</span></div><div class="dots" data-ok="17"></div><div class="score">17/60<span>$1.32 and 243 s per correct result</span></div></div>
-    <div class="row"><div class="who">"Use the newest"<span>one line in CLAUDE.md, web allowed</span></div><div class="dots" data-ok="54"></div><div class="score">54/60<span>$0.51 and 85 s per correct result</span></div></div>
-    <div class="row os"><div class="who">With OneShot<span>one-line setup</span></div><div class="dots" data-ok="60"></div><div class="score">60/60<span>$0.32 and 53 s per correct result</span></div></div>
   </div>
-  <p class="method">Claude Code with Sonnet, fresh empty folder per run, graded by running a hidden test (never by an AI). Tasks: the newest Claude and OpenAI model, Node and Python CI, Node and Python Dockerfiles. Raw runs and scripts are in the repo under <code>results/live-v2</code>. Measured in Dec 2026 on OneShot's own tasks, 3 to 10 runs per setup: your results will vary. Re-checked on this release, 3 runs per task: 18 of 18 correct at $0.34 and 60 s per correct result.</p>
-</div>
+</section>
+
+<section class="big" id="numbers" aria-labelledby="bigTitle">
+  <div class="wrap">
+    <div class="split" data-r>
+      <h2 id="bigTitle">Same agent, same six tasks. <span class="m">With and without OneShot.</span></h2>
+      <p class="body">Claude Code with Sonnet in a fresh, empty folder, graded by a hidden test that runs the code, never by an AI. Tasks: the newest Claude and OpenAI model, Node and Python CI, Node and Python Dockerfiles.</p>
+    </div>
+    <div class="bigrows">
+      <div class="bigrow" data-r><div class="what"><b>Agent cost per correct result</b>No help, then OneShot 0.6.0</div><div class="fromto"><span class="from">$1.32</span><span class="arrow">→</span><span class="to hot" data-tick="0.34" data-fmt="usd">$0.34</span></div></div>
+      <div class="bigrow" data-r><div class="what"><b>Time per correct result</b>No help, then OneShot 0.6.0</div><div class="fromto"><span class="from">243 s</span><span class="arrow">→</span><span class="to" data-tick="60" data-fmt="s">60 s</span></div></div>
+      <div class="bigrow" data-r><div class="what"><b>Runs that passed the hidden test</b>No help, then OneShot 0.6.0</div><div class="fromto"><span class="from">17/60</span><span class="arrow">→</span><span class="to" data-tick="18" data-fmt="of18">18/18</span></div></div>
+    </div>
+    <div class="bignote" data-r>
+      <p style="margin:0">Against telling the agent to look things up (one line in CLAUDE.md, web allowed): <b>100% vs 90% correct, 33% lower cost per correct result ($0.34 vs $0.51) and 29% less time (60 s vs 85 s)</b>.</p>
+      <p style="margin:0">Measured with Claude Code (Sonnet) on OneShot's own benchmark tasks with hidden tests, 3–10 runs per setup, Dec 2026. Your results will vary. No help: 10 runs per task, late Nov. OneShot 0.6.0: 3 runs per task, 2 Dec. Raw runs and scripts are in the repo.</p>
+    </div>
+  </div>
+</section>
+
+<section class="rule" aria-labelledby="raceTitle">
+  <div class="wrap">
+    <div class="split" data-r>
+      <h2 id="raceTitle">60 runs each. <span class="m">Every square is one run.</span></h2>
+      <p class="body">Filled when the hidden test passed. Late November, 10 runs per task, OneShot 0.4. This release re-checked: 18 of 18 correct at $0.34 and 60 s per correct result.</p>
+    </div>
+    <div class="rows" id="raceRows" data-r>
+      <div class="row"><div class="who">Just ask<span>no help</span></div><div class="dots" data-ok="17"></div><div class="score">17/60<span>$1.32 and 243 s per correct result</span></div></div>
+      <div class="row"><div class="who">"Use the newest"<span>one line in CLAUDE.md, web allowed</span></div><div class="dots" data-ok="54"></div><div class="score">54/60<span>$0.51 and 85 s per correct result</span></div></div>
+      <div class="row os"><div class="who">With OneShot<span>one-line setup</span></div><div class="dots" data-ok="60"></div><div class="score">60/60<span>$0.32 and 53 s per correct result</span></div></div>
+    </div>
+  </div>
+</section>
 
 <section class="rule" id="features" aria-labelledby="mTitle">
   <div class="wrap">
-    <h2 class="statement" id="mTitle" data-r>Agents guess at three moments. <span>OneShot answers each one with today's facts and where they came from.</span></h2>
+    <div class="split" data-r>
+      <h2 id="mTitle">Agents guess at three moments. <span class="m">OneShot answers each one, with the source.</span></h2>
+      <p class="body">It adds a few lines to your agent's context at the moment they matter, and nothing the rest of the time.</p>
+    </div>
     <div class="trio">
-      <figure data-r style="--i:1"><a href="#notes">
-        <svg class="art" viewBox="0 0 240 160" role="img" aria-label="A package box with a short note rising out of it">
-          <path class="s" d="M64 78 L120 56 L176 78"/>
-          <g class="a-rise"><rect class="s f" x="90" y="28" width="60" height="54" rx="5"/><path class="s" d="M100 42 H140 M100 52 H132"/><path class="s acc" d="M100 62 H120"/></g>
-          <path class="s f" d="M64 78 L120 100 L120 148 L64 126 Z"/><path class="s f" d="M120 100 L176 78 L176 126 L120 148 Z"/>
-          <path class="s" d="M64 78 L42 90 L98 112 L120 100 M176 78 L198 90 L142 112 L120 100"/>
-        </svg>
-        <figcaption><b>After an install</b>Two or three lines on what changed in that package, with the version and the official page. <em>Pick a package</em></figcaption>
-      </a></figure>
-      <figure data-r style="--i:2"><a href="#rules">
-        <svg class="art" viewBox="0 0 240 160" role="img" aria-label="An API request with one setting struck out and a checked stamp">
-          <rect class="s f" x="46" y="20" width="124" height="120" rx="8"/>
-          <path class="s" d="M62 40 H112 M72 58 H150 M72 76 H136 M72 94 H146 M62 114 H92"/>
-          <path class="s acc a-strike" d="M66 76 H142"/>
-          <circle class="f" cx="170" cy="114" r="27"/>
-          <circle class="s acc a-stamp" cx="170" cy="114" r="24"/>
-          <path class="s acc a-stamp" d="M159 114 l8 8 l15 -16"/>
-        </svg>
-        <figcaption><b>Before the first API call</b>Model names, prices and the settings that return a 400, checked offline. <em>Edit a request</em></figcaption>
-      </a></figure>
-      <figure data-r style="--i:3"><a href="#health">
-        <svg class="art" viewBox="0 0 240 160" role="img" aria-label="A checklist with two ticks and one flagged item, next to a clock that has stopped">
-          <rect class="s f" x="34" y="22" width="124" height="118" rx="8"/>
-          <rect class="s" x="50" y="44" width="14" height="14" rx="3"/><path class="s" d="M76 51 H140"/>
-          <rect class="s" x="50" y="74" width="14" height="14" rx="3"/><path class="s" d="M76 81 H130"/>
-          <rect class="s" x="50" y="104" width="14" height="14" rx="3"/><path class="s acc" d="M76 111 H136"/>
-          <path class="s acc a-tick" style="--k:0" d="M53 51 l3 3 l6 -6"/>
-          <path class="s acc a-tick" style="--k:1" d="M53 81 l3 3 l6 -6"/>
-          <circle class="dot a-pulse" cx="57" cy="111" r="3.5"/>
-          <circle class="s f" cx="196" cy="52" r="22"/>
-          <path class="s a-hand" d="M196 52 V36"/><path class="s" d="M196 52 H206"/>
-          <circle class="dot" cx="196" cy="52" r="2.2"/>
-        </svg>
-        <figcaption><b>Before "done"</b>Outdated values, scheduled workflows that stopped, and release files that disagree on the version. <em>Find the stopped ones</em></figcaption>
-      </a></figure>
+      <a href="#notes" data-r style="--i:1"><span class="tick">01</span><svg class="art" viewBox="0 0 320 240" role="img" aria-label="Line drawing: an open package with a short note rising out of it"><path class="e g" d="M160.0 102.0 L274.32 168.0 L160.0 234.0 L45.68 168.0 Z"/><path class="e f" d="M160.0 116.0 L250.07 168.0 L250.07 98.0 L160.0 46.0 Z"/><path class="e f" d="M160.0 116.0 L69.93 168.0 L69.93 98.0 L160.0 46.0 Z"/><g class="a-card"><path class="e f" d="M132.29 138.0 L187.71 170.0 L187.71 80.0 L132.29 48.0 Z"/><path class="e" d="M140.95 67.0 L179.05 89.0"/><path class="e" d="M140.95 79.0 L166.93 94.0"/><path class="e acc" d="M140.95 91.0 L154.8 99.0"/><path class="e acc" d="M140.95 107.0 L161.73 119.0"/></g><path class="e f" d="M69.93 168.0 L160.0 220.0 L160.0 150.0 L69.93 98.0 Z"/><path class="e f" d="M250.07 168.0 L160.0 220.0 L160.0 150.0 L250.07 98.0 Z"/><path class="e f" d="M69.93 98.0 L160.0 150.0 L130.56 181.0 L40.49 129.0 Z"/><path class="e f" d="M250.07 98.0 L160.0 150.0 L189.44 181.0 L279.51 129.0 Z"/><path class="e dim" d="M49.15 178.0 L142.68 232.0"/><path class="e dim" d="M49.15 174.0 L49.15 182.0"/><path class="e dim" d="M142.68 228.0 L142.68 236.0"/></svg><h3>After an install</h3><p>Two or three lines on what changed in that package, with the version and the official page.</p><span class="go">Pick a package <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></span></a>
+      <a href="#rules" data-r style="--i:2"><span class="tick">02</span><svg class="art" viewBox="0 0 320 240" role="img" aria-label="Line drawing: a request as four layers; one layer, the setting that fails, slides out"><path class="e g" d="M150.0 108.0 L274.71 180.0 L181.18 234.0 L56.47 162.0 Z"/><path class="e f" d="M77.25 162.0 L181.18 222.0 L181.18 215.0 L77.25 155.0 Z"/><path class="e f" d="M253.92 180.0 L181.18 222.0 L181.18 215.0 L253.92 173.0 Z"/><path class="e f" d="M150.0 113.0 L253.92 173.0 L181.18 215.0 L77.25 155.0 Z"/><path class="e f" d="M77.25 138.0 L181.18 198.0 L181.18 191.0 L77.25 131.0 Z"/><path class="e f" d="M253.92 156.0 L181.18 198.0 L181.18 191.0 L253.92 149.0 Z"/><path class="e f" d="M150.0 89.0 L253.92 149.0 L181.18 191.0 L77.25 131.0 Z"/><g class="a-slide"><path class="e f acc" d="M77.25 114.0 L181.18 174.0 L181.18 167.0 L77.25 107.0 Z"/><path class="e f acc" d="M253.92 132.0 L181.18 174.0 L181.18 167.0 L253.92 125.0 Z"/><path class="e f acc" d="M150.0 65.0 L253.92 125.0 L181.18 167.0 L77.25 107.0 Z"/><path class="e acc" d="M150.0 79.0 L198.5 107.0"/></g><path class="e f" d="M77.25 90.0 L181.18 150.0 L181.18 143.0 L77.25 83.0 Z"/><path class="e f" d="M253.92 108.0 L181.18 150.0 L181.18 143.0 L253.92 101.0 Z"/><path class="e f" d="M150.0 41.0 L253.92 101.0 L181.18 143.0 L77.25 83.0 Z"/><path class="e soft" d="M148.27 56.0 L188.11 79.0"/><path class="e soft" d="M136.14 63.0 L207.16 104.0"/><path class="e soft" d="M124.02 70.0 L184.64 105.0"/><path class="e soft" d="M111.89 77.0 L186.37 120.0"/><path class="e soft" d="M99.77 84.0 L132.68 103.0"/><circle class="e acc a-ring" cx="264.32" cy="62.0" r="13"/><path class="e acc a-ring" d="M258.32 62.0 l4 4 l8 -8"/></svg><h3>Before the first API call</h3><p>Model names, prices and the settings that return a 400, checked offline.</p><span class="go">Edit a request <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></span></a>
+      <a href="#health" data-r style="--i:3"><span class="tick">03</span><svg class="art" viewBox="0 0 320 240" role="img" aria-label="Line drawing: a calendar of scheduled runs, with the last days empty after it stopped"><path class="e f" d="M128.0 56.0 L285.62 147.0 L195.55 199.0 L37.93 108.0 Z"/><path class="e soft" d="M150.52 69.0 L60.45 121.0"/><path class="e soft" d="M173.03 82.0 L82.97 134.0"/><path class="e soft" d="M195.55 95.0 L105.48 147.0"/><path class="e soft" d="M218.07 108.0 L128.0 160.0"/><path class="e soft" d="M240.58 121.0 L150.52 173.0"/><path class="e soft" d="M263.1 134.0 L173.03 186.0"/><path class="e soft" d="M105.48 69.0 L263.1 160.0"/><path class="e soft" d="M82.97 82.0 L240.58 173.0"/><path class="e soft" d="M60.45 95.0 L218.07 186.0"/><g class="a-run" style="--k:0"><path class="e f" d="M114.14 69.0 L128.0 77.0 L128.0 65.0 L114.14 57.0 Z"/><path class="e f" d="M141.86 69.0 L128.0 77.0 L128.0 65.0 L141.86 57.0 Z"/><path class="e f" d="M128.0 49.0 L141.86 57.0 L128.0 65.0 L114.14 57.0 Z"/></g><g class="a-run" style="--k:1"><path class="e f" d="M136.66 82.0 L150.52 90.0 L150.52 78.0 L136.66 70.0 Z"/><path class="e f" d="M164.37 82.0 L150.52 90.0 L150.52 78.0 L164.37 70.0 Z"/><path class="e f" d="M150.52 62.0 L164.37 70.0 L150.52 78.0 L136.66 70.0 Z"/></g><g class="a-run" style="--k:7"><path class="e f" d="M91.63 82.0 L105.48 90.0 L105.48 78.0 L91.63 70.0 Z"/><path class="e f" d="M119.34 82.0 L105.48 90.0 L105.48 78.0 L119.34 70.0 Z"/><path class="e f" d="M105.48 62.0 L119.34 70.0 L105.48 78.0 L91.63 70.0 Z"/></g><g class="a-run" style="--k:2"><path class="e f" d="M159.18 95.0 L173.03 103.0 L173.03 91.0 L159.18 83.0 Z"/><path class="e f" d="M186.89 95.0 L173.03 103.0 L173.03 91.0 L186.89 83.0 Z"/><path class="e f" d="M173.03 75.0 L186.89 83.0 L173.03 91.0 L159.18 83.0 Z"/></g><g class="a-run" style="--k:8"><path class="e f" d="M114.14 95.0 L128.0 103.0 L128.0 91.0 L114.14 83.0 Z"/><path class="e f" d="M141.86 95.0 L128.0 103.0 L128.0 91.0 L141.86 83.0 Z"/><path class="e f" d="M128.0 75.0 L141.86 83.0 L128.0 91.0 L114.14 83.0 Z"/></g><g class="a-run" style="--k:14"><path class="e f" d="M69.11 95.0 L82.97 103.0 L82.97 91.0 L69.11 83.0 Z"/><path class="e f" d="M96.82 95.0 L82.97 103.0 L82.97 91.0 L96.82 83.0 Z"/><path class="e f" d="M82.97 75.0 L96.82 83.0 L82.97 91.0 L69.11 83.0 Z"/></g><g class="a-run" style="--k:3"><path class="e f" d="M181.69 108.0 L195.55 116.0 L195.55 104.0 L181.69 96.0 Z"/><path class="e f" d="M209.41 108.0 L195.55 116.0 L195.55 104.0 L209.41 96.0 Z"/><path class="e f" d="M195.55 88.0 L209.41 96.0 L195.55 104.0 L181.69 96.0 Z"/></g><g class="a-run" style="--k:9"><path class="e f" d="M136.66 108.0 L150.52 116.0 L150.52 104.0 L136.66 96.0 Z"/><path class="e f" d="M164.37 108.0 L150.52 116.0 L150.52 104.0 L164.37 96.0 Z"/><path class="e f" d="M150.52 88.0 L164.37 96.0 L150.52 104.0 L136.66 96.0 Z"/></g><g class="a-run" style="--k:15"><path class="e f" d="M91.63 108.0 L105.48 116.0 L105.48 104.0 L91.63 96.0 Z"/><path class="e f" d="M119.34 108.0 L105.48 116.0 L105.48 104.0 L119.34 96.0 Z"/><path class="e f" d="M105.48 88.0 L119.34 96.0 L105.48 104.0 L91.63 96.0 Z"/></g><path class="e acc dash a-miss" d="M60.45 100.0 L74.31 108.0 L60.45 116.0 L46.59 108.0 Z"/><g class="a-run" style="--k:4"><path class="e f" d="M204.21 121.0 L218.07 129.0 L218.07 117.0 L204.21 109.0 Z"/><path class="e f" d="M231.92 121.0 L218.07 129.0 L218.07 117.0 L231.92 109.0 Z"/><path class="e f" d="M218.07 101.0 L231.92 109.0 L218.07 117.0 L204.21 109.0 Z"/></g><g class="a-run" style="--k:10"><path class="e f" d="M159.18 121.0 L173.03 129.0 L173.03 117.0 L159.18 109.0 Z"/><path class="e f" d="M186.89 121.0 L173.03 129.0 L173.03 117.0 L186.89 109.0 Z"/><path class="e f" d="M173.03 101.0 L186.89 109.0 L173.03 117.0 L159.18 109.0 Z"/></g><g class="a-run" style="--k:16"><path class="e f" d="M114.14 121.0 L128.0 129.0 L128.0 117.0 L114.14 109.0 Z"/><path class="e f" d="M141.86 121.0 L128.0 129.0 L128.0 117.0 L141.86 109.0 Z"/><path class="e f" d="M128.0 101.0 L141.86 109.0 L128.0 117.0 L114.14 109.0 Z"/></g><path class="e acc dash" d="M82.97 113.0 L96.82 121.0 L82.97 129.0 L69.11 121.0 Z"/><g class="a-run" style="--k:5"><path class="e f" d="M226.73 134.0 L240.58 142.0 L240.58 130.0 L226.73 122.0 Z"/><path class="e f" d="M254.44 134.0 L240.58 142.0 L240.58 130.0 L254.44 122.0 Z"/><path class="e f" d="M240.58 114.0 L254.44 122.0 L240.58 130.0 L226.73 122.0 Z"/></g><g class="a-run" style="--k:11"><path class="e f" d="M181.69 134.0 L195.55 142.0 L195.55 130.0 L181.69 122.0 Z"/><path class="e f" d="M209.41 134.0 L195.55 142.0 L195.55 130.0 L209.41 122.0 Z"/><path class="e f" d="M195.55 114.0 L209.41 122.0 L195.55 130.0 L181.69 122.0 Z"/></g><g class="a-run" style="--k:17"><path class="e f" d="M136.66 134.0 L150.52 142.0 L150.52 130.0 L136.66 122.0 Z"/><path class="e f" d="M164.37 134.0 L150.52 142.0 L150.52 130.0 L164.37 122.0 Z"/><path class="e f" d="M150.52 114.0 L164.37 122.0 L150.52 130.0 L136.66 122.0 Z"/></g><path class="e acc dash" d="M105.48 126.0 L119.34 134.0 L105.48 142.0 L91.63 134.0 Z"/><g class="a-run" style="--k:6"><path class="e f" d="M249.24 147.0 L263.1 155.0 L263.1 143.0 L249.24 135.0 Z"/><path class="e f" d="M276.96 147.0 L263.1 155.0 L263.1 143.0 L276.96 135.0 Z"/><path class="e f" d="M263.1 127.0 L276.96 135.0 L263.1 143.0 L249.24 135.0 Z"/></g><g class="a-run" style="--k:12"><path class="e f" d="M204.21 147.0 L218.07 155.0 L218.07 143.0 L204.21 135.0 Z"/><path class="e f" d="M231.92 147.0 L218.07 155.0 L218.07 143.0 L231.92 135.0 Z"/><path class="e f" d="M218.07 127.0 L231.92 135.0 L218.07 143.0 L204.21 135.0 Z"/></g><g class="a-run" style="--k:18"><path class="e f" d="M159.18 147.0 L173.03 155.0 L173.03 143.0 L159.18 135.0 Z"/><path class="e f" d="M186.89 147.0 L173.03 155.0 L173.03 143.0 L186.89 135.0 Z"/><path class="e f" d="M173.03 127.0 L186.89 135.0 L173.03 143.0 L159.18 135.0 Z"/></g><g class="a-run" style="--k:13"><path class="e f" d="M226.73 160.0 L240.58 168.0 L240.58 156.0 L226.73 148.0 Z"/><path class="e f" d="M254.44 160.0 L240.58 168.0 L240.58 156.0 L254.44 148.0 Z"/><path class="e f" d="M240.58 140.0 L254.44 148.0 L240.58 156.0 L226.73 148.0 Z"/></g><g class="a-run" style="--k:19"><path class="e f" d="M181.69 160.0 L195.55 168.0 L195.55 156.0 L181.69 148.0 Z"/><path class="e f" d="M209.41 160.0 L195.55 168.0 L195.55 156.0 L209.41 148.0 Z"/><path class="e f" d="M195.55 140.0 L209.41 148.0 L195.55 156.0 L181.69 148.0 Z"/></g><g class="a-run" style="--k:20"><path class="e f" d="M204.21 173.0 L218.07 181.0 L218.07 169.0 L204.21 161.0 Z"/><path class="e f" d="M231.92 173.0 L218.07 181.0 L218.07 169.0 L231.92 161.0 Z"/><path class="e f" d="M218.07 153.0 L231.92 161.0 L218.07 169.0 L204.21 161.0 Z"/></g></svg><h3>Before "done"</h3><p>Outdated values, scheduled workflows that stopped, and release files that disagree on the version.</p><span class="go">Find the stopped ones <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></span></a>
     </div>
   </div>
 </section>
 
 <section class="rule" id="notes" aria-labelledby="f1">
   <div class="wrap">
-    <div class="notes-head" data-r>
+    <div class="split fhead" data-r>
       <h2 id="f1">Notes for the packages agents get wrong.</h2>
-      <p class="what">When your agent installs one of 32 packages with a recent breaking change, OneShot adds two or three short lines: what changed, the working pattern, and how to test without a key. Each line names the version it applies to and its official source.</p>
+      <p class="body">When your agent installs one of 32 packages with a recent breaking change, OneShot adds two or three short lines: what changed, the working pattern, and how to test without a key. Each line names the version it applies to and its official source.</p>
     </div>
-    <div class="pkgdemo" data-r style="--i:1">
+    <div class="fframe spot pkgdemo" data-r style="--i:1">
       <div class="pkglist" role="tablist" aria-label="Pick a package to see its note" id="pkglist"></div>
-      <div class="term pkgterm" role="tabpanel" id="pkgpanel" aria-live="polite">
-        <div class="termbar"><i></i><i></i><i></i><span>Claude Code</span></div>
+      <div class="pkgright">
+        <div class="term pkgterm" role="tabpanel" id="pkgpanel" aria-live="polite">
+          <div class="termbar"><i></i><i></i><i></i><span>Claude Code</span></div>
 <pre id="pkgpre"><span class="t">●</span> Bash <span class="t">npm install ai</span>
 <span class="note"><span class="o">OneShot</span> notes for ai@7:
 <span class="nl">- ai 7.x: tools take inputSchema (not parameters), multi-step runs use stopWhen: stepCountIs(n) (not maxSteps), and structured results are in result.output (not experimental_output).</span><span class="src">– ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling</span></span></pre>
+        </div>
       </div>
     </div>
-    <div class="notes-foot">
-      <div data-r>
-        <p class="measured"><b>28% cheaper per correct result</b> across six tasks, and 18% faster, with every run still correct (18 of 18 on both versions). The biggest wins were on the hardest packages: AI SDK and marked cost about half.</p>
-        <p class="switch">In Claude Code the note arrives right after the install. Every other agent gets the same notes from <code>check_package</code>. Turn off with <code>ONESHOT_NOTES=off</code>.</p>
-      </div>
-      <div data-r style="--i:1">
-        <div class="key"><span>Without notes (0.5.3)</span><span class="new">With notes</span></div>
-        <div class="bars" data-max="1.17">
-          <div class="bar"><b>AI SDK 7</b><div class="track"><i data-v="1.17" style="--k:0"></i><em>$1.17</em></div><div class="track new"><i data-v="0.55" style="--k:1"></i><em>$0.55</em></div></div>
-          <div class="bar"><b>marked 18</b><div class="track"><i data-v="1.02" style="--k:2"></i><em>$1.02</em></div><div class="track new"><i data-v="0.54" style="--k:3"></i><em>$0.54</em></div></div>
-          <div class="bar"><b>All six tasks</b><div class="track"><i data-v="0.64" style="--k:4"></i><em>$0.64, 115 s</em></div><div class="track new"><i data-v="0.46" style="--k:5"></i><em>$0.46, 94 s</em></div></div>
-        </div>
-        <p class="cap">Agent cost per correct result, 3 runs per task. Next.js 16, Tailwind 4 and Express 5 moved by less than 10% either way; msw cost a little more while agents checked the rename locally. Per-task gaps under about 30% are noise; the pooled row is the reliable one.</p>
-      </div>
+    <div class="acc" data-acc data-r>
+      <div class="acc-row"><button type="button" class="acc-btn" aria-expanded="true">28% cheaper per correct result, every run still correct<span class="plus" aria-hidden="true"></span></button>
+        <div class="acc-panel open"><div><div class="acc-body">
+          <p>Across six tasks, 18% faster too, with 18 of 18 correct on both versions. The biggest wins were on the hardest packages: AI SDK and marked cost about half.</p>
+          <div class="key"><span>Without notes (0.5.3)</span><span class="new">With notes</span></div>
+          <div class="bars" data-max="1.17">
+            <div class="bar"><b>AI SDK 7</b><div class="track"><i data-v="1.17"></i><em>$1.17</em></div><div class="track new"><i data-v="0.55"></i><em>$0.55</em></div></div>
+            <div class="bar"><b>marked 18</b><div class="track"><i data-v="1.02"></i><em>$1.02</em></div><div class="track new"><i data-v="0.54"></i><em>$0.54</em></div></div>
+            <div class="bar"><b>All six tasks</b><div class="track"><i data-v="0.64"></i><em>$0.64, 115 s</em></div><div class="track new"><i data-v="0.46"></i><em>$0.46, 94 s</em></div></div>
+          </div>
+          <p class="cap">Agent cost per correct result, 3 runs per task. Next.js 16, Tailwind 4 and Express 5 moved by less than 10% either way; msw cost a little more while agents checked the rename locally. Per-task gaps under about 30% are noise; the pooled row is the reliable one.</p>
+        </div></div></div></div>
+      <div class="acc-row"><button type="button" class="acc-btn" aria-expanded="false">How other agents get the notes<span class="plus" aria-hidden="true"></span></button>
+        <div class="acc-panel"><div><div class="acc-body"><p>In Claude Code the note arrives right after the install. Every other agent gets the same notes from <code>check_package</code>.</p></div></div></div></div>
+      <div class="acc-row"><button type="button" class="acc-btn" aria-expanded="false">Turn it off<span class="plus" aria-hidden="true"></span></button>
+        <div class="acc-panel"><div><div class="acc-body"><p><code>ONESHOT_NOTES=off</code></p></div></div></div></div>
     </div>
   </div>
 </section>
 
 <section class="band" id="rules" aria-labelledby="f2">
   <div class="wrap">
-    <div class="notes-head" data-r>
+    <div class="split fhead" data-r>
       <h2 id="f2">Model rules, checked before the first API call.</h2>
-      <p class="what">Agents write model names, prices and parameters from memory, then need a real key to find out the request fails. <code>check_request</code> takes a request body and answers offline: accepted, or the error the API would return, plus the cost.</p>
+      <p class="body">Agents write model names, prices and parameters from memory, then need a real key to find out the request fails. <code>check_request</code> takes a request body and answers offline: accepted, or the error the API would return, plus the cost.</p>
     </div>
-    <div class="rules-grid">
-      <div class="req" data-r style="--i:1">
+    <div class="fframe spot rules-grid" data-r style="--i:1">
+      <div class="req">
         <div class="ttl"><span>request.json</span><span>click the orange parts</span></div>
 <pre>{
   <span class="k">"model":</span> "claude-sonnet-5-5",
@@ -688,14 +768,13 @@ footer a { color: var(--muted); }
   <button type="button" class="tog" id="tTemp" aria-pressed="true" aria-label="Temperature 0.2 is in the request. Click to remove it.">"temperature": 0.2,</button>
   <span class="k">"messages":</span> [{ "role": "user", "content": "hi" }]
 }</pre>
-        <p class="hintline">These are the two settings agents add by habit. Switch them and the verdict on the right updates.</p>
+        <p class="hintline">These are the two settings agents add by habit. Switch them and the verdict updates.</p>
       </div>
-      <div class="verdict bad" id="verdict" data-r style="--i:2" aria-live="polite">
+      <div class="verdict bad" id="verdict" aria-live="polite">
         <div class="state"><i></i><span id="vState">Would fail</span></div>
         <pre id="vText"></pre>
       </div>
     </div>
-    <p class="switch" data-r>The verdicts are the real output of <code>npx -y oneshot-agent check-request request.json</code> for each version of this request. No key, nothing sent. Turn off with <code>ONESHOT_MODEL_DETAILS=off</code> or <code>ONESHOT_CHECK_REQUEST=off</code>.</p>
     <div class="duel" data-r>
       <div>
         <h3>Claude task, 5 runs each</h3>
@@ -716,72 +795,117 @@ footer a { color: var(--muted); }
         </div>
       </div>
     </div>
+    <div class="acc" data-acc data-r>
+      <div class="acc-row"><button type="button" class="acc-btn" aria-expanded="false">Where the verdicts come from<span class="plus" aria-hidden="true"></span></button>
+        <div class="acc-panel"><div><div class="acc-body"><p>They are the real output of <code>npx -y oneshot-agent check-request request.json</code> for each version of this request. No key, nothing sent. The rules come from Anthropic's and OpenAI's own docs, with the day they were checked.</p></div></div></div></div>
+      <div class="acc-row"><button type="button" class="acc-btn" aria-expanded="false">Turn it off<span class="plus" aria-hidden="true"></span></button>
+        <div class="acc-panel"><div><div class="acc-body"><p><code>ONESHOT_MODEL_DETAILS=off</code> or <code>ONESHOT_CHECK_REQUEST=off</code></p></div></div></div></div>
+    </div>
   </div>
 </section>
 
 <section id="health" aria-labelledby="f3">
-  <div class="wrap health">
-    <div class="copyside" data-r>
+  <div class="wrap">
+    <div class="split fhead" data-r>
       <h2 id="f3">Repo health your agent can't see.</h2>
-      <p class="what">Before your agent says it's done, OneShot also checks two things it never looks at: scheduled GitHub workflows that stopped running, and release files that disagree on the version.</p>
-      <p class="measured"><b>8 of 8</b> stopped schedules and <b>2 of 2</b> version mismatches found in public repos, with no false alarms.</p>
-      <p class="switch">The workflow check uses your GitHub token and is skipped without one. Turn off with <code>ONESHOT_WORKFLOWS=off</code> or <code>ONESHOT_RELEASE_CHECK=off</code>. Download and maintainer counts for new packages are off by default: in our runs agents read the caution and installed the tiny package anyway. <code>ONESHOT_TRUST=on</code> turns them on.</p>
+      <p class="body">Before your agent says it's done, OneShot also checks two things it never looks at: scheduled GitHub workflows that stopped running, and release files that disagree on the version.</p>
     </div>
-    <div data-r style="--i:1">
-      <div class="repogrid" id="repogrid" role="group" aria-label="35 public repos with scheduled workflows. 8 had a schedule that stopped; OneShot flagged all 8 and no others. Select a square for details."></div>
-      <p class="repoinfo" id="repoinfo">35 public repos with scheduled workflows. Hover or tap a square: the orange ones had a schedule that stopped running.</p>
-      <div class="tags" aria-label="Release version mismatch example"><span>package.json <b>0.4.4</b></span><span class="ne" aria-hidden="true">≠</span><span class="bad">server.json <b>0.5.3</b></span><span class="muted" style="border:0;padding:0;background:none;font-family:var(--font-body)">It even caught OneShot's own checkout.</span></div>
-      <p class="cap">From 200 public repos with a CLAUDE.md, checked against the GitHub API on 2 Dec 2026. Small samples, one point in time.</p>
+    <div class="fframe spot health" data-r style="--i:1">
+      <div class="gridside">
+        <div class="repogrid" id="repogrid" role="group" aria-label="35 public repos with scheduled workflows. 8 had a schedule that stopped; OneShot flagged all 8 and no others. Select a square for details."></div>
+      </div>
+      <div class="infoside">
+        <p class="repoinfo" id="repoinfo">35 public repos with scheduled workflows. Hover or tap a square: the orange ones had a schedule that stopped running.</p>
+        <div class="big-n">8 of 8<small>stopped schedules flagged, no false alarms</small></div>
+        <div>
+          <div class="big-n" style="font-size:clamp(32px,3.4vw,48px)">2 of 2<small>version mismatches flagged, no false alarms</small></div>
+          <div class="tags" style="margin-top:14px" aria-label="Example of a release version mismatch"><span>package.json <b>0.4.4</b></span><span class="ne" aria-hidden="true">≠</span><span class="bad">server.json <b>0.5.3</b></span></div>
+          <p class="cap" style="margin-top:10px">It even caught OneShot's own checkout.</p>
+        </div>
+      </div>
+    </div>
+    <p class="cap" data-r>From 200 public repos with a CLAUDE.md, checked against the GitHub API on 2 Dec 2026. Small samples, one point in time. The positions of the orange squares are illustrative; the counts are real.</p>
+    <div class="acc" data-acc data-r>
+      <div class="acc-row"><button type="button" class="acc-btn" aria-expanded="false">What it needs, and how to turn it off<span class="plus" aria-hidden="true"></span></button>
+        <div class="acc-panel"><div><div class="acc-body"><p>The workflow check uses your GitHub token and is skipped without one. Turn off with <code>ONESHOT_WORKFLOWS=off</code> or <code>ONESHOT_RELEASE_CHECK=off</code>.</p></div></div></div></div>
+      <div class="acc-row"><button type="button" class="acc-btn" aria-expanded="false">Why package download counts are off by default<span class="plus" aria-hidden="true"></span></button>
+        <div class="acc-panel"><div><div class="acc-body"><p>In our runs agents read the caution and installed the tiny package anyway, so it changed nothing. <code>ONESHOT_TRUST=on</code> turns the download and maintainer counts back on.</p></div></div></div></div>
     </div>
   </div>
 </section>
 
 <section class="rule" id="doctor" aria-labelledby="f4">
   <div class="wrap">
-    <div class="doc-head" data-r>
+    <div class="split fhead" data-r>
       <h2 id="f4">See what your setup costs every session.</h2>
-      <p class="what"><code>oneshot-agent doctor</code> lists what Claude Code loads before you type a word: plugins, skills, MCP servers, hooks and memory files, with the tokens each one adds. Read-only: it changes nothing.</p>
+      <p class="body"><code>oneshot-agent doctor</code> lists what Claude Code loads before you type a word: plugins, skills, MCP servers, hooks and memory files, with the tokens each one adds. Read-only: it changes nothing.</p>
     </div>
-    <div class="meter" data-r style="--i:1">
-      <div class="meter-top">
-        <div class="big" id="tokBig">50–55K<small>prompt tokens, one "Reply OK" turn, Sonnet</small></div>
-        <button type="button" class="toggle" id="plugTog" aria-pressed="true"><span class="knob" aria-hidden="true"></span><span id="plugLbl">The plugin doctor named: on</span></button>
+    <div class="fframe spot" data-r style="--i:1">
+      <div class="meter">
+        <div class="meter-top">
+          <div class="bigt" id="tokBig">50–55K<small>prompt tokens, one "Reply OK" turn, Sonnet</small></div>
+          <button type="button" class="toggle" id="plugTog" aria-pressed="true"><span class="knob" aria-hidden="true"></span><span id="plugLbl">The plugin doctor named: on</span></button>
+        </div>
+        <div class="tokbar" role="img" id="tokbar" aria-label="Full setup: 50 to 55 thousand prompt tokens, against 37.8 thousand for clean Claude Code."><i class="base"></i><i class="extra" id="tokExtra"></i><i class="gap" id="tokGap"></i></div>
+        <div class="tokscale" aria-hidden="true"><span class="clean" style="left:68.8%">clean Claude Code 37.8K</span><span style="left:100%;transform:translateX(-100%)">55K</span></div>
       </div>
-      <div class="tokbar" role="img" id="tokbar" aria-label="Full setup: 50 to 55 thousand prompt tokens, against 37.8 thousand for clean Claude Code.">
-        <i class="base" data-v="37843"></i><i class="extra" id="tokExtra"></i><i class="gap" id="tokGap"></i>
-      </div>
-      <div class="tokscale" aria-hidden="true"><span class="clean" style="left:68.8%">clean Claude Code 37.8K</span><span style="left:100%;transform:translateX(-100%)">55K</span></div>
-    </div>
-    <div class="doc-foot">
-      <div data-r>
-        <p class="measured">On a real setup it pointed at one plugin. Turning just that plugin off removed <b>70–100% of the extra tokens</b>. It shows what your setup costs; it doesn't promise a saving. Following its advice made one small task 16% cheaper ($0.72 to $0.61).</p>
-        <p class="switch"><code>--measure</code> runs two one-line turns with your default model for the exact number. Hatched: the range across repeated turns.</p>
-      </div>
-<pre class="mini" data-r style="--i:1"><span class="t">$ npx -y oneshot-agent doctor</span>
+      <div class="doc-foot">
+        <div>
+          <p class="measured">On a real setup it pointed at one plugin. Turning just that plugin off removed <b>70–100% of the extra tokens</b>. It shows what your setup costs; it doesn't promise a saving. Following its advice made one small task 16% cheaper ($0.72 to $0.61).</p>
+          <p class="cap" style="margin:0"><code>--measure</code> runs two one-line turns with your default model for the exact number. Hatched: the range across repeated turns.</p>
+        </div>
+<pre class="mini"><span class="t">$ npx -y oneshot-agent doctor</span>
   plugin  vercel: ~3341 tokens (40 skills, 4 commands, 3 agents, 1 MCP server, hooks: 4 SessionStart …)
 <span class="o">Suggestions</span> (nothing is changed for you):
   - vercel: 4 SessionStart hooks add text to the start of every session, even unrelated ones.</pre>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="proof" id="release" aria-labelledby="pTitle">
+<section class="rule" id="public" aria-labelledby="fieldTitle">
   <div class="wrap">
-    <h2 id="pTitle" class="statement" data-r>This release, re-checked on all six tasks. <span>Against telling the agent to look things up itself.</span></h2>
-    <div class="nums" id="nums">
-      <div data-r style="--i:1"><b data-to="18" data-fmt="frac">18/18</b><span><strong>correct.</strong> Told to look things up, the agent got 54 of 60.</span></div>
-      <div data-r style="--i:2"><b class="hot" data-to="33" data-fmt="neg">−33%</b><span><strong>cost per correct result:</strong> $0.34 against $0.51.</span></div>
-      <div data-r style="--i:3"><b data-to="29" data-fmt="neg">−29%</b><span><strong>time per correct result:</strong> 60 s against 85 s.</span></div>
+    <div class="split" data-r>
+      <h2 id="fieldTitle">Meanwhile, in public repos. <span class="m">200 projects written with coding agents.</span></h2>
+      <p class="body">Public GitHub repos with a CLAUDE.md, scanned on 1 Dec 2026. Repos were cloned, scanned and deleted; only counts are kept.</p>
     </div>
-    <p class="method" data-r>Measured with Claude Code (Sonnet) on OneShot's own benchmark tasks with hidden tests, 3–10 runs per setup, Dec 2026. Your results will vary. This release: 3 runs per task; "look it up": 10 runs per task, one line in CLAUDE.md, web allowed.</p>
+    <div class="fieldcards">
+      <div class="fc lime" data-r style="--i:1">
+        <svg class="deco" viewBox="0 0 260 260" aria-hidden="true"><circle cx="130" cy="130" r="120"/><circle cx="130" cy="130" r="86"/><circle cx="130" cy="130" r="52"/></svg>
+        <div class="n">66%</div>
+        <div><p>have at least one outdated value: an old model name, GitHub Action or runtime.</p><small>132 of 200 repos</small></div>
+      </div>
+      <div class="fc lilac" data-r style="--i:2">
+        <svg class="deco" viewBox="0 0 260 260" aria-hidden="true"><rect x="30" y="30" width="200" height="200" rx="8"/><rect x="70" y="70" width="120" height="120" rx="6"/><path d="M30 30 L230 230 M230 30 L30 230"/></svg>
+        <div class="n">10.5%</div>
+        <div><p>call an AI model that is already retired. Those requests fail.</p><small>21 of 200 repos</small></div>
+      </div>
+    </div>
+    <div class="fieldmore">
+      <div data-r><b>50%</b>use a GitHub Action a major version or more behind.</div>
+      <div data-r style="--i:1"><b>17%</b>of repos with scheduled workflows have one that silently doesn't run (6 of 36), including CodeQL and dependency-audit jobs.</div>
+      <div data-r style="--i:2"><b>Live</b>OneShot users who opt in add anonymous fixes to these numbers. See <a href="#share">sharing</a> and the <a href="/data">open data page</a>.</div>
+    </div>
+  </div>
+</section>
+
+<section class="rule" id="whatsin" aria-labelledby="newTitle">
+  <div class="wrap">
+    <h2 id="newTitle" data-r>In 0.6.0</h2>
+    <div class="strip">
+      <a href="#notes" data-r style="--i:1"><span class="dot"></span><h3>Package notes</h3><p>Two or three lines after an install of 32 packages with recent breaking changes.</p><span class="tick">ONESHOT_NOTES</span></a>
+      <a href="#rules" data-r style="--i:2"><span class="dot"></span><h3>Model rules and check_request</h3><p>Prices, limits and the documented 400s for every current Claude and GPT model, checked offline.</p><span class="tick">ONESHOT_CHECK_REQUEST</span></a>
+      <a href="#health" data-r style="--i:3"><span class="dot"></span><h3>Repo health</h3><p>Stopped scheduled workflows and release versions that disagree, before "done".</p><span class="tick">ONESHOT_WORKFLOWS</span></a>
+      <a href="#doctor" data-r style="--i:4"><span class="dot"></span><h3>doctor</h3><p>What your Claude Code setup loads into every session, and what it costs.</p><span class="tick">oneshot-agent doctor</span></a>
+    </div>
   </div>
 </section>
 
 <section id="data" aria-labelledby="dTitle">
   <div class="wrap">
-    <div class="notes-head" data-r>
-      <h2 id="dTitle">The leaderboard.</h2>
-      <p class="what">Every library we test: a plain request in an empty folder, Claude Code working alone, and a hidden test that runs the code. Plus what public repos actually contain, and every popular package rated for how likely agents are to slip.</p>
+    <div class="split" data-r>
+      <h2 id="dTitle">The leaderboard. <span class="m">31 libraries, 178 runs.</span></h2>
+      <p class="body">Every library we test: a plain request in an empty folder, Claude Code working alone, and a hidden test that runs the code. Plus what public repos actually contain, and every popular package rated for how likely agents are to slip.</p>
     </div>
     <div class="xtabs" role="tablist" aria-label="Explore the data" data-r style="--i:1">
       <button role="tab" id="x-board" aria-selected="true" aria-controls="board">Leaderboard <span>31</span></button>
@@ -887,7 +1011,7 @@ footer a { color: var(--muted); }
       <div>
         <h2 id="shareTitle">Help others, help yourself.</h2>
         <p class="lead">Turn on sharing and OneShot sends a short anonymous note when it finds an outdated value in your project, and another when your agent fixes it. Those notes show which facts and package notes are missing, so OneShot gets more reliable for everyone, you included.</p>
-        <span class="line"><code>npx oneshot-agent share on</code><button type="button" class="copy" data-copy="npx oneshot-agent share on">Copy</button></span>
+        <span class="cmd-line"><code>npx oneshot-agent share on</code><button type="button" class="copy" data-copy="npx oneshot-agent share on">Copy</button></span>
         <ul>
           <li>Only public names and versions, such as "zod 3 written, 4 is current". No code, file paths or repo names.</li>
           <li>Your machine is a random ID, hashed again in the public dataset.</li>
@@ -982,12 +1106,19 @@ footer a { color: var(--muted); }
     </div>
   </div>
 </section>
+<section class="rule closing" aria-labelledby="closeTitle">
+  <div class="wrap">
+    <h2 id="closeTitle" data-r>Right the first time.</h2>
+    <div class="cta" data-r style="--i:1"><span class="mag" data-mag><a class="btn" href="#install">Install OneShot</a></span><span class="cmd-line"><code>npx -y oneshot-agent@latest setup</code><button type="button" class="copy" data-copy="npx -y oneshot-agent@latest setup">Copy</button></span></div>
+  </div>
+</section>
 </main>
 
 <footer>
   <div class="wrap">
     <span>OneShot is open source under the MIT licence. No cookies, no tracking.</span>
     <nav aria-label="Legal and data"><a href="/data">Open data</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/imprint">Imprint</a><a href="https://github.com/borossdaniel/OneShot" target="_blank" rel="noopener">GitHub</a></nav>
+    <span class="credits">Effects adapted from Magic UI, React Bits, Motion Primitives and trink-ui (MIT; React Bits under MIT with the Commons Clause). <a href="https://github.com/borossdaniel/OneShot/blob/main/web/CREDITS.md">Credits</a></span>
   </div>
 </footer>
 
@@ -1025,7 +1156,7 @@ footer a { color: var(--muted); }
   }
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { rows.forEach((d) => d.classList.add('go')); io.disconnect(); } }, { threshold: 0.4 });
-    io.observe(document.querySelector('.race .rows'));
+    io.observe($('raceRows'));
   }
 
   // Bars: width relative to the largest value in the chart.
@@ -1159,20 +1290,6 @@ footer a { color: var(--muted); }
   };
   plug.addEventListener('click', () => setTok(plug.getAttribute('aria-pressed') === 'true' ? 'off' : 'on'));
   setTok('on');
-
-  // F. Release numbers count up once, the first time they are on screen.
-  const countUp = (b) => {
-    const to = +b.dataset.to, f = b.dataset.fmt;
-    const out = (x) => (f === 'frac' ? `${Math.round(x)}/${to}` : `−${Math.round(x)}%`);
-    if (reduce) return;
-    const t0 = performance.now();
-    const step = (t) => { const k = Math.min(1, (t - t0) / 1100); b.textContent = out(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
-    requestAnimationFrame(step);
-  };
-  if ('IntersectionObserver' in window) {
-    const nio = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { document.querySelectorAll('#nums b[data-to]').forEach(countUp); nio.disconnect(); } }, { threshold: 0.4 });
-    nio.observe($('nums'));
-  }
 
   // G. The data. Leaderboard rows come from data.json (baked into the page, refreshed once on load).
   let DATA = null; try { DATA = JSON.parse($('seed').textContent); } catch { DATA = null; }
@@ -1435,5 +1552,144 @@ footer a { color: var(--muted); }
     t.addEventListener('keydown', (e) => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); show(n.dataset.k); });
   });
   show('terminal');
+
+  // ===== v3 effects =====
+  // Sticky nav gets a hairline once the page scrolls.
+  const nav = $('nav');
+  const onScroll = () => nav.classList.toggle('stuck', scrollY > 8);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // Headline: word-by-word blur reveal (after React Bits' BlurText / SplitText).
+  for (const h of document.querySelectorAll('[data-words]')) {
+    let k = 0;
+    const walk = (node) => {
+      for (const n of [...node.childNodes]) {
+        if (n.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          for (const part of n.textContent.split(/(\s+)/)) {
+            if (!part) continue;
+            if (/^\s+$/.test(part)) { frag.append(part); continue; }
+            const s = el('span', 'w', part); s.style.setProperty('--k', k++); frag.append(s);
+          }
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1) walk(n);
+      }
+    };
+    walk(h);
+    requestAnimationFrame(() => requestAnimationFrame(() => h.classList.add('go')));
+  }
+
+  // Animated grid behind the hero frame (after Magic UI's AnimatedGridPattern): a few cells glow and move on.
+  (() => {
+    const box = $('gridbg'); if (!box) return;
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    const cell = 48;
+    let cols = 0, rows = 0;
+    const squares = [];
+    const build = () => {
+      const w = box.clientWidth, h = box.clientHeight;
+      cols = Math.ceil(w / cell); rows = Math.ceil(h / cell);
+      svg.setAttribute('viewBox', `0 0 ${cols * cell} ${rows * cell}`); svg.setAttribute('preserveAspectRatio', 'xMidYMin slice');
+      svg.replaceChildren(); squares.length = 0;
+      for (let i = 0; i <= cols; i++) { const l = document.createElementNS(NS, 'line'); l.setAttribute('x1', i * cell); l.setAttribute('x2', i * cell); l.setAttribute('y1', 0); l.setAttribute('y2', rows * cell); svg.append(l); }
+      for (let j = 0; j <= rows; j++) { const l = document.createElementNS(NS, 'line'); l.setAttribute('y1', j * cell); l.setAttribute('y2', j * cell); l.setAttribute('x1', 0); l.setAttribute('x2', cols * cell); svg.append(l); }
+      for (let n = 0; n < 14; n++) { const r = document.createElementNS(NS, 'rect'); r.setAttribute('class', 'sq'); r.setAttribute('width', cell - 1); r.setAttribute('height', cell - 1); place(r); svg.append(r); squares.push(r); }
+    };
+    const place = (r) => { r.setAttribute('x', Math.floor(Math.random() * cols) * cell + 0.5); r.setAttribute('y', Math.floor(Math.random() * rows) * cell + 0.5); };
+    box.append(svg); build();
+    if (reduce) return;
+    let i = 0;
+    setInterval(() => {
+      const r = squares[i++ % squares.length];
+      if (r.classList.contains('on')) { r.classList.remove('on'); setTimeout(() => { place(r); r.classList.add('on'); }, 1700); }
+      else r.classList.add('on');
+    }, 420);
+    let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(build, 200); });
+  })();
+
+  // Hero scene: an agent session, replayed. OneShot lines are the real output of `oneshot-agent check`.
+  (() => {
+    const tx = $('tx'), code = $('code'), state = $('fileState');
+    if (!tx) return;
+    const CODE = (model, cls) => [
+      ['', `<span class="k">import</span> Anthropic <span class="k">from</span> <span class="s">'@anthropic-ai/sdk'</span>;`],
+      ['', `<span class="k">const</span> client = <span class="k">new</span> <span class="f">Anthropic</span>();`],
+      ['', `<span class="k">const</span> <span class="f">req</span> = (text) => ({`],
+      [cls, `  model: ${model}, max_tokens: 1024,`],
+      ['', `  messages: [{ role: <span class="s">'user'</span>, content: text }] });`],
+      ['', `<span class="k">export const</span> <span class="f">summarize</span> = <span class="k">async</span> (text) =>`],
+      ['', `  (<span class="k">await</span> client.messages.<span class="f">create</span>(req(text))).content[0].text;`],
+    ];
+    const drawCode = (lines) => { code.innerHTML = lines.map(([c, h]) => `<span class="l ${c}">${h}</span>`).join(''); };
+    const OLD = `<span class="s">'claude-sonnet-4-5'</span>`, NEW = `<span class="s">'claude-sonnet-5-5'</span>`;
+    const STEPS = [
+      [500, () => line('<span class="u">&gt; Add a summarize() helper that calls Claude, with a test</span>')],
+      [900, () => { line('<span class="t">●</span> Write <span class="t">src/summarize.js</span>'); drawCode(CODE(OLD, '')); state.textContent = 'written by the agent'; }],
+      [900, () => line('<span class="t">●</span> Write <span class="t">test/summarize.test.js</span> <span class="t">(client mocked)</span>')],
+      [900, () => line('<span class="t">●</span> Bash <span class="t">npm test</span>\n  <span class="ok">✓ 2 passed</span>')],
+      [1100, () => line('<span class="t">●</span> Bash <span class="t">npx oneshot-agent check</span>  <span class="t">(the CLAUDE.md line: check before saying done)</span>')],
+      [900, () => { line('<span class="blk"><span class="o">OneShot</span>\n1 problem to fix (these break your app or your team\'s rules):\n  <span class="x">✗</span> src/summarize.js:4: claude-sonnet-4-5 was retired on 2026-11-30. Requests to it fail. Use claude-sonnet-5-5.</span>'); drawCode(CODE(OLD, 'bad')); state.textContent = 'line 4: retired model'; }],
+      [1500, () => { line('<span class="t">●</span> Edit <span class="t">src/summarize.js</span>  <span class="x">- claude-sonnet-4-5</span>  <span class="ok">+ claude-sonnet-5-5</span>'); drawCode(CODE(NEW, 'good')); state.textContent = 'fixed'; }],
+      [1000, () => line('<span class="t">●</span> Bash <span class="t">npx oneshot-agent check</span>\n  All 1 dependencies are on their current major version.\n  <span class="ok">1 outdated value from your last check is fixed now.</span> See: oneshot-agent stats')],
+      [900, () => line('<span class="ok">✓</span> Done. summarize() calls claude-sonnet-5-5; tests pass.')],
+    ];
+    function line(html) { const s = document.createElement('span'); s.className = 'ln new'; s.innerHTML = html + (html.startsWith('<span class="blk"') ? '' : '\n'); tx.append(s); }
+    let timers = [];
+    const play = () => {
+      timers.forEach(clearTimeout); timers = [];
+      tx.replaceChildren(); drawCode(CODE(OLD, ''));
+      if (reduce) { STEPS.forEach(([, f]) => f()); return; }
+      let t = 0; for (const [d, f] of STEPS) { t += d; timers.push(setTimeout(f, t)); }
+    };
+    // Static at rest (the full session), then replays the first time it is on screen.
+    STEPS.forEach(([, f]) => f());
+    $('replay').addEventListener('click', play);
+    if ('IntersectionObserver' in window && !reduce) {
+      const sio = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { play(); sio.disconnect(); } }, { threshold: 0.35 });
+      sio.observe($('scene'));
+    }
+  })();
+
+  // Number tickers (after Magic UI's NumberTicker): ease toward the value once on screen.
+  (() => {
+    const fmtT = { usd: (x) => `$${x.toFixed(2)}`, s: (x) => `${Math.round(x)} s`, of18: (x) => `${Math.round(x)}/18` };
+    const start = { usd: 1.32, s: 243, of18: 0 };
+    const tick = (n) => {
+      const to = +n.dataset.tick, f = n.dataset.fmt, from = start[f];
+      if (reduce) return;
+      const t0 = performance.now(), dur = 1400;
+      const step = (t) => { const k = Math.min(1, (t - t0) / dur); const e = 1 - Math.pow(1 - k, 4); n.textContent = fmtT[f](from + (to - from) * e); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    };
+    if (!('IntersectionObserver' in window)) return;
+    const tio2 = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { tick(e.target); tio2.unobserve(e.target); } }), { threshold: 0.6 });
+    document.querySelectorAll('[data-tick]').forEach((n) => tio2.observe(n));
+  })();
+
+  // Magnetic buttons (after Motion Primitives' Magnetic): pulled a little toward the pointer when it is near.
+  if (!reduce && matchMedia('(pointer: fine)').matches) {
+    for (const m of document.querySelectorAll('[data-mag]')) {
+      const radius = 140, strength = 0.28;
+      addEventListener('pointermove', (e) => {
+        const r = m.getBoundingClientRect(); const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+        const d = Math.hypot(dx, dy);
+        m.style.transform = d < radius ? `translate(${(dx * strength).toFixed(1)}px, ${(dy * strength).toFixed(1)}px)` : '';
+      }, { passive: true });
+    }
+  }
+
+  // Spotlight hover on frames (after React Bits' SpotlightCard): a soft light follows the pointer.
+  for (const s of document.querySelectorAll('.spot')) {
+    s.addEventListener('pointermove', (e) => { const r = s.getBoundingClientRect(); s.style.setProperty('--mx', `${e.clientX - r.left}px`); s.style.setProperty('--my', `${e.clientY - r.top}px`); }, { passive: true });
+  }
+
+  // "+" rows (motion after trink-ui's Accordion).
+  for (const b of document.querySelectorAll('.acc-btn')) {
+    const p = b.nextElementSibling;
+    if (!p.id) p.id = 'acc-' + Math.random().toString(36).slice(2, 8);
+    b.setAttribute('aria-controls', p.id);
+    b.addEventListener('click', () => { const open = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', String(open)); p.classList.toggle('open', open); });
+  }
 })();
 </script>
