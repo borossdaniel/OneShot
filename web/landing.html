@@ -112,7 +112,7 @@ section { padding-block: var(--sec); }
 .nav.stuck { border-bottom-color: var(--line); }
 .nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 700 18px/1 var(--font-display); font-stretch: 108%; letter-spacing: -0.01em; }
-.brand rect { fill: var(--logo); }
+.brand .mark { width: 26px; height: 26px; flex: none; display: block; }
 .navlinks { display: flex; gap: 26px; align-items: center; font-size: 14.5px; }
 .navlinks a { color: var(--muted); text-decoration: none; transition: color .2s; }
 .navlinks a:hover { color: var(--ink); }
@@ -673,7 +673,7 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
 
 <header class="nav" id="nav">
   <div class="wrap">
-    <a class="brand" href="/" aria-label="Qurren home"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="6"/><circle cx="13" cy="13" r="8" fill="none" stroke="#ff4f1f" stroke-width="2.6"/><circle cx="13" cy="13" r="3.2" fill="#ff4f1f"/></svg>Qurren</a>
+    <a class="brand" href="/" aria-label="Qurren home">__MARK__Qurren</a>
     <nav class="navlinks" aria-label="Main">
       <a class="hide-s" href="#features">Features</a>
       <a class="hide-s" href="#data">Leaderboard</a>

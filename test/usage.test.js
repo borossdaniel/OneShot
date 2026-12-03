@@ -110,7 +110,7 @@ test('CLI: share status / preview / off, and stats', () => {
 test('server: intake validates, de-duplicates, and the public numbers need 3 machines', async () => {
   const site = spawnSync(process.execPath, [new URL('../web/build-site.mjs', import.meta.url).pathname], { encoding: 'utf8' });
   assert.equal(site.status, 0, site.stderr);
-  const out = new URL('../deploy/qurren/api/', import.meta.url).pathname;
+  const out = new URL('../deploy/oneshot/api/', import.meta.url).pathname;
   process.env.QURREN_EVENTS_FILE = join(mkdtempSync(join(tmpdir(), 'qurren-db-')), 'events.jsonl');
   const { default: events } = await import(join(out, 'events.js'));
   const { default: data } = await import(join(out, 'data.js'));

@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 // Turns web/landing.html (written as an artifact fragment) into a standalone website in
-// deploy/qurren/: a full HTML document plus data.json. Deploy with:
-//   node web/build-data.mjs && node web/build-site.mjs && vercel deploy deploy/qurren --prod
+// deploy/oneshot/ (the folder is linked to the Vercel project "oneshot"): a full HTML document plus data.json. Deploy with:
+//   node web/build-data.mjs && node web/build-site.mjs && vercel deploy deploy/oneshot --prod
 
 import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const out = join(here, '..', 'deploy', 'qurren');
+const out = join(here, '..', 'deploy', 'oneshot');
 mkdirSync(out, { recursive: true });
 
 const src = readFileSync(join(here, 'landing.html'), 'utf8');
@@ -19,8 +19,11 @@ const head = src
 const body = src.slice(cut);
 
 const title = 'Qurren: your AI agent, current on the first try';
-const desc = 'Coding agents install outdated libraries and write old model names, CI and Docker versions from memory. Qurren gives your agent today\'s values so it gets it right in one shot. Free.';
-const favicon = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><rect width="26" height="26" rx="6" fill="#161412"/><circle cx="13" cy="13" r="9" fill="none" stroke="#ff4f1f" stroke-width="3"/><circle cx="13" cy="13" r="3.5" fill="#ff4f1f"/></svg>');
+const desc = 'Coding agents install outdated libraries and write old model names, CI and Docker versions from memory. Qurren gives your agent today\'s values so it gets it right the first time. Free.';
+// The logo mark lives in one file (web/brand/mark.svg); see web/brand/README.md to swap it.
+const MARK_SVG = readFileSync(join(here, 'brand', 'mark.svg'), 'utf8').trim();
+const mark = (size, cls = 'mark') => MARK_SVG.replace('<svg ', `<svg class="${cls}" width="${size}" height="${size}" aria-hidden="true" focusable="false" `);
+const favicon = 'data:image/svg+xml,' + encodeURIComponent(MARK_SVG);
 
 // One canonical host: www (the apex redirects there).
 const SITE = 'https://www.qurren.com';
@@ -37,7 +40,7 @@ function shareTags({ title, desc, path, noindex, themeColor = '#ffffff' }) {
     `<meta property="og:image" content="${SITE}/og.png">`,
     '<meta property="og:image:width" content="1200">',
     '<meta property="og:image:height" content="630">',
-    '<meta property="og:image:alt" content="Qurren: your AI agent writes last year\'s versions. Get it right in one shot.">',
+    '<meta property="og:image:alt" content="Qurren: your AI agent writes last year\'s versions. Qurren gives it today\'s.">',
     '<meta name="twitter:card" content="summary_large_image">',
     `<meta name="twitter:title" content="${esc(title)}">`,
     `<meta name="twitter:description" content="${esc(desc)}">`,
@@ -61,8 +64,8 @@ const fieldJson = (() => {
 // Two looks from one page: dark is the default; SITE_THEME=light builds the light one.
 const THEME = process.env.SITE_THEME === 'light' ? 'light' : 'dark';
 // The paid API's app (sign-up, sign-in, docs, /v1): every "Get an API key", "Sign in" and docs link on both
-// pages comes from here. At go-live this becomes https://api.qurren.com (or set QURREN_APP_URL).
-const APP_URL = (process.env.QURREN_APP_URL || 'https://oneshot-api-v7.vercel.app').replace(/\/$/, '');
+// pages comes from here (or set QURREN_APP_URL, for example to an API preview).
+const APP_URL = (process.env.QURREN_APP_URL || 'https://api.qurren.com').replace(/\/$/, '');
 // The API's price per call, in euro cents, and the free calls every account gets once. Every price on the
 // home page and /teams (text, table, colour block, calculator) is filled in from these two lines.
 const PRICE_CENTS = 0.5;
@@ -91,6 +94,7 @@ ${shareTags({ title, desc, path: '/', themeColor: THEME === 'dark' ? '#0b0b0a' :
 </head>
 <body>
 ${body
+  .replaceAll('__MARK__', mark(26))
   .replaceAll('__APP_URL__', APP_URL)
   .replace(/__[A-Z0-9_]+__/g, (m) => PRICE[m] ?? m)
   .replace('<script type="application/json" id="field">{}</script>', () => `<script type="application/json" id="field">${fieldJson}</script>`)
@@ -107,6 +111,7 @@ const teamsTitle = 'Qurren API: current facts for products built on agents';
 const teamsDesc = 'Today\'s AI models, package versions, GitHub Actions and runtimes over HTTPS, with a source and date on every value, plus one check before an agent says done. 100 calls free, then __PRICE__ per call. Hosted in the EU.';
 const teamsBody = readFileSync(join(here, 'teams.html'), 'utf8').replace(/^<!--[\s\S]*?-->\n/, '')
   .replace('{{CHECKED}}', teamsArt.checked).replace('{{STALE}}', teamsArt.stale).replace('{{BILL}}', teamsArt.bill)
+  .replaceAll('__MARK__', mark(26))
   .replaceAll('__APP_URL__', APP_URL);
 writeFileSync(join(out, 'teams.html'), `<!doctype html>
 <html lang="en" data-theme="${THEME}">
@@ -168,7 +173,7 @@ ${shareTags({ title: t, desc: meta.desc, path, noindex: meta.noindex })}
 </head>
 <body>
 <main>
-<a class="home" href="/"><svg width="18" height="18" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="9" fill="none" stroke="#ff4f1f" stroke-width="3"/><circle cx="13" cy="13" r="3.5" fill="#ff4f1f"/></svg>Qurren</a>
+<a class="home" href="/">${mark(18)}Qurren</a>
 ${src.replace(/^<!--.*?-->\n/, '')}
 <footer>Qurren · open source, MIT · <a href="/">Home</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/imprint">Imprint</a></footer>
 </main>
@@ -194,8 +199,17 @@ cpSync(join(here, '..', 'src'), join(out, 'api', '_lib', 'src'), { recursive: tr
 cpSync(join(here, '..', 'data'), join(out, 'api', '_lib', 'data'), { recursive: true });
 // The only dependency, for the website's functions (not the npm package): the Neon driver.
 writeFileSync(join(out, 'package.json'), JSON.stringify({ private: true, type: 'module', dependencies: { '@neondatabase/serverless': '1.2.1' } }, null, 2) + '\n');
+// The old domain: every page moves to qurren.com (308, path kept), but the machine endpoints older
+// installs call (/api/*, /facts.json, /field.json, /dataset.*, /badge/*) keep answering on oneshotagent.dev.
+const OLD_HOSTS = ['oneshotagent.dev', 'www.oneshotagent.dev'];
+const KEEP_ON_OLD = '(?!api/|facts\\.json$|field\\.json$|dataset\\.(?:csv|json)$|badge/)';
+const oldDomainRedirects = OLD_HOSTS.flatMap((host) => [
+  { source: '/', has: [{ type: 'host', value: host }], destination: SITE + '/', permanent: true },
+  { source: `/:path(${KEEP_ON_OLD}.+)`, has: [{ type: 'host', value: host }], destination: SITE + '/:path', permanent: true },
+]);
 writeFileSync(join(out, 'vercel.json'), JSON.stringify({
   cleanUrls: true,
+  redirects: oldDomainRedirects,
   rewrites: [
     { source: '/facts.json', destination: '/api/facts' },
     { source: '/badge/:owner/:file', destination: '/api/badge?repo=:owner/:file' },
