@@ -139,6 +139,16 @@ section { padding-block: var(--sec); }
 .hero-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px 64px; align-items: end; }
 @media (min-width: 1040px) { .hero-top { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); } }
 .hero h1 { max-width: 11.5em; }
+/* Four words, two lines: set larger and tighter than a long headline, so the line carries the hero. The orange
+   line under "up to date." draws once the words have landed. */
+#heroTitle { font-size: clamp(40px, 14.6vw, 128px); line-height: .9; letter-spacing: -0.05em; }
+@media (min-width: 1040px) { #heroTitle { font-size: clamp(56px, 8.6vw, 128px); } }
+#heroTitle .ud { position: relative; display: inline-block; white-space: nowrap; }
+#heroTitle .ud::after { content: ""; position: absolute; left: .02em; right: .12em; bottom: -.08em; height: .07em; min-height: 4px; border-radius: 999px; background: var(--signal); transform-origin: left; }
+@media (prefers-reduced-motion: no-preference) {
+  .js #heroTitle .ud::after { transform: scaleX(0); transition: transform .9s cubic-bezier(.65, 0, .25, 1) .55s; }
+  .js #heroTitle.go .ud::after { transform: scaleX(1); }
+}
 .hero .side { display: grid; gap: 22px; }
 .hero .cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .hero .small { font-size: 14px; color: var(--muted); margin: 0; }
@@ -692,7 +702,7 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
 <section class="hero" aria-labelledby="heroTitle">
   <div class="wrap">
     <div class="hero-top">
-      <h1 id="heroTitle" class="words" data-words>Your agent remembers last year. <span class="m">Qurren knows today.</span></h1>
+      <h1 id="heroTitle" class="words" data-words>Your agent,<br> <span class="ud">up to date.</span></h1>
       <div class="side">
         <p class="lede">Coding agents write versions, model names and API patterns from memory. Qurren hands your agent <b>today's facts, checked against the official source</b>, while it works. Free and open source.</p>
         <div class="cta">

@@ -2,7 +2,7 @@
 
 [![Qurren](https://www.qurren.com/badge/borossdaniel/Qurren.svg)](https://www.qurren.com/#check=borossdaniel/Qurren) [![npm](https://img.shields.io/npm/v/qurren)](https://www.npmjs.com/package/qurren)
 
-**Your AI coding agent writes last year's versions from memory. Qurren gives it today's, so it gets it right the first time.**
+**Your agent, up to date.** AI coding agents write last year's versions from memory. Qurren gives them today's, so they get it right the first time.
 
 > **Renamed from OneShot.** Until 0.6.0 this was OneShot, published on npm as `oneshot-agent`. Switching takes one line: `npx -y qurren@latest setup` replaces the old `oneshot` entries in Claude Code, Codex and Cursor with `qurren` ones (with a backup of every file it edits), and `npx -y qurren init` does the same for a project's `.mcp.json`, hooks and CLAUDE.md line. Old `ONESHOT_*` settings, `.oneshot.json` team rules and the `~/.oneshot` folder keep working.
 

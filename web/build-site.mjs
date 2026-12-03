@@ -58,7 +58,7 @@ function shareTags({ title, desc, path, noindex, themeColor = '#ffffff' }) {
     `<meta property="og:image" content="${SITE}/og.png">`,
     '<meta property="og:image:width" content="1200">',
     '<meta property="og:image:height" content="630">',
-    '<meta property="og:image:alt" content="Qurren: your AI agent writes last year\'s versions. Qurren gives it today\'s.">',
+    '<meta property="og:image:alt" content="Qurren: your agent, up to date. The agent wrote claude-opus-4-8, checkout@v4 and node:24; Qurren gives it 5.5, v7 and 26.">',
     '<meta name="twitter:card" content="summary_large_image">',
     `<meta name="twitter:title" content="${esc(title)}">`,
     `<meta name="twitter:description" content="${esc(desc)}">`,
