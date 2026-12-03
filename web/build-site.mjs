@@ -62,7 +62,7 @@ const fieldJson = (() => {
 const THEME = process.env.SITE_THEME === 'light' ? 'light' : 'dark';
 // The paid API's app (sign-up, sign-in, docs, /v1): every "Get an API key", "Sign in" and docs link on both
 // pages comes from here. At go-live this becomes https://api.oneshotagent.dev (or set ONESHOT_APP_URL).
-const APP_URL = (process.env.ONESHOT_APP_URL || 'https://oneshot-api-v3-dark.vercel.app').replace(/\/$/, '');
+const APP_URL = (process.env.ONESHOT_APP_URL || 'https://oneshot-api-v5.vercel.app').replace(/\/$/, '');
 // The leaderboard rows (web/data.json) are baked in too, so the table shows without a second request.
 const seedJson = readFileSync(join(here, 'data.json'), 'utf8').trim().replace(/</g, '\\u003c');
 
