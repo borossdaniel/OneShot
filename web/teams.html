@@ -121,7 +121,7 @@
 .calc { padding: clamp(22px, 3vw, 36px); }
 .calc label { font-size: 14px; color: var(--muted); }
 .calc .calls { font: 700 clamp(40px, 5vw, 64px)/1 var(--font-display); font-stretch: 112%; letter-spacing: -0.04em; margin: 8px 0 18px; font-variant-numeric: tabular-nums; }
-.calc input[type=range] { width: 100%; accent-color: var(--signal); }
+.calc input[type=range] { width: 100%; }
 .calc .scale { display: flex; justify-content: space-between; font: 12px var(--font-mono); color: var(--faint); margin-top: 6px; }
 .calc-out { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 26px; border-top: 1px solid var(--line); padding-top: 22px; }
 .calc-out span { display: block; font-size: 13px; color: var(--muted); }
@@ -131,6 +131,9 @@
 .calc .foot { font-size: 13.5px; color: var(--muted); margin: 18px 0 0; }
 @media (max-width: 520px) { .calc-out { grid-template-columns: minmax(0, 1fr); } }
 .ptable table { min-width: 0; }
+.ptable code { white-space: nowrap; }
+.ptable td:first-child { width: 100%; }
+@media (max-width: 520px) { .ptable th, .ptable td { padding: 12px 12px; } .ptable code { font-size: 12px; } .ptable .soon { display: block; width: fit-content; margin: 6px 0 0; } }
 .ptable td.n, .ptable th.n { text-align: right; font-variant-numeric: tabular-nums; }
 .ptable .soon { font: 500 11px var(--font-mono); padding: 2px 7px; border-radius: 999px; border: 1px dashed var(--muted); color: var(--muted); margin-left: 6px; white-space: nowrap; }
 .checks { list-style: none; margin: 0; padding: 18px 22px 24px; display: grid; gap: 8px; font-size: 15px; color: var(--muted); border-top: 1px solid var(--line); }
@@ -190,7 +193,7 @@
           <span class="mag" data-mag><a class="btn" href="__APP_URL__/sign-up">Get an API key</a></span>
           <a class="btn ghost" href="__APP_URL__/docs#quickstart">Read the quickstart</a>
         </div>
-        <p class="note">100 calls free, no card. Then €0.002 per call, invoiced monthly.</p>
+        <p class="note">100 calls free, no card. Then __PRICE__ per call, invoiced monthly.</p>
       </div>
     </div>
     <div class="stage">
@@ -363,9 +366,9 @@
         <input type="range" id="calls" min="0" max="9" step="1" value="4" aria-valuetext="25,000 calls per month">
         <div class="scale"><span>1k</span><span>10k</span><span>100k</span><span>1M</span></div>
         <div class="calc-out">
-          <div><span>Every month</span><b id="cMonth">€50</b></div>
-          <div class="first"><span>First month (100 free)</span><b id="cFirst">€49.80</b></div>
-          <div><span>Per 1,000 calls</span><b>€2.00</b></div>
+          <div><span>Every month</span><b id="cMonth">__CALC_MONTH__</b></div>
+          <div class="first"><span>First month (__FREE_CALLS__ free)</span><b id="cFirst">__CALC_FIRST__</b></div>
+          <div><span>Per 1,000 calls</span><b>__PRICE_1K__</b></div>
         </div>
         <p class="foot">Excl. VAT. Invoiced on the 1st, for the month before. Set a monthly limit any time.</p>
       </div>
@@ -373,16 +376,16 @@
         <table>
           <thead><tr><th>Endpoint</th><th class="n">Per call</th><th class="n">Per 10,000</th></tr></thead>
           <tbody>
-            <tr><td><code>GET /v1/facts</code></td><td class="n">€0.002</td><td class="n">€20</td></tr>
-            <tr><td><code>GET /v1/packages/{name}</code></td><td class="n">€0.002</td><td class="n">€20</td></tr>
-            <tr><td><code>POST /v1/check</code></td><td class="n">€0.002</td><td class="n">€20</td></tr>
+            <tr><td><code>GET /v1/facts</code></td><td class="n">__PRICE__</td><td class="n">__PRICE_10K__</td></tr>
+            <tr><td><code>GET /v1/packages/{name}</code></td><td class="n">__PRICE__</td><td class="n">__PRICE_10K__</td></tr>
+            <tr><td><code>POST /v1/check</code></td><td class="n">__PRICE__</td><td class="n">__PRICE_10K__</td></tr>
             <tr><td><code>GET /v1/usage</code></td><td class="n">free</td><td class="n">free</td></tr>
             <tr><td><code>POST /v1/check-request</code><span class="soon">planned</span></td><td class="n">€0.005</td><td class="n">€50</td></tr>
           </tbody>
         </table>
         <ul class="checks">
           <li>No card to start; sign up with email or GitHub</li>
-          <li>Then €0.002 per call, counted per key</li>
+          <li>Then __PRICE__ per call, counted per key</li>
           <li>Card through Stripe, invoice on the 1st of each month</li>
           <li>Set a monthly limit; cancel any time</li>
           <li>120 calls per minute per key (more on request)</li>
@@ -425,7 +428,7 @@
     <div class="blocks4">
       <div class="cb orange" data-r><small>Start free</small><div><div class="cbn">100</div><p style="margin-top:10px">calls free. No card. Sign up, create a key, paste one curl command.</p></div><div class="row"><a class="btn" href="__APP_URL__/sign-up">Get an API key</a><a class="btn ghost" href="__APP_URL__/docs">Docs</a></div></div>
       <div class="cb cobalt" data-r style="--i:1"><small>No help at all → OneShot 0.6.0</small><div class="pair"><div><b><s>$1.32</s> → $0.34</b><span>agent cost per correct result</span></div><div><b><s>243 s</s> → 60 s</b><span>time per correct result</span></div></div><small>No help: 17 of 60 correct</small></div>
-      <div class="cb lime" data-r style="--i:2"><small>Then</small><div class="cbn">€0.002</div><p>per call, for every endpoint. Excl. VAT.</p></div>
+      <div class="cb lime" data-r style="--i:2"><small>Then</small><div class="cbn">__PRICE__</div><p>per call, for every endpoint. Excl. VAT.</p></div>
       <div class="cb lilac" data-r style="--i:3"><small>Correct</small><div class="cbn">100%</div><p>of runs with OneShot 0.6.0 (18 of 18), against 28% with no help (17 of 60).</p></div>
     </div>
     <p class="cav">Measured with Claude Code (Sonnet) on OneShot's own benchmark tasks with hidden tests, 3–10 runs per setup, Dec 2026. Your results will vary.</p>
@@ -579,7 +582,7 @@
       { title: 'Background agents', body: "Look up the current version and known pitfalls before installing a package; run one check before the agent says it's done.", file: 'agent-step.sh', json: false,
         snippet: `# before "npm install zod"\ncurl -s ${BASE}/v1/packages/zod ${auth} | jq -r '.install, .agentNotes[]'\n\n# npm install zod@latest\n# Zod 4 is current. Use z.email() and z.int(); … Do not pin zod@3.` },
       { title: 'Agent platforms', body: "Give every agent on your platform one tool for today's facts. Pay per call, see usage per key, invoice monthly.", file: 'tool.json', json: true,
-        snippet: JSON.stringify({ name: 'current_facts', description: "Today's AI models, versions, GitHub Actions and runtimes, with source and date", endpoint: `GET ${BASE}/v1/facts?topic={topic}`, auth: 'Bearer osk_live_… (one key per customer)', billing: '€0.002 per call, usage per key in /v1/usage' }, null, 2) },
+        snippet: JSON.stringify({ name: 'current_facts', description: "Today's AI models, versions, GitHub Actions and runtimes, with source and date", endpoint: `GET ${BASE}/v1/facts?topic={topic}`, auth: 'Bearer osk_live_… (one key per customer)', billing: '__PRICE__ per call, usage per key in /v1/usage' }, null, 2) },
     ];
     const list = $('ucList'), pre = $('ucPre'), file = $('ucFile');
     let cur = 0, held = false, t = null;
@@ -601,15 +604,16 @@
     if (!reduce) t = setInterval(() => { if (!held) show((cur + 1) % UC.length); }, 5000);
   })();
 
-  // Pricing calculator: €0.002 per call; the first 100 calls are free.
+  // Pricing calculator: the price and free calls come from build-site.mjs (PRICE_CENTS, FREE_CALLS).
   (() => {
     const STOPS = [1000, 2500, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000];
-    const cents = 0.2, free = 100;
+    const cents = __PRICE_CENTS__, free = __FREE_CALLS__;
     const fmt = (v) => { const whole = Math.abs(v - Math.round(v)) < 1e-9, d = whole && v >= 10 ? 0 : 2; return v.toLocaleString('en-IE', { style: 'currency', currency: 'EUR', maximumFractionDigits: d, minimumFractionDigits: d }); };
     const r = $('calls');
     const upd = () => {
       const calls = STOPS[+r.value];
       $('callsN').textContent = calls.toLocaleString('en');
+      r.style.setProperty('--fill', `${(+r.value / 9) * 100}%`);
       r.setAttribute('aria-valuetext', `${calls.toLocaleString('en')} calls per month`);
       for (const [id, v] of [['cMonth', (calls * cents) / 100], ['cFirst', (Math.max(calls - free, 0) * cents) / 100]]) { const b = $(id); b.textContent = fmt(v); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
     };

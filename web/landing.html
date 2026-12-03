@@ -276,10 +276,13 @@ section { padding-block: var(--sec); }
 .acc-row { border-bottom: 1px solid var(--line); }
 .acc-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 0; background: none; border: 0; color: var(--ink); font: 600 16.5px var(--font-body); text-align: left; cursor: pointer; }
 .acc-btn:hover { color: var(--signal-text); }
-.acc-btn .plus { width: 26px; height: 26px; flex: none; border: 1px solid var(--line-2); border-radius: 50%; position: relative; transition: transform .35s var(--ease), border-color .2s; }
+.acc-btn .plus { width: 26px; height: 26px; flex: none; border: 1px solid var(--line-2); border-radius: 50%; position: relative; transition: border-color .2s; }
 .acc-btn .plus::before, .acc-btn .plus::after { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 1.5px; background: currentColor; transform: translate(-50%, -50%); }
 .acc-btn .plus::after { transform: translate(-50%, -50%) rotate(90deg); }
-.acc-btn[aria-expanded="true"] .plus { transform: rotate(45deg); border-color: var(--ink); }
+.acc-btn .plus::before, .acc-btn .plus::after { transition: transform .35s var(--ease); }
+.acc-btn[aria-expanded="true"] .plus { border-color: var(--ink); }
+.acc-btn[aria-expanded="true"] .plus::before { transform: translate(-50%, -50%) rotate(45deg); }
+.acc-btn[aria-expanded="true"] .plus::after { transform: translate(-50%, -50%) rotate(135deg); }
 .acc-panel { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .35s cubic-bezier(.25, .46, .45, .94), opacity .3s; }
 .acc-panel.open { grid-template-rows: 1fr; opacity: 1; }
 .acc-panel > div { overflow: hidden; }
@@ -525,7 +528,18 @@ tr.detail ul { margin: 0; padding-left: 18px; }
 .sure p { margin: 0 0 10px; color: var(--muted); font-size: 15px; }
 .sure .now { color: var(--ink); }
 .sure label { display: block; font-size: 15px; margin-bottom: 12px; }
-.sure input[type=range] { width: 100%; accent-color: var(--signal); }
+.sure input[type=range] { width: 100%; }
+/* Range sliders: our own track and thumb, same in every browser; arrow keys and Home/End work as usual. */
+input[type=range] { -webkit-appearance: none; appearance: none; height: 28px; background: transparent; cursor: pointer; margin: 0; --fill: 0%; }
+input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: linear-gradient(90deg, var(--signal) var(--fill), var(--line-2) var(--fill)); }
+input[type=range]::-moz-range-track { height: 6px; border-radius: 999px; background: var(--line-2); }
+input[type=range]::-moz-range-progress { height: 6px; border-radius: 999px; background: var(--signal); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; background: var(--paper); border: 2px solid var(--signal); box-shadow: 0 2px 8px rgba(0,0,0,.25); transition: transform .15s var(--ease); }
+input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--paper); border: 2px solid var(--signal); box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+input[type=range]:hover::-webkit-slider-thumb, input[type=range]:active::-webkit-slider-thumb { transform: scale(1.12); }
+input[type=range]:focus-visible { outline: none; }
+input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px var(--signal-soft), 0 0 0 6px var(--signal); }
+input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px var(--signal-soft), 0 0 0 6px var(--signal); }
 .ci { position: relative; height: 28px; margin-top: 16px; background: var(--wash); border-radius: 999px; }
 .ci-range { position: absolute; top: 6px; bottom: 6px; background: var(--signal-soft); border: 1.5px solid var(--signal); border-radius: 999px; transition: left .25s, width .25s; }
 .ci-dot { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--signal); }
@@ -1119,11 +1133,11 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
         <p class="lead">The same checked facts as an API, for products that generate code or run agents for many users.</p>
         <ul>
           <li>Package checks, notes and model rules over HTTPS, with sources and dates.</li>
-          <li>100 calls free, then €0.002 per call. No subscription.</li>
+          <li>__FREE_CALLS__ calls free, then __PRICE__ per call. No subscription.</li>
           <li>The open-source tools stay free.</li>
         </ul>
       </div>
-      <div class="price"><div class="price-n">€0.002<small>per call, after 100 free calls</small></div><a class="outline" id="apiLink" href="__APP_URL__/sign-up">Get an API key <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a><a class="teams-more" href="/teams">See the API: endpoints, pricing, docs</a></div>
+      <div class="price"><div class="price-n">__PRICE__<small>per call, after __FREE_CALLS__ free calls</small></div><a class="outline" id="apiLink" href="__APP_URL__/sign-up">Get an API key <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a><a class="teams-more" href="/teams">See the API: endpoints, pricing, docs</a></div>
     </div>
   </div>
 </section>
@@ -1137,7 +1151,7 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
       <details><summary>Will it change my code?</summary><p>No. It tells your agent what is current, and the agent writes the code. <code>doctor</code> only reports. The GitHub Action adds notes to pull requests and fails the check only when something will break, such as a retired model.</p></details>
       <details><summary>Where do the facts come from, and how fresh are they?</summary><p>Versions, runtimes and newest models are read live from the official sources, at most 6 hours old. Model rules and retirement dates come from the providers' docs and deprecation pages, with the date they were checked on every line. If something looks wrong, open an issue on GitHub and it is fixed for everyone at once.</p></details>
       <details><summary>Does the extra context cost me tokens?</summary><p>A little. Package notes appear only after installing a package that has them, and the rest is a few short tool descriptions. In our benchmark, runs with OneShot were cheaper per correct result, not dearer. <code>oneshot-agent doctor</code> shows what every part of your setup costs, OneShot included.</p></details>
-      <details><summary>What does it cost?</summary><p>Nothing. OneShot is free and open source (MIT). The paid API is for companies that want the same facts inside their own products: 100 calls free, then €0.002 per call. <a href="/teams">See the API</a>.</p></details>
+      <details><summary>What does it cost?</summary><p>Nothing. OneShot is free and open source (MIT). The paid API is for companies that want the same facts inside their own products: __FREE_CALLS__ calls free, then __PRICE__ per call. <a href="/teams">See the API</a>.</p></details>
     </div>
   </div>
 </section>
@@ -1509,7 +1523,8 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
     $('ciText').textContent = `If agents slip ${pct(p)} of the time, ${n} runs tell you it's somewhere between ${pct(lo)} and ${pct(hi)}.`;
     if (t.oldCI) $('sureNow').textContent = `Across all ${t.runs} runs so far: ${pct(p)} outdated installs, likely between ${pct(t.oldCI[0])} and ${pct(t.oldCI[1])}. We run at least 5 per library and add runs where results are close.`;
   }
-  $('runsSlider').addEventListener('input', renderSure);
+  const fillRange = (r) => r.style.setProperty('--fill', `${((r.value - r.min) / (r.max - r.min)) * 100}%`);
+  $('runsSlider').addEventListener('input', () => { fillRange($('runsSlider')); renderSure(); }); fillRange($('runsSlider'));
 
   // Data tabs, with arrow keys.
   const xtabs = [...document.querySelectorAll('.xtabs [role=tab]')];

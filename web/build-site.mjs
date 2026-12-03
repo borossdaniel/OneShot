@@ -62,7 +62,22 @@ const fieldJson = (() => {
 const THEME = process.env.SITE_THEME === 'light' ? 'light' : 'dark';
 // The paid API's app (sign-up, sign-in, docs, /v1): every "Get an API key", "Sign in" and docs link on both
 // pages comes from here. At go-live this becomes https://api.oneshotagent.dev (or set ONESHOT_APP_URL).
-const APP_URL = (process.env.ONESHOT_APP_URL || 'https://oneshot-api-v5.vercel.app').replace(/\/$/, '');
+const APP_URL = (process.env.ONESHOT_APP_URL || 'https://oneshot-api-v7.vercel.app').replace(/\/$/, '');
+// The API's price per call, in euro cents, and the free calls every account gets once. Every price on the
+// home page and /teams (text, table, colour block, calculator) is filled in from these two lines.
+const PRICE_CENTS = 0.5;
+const FREE_CALLS = 100;
+const eur = (v, d) => '€' + v.toLocaleString('en-IE', { minimumFractionDigits: d, maximumFractionDigits: d });
+const PRICE = {
+  __PRICE__: eur(PRICE_CENTS / 100, 3),
+  __PRICE_1K__: eur((1000 * PRICE_CENTS) / 100, 2),
+  __PRICE_10K__: eur((10000 * PRICE_CENTS) / 100, 0),
+  __PRICE_CENTS__: String(PRICE_CENTS),
+  __FREE_CALLS__: String(FREE_CALLS),
+  __CALC_MONTH__: eur((25000 * PRICE_CENTS) / 100, 0),
+  __CALC_FIRST__: eur(((25000 - FREE_CALLS) * PRICE_CENTS) / 100, 2),
+};
+const fillPrices = (s) => Object.entries(PRICE).reduce((acc, [k, v]) => acc.replaceAll(k, v), s);
 // The leaderboard rows (web/data.json) are baked in too, so the table shows without a second request.
 const seedJson = readFileSync(join(here, 'data.json'), 'utf8').trim().replace(/</g, '\\u003c');
 
@@ -77,6 +92,7 @@ ${shareTags({ title, desc, path: '/', themeColor: THEME === 'dark' ? '#0b0b0a' :
 <body>
 ${body
   .replaceAll('__APP_URL__', APP_URL)
+  .replace(/__[A-Z0-9_]+__/g, (m) => PRICE[m] ?? m)
   .replace('<script type="application/json" id="field">{}</script>', () => `<script type="application/json" id="field">${fieldJson}</script>`)
   .replace('<script type="application/json" id="seed">{}</script>', () => `<script type="application/json" id="seed">${seedJson}</script>`)}
 </body>
@@ -88,7 +104,7 @@ writeFileSync(join(out, 'index.html'), html);
 // Not /api: /api/* are the site's functions, which installed clients call.
 const teamsArt = JSON.parse(readFileSync(join(here, 'teams-art.json'), 'utf8'));
 const teamsTitle = 'OneShot API: current facts for products built on agents';
-const teamsDesc = 'Today\'s AI models, package versions, GitHub Actions and runtimes over HTTPS, with a source and date on every value, plus one check before an agent says done. 100 calls free, then €0.002 per call. Hosted in the EU.';
+const teamsDesc = 'Today\'s AI models, package versions, GitHub Actions and runtimes over HTTPS, with a source and date on every value, plus one check before an agent says done. 100 calls free, then __PRICE__ per call. Hosted in the EU.';
 const teamsBody = readFileSync(join(here, 'teams.html'), 'utf8').replace(/^<!--[\s\S]*?-->\n/, '')
   .replace('{{CHECKED}}', teamsArt.checked).replace('{{STALE}}', teamsArt.stale).replace('{{BILL}}', teamsArt.bill)
   .replaceAll('__APP_URL__', APP_URL);
@@ -96,12 +112,12 @@ writeFileSync(join(out, 'teams.html'), `<!doctype html>
 <html lang="en" data-theme="${THEME}">
 <head>
 ${head.replace('<title>OneShot</title>', `<title>${teamsTitle}</title>`)}
-<meta name="description" content="${esc(teamsDesc)}">
-${shareTags({ title: teamsTitle, desc: teamsDesc, path: '/teams', themeColor: THEME === 'dark' ? '#0b0b0a' : '#ffffff' })}
+<meta name="description" content="${esc(fillPrices(teamsDesc))}">
+${shareTags({ title: teamsTitle, desc: fillPrices(teamsDesc), path: '/teams', themeColor: THEME === 'dark' ? '#0b0b0a' : '#ffffff' })}
 <style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
-${teamsBody}
+${fillPrices(teamsBody)}
 </body>
 </html>
 `);
