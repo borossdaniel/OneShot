@@ -2,7 +2,7 @@
   "name": "qurren",
   "version": "0.6.0",
   "mcpName": "io.github.borossdaniel/qurren",
-  "description": "Stops AI coding agents from writing retired models and last year's versions. Live facts for agents plus a check for every pull request: retired AI models, end-of-life runtimes, outdated GitHub Actions and packages.",
+  "description": "Your AI coding agent, right the first time. Live facts for agents plus a check for every pull request: retired AI models, end-of-life runtimes, outdated GitHub Actions and packages.",
   "type": "module",
   "bin": {
     "qurren": "bin/qurren.js"

@@ -12,7 +12,7 @@ import { writeReport } from './report.js';
 import { AgentUnavailableError, loadTasks, runAll, runTrial, VERSION } from './runner.js';
 import { config, detectAgent, flush, formatStats, installHash, pendingShared, record, recordCheck, saveConfig, shareState, stats } from './usage.js';
 
-const HELP = `qurren ${VERSION}: your AI agent, current on the first try
+const HELP = `qurren ${VERSION}: your AI agent, right the first time
 
 Usage (for your project):
   qurren check [package...] [--pypi]                  Current version + known agent mistakes for packages

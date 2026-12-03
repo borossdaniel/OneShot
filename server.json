@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.borossdaniel/qurren",
   "title": "Qurren",
-  "description": "Live facts for coding agents: current AI model names, Actions and runtimes. Flags retired models.",
+  "description": "Your coding agent, right the first time: current AI models, Actions, runtimes. Flags retired ones.",
   "websiteUrl": "https://www.qurren.com",
   "repository": {
     "url": "https://github.com/borossdaniel/Qurren",

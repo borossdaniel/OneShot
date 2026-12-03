@@ -1,6 +1,6 @@
 {
   "name": "qurren",
-  "description": "Qurren: live facts so coding agents stop writing retired models and last year's versions",
+  "description": "Qurren: your coding agent, right the first time. Live facts so it stops writing retired models and last year's versions",
   "owner": { "name": "Qurren" },
   "plugins": [
     {

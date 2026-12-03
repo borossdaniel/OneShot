@@ -1,7 +1,7 @@
 {
   "name": "qurren",
   "version": "0.6.0",
-  "description": "Live facts for Claude Code: newest AI model names, GitHub Actions versions, Node/Python LTS and Docker images, plus a check for retired models before Claude says done.",
+  "description": "Your agent, right the first time. Live facts for Claude Code: newest AI model names, GitHub Actions versions, Node/Python LTS and Docker images, plus a check for retired models before Claude says done.",
   "author": { "name": "Qurren" },
   "homepage": "https://www.qurren.com",
   "repository": "https://github.com/borossdaniel/Qurren",

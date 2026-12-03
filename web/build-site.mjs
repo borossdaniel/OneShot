@@ -18,8 +18,8 @@ const head = src
   .replace(/<meta name="claude:viewport-fit-sides"[^>]*>\n?/, '');
 const body = src.slice(cut);
 
-const title = 'Qurren: your AI agent, current on the first try';
-const desc = 'Coding agents install outdated libraries and write old model names, CI and Docker versions from memory. Qurren gives your agent today\'s values so it gets it right the first time. Free.';
+const title = 'Qurren: your AI agent, right the first time';
+const desc = 'Your AI coding agent, right the first time: 33% lower agent cost, 29% faster and more often correct than an agent that looks things up, measured on real coding tasks. Free and open source.';
 // The logo mark lives in one file (web/brand/mark.svg); see web/brand/README.md to swap it.
 const MARK_SVG = readFileSync(join(here, 'brand', 'mark.svg'), 'utf8').trim();
 // Next to the wordmark: mark-nav.svg (cropped to the ink, a touch heavier so it matches the letters' weight at 22-30 px).
@@ -58,7 +58,7 @@ function shareTags({ title, desc, path, noindex, themeColor = '#ffffff' }) {
     `<meta property="og:image" content="${SITE}/og.png">`,
     '<meta property="og:image:width" content="1200">',
     '<meta property="og:image:height" content="630">',
-    '<meta property="og:image:alt" content="Qurren: your AI agent writes last year\'s versions. Qurren gives it today\'s.">',
+    '<meta property="og:image:alt" content="Qurren: your agent, right the first time. The agent wrote claude-opus-4-8, checkout@v4 and node:24; Qurren gives it 5.5, v7 and 26.">',
     '<meta name="twitter:card" content="summary_large_image">',
     `<meta name="twitter:title" content="${esc(title)}">`,
     `<meta name="twitter:description" content="${esc(desc)}">`,

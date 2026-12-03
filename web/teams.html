@@ -6,6 +6,7 @@
 .t-hero { position: relative; padding-block: clamp(56px, 8vw, 120px) 0; overflow: hidden; }
 .t-hero .tick { display: block; margin-bottom: 22px; }
 .t-hero h1 { max-width: 12em; }
+@media (min-width: 700px) { #tTitle .br2 { display: none; } }
 .t-hero .row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px 64px; align-items: end; margin-top: 32px; }
 @media (min-width: 1040px) { .t-hero .row { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); } }
 .t-hero .cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
@@ -213,7 +214,7 @@ __NAV__
 <section class="t-hero" aria-labelledby="tTitle">
   <div class="wrap">
     <span class="tick">Qurren API, for products built on agents</span>
-    <h1 id="tTitle" class="words" data-words>Your agents, current <span class="m">on the first try.</span></h1>
+    <h1 id="tTitle" class="words" data-words>Your agents,<br> <span class="m">right the<br class="br2"> first time.</span></h1>
     <div class="row">
       <p class="lede">Today's AI models, package versions, GitHub Actions and runtimes, with a source and date on every value. Plus one check that catches what an agent got wrong before it says "done".</p>
       <div>
