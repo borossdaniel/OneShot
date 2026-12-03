@@ -22,6 +22,11 @@ Usage (for your project):
   qurren setup [--yes] [--dry-run]                    Add Qurren to every agent found on this machine
                                                       (Claude Code, Codex, Cursor); shows the plan and
                                                       asks first; safe to run twice
+  qurren setup --key <qk_live_…> [--yes]              Qurren Team: check your organisation's key, keep it
+                                                      in ~/.qurren (only you can read it) and switch Claude
+                                                      Code, Cursor and Codex to the hosted server, so usage
+                                                      shows in your team dashboard
+  qurren setup --remove [--yes]                       Undo it: delete the key, put the local server back
   qurren init [--local] [--rules]                     Add Qurren to this project (MCP tools, Claude Code
                                                       Stop hook, one line in CLAUDE.md)
   qurren init --codex                                 Only the instruction line in AGENTS.md (for Codex and
@@ -93,6 +98,10 @@ export async function main(argv) {
     const f = await currentFacts(rest.find((a) => !a.startsWith('--')) || 'all');
     console.log(rest.includes('--json') ? JSON.stringify(f, null, 2) : formatFacts(f, { full: rest.includes('--full') }));
     return 0;
+  }
+  if (cmd === 'setup' && (rest.includes('--key') || rest.includes('--remove'))) {
+    const tty = Boolean(process.stdin.isTTY && process.stdout.isTTY);
+    return (await import('./team.js')).teamSetup(rest, { tty });
   }
   if (cmd === 'setup') {
     const { setup } = await import('./setup.js');

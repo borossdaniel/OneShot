@@ -263,6 +263,11 @@ export async function doctor(args = [], io = {}) {
     }
   }
   if (args.includes('--json')) log(JSON.stringify({ inventory: inv, usage: use, rows: d.rows, knownTokens: d.knownTokens, measured }, null, 2));
-  else log(formatDoctor(inv, use, d, measured));
+  else {
+    log(formatDoctor(inv, use, d, measured));
+    const { maskKey, savedKey } = await import('./team.js');
+    const key = savedKey();
+    if (key) log(`\nQurren Team: on (${maskKey(key)}); your agents use the hosted server. Undo: npx qurren setup --remove`);
+  }
   return 0;
 }

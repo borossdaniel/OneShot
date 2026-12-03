@@ -8,8 +8,14 @@ import { currentFacts, formatFacts } from './livefacts.js';
 import { checkRequest } from './requests.js';
 import { VERSION } from './runner.js';
 import { detectAgent, flush, record, recordCheck } from './usage.js';
+import { savedKey } from './team.js';
 
 let AGENT = null; // set from the MCP client's name at initialize
+// Qurren Team (`qurren setup --key`): the hosted server at api.qurren.com/mcp serves the tools. This local server
+// (started by the Claude Code plugin, which stays on for its check before "done") then lists no tools, so the
+// agent doesn't see them twice. Read per request, so `setup --key` / `--remove` apply without a restart.
+const teamOn = () => { try { return Boolean(savedKey()); } catch { return false; } };
+const TEAM_INSTRUCTIONS = 'Qurren Team is on for this machine: use the tools of the hosted qurren server (same names: current_facts, check_package, check_project, check_request).';
 const CHECK_REQUEST = () => !/^(off|0|false|no)$/i.test(process.env.QURREN_CHECK_REQUEST || '');
 
 const INSTRUCTIONS =
@@ -91,11 +97,12 @@ export function startMcpServer({ input = process.stdin, output = process.stdout 
           protocolVersion: params?.protocolVersion || '2025-06-18',
           capabilities: { tools: {} },
           serverInfo: { name: 'qurren', version: VERSION },
-          instructions: INSTRUCTIONS,
+          instructions: teamOn() ? TEAM_INSTRUCTIONS : INSTRUCTIONS,
         } });
       }
       if (method === 'ping') return send({ jsonrpc: '2.0', id, result: {} });
-      if (method === 'tools/list') return send({ jsonrpc: '2.0', id, result: { tools: CHECK_REQUEST() ? [...TOOLS, CHECK_REQUEST_TOOL] : TOOLS } });
+      if (method === 'tools/list') return send({ jsonrpc: '2.0', id, result: { tools: teamOn() ? [] : CHECK_REQUEST() ? [...TOOLS, CHECK_REQUEST_TOOL] : TOOLS } });
+      if (method === 'tools/call' && teamOn()) return send({ jsonrpc: '2.0', id, result: { content: [{ type: 'text', text: TEAM_INSTRUCTIONS }], isError: true } });
       if (method === 'tools/call') {
         let r;
         const agent = AGENT || detectAgent();
