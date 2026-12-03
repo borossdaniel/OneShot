@@ -142,19 +142,19 @@ function footerHtml() {
 </footer>`;
 }
 const FOOTER = footerHtml();
-// The API's price per call, in euro cents, and the free calls every account gets once. Every price on the
-// home page and /teams (text, table, colour block, calculator) is filled in from these two lines.
+// The API's price per call, in euro cents, and the free calls every organisation gets each calendar month. Every
+// price on the site (text, tables, calculator) is filled in from these two lines.
 const PRICE_CENTS = 0.5;
-const FREE_CALLS = 100;
+const FREE_CALLS = 1000;
 const eur = (v, d) => '€' + v.toLocaleString('en-IE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const PRICE = {
   __PRICE__: eur(PRICE_CENTS / 100, 3),
   __PRICE_1K__: eur((1000 * PRICE_CENTS) / 100, 2),
   __PRICE_10K__: eur((10000 * PRICE_CENTS) / 100, 0),
   __PRICE_CENTS__: String(PRICE_CENTS),
-  __FREE_CALLS__: String(FREE_CALLS),
-  __CALC_MONTH__: eur((25000 * PRICE_CENTS) / 100, 0),
-  __CALC_FIRST__: eur(((25000 - FREE_CALLS) * PRICE_CENTS) / 100, 2),
+  __FREE_CALLS__: FREE_CALLS.toLocaleString('en'),
+  __FREE_N__: String(FREE_CALLS),
+  __CALC_MONTH__: eur(((25000 - FREE_CALLS) * PRICE_CENTS) / 100, 0),
 };
 // What the API is worth to an agent, for the /teams calculator. Measured against agents that look things up
 // on the web (Claude Code, Sonnet; results/release-v1 and branch value-per-catch, VALUE-PER-CATCH.md):
@@ -171,7 +171,7 @@ Object.assign(PRICE, {
   __VALUE_FX__: String(VALUE.usdPerEur),
   __CALC_SAVE__: eur(Math.round(saveEur(25000)), 0),
   __CALC_HOURS__: String(Math.round(saveHours(25000))),
-  __CALC_X__: String(Math.floor(saveEur(25000) / ((25000 * PRICE_CENTS) / 100))),
+  __CALC_X__: String(Math.floor(saveEur(25000) / (((25000 - FREE_CALLS) * PRICE_CENTS) / 100))),
 });
 const fillPrices = (s) => Object.entries(PRICE).reduce((acc, [k, v]) => acc.replaceAll(k, v), s);
 // The leaderboard rows (web/data.json) are baked in too, so the table shows without a second request.
@@ -204,7 +204,7 @@ writeFileSync(join(out, 'index.html'), html);
 // Not /api: /api/* are the site's functions, which installed clients call.
 const teamsArt = JSON.parse(readFileSync(join(here, 'teams-art.json'), 'utf8'));
 const teamsTitle = 'Qurren API: current facts for products built on agents';
-const teamsDesc = 'Today\'s AI models, package versions, GitHub Actions and runtimes over HTTPS, with a source and date on every value, plus one check before an agent says done. 100 calls free, then __PRICE__ per call. Hosted in the EU.';
+const teamsDesc = 'Today\'s AI models, package versions, GitHub Actions and runtimes over HTTPS, with a source and date on every value, plus one check before an agent says done. __FREE_CALLS__ calls free every month, then __PRICE__ per call. Hosted in the EU.';
 const teamsBody = readFileSync(join(here, 'teams.html'), 'utf8').replace(/^<!--[\s\S]*?-->\n/, '')
   .replace('{{CHECKED}}', teamsArt.checked).replace('{{STALE}}', teamsArt.stale).replace('{{BILL}}', teamsArt.bill)
   .replace('__NAV__', () => navHtml('/teams'))

@@ -106,8 +106,8 @@ pre .c { color: #7f796f; } pre .s { color: #9fd49a; } pre .k { color: #c9a0ff; }
     </div>
     <div class="ways-grid">
       <div class="card" data-r style="--i:1"><span class="ico">{{i:terminal}}</span><h3>Free MCP</h3><dl><dt>Runs</dt><dd>On your machine, via npx</dd><dt>Cost</dt><dd>Free, MIT licence</dd><dt>Key</dt><dd>None</dd><dt>Best for</dt><dd>Developers and coding agents on a laptop</dd></dl><a class="btn sm ghost" href="/">Open-source tool {{i:arrow-right}}</a></div>
-      <div class="card pick" data-r style="--i:2"><span class="ico">{{i:cloud}}</span><h3>Hosted MCP <span class="badge new">New</span></h3><dl><dt>Runs</dt><dd>api.qurren.com/mcp, Frankfurt</dd><dt>Cost</dt><dd>100 calls free, then __PRICE__ per call</dd><dt>Key</dt><dd>API key</dd><dt>Best for</dt><dd>Agents in the cloud, CI and products, with nothing to install</dd></dl><a class="btn sm" href="__APP_URL__/sign-up">Get an API key {{i:arrow-right}}</a></div>
-      <div class="card" data-r style="--i:3"><span class="ico">{{i:code-xml}}</span><h3>REST API</h3><dl><dt>Runs</dt><dd>api.qurren.com/v1, Frankfurt</dd><dt>Cost</dt><dd>100 calls free, then __PRICE__ per call</dd><dt>Key</dt><dd>API key</dd><dt>Best for</dt><dd>Your own tools, checks in CI, products built on agents</dd></dl><a class="btn sm ghost" href="__APP_URL__/docs">API docs {{i:arrow-right}}</a></div>
+      <div class="card pick" data-r style="--i:2"><span class="ico">{{i:cloud}}</span><h3>Hosted MCP <span class="badge new">New</span></h3><dl><dt>Runs</dt><dd>api.qurren.com/mcp, Frankfurt</dd><dt>Cost</dt><dd>__FREE_CALLS__ calls free every month, then __PRICE__ per call</dd><dt>Key</dt><dd>API key</dd><dt>Best for</dt><dd>Agents in the cloud, CI and products, with nothing to install</dd></dl><a class="btn sm" href="__APP_URL__/sign-up">Get an API key {{i:arrow-right}}</a></div>
+      <div class="card" data-r style="--i:3"><span class="ico">{{i:code-xml}}</span><h3>REST API</h3><dl><dt>Runs</dt><dd>api.qurren.com/v1, Frankfurt</dd><dt>Cost</dt><dd>__FREE_CALLS__ calls free every month, then __PRICE__ per call</dd><dt>Key</dt><dd>API key</dd><dt>Best for</dt><dd>Your own tools, checks in CI, products built on agents</dd></dl><a class="btn sm ghost" href="__APP_URL__/docs">API docs {{i:arrow-right}}</a></div>
     </div>
   </div>
 </section>
@@ -189,8 +189,8 @@ pre .c { color: #7f796f; } pre .s { color: #9fd49a; } pre .k { color: #c9a0ff; }
   };
   const NOTE = {
     free: 'Free and open source. Nothing leaves your machine unless you turn on sharing.',
-    hosted: 'Hosted in Frankfurt. 100 calls free, then __PRICE__ per call.',
-    rest: '100 calls free, then __PRICE__ per call. <a href="__APP_URL__/docs">Docs</a>',
+    hosted: 'Hosted in Frankfurt. __FREE_CALLS__ calls free every month, then __PRICE__ per call.',
+    rest: '__FREE_CALLS__ calls free every month, then __PRICE__ per call. <a href="__APP_URL__/docs">Docs</a>',
   };
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const RX = {
