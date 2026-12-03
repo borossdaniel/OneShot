@@ -70,7 +70,7 @@ else if (k === 'mcp add') {
   const config = () => (existsSync(join(home, '.qurren', 'config.json')) ? JSON.parse(read('.qurren/config.json')) : {});
   const backups = () => [...readdirSync(join(home, '.cursor')), ...readdirSync(join(home, '.codex'))].filter((f) => f.includes('qurren-backup')).length;
   const mode = (p) => statSync(join(home, p)).mode & 0o777;
-  return { home, run, calls, read, config, backups, mode, plugin: () => JSON.parse(readFileSync(join(root, 'plugin.json'), 'utf8')) };
+  return { home, run, calls, read, config, backups, mode, plugin: () => (existsSync(join(root, 'plugin.json')) ? JSON.parse(readFileSync(join(root, 'plugin.json'), 'utf8')) : { installed: true, enabled: true }) };
 }
 
 test('key format: qk_live_/qk_test_ + 32 base64url characters (and old osk_test_ keys)', () => {
@@ -119,16 +119,16 @@ test('setup --key: stores the key (0600, folder 0700) and wires the hosted serve
   const r = await m.run(['--key', KEY]);
   assert.equal(r.code, 0);
   assert.ok(!r.text.includes(KEY), 'the full key is never printed');
-  assert.match(r.text, /Claude Code: will run `claude plugin disable qurren@qurren`, then `claude mcp add --transport http --scope user qurren https:\/\/api\.qurren\.com\/mcp --header "Authorization: Bearer qk_live_aaaaa…"`/);
+  assert.match(r.text, /Claude Code: will run `claude mcp add --transport http --scope user qurren https:\/\/api\.qurren\.com\/mcp --header "Authorization: Bearer qk_live_aaaaa…"`/);
   assert.match(r.text, /\n✓ Claude Code, Cursor and Codex now use Qurren Team \(qk_live_aaaaa…\)\. Usage shows at api\.qurren\.com\/dashboard\. Restart your agents\./);
 
   assert.equal(m.config().apiKey, KEY);
   assert.equal(m.mode('.qurren/config.json'), 0o600);
   assert.equal(m.mode('.qurren'), 0o700);
-  // Claude Code: user scope in ~/.claude.json, the local plugin off so the tools aren't there twice
-  assert.deepEqual(m.calls(), ['plugin disable qurren@qurren', `mcp add --transport http --scope user qurren ${URL_} --header Authorization: Bearer ${KEY}`]);
+  // Claude Code: user scope in ~/.claude.json; the plugin stays on for its check before "done"
+  assert.deepEqual(m.calls(), [`mcp add --transport http --scope user qurren ${URL_} --header Authorization: Bearer ${KEY}`]);
   assert.deepEqual(JSON.parse(m.read('.claude.json')).mcpServers.qurren, { type: 'http', url: URL_, headers: { Authorization: `Bearer ${KEY}` } });
-  assert.equal(m.plugin().enabled, false);
+  assert.equal(m.plugin().enabled, true);
   assert.equal(m.mode('.claude.json'), 0o600);
   // Cursor
   assert.deepEqual(JSON.parse(m.read('.cursor/mcp.json')), { mcpServers: { other: { command: 'x' }, qurren: { url: URL_, headers: { Authorization: `Bearer ${KEY}` } } } });
@@ -171,7 +171,7 @@ test('setup --remove deletes the key and puts the free local entries back (with 
   assert.ok(!r.text.includes(KEY));
   assert.match(r.text, /\n✓ Claude Code, Cursor and Codex use the local Qurren server again; the team key was deleted\. Restart your agents\./);
   assert.equal(m.config().apiKey, undefined);
-  assert.deepEqual(m.calls().slice(2), ['mcp remove qurren --scope user', 'plugin enable qurren@qurren']);
+  assert.deepEqual(m.calls().slice(1), ['mcp remove qurren --scope user']);
   assert.equal(JSON.parse(m.read('.claude.json')).mcpServers.qurren, undefined);
   assert.equal(m.plugin().enabled, true);
   assert.deepEqual(JSON.parse(m.read('.cursor/mcp.json')), { mcpServers: { other: { command: 'x' }, qurren: FREE } });
@@ -180,4 +180,25 @@ test('setup --remove deletes the key and puts the free local entries back (with 
   assert.equal(m.backups(), 4);
   assert.equal((await m.run(['--remove'])).text, 'Qurren Team is not set up on this machine. Nothing was changed.');
   assert.equal(fetched.length, 1, '--remove makes no API call');
+});
+
+test('team mode: the plugin\'s local MCP server lists no tools (the hosted server has them); without a key it lists them all', { skip }, async () => {
+  const { spawnSync } = await import('node:child_process');
+  const home = mkdtempSync(join(tmpdir(), 'qurren-mcp-'));
+  const bin = new URL('../bin/qurren.js', import.meta.url).pathname;
+  const ask = () => spawnSync(process.execPath, [bin, 'mcp'], {
+    input: ['{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","clientInfo":{"name":"claude-code"}}}',
+      '{"jsonrpc":"2.0","id":2,"method":"tools/list"}',
+      '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"current_facts","arguments":{}}}'].join('\n') + '\n',
+    env: { ...process.env, QURREN_HOME: home, QURREN_SHARE: '0', QURREN_FACTS_URL: 'off' }, encoding: 'utf8', timeout: 20000,
+  });
+  const parse = (out) => Object.fromEntries(out.trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)).map((m) => [m.id, m]));
+  const free = parse(ask().stdout);
+  assert.ok(free[2].result.tools.length >= 4);
+  writeFileSync(join(home, 'config.json'), JSON.stringify({ apiKey: KEY }), { mode: 0o600 });
+  const team = parse(ask().stdout);
+  assert.deepEqual(team[2].result.tools, []);
+  assert.match(team[1].result.instructions, /Qurren Team is on/);
+  assert.equal(team[3].result.isError, true);
+  assert.ok(!JSON.stringify(team).includes(KEY), 'the key is never sent to the agent');
 });

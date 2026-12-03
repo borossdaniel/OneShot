@@ -53,8 +53,9 @@ export const forgetKey = () => saveConfig({ apiKey: undefined });
 // ---------- wiring the hosted server into the agents ----------
 //
 //   Claude Code  user scope, through its own CLI: `claude mcp add --transport http --scope user qurren
-//                <url> --header "Authorization: Bearer <key>"` (~/.claude.json), and the local plugin
-//                is disabled so the agent doesn't get the tools twice
+//                <url> --header "Authorization: Bearer <key>"` (~/.claude.json). The Qurren plugin stays on
+//                (installed if missing) for its check before "done"; with a key saved, its local MCP server
+//                lists no tools (mcp.js), so the agent sees the tools once, from the hosted server
 //   Cursor       ~/.cursor/mcp.json: "qurren": { "url", "headers": { "Authorization" } }
 //   Codex        ~/.codex/config.toml: [mcp_servers.qurren] url + http_headers
 // Static headers, so GUI apps work without an environment variable. Every file that ends up holding the
@@ -107,7 +108,7 @@ export function teamPlan(key, { home = homedir(), env = process.env, platform = 
     else if (on) {
       const same = user?.type === 'http' && isHosted(user) && user.headers?.Authorization === `Bearer ${key}`;
       a.steps = [
-        ...(pluginOn ? [['plugin', 'disable', 'qurren@qurren']] : []),
+        ...(plugin ? (pluginOn ? [] : [['plugin', 'enable', 'qurren@qurren']]) : [...(markets.some((m) => m.name === 'qurren') ? [] : [['plugin', 'marketplace', 'add', 'borossdaniel/Qurren']]), ['plugin', 'install', 'qurren@qurren']]),
         ...(user && !same ? [['mcp', 'remove', 'qurren', '--scope', 'user']] : []),
         ...(same ? [] : [['mcp', 'add', '--transport', 'http', '--scope', 'user', 'qurren', MCP_URL, '--header', `Authorization: Bearer ${key}`]]),
       ];

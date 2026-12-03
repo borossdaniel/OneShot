@@ -138,7 +138,7 @@ npx -y qurren@latest setup --key qk_live_…   # your organisation's key from ap
 npx -y qurren@latest setup --remove          # undo
 ```
 
-`--key` checks the key, keeps it in `~/.qurren/config.json` (readable only by you) and points Claude Code (user scope), Cursor (`~/.cursor/mcp.json`) and Codex (`~/.codex/config.toml`) at the hosted server `https://api.qurren.com/mcp`, so every engineer's calls show in your team dashboard. In Claude Code it turns the local plugin off so the tools aren't loaded twice. `--remove` deletes the key and puts the local server back. Both show the plan and ask once (`--yes` for scripts), and back up every file they edit.
+`--key` checks the key, keeps it in `~/.qurren/config.json` (readable only by you) and points Claude Code (user scope), Cursor (`~/.cursor/mcp.json`) and Codex (`~/.codex/config.toml`) at the hosted server `https://api.qurren.com/mcp`, so every engineer's calls show in your team dashboard. In Claude Code the Qurren plugin stays on for its check before "done"; its local tools step aside, so the agent sees them once, from the hosted server. `--remove` deletes the key and puts the local server back. Both show the plan and ask once (`--yes` for scripts), and back up every file they edit.
 
 ## What Qurren fixed, and open data
 

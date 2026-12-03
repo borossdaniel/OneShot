@@ -4,6 +4,7 @@
 
 ### Qurren Team
 - `npx qurren setup --key qk_live_…` checks the key (free `GET /v1/usage`), keeps it in `~/.qurren/config.json` (only you can read it) and switches Claude Code, Cursor and Codex to the hosted server at `https://api.qurren.com/mcp`, so the team's usage shows in its dashboard. A refused key or an unreachable API changes nothing.
+- In Claude Code the Qurren plugin stays on, so the check before "done" keeps running; with a key saved, its local server lists no tools, so the agent sees each tool once, from the hosted server.
 - `npx qurren setup --remove` deletes the key and puts the local server back. Every file it edits is backed up first.
 - `qurren doctor` says when Qurren Team is on.
 - Backups made in the same second no longer overwrite each other.
