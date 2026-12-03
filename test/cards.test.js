@@ -158,7 +158,7 @@ test('current_facts: every fact line names its source and checked date', async (
     return { json: { tag_name: 'v7.0.0' } };
   });
   const cache = join(mkdtempSync(join(tmpdir(), 'oneshot-cache-')), 'facts.json');
-  Object.assign(process.env, { ONESHOT_EOL: src.url, ONESHOT_GITHUB: src.url, ONESHOT_FACTS_CACHE: cache, ONESHOT_TODAY: '2026-12-02' });
+  Object.assign(process.env, { ONESHOT_EOL: src.url, ONESHOT_GITHUB: src.url, ONESHOT_FACTS_CACHE: cache, ONESHOT_TODAY: '2026-12-02', ONESHOT_FACTS_URL: 'off' });
   try {
     const { currentFacts, formatFacts } = await import('../src/livefacts.js');
     const lines = formatFacts(await currentFacts('all', mkdtempSync(join(tmpdir(), 'oneshot-empty-')))).split('\n').slice(1);
@@ -167,7 +167,7 @@ test('current_facts: every fact line names its source and checked date', async (
     for (const l of factLines) assert.match(l, /\(source: [^)]+, checked \d{4}-\d{2}-\d{2}\)$/, l);
     assert.match(lines.find((l) => l.startsWith('Node.js')), /source: endoflife\.date\/nodejs, checked 2026-12-02/);
   } finally {
-    for (const k of ['ONESHOT_EOL', 'ONESHOT_GITHUB', 'ONESHOT_FACTS_CACHE', 'ONESHOT_TODAY']) delete process.env[k];
+    for (const k of ['ONESHOT_EOL', 'ONESHOT_GITHUB', 'ONESHOT_FACTS_CACHE', 'ONESHOT_TODAY', 'ONESHOT_FACTS_URL']) delete process.env[k];
     await src.close();
   }
 });
