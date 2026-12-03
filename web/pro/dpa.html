@@ -237,7 +237,7 @@
         <div class="anx"><table><tbody>
           <tr><th>Encryption</th><td>HTTPS only (TLS 1.2 or higher, HSTS); databases and backups encrypted at rest with AES-256 by the hosting providers.</td></tr>
           <tr><th>Data minimisation</th><td>Files for a check are held in a temporary folder for the request and deleted after it. Only public names of flagged values are kept; private package names are counted, not named.</td></tr>
-          <tr><th>Access control</th><td>Production access limited to Qurren's operators, through provider accounts protected by two-factor authentication. Customer sign-in by Google, GitHub or a one-time emailed code; two-factor sign-in, teams and roles are being introduced.</td></tr>
+          <tr><th>Access control</th><td>Production access limited to Qurren's operators, through provider accounts protected by two-factor authentication. Customer sign-in by Google, GitHub or a one-time emailed code, with two-factor sign-in (which an organisation can require for all members) and roles (owner, admin, billing, member) that limit what each member can do.</td></tr>
           <tr><th>API keys</th><td>Stored as SHA-256 hashes and shown once; optional expiry; revocation at any time; per-key rate limits and a monthly spend limit.</td></tr>
           <tr><th>Separation</th><td>Each customer's records are tied to its organisation and only returned to authenticated members of that organisation.</td></tr>
           <tr><th>Availability</th><td>Managed hosting with automatic failover and backups by the providers; public status page with checks every 5 minutes.</td></tr>

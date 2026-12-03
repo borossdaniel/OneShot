@@ -71,22 +71,75 @@
 .flow.off .lane .offnote { display: block; }
 @media (prefers-reduced-motion: no-preference) { .lane pre .bump { display: inline-block; animation: bump .5s var(--ease); } @keyframes bump { 40% { color: var(--signal-text); transform: translateY(-2px); } } }
 
-/* Never stored */
-.never { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; margin-top: clamp(32px, 4vw, 56px); }
-.never div { background: var(--paper); padding: 20px 22px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; align-items: start; transition: background .25s; }
-.never div:hover { background: var(--raise); }
-.never .i { grid-row: span 2; color: #ff6a4a; font-size: 20px; margin-top: 2px; transition: transform .3s var(--ease); }
-.never div:hover .i { transform: rotate(-90deg); }
-.never b { font-weight: 600; }
-.never span { color: var(--muted); font-size: 14px; }
+/* Never stored: a redacted request. Each kind of data is a numbered redaction in a real-looking request;
+   the bars sweep in one by one; the legend and the bars highlight each other. Only the public fact stays. */
+.redact { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 48px; margin-top: clamp(32px, 4vw, 56px); align-items: start; }
+@media (min-width: 1040px) { .redact { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+.rdoc { background: var(--term); color: var(--term-fg); border-radius: 20px; box-shadow: var(--frame-shadow); overflow: hidden; }
+.rdoc-bar { display: flex; justify-content: space-between; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--term-line); font: 12.5px var(--font-mono); color: var(--term-muted); }
+.rdoc pre { margin: 0; padding: 16px 18px 20px; font: 13.5px/2 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.rdoc .k { color: var(--term-muted); }
+.rdoc .keep { color: #9fd49a; background: rgba(95, 208, 143, .12); border-radius: 4px; padding: 1px 4px; }
+.rdoc .keepnote { display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; font: 600 11px var(--font-body); color: #9fd49a; border: 1px solid rgba(95, 208, 143, .35); border-radius: 999px; padding: 1px 8px; vertical-align: 1px; }
+.rx { position: relative; display: inline-block; border-radius: 4px; cursor: default; }
+.rx .t { transition: opacity .4s; }
+.rx::after { content: ""; position: absolute; inset: 1px -3px; border-radius: 4px; background: #e9e5df; transform: scaleX(1); transform-origin: left; transition: transform .55s cubic-bezier(.65, 0, .25, 1), background .2s; transition-delay: calc(var(--k) * 140ms); }
+.rx b { position: absolute; z-index: 1; top: 50%; left: 50%; transform: translate(-50%, -50%); font: 700 11px/1 var(--font-mono); color: #141311; background: transparent; white-space: nowrap; transition: opacity .3s; transition-delay: calc(var(--k) * 140ms + 300ms); }
+.rx .t { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .js .redact:not(.go) .rx::after { transform: scaleX(0); }
+  .js .redact:not(.go) .rx .t { opacity: 1; }
+  .js .redact:not(.go) .rx b { opacity: 0; }
+}
+.rx.on::after { background: var(--signal); }
+.rlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; counter-reset: rl; }
+.rlist li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 2px 12px; padding: 11px 12px; border-radius: 12px; cursor: default; transition: background .2s; }
+.rlist li:hover, .rlist li.on, .rlist li:focus-visible { background: var(--raise); }
+.rlist .n { grid-row: span 2; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font: 700 12px var(--font-mono); background: #e9e5df; color: #141311; transition: background .2s, color .2s; }
+.rlist li.on .n, .rlist li:hover .n { background: var(--signal); color: #160700; }
+.rlist b { font-weight: 600; }
+.rlist span { color: var(--muted); font-size: 14px; }
+.rkept { margin-top: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--pass) 30%, var(--line)); color: var(--muted); font-size: 14px; }
+.rkept b { color: var(--pass); }
 
-/* Controls */
-.controls { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; margin-top: clamp(32px, 4vw, 56px); }
-.controls .card h3 { font-size: 18px; margin-top: 16px; justify-content: space-between; }
-.controls .card ul { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 7px; font-size: 14.5px; color: var(--muted); }
-.controls .card li { display: flex; gap: 9px; align-items: baseline; }
-.controls .card li .i { color: var(--pass); font-size: 14px; transform: translateY(2px); }
-.controls .card li.soon .i { color: #f2c14e; }
+/* Controls: the path a request takes, and a control panel under it. Each control has a status light; open
+   one to see what it does, and its stage on the path lights up. */
+.cpanel { margin-top: clamp(32px, 4vw, 56px); background: var(--term); color: var(--term-fg); border-radius: 22px; box-shadow: var(--frame-shadow); overflow: hidden; }
+.cpath { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; padding: 22px 18px 18px; border-bottom: 1px solid var(--term-line); position: relative; }
+.cpath::before { content: ""; position: absolute; left: 12.5%; right: 12.5%; top: 44px; height: 2px; background: linear-gradient(90deg, var(--term-line), var(--term-line)); }
+.cpath .pulse { position: absolute; top: 40px; left: 12.5%; width: 10px; height: 10px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 12px var(--signal); }
+@media (prefers-reduced-motion: no-preference) { .cpath .pulse { animation: travel 3.6s cubic-bezier(.45, 0, .55, 1) infinite; } @keyframes travel { 0% { left: 12.5%; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { left: calc(87.5% - 10px); opacity: 0; } } }
+@media (prefers-reduced-motion: reduce) { .cpath .pulse { display: none; } }
+.stage-n { position: relative; z-index: 1; display: grid; justify-items: center; text-align: center; gap: 8px; padding: 0 6px; }
+.stage-n .node { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 20px; background: var(--term-2); border: 1px solid var(--term-line); color: var(--term-fg); transition: background .25s, border-color .25s, color .25s, box-shadow .25s; }
+.stage-n b { font: 600 13.5px var(--font-body); }
+.stage-n small { font: 12px var(--font-mono); color: var(--term-muted); }
+.stage-n.on .node { border-color: var(--signal); color: var(--signal); box-shadow: 0 0 0 4px rgba(255, 90, 38, .15); }
+@media (max-width: 640px) { .cpath { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 0; } .cpath::before, .cpath .pulse { display: none; } }
+.ctl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 760px) { .ctl { grid-template-columns: minmax(0, 1fr); } }
+.ctl details { border-bottom: 1px solid var(--term-line); }
+.ctl details:nth-child(odd) { border-right: 1px solid var(--term-line); }
+@media (max-width: 760px) { .ctl details:nth-child(odd) { border-right: 0; } }
+.ctl details:nth-last-child(-n+2) { border-bottom: 0; }
+@media (max-width: 760px) { .ctl details:nth-last-child(2) { border-bottom: 1px solid var(--term-line); } }
+.ctl summary { list-style: none; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 16px 20px; cursor: pointer; transition: background .2s; }
+.ctl summary::-webkit-details-marker { display: none; }
+.ctl details:hover { background: var(--term-2); }
+.ctl details { transition: background .2s; }
+.ctl summary::after { content: none; }
+.led { width: 9px; height: 9px; border-radius: 50%; background: #3a3632; transition: background .3s, box-shadow .3s; transition-delay: calc(var(--k) * 120ms); }
+.cpanel.lit .led { background: var(--pass); box-shadow: 0 0 10px rgba(95, 208, 143, .7); }
+.ctl summary b { font: 600 15px var(--font-body); color: var(--term-fg); }
+.ctl summary small { display: block; font: 12.5px var(--font-body); color: var(--term-muted); margin-top: 2px; font-weight: 400; }
+.ctl .state { font: 600 11px var(--font-mono); color: var(--pass); border: 1px solid rgba(95, 208, 143, .35); border-radius: 6px; padding: 3px 7px; }
+.ctl .chev { color: var(--term-muted); transition: transform .3s var(--ease); display: grid; }
+.ctl details[open] .chev { transform: rotate(90deg); }
+.ctl ul { margin: 0; padding: 0 20px 18px 41px; list-style: none; display: grid; gap: 7px; font-size: 14px; color: var(--term-fg); }
+.ctl li { position: relative; padding-left: 22px; }
+.ctl li .i { position: absolute; left: 0; top: .32em; color: var(--pass); font-size: 13px; }
+.ctl li a { color: var(--signal-text); }
+@media (prefers-reduced-motion: no-preference) { .ctl details[open] ul { animation: cdrop .35s var(--ease) both; } @keyframes cdrop { from { opacity: 0; transform: translateY(-6px); } } }
 
 /* Sub-processors */
 .subp { margin-top: clamp(28px, 4vw, 48px); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
@@ -120,16 +173,18 @@
 @media (prefers-reduced-motion: reduce) { .span i { transition: none; } }
 .span-l { font: 500 13px var(--font-mono); color: var(--muted); margin-top: 6px; display: block; }
 
-/* Disclosure */
-.disc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px 64px; align-items: start; }
+/* Disclosure: the heading and the mailbox side by side, tops aligned; scope underneath, across both. */
+.disc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px 64px; align-items: start; }
 @media (min-width: 980px) { .disc { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+.disc .lead-col .body { margin-top: 18px; }
 .mailbox { background: var(--term); color: var(--term-fg); border-radius: 20px; padding: 24px; box-shadow: var(--frame-shadow); }
 .mailbox .addr { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between; font: 500 clamp(18px, 2.2vw, 24px) var(--font-mono); padding-bottom: 18px; border-bottom: 1px solid var(--term-line); }
 .mailbox .addr a { color: #fff; text-decoration: none; overflow-wrap: anywhere; }
 .mailbox ol { margin: 18px 0 0; padding-left: 20px; display: grid; gap: 8px; color: var(--term-fg); font-size: 14.5px; }
 .mailbox ol li::marker { color: var(--signal); font-family: var(--font-mono); }
 .mailbox .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
-.scope { display: grid; gap: 14px; }
+.scope { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 28px; }
+@media (min-width: 760px) { .scope { grid-template-columns: 1fr 1fr; } }
 .scope .card p { margin-top: 6px; }
 
 /* DPA band */
@@ -226,17 +281,40 @@
   <div class="wrap">
     <div class="split" data-r>
       <h2 id="neverT">Never stored. <span class="m">Not in logs, not in the tally.</span></h2>
-      <p class="body">These are dropped before anything is written. Names of packages that aren't on the public npm or PyPI registries are only counted, never named.</p>
+      <p class="body">Here is a request as it reaches us, and what is left of it once the answer is sent. Everything redacted is dropped; the one green value is the public fact we keep.</p>
     </div>
-    <div class="never" data-r style="--i:1">
-      <div>{{i:ban}}<b>Source code and file contents</b><span>Files for <code>/v1/check</code> live in a temporary folder for the length of the request.</span></div>
-      <div>{{i:ban}}<b>File paths</b><span>Not in the private layer, not in the tally.</span></div>
-      <div>{{i:ban}}<b>Repository and project names</b><span>We never ask for them and drop them if sent.</span></div>
-      <div>{{i:ban}}<b>Customer names</b><span>The tally has no account, key or organisation attached.</span></div>
-      <div>{{i:ban}}<b>Your team rules</b><span>Rules you send are used for that answer only.</span></div>
-      <div>{{i:ban}}<b>Private package names</b><span>Only counted. Public registry names are the only names kept.</span></div>
-      <div>{{i:ban}}<b>Your full API keys</b><span>We keep a hash and the first 13 characters to tell keys apart.</span></div>
-      <div>{{i:ban}}<b>Card numbers</b><span>Handled by Stripe. We never see the full number.</span></div>
+    <div class="redact" id="redact">
+      <figure class="rdoc" style="margin:0" aria-label="An example request with eight kinds of data redacted; only the public model name is kept.">
+        <div class="rdoc-bar"><span>POST /v1/check</span><span>after the answer</span></div>
+<pre aria-hidden="true"><span class="k">Authorization:</span> Bearer <span class="rx" data-x="7" style="--k:6"><span class="t">qk_live_8Hd2kX9pQ0aLm3VtYc7Rz1Bn</span><b>7</b></span>
+<span class="k">X-Repository:</span> <span class="rx" data-x="3" style="--k:2"><span class="t">acme/payments-service</span><b>3</b></span>
+<span class="k">X-Customer:</span>   <span class="rx" data-x="4" style="--k:3"><span class="t">Northwind Bank</span><b>4</b></span>
+{
+  <span class="k">"rules":</span> <span class="rx" data-x="5" style="--k:4"><span class="t">{ "pin": ["react@18"], "deny": ["moment"] }</span><b>5</b></span>,
+  <span class="k">"files":</span> {
+    <span class="rx" data-x="2" style="--k:1"><span class="t">"src/billing/agent.ts"</span><b>2</b></span>: "
+      <span class="rx" data-x="6" style="--k:5"><span class="t">import { charge } from '@acme/ledger';</span><b>6</b></span>
+      <span class="rx" data-x="1" style="--k:0"><span class="t">export async function summarize(text) {</span><b>1</b></span>
+        const model = <span class="keep">"claude-sonnet-4-5"</span><span class="keepnote">kept: public name</span>
+      <span class="rx" data-x="1" style="--k:0"><span class="t">  return client.messages.create({ model, ... });</span><b>1</b></span>
+    "
+  }
+}
+<span class="k">Billing (Stripe Checkout):</span> card <span class="rx" data-x="8" style="--k:7"><span class="t">4242 4242 4242 4242</span><b>8</b></span></pre>
+      </figure>
+      <div>
+        <ol class="rlist" id="rlist">
+          <li data-x="1" tabindex="0"><span class="n">1</span><b>Source code and file contents</b><span>Held in a temporary folder for the length of the request, then deleted.</span></li>
+          <li data-x="2" tabindex="0"><span class="n">2</span><b>File paths</b><span>Not in your organisation's record, not in the tally.</span></li>
+          <li data-x="3" tabindex="0"><span class="n">3</span><b>Repository and project names</b><span>We never ask for them, and drop them if sent.</span></li>
+          <li data-x="4" tabindex="0"><span class="n">4</span><b>Customer names</b><span>The tally has no account, key or organisation attached.</span></li>
+          <li data-x="5" tabindex="0"><span class="n">5</span><b>Your team rules</b><span>Used for that one answer only.</span></li>
+          <li data-x="6" tabindex="0"><span class="n">6</span><b>Private package names</b><span>Counted, never named. Only public npm and PyPI names are kept.</span></li>
+          <li data-x="7" tabindex="0"><span class="n">7</span><b>Your full API keys</b><span>We keep a SHA-256 hash and the first 13 characters to tell keys apart.</span></li>
+          <li data-x="8" tabindex="0"><span class="n">8</span><b>Card numbers</b><span>Entered at Stripe. They never reach us.</span></li>
+        </ol>
+        <p class="rkept"><b>Kept:</b> the public name that was flagged (here <code>claude-sonnet-4-5</code>), what's current, the level and the day. That's the <a href="#layers">two-layer record</a> above.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -245,33 +323,41 @@
   <div class="wrap">
     <div class="split" data-r>
       <h2 id="ctlT">Controls in place.</h2>
-      <p class="body">What protects your account and data today, and what is rolling out in the API this month.</p>
+      <p class="body">The path every request takes, and the controls along it. All of them are on today; point at one to see where it sits on the path.</p>
     </div>
-    <div class="controls">
-      <div class="card" data-r style="--i:1"><span class="ico">{{i:lock}}</span><h3>Encryption</h3><ul>
-        <li>{{i:check}}HTTPS only, TLS 1.2 or higher, HSTS for two years</li>
-        <li>{{i:check}}Databases encrypted at rest with AES-256 (Neon, Supabase)</li>
-        <li>{{i:check}}Backups encrypted by the same providers</li></ul></div>
-      <div class="card" data-r style="--i:2"><span class="ico">{{i:map-pin}}</span><h3>EU hosting</h3><ul>
-        <li>{{i:check}}API and website functions in Frankfurt (Vercel fra1)</li>
-        <li>{{i:check}}Database in Frankfurt (Neon, AWS eu-central-1)</li>
-        <li>{{i:check}}Sign-in in Frankfurt (Supabase EU region)</li></ul></div>
-      <div class="card" data-r style="--i:3"><span class="ico">{{i:key-round}}</span><h3>API keys</h3><ul>
-        <li>{{i:check}}Stored as a hash, shown once</li>
-        <li>{{i:check}}Optional expiry; rename or revoke any time</li>
-        <li>{{i:check}}Per-key rate limits and a monthly spend limit</li></ul></div>
-      <div class="card" data-r style="--i:1"><span class="ico">{{i:fingerprint}}</span><h3>Sign-in and access <span class="badge wip">Rolling out</span></h3><ul>
-        <li>{{i:check}}Google, GitHub or a one-time emailed code; no passwords to leak</li>
-        <li class="soon">{{i:clock}}Two-factor sign-in</li>
-        <li class="soon">{{i:clock}}Teams with roles (owner, admin, member)</li></ul></div>
-      <div class="card" data-r style="--i:2"><span class="ico">{{i:activity}}</span><h3>Monitoring</h3><ul>
-        <li>{{i:check}}Public status page with live checks</li>
-        <li>{{i:check}}Uptime history, checked every 5 minutes</li>
-        <li>{{i:check}}Every answer names its source and when it was checked</li></ul></div>
-      <div class="card" data-r style="--i:3"><span class="ico">{{i:code-xml}}</span><h3>Open engine</h3><ul>
-        <li>{{i:check}}The checks the API runs are open source (MIT)</li>
-        <li>{{i:check}}Each response names the engine version</li>
-        <li>{{i:check}}Breaking API changes announced 30 days ahead</li></ul></div>
+    <div class="cpanel" id="cpanel" data-r style="--i:1">
+      <div class="cpath" aria-hidden="true">
+        <span class="pulse"></span>
+        <div class="stage-n" data-s="you"><span class="node">{{i:users}}</span><b>Your team</b><small>sign-in, roles</small></div>
+        <div class="stage-n" data-s="tls"><span class="node">{{i:lock}}</span><b>TLS 1.2+</b><small>HSTS</small></div>
+        <div class="stage-n" data-s="fn"><span class="node">{{i:server}}</span><b>Frankfurt</b><small>keys, limits</small></div>
+        <div class="stage-n" data-s="db"><span class="node">{{i:database}}</span><b>Encrypted DB</b><small>AES-256</small></div>
+      </div>
+      <div class="ctl">
+        <details open data-s="you"><summary><span class="led" style="--k:0"></span><span><b>Sign-in and roles</b><small>Two-factor sign-in, four roles</small></span><span class="state">ON</span><span class="chev">{{i:chevron-right}}</span></summary><ul>
+          <li>{{i:check}}Google, GitHub or a one-time emailed code; no passwords to leak</li>
+          <li>{{i:check}}Two-factor sign-in, and an organisation can require it for everyone</li>
+          <li>{{i:check}}Teams with roles: owner, admin, billing and member</li></ul></details>
+        <details open data-s="tls"><summary><span class="led" style="--k:1"></span><span><b>Encryption in transit</b><small>HTTPS only</small></span><span class="state">ON</span><span class="chev">{{i:chevron-right}}</span></summary><ul>
+          <li>{{i:check}}TLS 1.2 or higher on every endpoint</li>
+          <li>{{i:check}}HSTS for two years: browsers never fall back to HTTP</li></ul></details>
+        <details open data-s="fn"><summary><span class="led" style="--k:2"></span><span><b>EU hosting</b><small>Frankfurt, Germany</small></span><span class="state">ON</span><span class="chev">{{i:chevron-right}}</span></summary><ul>
+          <li>{{i:check}}API, dashboard and website functions in Frankfurt (Vercel fra1)</li>
+          <li>{{i:check}}Sign-in in Frankfurt (Supabase EU region)</li>
+          <li>{{i:check}}Every sub-processor listed below, with its region</li></ul></details>
+        <details open data-s="fn"><summary><span class="led" style="--k:3"></span><span><b>API keys and limits</b><small>Hashed keys, rate and spend limits</small></span><span class="state">ON</span><span class="chev">{{i:chevron-right}}</span></summary><ul>
+          <li>{{i:check}}Keys stored as a SHA-256 hash and shown once; optional expiry; revoke any time</li>
+          <li>{{i:check}}Per-key rate limits (600 calls a minute by default)</li>
+          <li>{{i:check}}A monthly spend limit and spend alerts per organisation</li></ul></details>
+        <details open data-s="db"><summary><span class="led" style="--k:4"></span><span><b>Encryption at rest</b><small>AES-256</small></span><span class="state">ON</span><span class="chev">{{i:chevron-right}}</span></summary><ul>
+          <li>{{i:check}}Database in Frankfurt (Neon, AWS eu-central-1), encrypted with AES-256</li>
+          <li>{{i:check}}Sign-in data encrypted at rest by Supabase</li>
+          <li>{{i:check}}Backups encrypted by the same providers</li></ul></details>
+        <details open data-s="fn"><summary><span class="led" style="--k:5"></span><span><b>Monitoring and change</b><small>Status, sources, six months' notice</small></span><span class="state">ON</span><span class="chev">{{i:chevron-right}}</span></summary><ul>
+          <li>{{i:check}}Public <a href="/status">status page</a>, checked every 5 minutes</li>
+          <li>{{i:check}}Every answer names its source, when it was checked and the open-source engine version</li>
+          <li>{{i:check}}/v1 is stable: breaking changes get six months' notice, a Deprecation and Sunset header and a new version (<a href="__APP_URL__/docs/versioning">policy</a>)</li></ul></details>
+      </div>
     </div>
   </div>
 </section>
@@ -317,23 +403,25 @@
 </section>
 
 <section class="rule tight" id="disclosure" aria-labelledby="dcT">
-  <div class="wrap disc">
-    <div>
-      <h2 id="dcT" data-r>Found a vulnerability? <span class="m">Tell us first.</span></h2>
-      <p class="body" data-r style="--i:1;margin-top:18px">We welcome reports from researchers and customers. Act in good faith and we won't take legal action, and we'll credit you if you'd like.</p>
-      <div class="scope" style="margin-top:28px">
-        <div class="card" data-r style="--i:2"><h3>{{i:badge-check}} In scope</h3><p>qurren.com, api.qurren.com (API, dashboard, docs), the hosted MCP server and the open-source <code>qurren</code> package.</p></div>
-        <div class="card" data-r style="--i:3"><h3>{{i:circle-x}} Please don't</h3><p>Access other customers' data, run denial-of-service or load tests, use social engineering, or test third-party services we use.</p></div>
+  <div class="wrap">
+    <div class="disc">
+      <div class="lead-col">
+        <h2 id="dcT" data-r>Found a vulnerability? <span class="m">Tell us first.</span></h2>
+        <p class="body" data-r style="--i:1">We welcome reports from researchers and customers. Act in good faith and we won't take legal action, and we'll credit you if you'd like.</p>
+      </div>
+      <div class="mailbox" data-r style="--i:1">
+        <div class="addr"><a href="mailto:security@qurren.com">security@qurren.com</a><button class="cp" type="button" data-copy="security@qurren.com"><span class="no">{{i:copy}}</span><span class="ok">{{i:check}}</span><span class="lbl">Copy</span></button></div>
+        <ol>
+          <li>Send the steps to reproduce, what's affected and the impact you see.</li>
+          <li>We confirm receipt within two working days.</li>
+          <li>We keep you posted until it's fixed, and agree on disclosure together.</li>
+        </ol>
+        <div class="links"><a class="btn sm ghost" style="color:var(--term-fg);border-color:#3a3632" href="/.well-known/security.txt">{{i:file-text}} security.txt</a><a class="btn sm ghost" style="color:var(--term-fg);border-color:#3a3632" href="https://github.com/borossdaniel/Qurren" target="_blank" rel="noopener">{{i:code-xml}} Source on GitHub</a></div>
       </div>
     </div>
-    <div class="mailbox" data-r style="--i:1">
-      <div class="addr"><a href="mailto:security@qurren.com">security@qurren.com</a><button class="cp" type="button" data-copy="security@qurren.com"><span class="no">{{i:copy}}</span><span class="ok">{{i:check}}</span><span class="lbl">Copy</span></button></div>
-      <ol>
-        <li>Send the steps to reproduce, what's affected and the impact you see.</li>
-        <li>We confirm receipt within two working days.</li>
-        <li>We keep you posted until it's fixed, and agree on disclosure together.</li>
-      </ol>
-      <div class="links"><a class="btn sm ghost" style="color:var(--term-fg);border-color:#3a3632" href="/.well-known/security.txt">{{i:file-text}} security.txt</a><a class="btn sm ghost" style="color:var(--term-fg);border-color:#3a3632" href="https://github.com/borossdaniel/Qurren" target="_blank" rel="noopener">{{i:code-xml}} Source on GitHub</a></div>
+    <div class="scope">
+      <div class="card" data-r style="--i:2"><h3>{{i:badge-check}} In scope</h3><p>qurren.com, api.qurren.com (API, dashboard, docs), the hosted MCP server and the open-source <code>qurren</code> package.</p></div>
+      <div class="card" data-r style="--i:3"><h3>{{i:circle-x}} Please don't</h3><p>Access other customers' data, run denial-of-service or load tests, use social engineering, or test third-party services we use.</p></div>
     </div>
   </div>
 </section>
@@ -363,6 +451,30 @@
   };
   watch(document.getElementById('ledger'), () => document.getElementById('ledger').classList.add('in'));
   watch(document.getElementById('keep'), () => document.getElementById('keep').classList.add('in'));
+  // Never stored: redactions sweep in when the request scrolls into view; legend and bars highlight each other.
+  const red = document.getElementById('redact');
+  watch(red, () => red.classList.add('go'));
+  const mark = (n, on) => {
+    red.querySelectorAll(`.rx[data-x="${n}"]`).forEach((x) => x.classList.toggle('on', on));
+    red.querySelectorAll(`.rlist li[data-x="${n}"]`).forEach((x) => x.classList.toggle('on', on));
+  };
+  for (const el of red.querySelectorAll('[data-x]')) {
+    const n = el.dataset.x;
+    el.addEventListener('pointerenter', () => mark(n, true));
+    el.addEventListener('pointerleave', () => mark(n, false));
+    el.addEventListener('focus', () => mark(n, true));
+    el.addEventListener('blur', () => mark(n, false));
+  }
+  // Controls: lights come on once; an open control lights its stage on the path.
+  const cp = document.getElementById('cpanel');
+  watch(cp, () => cp.classList.add('lit'));
+  const stages = cp.querySelectorAll('.stage-n');
+  const light = (s) => stages.forEach((x) => x.classList.toggle('on', x.dataset.s === s));
+  for (const d of cp.querySelectorAll('details')) {
+    d.addEventListener('pointerenter', () => light(d.dataset.s));
+    d.addEventListener('pointerleave', () => light(null));
+    d.addEventListener('focusin', () => light(d.dataset.s));
+  }
   // Live status in the ledger footer
   fetch('/api/status?lite=1').then((r) => r.json()).then((j) => {
     document.getElementById('trDot').className = 'dot ' + j.overall;
