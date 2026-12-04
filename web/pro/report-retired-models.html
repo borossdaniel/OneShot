@@ -1,0 +1,154 @@
+<!-- {"title": "We scanned 47 AI coding companies: 1 in 5 ships an AI model that's already retired", "desc": "A scan of 77 public repos from 47 companies that build AI coding products: 10 call a model the provider has already switched off, 36 run a dependency a major version behind, 27 use outdated GitHub Actions. Method and limits on the page.", "path": "/reports/ai-companies-ship-retired-models", "og": "/og-report-retired-models.png", "ogAlt": "47 squares, one per company, 10 of them orange: 1 in 5 AI coding companies ships an AI model that's already retired."} -->
+<style>
+/* Report: one reading column, figures a little wider, one big picture (a square per company). */
+.rp { padding-block: clamp(40px, 6vw, 88px) clamp(56px, 7vw, 104px); }
+.rp-col { max-width: 760px; }
+.rp h1 { font-size: clamp(36px, 5.2vw, 68px); line-height: 1.02; letter-spacing: -0.04em; max-width: 15em; }
+.rp .lede { margin-top: 22px; max-width: 40em; }
+.rp-meta { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 6px 18px; font: 500 13px var(--font-mono); color: var(--faint); }
+.rp-meta span { display: inline-flex; align-items: center; gap: 7px; }
+.rp-meta .i { color: var(--signal-text); }
+.rp h2 { font-size: clamp(24px, 2.5vw, 32px); letter-spacing: -0.025em; line-height: 1.15; margin-top: clamp(44px, 5vw, 64px); }
+.rp p, .rp li { font-size: 17px; line-height: 1.65; color: color-mix(in srgb, var(--ink) 86%, var(--muted)); }
+.rp p { margin: 14px 0 0; max-width: 40em; }
+.rp code { font: 500 .88em var(--font-mono); background: var(--wash); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
+.rp ul.plain { margin: 14px 0 0; padding-left: 20px; max-width: 40em; }
+.rp ul.plain li { margin-top: 8px; }
+.rp ul.plain li::marker { color: var(--signal-text); }
+
+/* The one picture: 47 squares */
+.waffle { margin: clamp(32px, 4vw, 48px) 0 0; border: 1px solid var(--line); border-radius: 20px; background: var(--raise); padding: clamp(20px, 3vw, 32px); max-width: 760px; }
+.waffle .cells { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 6px; max-width: 620px; }
+.waffle .cells i { aspect-ratio: 1; border-radius: 5px; background: var(--wash); border: 1px solid var(--line-2); }
+.waffle .cells i.r { background: var(--signal); border-color: var(--signal); }
+.waffle .cells i.s { background: var(--signal-soft); border-color: color-mix(in srgb, var(--signal) 55%, transparent); }
+.waffle .wkey { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 14.5px; color: var(--muted); }
+.waffle .wkey span { display: inline-flex; align-items: center; gap: 8px; }
+.waffle .wkey b { color: var(--ink); font-weight: 600; }
+.waffle .wkey i { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--line-2); background: var(--wash); }
+.waffle .wkey i.r { background: var(--signal); border-color: var(--signal); }
+.waffle .wkey i.s { background: var(--signal-soft); border-color: color-mix(in srgb, var(--signal) 55%, transparent); }
+@media (max-width: 520px) { .waffle .cells { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; max-width: 260px; } }
+
+/* Findings as bars */
+.bars-r { margin-top: 22px; display: grid; gap: 4px; max-width: 760px; }
+.bars-r h3 { font: 600 13px var(--font-mono); color: var(--faint); margin: 16px 0 4px; }
+.bars-r h3:first-child { margin-top: 0; }
+.br { display: grid; grid-template-columns: minmax(0, 1fr) 76px; gap: 4px 14px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
+.br .l { font-size: 15.5px; color: var(--ink); }
+.br .n { font: 600 14px var(--font-mono); text-align: right; color: var(--ink); white-space: nowrap; }
+.br .n small { color: var(--faint); font-weight: 500; }
+.br .t { grid-column: 1 / -1; height: 8px; border-radius: 99px; background: var(--wash); overflow: hidden; }
+.br .t b { display: block; height: 100%; width: calc(var(--v) * 1%); border-radius: inherit; background: color-mix(in srgb, var(--ink) 70%, var(--paper)); }
+.br.hot .t b { background: var(--signal); }
+.note-s { margin-top: 10px !important; font-size: 14px !important; color: var(--faint) !important; }
+
+/* Model names */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; max-width: 760px; }
+.chips span { display: inline-flex; align-items: center; gap: 8px; font: 500 14px var(--font-mono); padding: 6px 11px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--raise); color: var(--ink); }
+.chips small { font: 600 12px var(--font-mono); color: var(--signal-text); }
+.where { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 18px; max-width: 760px; }
+.where div { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; background: var(--raise); font-size: 15px; line-height: 1.5; color: var(--muted); }
+.where div b { display: block; color: var(--ink); font-weight: 600; margin-bottom: 2px; }
+@media (max-width: 620px) { .where { grid-template-columns: minmax(0, 1fr); } }
+
+/* Method */
+.method { margin-top: 18px; border-left: 2px solid var(--signal); padding: 2px 0 2px 20px; max-width: 760px; }
+.method ul { margin: 0; padding-left: 18px; }
+.method li { font-size: 15.5px; margin-top: 8px; }
+.method li:first-child { margin-top: 0; }
+
+/* What to do */
+.todo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 20px; max-width: 900px; }
+.todo .card { padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+.todo .card h3 { font-size: 20px; letter-spacing: -0.02em; }
+.todo .card p { margin: 0; font-size: 15.5px; }
+.todo .cmd { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--term); color: var(--term-fg); border-radius: 12px; padding: 10px 10px 10px 14px; font: 500 14px var(--font-mono); margin-top: auto; }
+.todo .cmd code { background: none; border: 0; padding: 0; color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.todo .btn { align-self: flex-start; margin-top: auto; }
+@media (max-width: 720px) { .todo { grid-template-columns: minmax(0, 1fr); } }
+</style>
+
+<article class="wrap rp">
+  <div class="rp-col">
+    <a class="crumb" href="/reports/ai-companies-ship-retired-models">{{i:file-text}} Report</a>
+    <h1 data-r>We scanned 47 AI coding companies. 1 in 5 ships an AI model that's already retired.</h1>
+    <p class="lede" data-r style="--i:1">In 10 of 47 companies that build AI coding products, the product code still calls a model the provider has switched off. Those requests fail today. We also looked at dependencies, runtimes and CI. Here is what we found, how we counted, and what to do about it.</p>
+    <div class="rp-meta" data-r style="--i:2"><span>{{i:calendar}} Published 4 Dec 2026</span><span>{{i:git-commit-horizontal}} 77 public repos, scanned 3 Dec 2026</span><span>{{i:clock}} 3-minute read</span></div>
+  </div>
+
+  <figure class="waffle" data-r style="--i:3" aria-label="47 squares, one per company: 10 call an already-retired model outside tests, 2 more call a model that retires soon, 35 neither.">
+    <div class="cells" aria-hidden="true"><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="s"></i><i class="s"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <figcaption class="wkey"><span><i class="r"></i><b>10</b> call an already-retired model</span><span><i class="s"></i><b>2</b> more call one that retires soon</span><span><i></i>One square per company, product code only</span></figcaption>
+  </figure>
+
+  <div class="rp-col">
+    <h2>What we found</h2>
+    <p>Share of the 47 companies with at least one finding of each kind. Product code means everything except tests, benchmarks and fixtures, so CI workflows, Dockerfiles and config count.</p>
+  </div>
+  <div class="bars-r">
+    <h3>AI models</h3>
+    <div class="br"><span class="l">Superseded model name (a newer one exists)</span><span class="n">22 <small>of 47</small></span><span class="t"><b style="--v:47"></b></span></div>
+    <div class="br hot"><span class="l">Retired or retiring model</span><span class="n">12 <small>of 47</small></span><span class="t"><b style="--v:26"></b></span></div>
+    <div class="br hot"><span class="l">Already-retired model: requests fail today</span><span class="n">10 <small>of 47</small></span><span class="t"><b style="--v:21"></b></span></div>
+    <div class="br hot"><span class="l">Model OpenAI retires on 11 December 2026</span><span class="n">9 <small>of 47</small></span><span class="t"><b style="--v:19"></b></span></div>
+    <h3>Dependencies</h3>
+    <div class="br"><span class="l">At least one dependency a major version behind</span><span class="n">36 <small>of 47</small></span><span class="t"><b style="--v:77"></b></span></div>
+    <div class="br"><span class="l">AI SDK package a major behind (<code>ai</code>, <code>@ai-sdk/*</code>, <code>openai</code>, <code>@anthropic-ai/sdk</code>)</span><span class="n">14 <small>of 47</small></span><span class="t"><b style="--v:30"></b></span></div>
+    <h3>Runtimes and CI</h3>
+    <div class="br"><span class="l">Node below the current LTS (26) in CI or Docker</span><span class="n">29 <small>of 47</small></span><span class="t"><b style="--v:62"></b></span></div>
+    <div class="br"><span class="l">Outdated GitHub Actions</span><span class="n">27 <small>of 47</small></span><span class="t"><b style="--v:57"></b></span></div>
+    <div class="br"><span class="l">End-of-life runtime (Node 16, 18 or 20; Python 3.9 or 3.10)</span><span class="n">8 <small>of 47</small></span><span class="t"><b style="--v:17"></b></span></div>
+  </div>
+  <div class="rp-col">
+    <p class="note-s">With tests included, 19 of 47 have a retired or retiring model somewhere.</p>
+
+    <h2>Model names go stale fastest</h2>
+    <p>A model name that was right when the code was written can be switched off a year later, and nothing in CI notices until requests fail. Nine companies use a model that OpenAI retires on 11 December 2026: <code>gpt-5</code>, <code>gpt-5-mini</code> or <code>gpt-5-nano</code>. These are the retired or retiring names we found outside tests, with the number of companies:</p>
+  </div>
+  <div class="chips" aria-label="Model names and number of companies">
+    <span>gpt-5 <small>8</small></span><span>claude-sonnet-4-20250514 <small>5</small></span><span>gpt-5-mini <small>4</small></span><span>claude-sonnet-4-5 <small>4</small></span><span>gpt-4-turbo <small>3</small></span><span>claude-sonnet-4-5-20250929 <small>3</small></span><span>gpt-5-nano <small>3</small></span><span>gpt-4.1-nano <small>2</small></span><span>claude-opus-4-20250514 <small>2</small></span><span>gpt-3.5-turbo <small>2</small></span><span>claude-sonnet-4-0 <small>2</small></span><span>gpt-4o-2024-11-20 <small>2</small></span>
+  </div>
+  <div class="rp-col"><p>The kinds of places they sit:</p></div>
+  <div class="where">
+    <div><b>Model pickers</b>A selector that still offers <code>gpt-3.5-turbo</code> to users.</div>
+    <div><b>Defaults</b>A default settings file that ships a retired Claude Sonnet 4 snapshot.</div>
+    <div><b>Proxies and routers</b>A self-hosted proxy whose config routes traffic to the gpt-5 family.</div>
+    <div><b>Fallbacks</b>A backup path that drops to an older model when the main one fails.</div>
+  </div>
+
+  <div class="rp-col">
+    <h2>Dependencies and CI drift too</h2>
+    <p>36 of 47 companies have at least one dependency a full major version behind: 1,172 in total, a median of 11 per company and 130 at most. Even the starter templates some app builders generate every new app from are behind: React 18, Tailwind 3, Zod 3 and Expo 54, where React 19, Tailwind 4, Zod 4 and Expo 58 are current.</p>
+    <p>In CI, 29 companies run Node below the current LTS somewhere, and 8 still run an end-of-life runtime. <code>actions/checkout@v4</code> alone shows up at 20 companies; v7 is current.</p>
+    <p>None of this is carelessness. These are fast teams, and more and more of their code is written by agents. Agents write versions and model names from memory, and that memory is months or years old.</p>
+
+    <h2>How we did it, and the limits</h2>
+    <div class="method">
+      <ul>
+        <li>A hand-picked sample of 50 companies that build AI coding products: 20 app builders, 15 code review, PR and test tools, 8 coding agents and IDE extensions, 5 upgrade and security tools, 2 agencies. 3 have no public code, so we scanned 47 companies and 77 public repos.</li>
+        <li>Scanned on 3 December 2026 with qurren 0.6.0 (<code>qurren check</code>), against facts dated that day. It reads manifests, CI files, Dockerfiles and source text. No code was run.</li>
+        <li>Findings in tests, benchmarks and fixtures are counted separately. A model name counts wherever it appears as text, so a few hits are in comments or price tables.</li>
+        <li>This is a field note, not a survey. The sample is small and picked by hand, public repos may differ from what runs in production, and repos change after the scan date.</li>
+        <li>We name no companies and quote no code. Only totals are published.</li>
+      </ul>
+    </div>
+
+    <h2>What your team can do</h2>
+  </div>
+  <div class="todo">
+    <div class="card">
+      <h3>Give your agents today's facts</h3>
+      <p>Free and open source. One command sets up Claude Code, Codex and Cursor on your machine, so the agent looks up current model names, package versions, Actions and runtimes before it writes them.</p>
+      <div class="cmd"><code>npx -y qurren@latest setup</code><button class="cp" type="button" data-copy="npx -y qurren@latest setup"><span class="no">{{i:copy}}</span><span class="ok">{{i:check}}</span><span class="lbl">Copy</span></button></div>
+    </div>
+    <div class="card">
+      <h3>Run it for the whole team</h3>
+      <p>The Team API gives every agent, CI job and product the same current facts with one key. __FREE_CALLS__ calls free every month, then __PRICE__ per call. Hosted in the EU.</p>
+      <a class="btn sm" href="/teams">See the Team API {{i:arrow-right}}</a>
+    </div>
+  </div>
+  <div class="rp-col">
+    <p class="note-s">To scan a repo yourself: <code>npx -y qurren@latest check</code> in its folder.</p>
+  </div>
+</article>
