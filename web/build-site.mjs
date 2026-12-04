@@ -15,8 +15,10 @@ const src = readFileSync(join(here, 'landing.html'), 'utf8');
 const cut = src.indexOf('</style>') + '</style>'.length;
 // Theme before first paint: the visitor's choice (localStorage) or the system setting; no flash of the wrong one.
 // Internal links: Speculation Rules prefetch on press (Chrome); shell.js prefetches on mouse hover everywhere.
+// Vercel Web Analytics: cookieless page-view counts (what it records is on /privacy).
 const THEME_HEAD = `<script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem('qurren-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.setAttribute('data-theme',t)})()</script>
-<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}}]},"eagerness":"conservative"}]}</script>`;
+<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}}]},"eagerness":"conservative"}]}</script>
+<script defer src="/_vercel/insights/script.js"></script>`;
 // Fonts: the @font-face rules inline (no extra request before text can render), the two above-the-fold fonts preloaded.
 const FONTS_CSS = readFileSync(join(here, 'fonts', 'fonts.css'), 'utf8').replace(/\/\*[^*]*\*\/\n/g, '').trim();
 const head = src
