@@ -93,8 +93,8 @@ const THEME = process.env.SITE_THEME === 'light' ? 'light' : 'dark';
 // The paid API's app (sign-up, sign-in, docs, /v1): every "Get an API key", "Sign in" and docs link on both
 // pages comes from here (or set QURREN_APP_URL, for example to an API preview).
 const APP_URL = (process.env.QURREN_APP_URL || 'https://api.qurren.com').replace(/\/$/, '');
-// "Book a call" on /contact-sales: a calendar link once there is one (Cal.com, Calendly ...); until then an email.
-const BOOK_CALL_URL = process.env.QURREN_BOOK_CALL_URL || 'mailto:hello@qurren.com?subject=Book%20a%20call%20about%20the%20Qurren%20API';
+// "Book a call" on /contact-sales: Daniel's 20-minute intro on Calendly (QURREN_BOOK_CALL_URL overrides it).
+const BOOK_CALL_URL = process.env.QURREN_BOOK_CALL_URL || 'https://calendly.com/daniel-qurren/qurren-intro-20-min';
 
 // One nav for /teams and every new page. The home page keeps its own section links.
 const NAV = [
