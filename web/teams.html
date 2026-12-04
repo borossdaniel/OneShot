@@ -152,6 +152,12 @@
   .vscale span { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) { .vt i, .vt .vm, .vt .vref { transition: none; } }
+.share-r { margin-top: 22px; }
+.share-r label { display: block; }
+.share-row { display: grid; grid-template-columns: minmax(0, 1fr) 56px; gap: 14px; align-items: center; margin-top: 10px; }
+.share-row b { font: 700 20px/1 var(--font-display); font-stretch: 106%; text-align: right; font-variant-numeric: tabular-nums; }
+.share-r small { display: block; font-size: 12.5px; color: var(--faint); margin-top: 6px; }
+.vrow .vl small { display: block; font-size: 12px; color: var(--faint); }
 .calc-val { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 22px; }
 @media (min-width: 620px) { .calc-val { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); } }
 .vcard { border-radius: 18px; padding: 18px 20px; border: 1px solid color-mix(in srgb, var(--pass) 30%, var(--line)); background: linear-gradient(160deg, color-mix(in srgb, var(--pass) 10%, transparent), transparent 70%); }
@@ -523,14 +529,19 @@ __NAV__
         <div class="calls" id="callsN">25,000</div>
         <input type="range" id="calls" min="0" max="9" step="1" value="4" aria-valuetext="25,000 calls per month">
         <div class="scale"><span>1k</span><span>10k</span><span>100k</span><span>1M</span></div>
+        <div class="share-r">
+          <label for="share">Share of agent tasks that touch a model, package, runtime or CI version</label>
+          <div class="share-row"><input type="range" id="share" min="5" max="100" step="5" value="__VALUE_SHARE__" aria-valuetext="__VALUE_SHARE__%"><b id="shareN">__VALUE_SHARE__%</b></div>
+          <small>An assumption: none of our data measures this share yet. Set it to what fits your team.</small>
+        </div>
         <div class="vbars" aria-hidden="true">
           <div class="vrow pay"><span class="vl">You pay</span><div class="vt"><i id="vbP"></i></div><b id="vbPv">__CALC_MONTH__</b></div>
-          <div class="vrow save"><span class="vl">Agent cost avoided</span><div class="vt"><i id="vbS"></i><span class="vref" id="vRef"></span><span class="vm" id="vMult">≈__CALC_X__×</span></div><b id="vbSv">__CALC_SAVE__</b></div>
+          <div class="vrow save"><span class="vl">Agent cost avoided<small>(estimate)</small></span><div class="vt"><i id="vbS"></i><span class="vref" id="vRef"></span><span class="vm" id="vMult">≈__CALC_X__×</span></div><b id="vbSv">__CALC_SAVE__</b></div>
           <div class="vscale"><span><em style="font-style:normal">€0</em><em style="font-style:normal" id="vMid"></em><em style="font-style:normal" id="vMax"></em></span></div>
         </div>
         <div class="calc-val" aria-live="polite">
-          <div class="vcard"><span>Estimated agent cost avoided, every month</span><b id="vSave">__CALC_SAVE__</b><em id="vX">≈__CALC_X__× what you pay</em></div>
-          <div class="vcard time"><span>Agent time avoided (estimate)</span><b id="vHours">≈__CALC_HOURS__ h</b><span>a month, at 25 s per task</span></div>
+          <div class="vcard"><span>Estimated agent cost avoided, every month</span><b id="vSave">__CALC_SAVE__</b><em id="vX">≈__CALC_X__× what the calls cost</em></div>
+          <div class="vcard time"><span>Agent time avoided (estimate)</span><b id="vHours">≈__CALC_HOURS__ h</b><span>a month, at 25 s per task that touches one</span></div>
         </div>
         <div class="calc-out">
           <div><span>Every month</span><b id="cMonth">__CALC_MONTH__</b></div>
@@ -538,7 +549,7 @@ __NAV__
           <div><span>Per 1,000 calls</span><b>__PRICE_1K__</b></div>
         </div>
         <p class="foot">Excl. VAT. Invoiced on the 1st, for the month before. Set a monthly limit any time.</p>
-        <p class="cav">Estimate from our benchmark against agents that look things up on the web (Claude Code, Sonnet): $__VALUE_USD__ of agent cost and __VALUE_S__ s less per task, about __VALUE_CALLS__ Qurren calls per task, $__VALUE_FX__ = €1. Your results will vary. <a href="#value-method" id="vHow">How we estimate</a></p>
+        <p class="cav">Assumes tasks like our benchmark's for the share above. Estimate from that benchmark against agents that look things up on the web (Claude Code, Sonnet): $__VALUE_USD__ of agent cost and __VALUE_S__ s less per task, about __VALUE_CALLS__ Qurren calls per task, $__VALUE_FX__ = €1. The ratio compares the saving with the list price of all your calls, free ones included. Your results will vary. <a href="#value-method" id="vHow">How we estimate</a></p>
       </div>
       <div class="fframe ptable" data-r style="--i:2">
         <table>
@@ -581,7 +592,7 @@ __NAV__
       <details><summary>Is Qurren still free for developers?</summary><p>Yes. The open-source qurren (MIT) stays free: the CLI, the MCP server and the GitHub Action. The API is the hosted, metered version for companies that build products on agents.</p></details>
       <details><summary>What counts as a call?</summary><p>Every successful (200) answer from /v1/facts, /v1/packages or /v1/check. Invalid requests, refused calls (no key, rate limit, no card) and failures on our side are not counted. /v1/usage is free.</p></details>
       <details><summary>Do you keep the files I send to /v1/check?</summary><p>No. Files are written to a temporary folder for the check and deleted straight after. We store counts per key and hour, not the content of requests.</p></details>
-      <details id="value-method"><summary>How is the saving estimated?</summary><p>We ran the same coding tasks with Claude Code (Sonnet), once telling the agent to look current versions up on the web and once with Qurren, and checked every result with a hidden test. Per correct task, Qurren cut the agent's own cost from $0.51 to $0.34 and its time from 85 s to 60 s (6 tasks; 60 runs looking things up, 18 with Qurren). In those runs the agent made 2 to 4 Qurren calls per task, about 2.6 on average; the calculator assumes 3, so it errs low. Saving per month = calls ÷ 3 × $0.17, converted at $1.0827 per euro; time = calls ÷ 3 × 25 s. Against an agent with no help at all the gap is larger, but we don't use that here. Your agent, model and prices change the numbers. Raw runs are on <a href="https://github.com/borossdaniel/Qurren/tree/idea-ranking/results/release-v1" target="_blank" rel="noopener">GitHub</a>.</p></details>
+      <details id="value-method"><summary>How is the saving estimated?</summary><p>We ran the same coding tasks with Claude Code (Sonnet), once telling the agent to look current versions up on the web and once with Qurren, and checked every result with a hidden test. Per correct task, Qurren cut the agent's own cost from $0.51 to $0.34 and its time from 85 s to 60 s (6 tasks; 60 runs looking things up, 18 with Qurren). In those runs the agent made 2 to 4 Qurren calls per task, about 2.6 on average; the calculator assumes 3, so it errs low. Our benchmark tasks were picked because each one touches a model, package, runtime or CI version; ordinary tasks often touch none, so only the share you set gets the saving. Saving per month = calls ÷ 3 × share × $0.17, converted at $1.0827 per euro; time = calls ÷ 3 × share × 25 s. The ratio divides the saving by the list price of all the calls (calls × __PRICE__), so the free calls don't inflate it. The default share of __VALUE_SHARE__% is an assumption: the opt-in statistics don't record checks that found nothing, and the repo scan on /data counts repos, not tasks. Against an agent with no help at all the gap is larger, but we don't use that here. Your agent, model and prices change the numbers. Raw runs are on <a href="https://github.com/borossdaniel/Qurren/tree/idea-ranking/results/release-v1" target="_blank" rel="noopener">GitHub</a>.</p></details>
       <details><summary>How does billing work?</summary><p>The first __FREE_CALLS__ calls every month are free and need no card. Above that you add a card through Stripe; calls are counted per calendar month and invoiced on the 1st. You can set a monthly limit so a runaway agent can't run up the bill.</p></details>
       <details><summary>Where does the data come from?</summary><p>Model names from the providers' official SDK model lists and deprecation pages, versions from the npm registry, PyPI and deps.dev, runtimes from endoflife.date, Actions from GitHub releases. Every answer says where a value came from and when it was checked.</p></details>
       <details><summary>Where is it hosted?</summary><p>In the EU: functions in Frankfurt (Vercel), the database in Frankfurt (Neon). Payments by Stripe, sign-in by Supabase. Every sub-processor is listed in the <a href="/trust#subprocessors">trust centre</a>.</p></details>
@@ -799,15 +810,19 @@ __FOOTER__
   (() => {
     const STOPS = [1000, 2500, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000];
     const cents = __PRICE_CENTS__, usd = __VALUE_USD__, secs = __VALUE_S__, per = __VALUE_CALLS__, fx = __VALUE_FX__;
+    const sh = $('share');
+    const share = () => +sh.value / 100;
     const pay = (c) => (Math.max(c - __FREE_N__, 0) * cents) / 100;
-    const save = (c) => ((c / per) * usd) / fx;
-    const hours = (c) => ((c / per) * secs) / 3600;
+    const list = (c) => (c * cents) / 100; // list price of all the calls, free ones included
+    const save = (c) => ((c / per) * share() * usd) / fx;
+    const hours = (c) => ((c / per) * share() * secs) / 3600;
+    const ratio = (c) => { const l = list(c); if (l < 1) return null; const v = save(c) / l; return v < 10 ? (Math.floor(v * 10) / 10).toFixed(1) : String(Math.floor(v)); };
     const r = $('calls');
     const reduceM = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const eur0 = (v) => v.toLocaleString('en-IE', { style: 'currency', currency: 'EUR', maximumFractionDigits: v < 100 ? 2 : 0, minimumFractionDigits: v < 100 ? 2 : 0 });
     const short = (v) => '€' + (v >= 1000 ? (v / 1000).toLocaleString('en-IE', { maximumFractionDigits: 1 }) + 'k' : Math.round(v).toLocaleString('en-IE'));
     // A linear axis fitted to the selected volume: the ceiling is the next round number (1, 1.2, 1.5 ... 8 x 10^n)
-    // above the saving, so the gap between the bars is true to scale and always reads as ~10x. The bars regrow
+    // above the larger bar, so the gap between the bars is true to scale. The bars regrow
     // briefly on every change so the update is visible; the values and axis labels follow the slider.
     const nice = (v) => { const e = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * e >= v * 1.04) return m * e; return 10 * e; };
     const tween = (el, to, fmt) => {
@@ -822,13 +837,19 @@ __FOOTER__
       el._t = setTimeout(() => { if (el._v === to) el.textContent = fmt(to); }, D + 80);
     };
     const upd = () => {
-      const i = +r.value, c = STOPS[i], sv = save(c), pv = pay(c), max = nice(sv);
+      const i = +r.value, c = STOPS[i], sv = save(c), pv = pay(c), max = nice(Math.max(sv, pv));
       const ws = (sv / max) * 100, wp = (pv / max) * 100;
       $('vbS').parentElement.style.setProperty('--w', ws + '%');
       $('vbP').parentElement.style.setProperty('--w', Math.max(wp, 0.8) + '%');
       $('vRef').style.setProperty('--p', wp + '%');
-      $('vMult').textContent = pv > 0 ? `≈${Math.floor(sv / pv)}× what you pay` : 'within the free calls';
-      if (pv > 0 && $('vMult').offsetWidth + 20 > $('vbS').parentElement.clientWidth * ws / 100) $('vMult').textContent = `≈${Math.floor(sv / pv)}×`;
+      const x = ratio(c);
+      $('shareN').textContent = sh.value + '%';
+      sh.setAttribute('aria-valuetext', sh.value + '%');
+      sh.style.setProperty('--fill', `${((+sh.value - 5) / 95) * 100}%`);
+      $('vMult').textContent = x ? `≈${x}× what the calls cost` : '';
+      const room = () => $('vMult').offsetWidth + 20 > $('vbS').parentElement.clientWidth * ws / 100;
+      if (x && room()) $('vMult').textContent = `≈${x}×`;
+      if (x && room()) $('vMult').textContent = '';
       if (upd.ran && !reduceM) for (const b of [$('vbS'), $('vbP')]) b.animate([{ transform: 'scaleX(.82)' }, { transform: 'scaleX(1)' }], { duration: 420, easing: 'cubic-bezier(.2, .8, .2, 1)' });
       upd.ran = true;
       $('vMid').textContent = short(max / 2);
@@ -837,9 +858,10 @@ __FOOTER__
       tween($('vbPv'), pv, (v) => eur0(v));
       tween($('vSave'), sv, (v) => eur0(v));
       tween($('vHours'), hours(c), (v) => (v < 10 ? '≈' + v.toFixed(1) : '≈' + Math.round(v).toLocaleString('en')) + ' h');
-      $('vX').textContent = pv > 0 ? `≈${Math.floor(sv / pv)}× what you pay` : 'and you pay nothing: within the free calls';
+      $('vX').textContent = (x ? `≈${x}× what the calls cost` : 'the calls cost under €1') + (pv > 0 ? '' : '; you pay nothing: the first __FREE_CALLS__ calls a month are free');
     };
     r.addEventListener('input', upd);
+    sh.addEventListener('input', upd);
     upd();
     $('vHow').addEventListener('click', () => { const d = $('value-method'); if (d) d.open = true; });
   })();

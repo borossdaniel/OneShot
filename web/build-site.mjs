@@ -172,17 +172,23 @@ const PRICE = {
 // per task $0.51 -> $0.34 agent cost (-$0.17) and 85 s -> 60 s (-25 s). Qurren calls per task: 2.6 on those six
 // tasks (median 2), 3.1 with the model-rules task; 3 is used, the conservative end. USD -> EUR at the ECB
 // rate of 3 Dec 2026 (1.0827 USD per EUR), the same as the API app.
-const VALUE = { usdPerTask: 0.17, secondsPerTask: 25, callsPerTask: 3, usdPerEur: 1.0827 };
-const saveEur = (calls) => ((calls / VALUE.callsPerTask) * VALUE.usdPerTask) / VALUE.usdPerEur;
-const saveHours = (calls) => ((calls / VALUE.callsPerTask) * VALUE.secondsPerTask) / 3600;
+// Only some agent tasks touch a model, package, runtime or CI version; only those get the saving. No data we have
+// measures that share yet (the opt-in stats don't log checks that found nothing; the repo scan counts repos, not
+// tasks), so the default is an assumption, labelled as one on the page, and the visitor can change it.
+const VALUE = { usdPerTask: 0.17, secondsPerTask: 25, callsPerTask: 3, usdPerEur: 1.0827, share: 0.3 };
+const saveEur = (calls) => ((calls / VALUE.callsPerTask) * VALUE.share * VALUE.usdPerTask) / VALUE.usdPerEur;
+const saveHours = (calls) => ((calls / VALUE.callsPerTask) * VALUE.share * VALUE.secondsPerTask) / 3600;
+// The ratio compares the saving with the list price of all the calls (free ones included), not with the bill.
+const ratio = (v) => (v < 10 ? (Math.floor(v * 10) / 10).toFixed(1) : String(Math.floor(v)));
 Object.assign(PRICE, {
   __VALUE_USD__: VALUE.usdPerTask.toFixed(2),
   __VALUE_S__: String(VALUE.secondsPerTask),
   __VALUE_CALLS__: String(VALUE.callsPerTask),
   __VALUE_FX__: String(VALUE.usdPerEur),
+  __VALUE_SHARE__: String(Math.round(VALUE.share * 100)),
   __CALC_SAVE__: eur(Math.round(saveEur(25000)), 0),
   __CALC_HOURS__: String(Math.round(saveHours(25000))),
-  __CALC_X__: String(Math.floor(saveEur(25000) / (((25000 - FREE_CALLS) * PRICE_CENTS) / 100))),
+  __CALC_X__: ratio(saveEur(25000) / ((25000 * PRICE_CENTS) / 100)),
 });
 const fillPrices = (s) => Object.entries(PRICE).reduce((acc, [k, v]) => acc.replaceAll(k, v), s);
 // The leaderboard rows (web/data.json) are baked in too, so the table shows without a second request.
