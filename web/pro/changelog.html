@@ -1,4 +1,4 @@
-<!-- {"title": "Changelog", "desc": "What shipped in Qurren: the rename from OneShot, release 0.6.0, the Qurren API and its dashboard, and every earlier release."} -->
+<!-- {"title": "Changelog", "desc": "What shipped in Qurren: webhook alerts, release 0.7.0 with Qurren Team, free monthly API calls, the API and its dashboard, the rename from OneShot, and every earlier release."} -->
 <style>
 /* Changelog: a date rail on the left that stays with you, entries on a vertical line, filters by product. */
 .cl-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px 64px; align-items: end; padding-block: clamp(48px, 7vw, 96px) clamp(28px, 3vw, 44px); }
@@ -69,6 +69,40 @@
   </div>
 
   <div class="feed" id="feed">
+    <article class="ent major" data-k="api" data-r>
+      <div class="when"><b>4 Dec 2026</b>Alerts</div>
+      <div class="body-e">
+        <div class="cl-tags"><span class="cl-tag api"><i></i>API</span></div>
+        <h2>Webhook alerts before something you use stops working</h2>
+        <p>Qurren posts to your endpoint, or to Slack, before an AI model, runtime or GitHub Action your code uses is retired: 30, 7 and 1 days ahead, and on the day. Signed, retried, and never billed as calls. Part of the paid plan.</p>
+        <a class="cl-more" href="__APP_URL__/docs/webhooks">Webhook docs {{i:arrow-right}}</a>
+      </div>
+    </article>
+
+    <article class="ent major" data-k="oss" data-r>
+      <div class="when"><b>3 Dec 2026</b>0.7.0</div>
+      <div class="body-e">
+        <div class="cl-tags"><span class="cl-tag oss"><i></i>Open source</span><span class="cl-tag ver">qurren 0.7.0</span></div>
+        <h2>Qurren Team: one command connects your agents to the hosted API</h2>
+        <ul>
+          <li>{{i:check}}<span><code>npx qurren setup --key</code> checks the key, keeps it only readable by you and switches Claude Code, Cursor and Codex to the hosted MCP server, so the team's usage shows in its dashboard.</span></li>
+          <li>{{i:check}}<span>The check before "done" keeps running in Claude Code; <code>npx qurren setup --remove</code> puts the local server back.</span></li>
+          <li>{{i:check}}<span><code>qurren doctor</code> says when Qurren Team is on.</span></li>
+        </ul>
+        <a class="cl-more" href="https://github.com/borossdaniel/Qurren/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Full release notes {{i:arrow-right}}</a>
+      </div>
+    </article>
+
+    <article class="ent" data-k="api" data-r>
+      <div class="when"><b>3 Dec 2026</b>Pricing</div>
+      <div class="body-e">
+        <div class="cl-tags"><span class="cl-tag api"><i></i>API</span></div>
+        <h2>__FREE_CALLS__ free calls every month</h2>
+        <p>Every organisation now gets __FREE_CALLS__ free calls each calendar month; it was 100 at launch. After that it's __PRICE__ per call, with no subscription.</p>
+        <a class="cl-more" href="/teams#pricing">Pricing {{i:arrow-right}}</a>
+      </div>
+    </article>
+
     <article class="ent major" data-k="api" data-r>
       <div class="when"><b>3 Dec 2026</b>Dashboard</div>
       <div class="body-e">

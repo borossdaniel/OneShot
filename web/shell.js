@@ -134,4 +134,15 @@
     if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 2500 });
     else setTimeout(go, 1200);
   }
+  // Text pages: mark the section you are reading in the table of contents
+  const toc = [...document.querySelectorAll('.doc-toc a')];
+  if (toc.length && 'IntersectionObserver' in window) {
+    const seen = new Map();
+    const mark = () => {
+      const top = [...seen].filter(([, v]) => v).map(([k]) => k).sort((a, b) => a.offsetTop - b.offsetTop)[0];
+      if (top) toc.forEach((a) => a.classList.toggle('on', a.hash === '#' + top.id));
+    };
+    const io = new IntersectionObserver((es) => { es.forEach((e) => seen.set(e.target, e.isIntersecting)); mark(); }, { rootMargin: '-80px 0px -60% 0px' });
+    toc.forEach((a) => { const h = document.getElementById(a.hash.slice(1)); if (h) io.observe(h); });
+  }
 })();

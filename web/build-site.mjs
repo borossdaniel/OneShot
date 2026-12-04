@@ -15,8 +15,10 @@ const src = readFileSync(join(here, 'landing.html'), 'utf8');
 const cut = src.indexOf('</style>') + '</style>'.length;
 // Theme before first paint: the visitor's choice (localStorage) or the system setting; no flash of the wrong one.
 // Internal links: Speculation Rules prefetch on press (Chrome); shell.js prefetches on mouse hover everywhere.
+// Vercel Web Analytics: cookieless page-view counts (what it records is on /privacy).
 const THEME_HEAD = `<script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem('qurren-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.setAttribute('data-theme',t)})()</script>
-<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}}]},"eagerness":"conservative"}]}</script>`;
+<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}}]},"eagerness":"conservative"}]}</script>
+<script defer src="/_vercel/insights/script.js"></script>`;
 // Fonts: the @font-face rules inline (no extra request before text can render), the two above-the-fold fonts preloaded.
 const FONTS_CSS = readFileSync(join(here, 'fonts', 'fonts.css'), 'utf8').replace(/\/\*[^*]*\*\/\n/g, '').trim();
 const head = src
@@ -257,7 +259,37 @@ const fill = (t) => icons(fillPrices(t))
   .replaceAll('__COMPANY_ADDRESS__', COMPANY.address)
   .replaceAll('__COMPANY_KVK__', COMPANY.kvk)
   .replaceAll('__COMPANY_VAT__', COMPANY.vat)
-  .replaceAll('__COMPANY_EMAIL__', COMPANY.email);
+  .replaceAll('__COMPANY_EMAIL__', COMPANY.email)
+  .replaceAll('__FIELD_JSON__', fieldJson);
+// Text pages: the head (everything before the first <h2>) across the width, then the text in a readable column with
+// a table of contents built from its <h2>s (shown when there are three or more).
+const slug = (t) => t.toLowerCase().replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+function docLayout(content) {
+  const cut = content.search(/<h2[\s>]/);
+  const head = cut < 0 ? content : content.slice(0, cut);
+  const toc = [];
+  const body = (cut < 0 ? '' : content.slice(cut)).replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/g, (m, attrs, inner) => {
+    const id = attrs.match(/id="([^"]+)"/)?.[1] || slug(inner);
+    toc.push([id, inner.replace(/<[^>]+>/g, '')]);
+    return attrs.includes('id=') ? m : `<h2 id="${id}"${attrs}>${inner}</h2>`;
+  });
+  const hasToc = toc.length >= 3;
+  // A "short version" card sits beside the title on wide screens.
+  const aside = head.match(/<div class="short">[\s\S]*?<\/ul>\s*<\/div>/)?.[0] || '';
+  const title = aside ? head.replace(aside, '') : head;
+  return `<main class="wrap doc">
+<header class="doc-head${aside ? ' has-aside' : ''}">
+<div class="doc-title">
+${title.trim()}
+</div>${aside ? `\n${aside}` : ''}
+</header>
+${body ? `<div class="doc-grid${hasToc ? ' has-toc' : ''}">
+${hasToc ? `<nav class="doc-toc" aria-label="On this page"><b>On this page</b><ol>${toc.map(([id, t]) => `<li><a href="#${id}">${t}</a></li>`).join('')}</ol></nav>\n` : ''}<div class="doc-body">
+${body.trim()}
+</div>
+</div>` : ''}
+</main>`;
+}
 function renderPage(file, dir, prose) {
   const src = readFileSync(join(here, dir, file), 'utf8');
   const meta = JSON.parse(src.match(/^<!--\s*(\{.*\})\s*-->/)[1]);
@@ -279,7 +311,7 @@ ${SHELL_CSS}</style>
 </head>
 <body data-shell="full">
 ${navHtml(path)}
-${prose ? `<main class="wrap prose">\n${content}\n</main>` : `<main>\n${content}\n</main>`}
+${prose && !meta.wide ? docLayout(content) : `<main>\n${content}\n</main>`}
 ${FOOTER}
 <script>${SHELL_JS}</script>
 </body>

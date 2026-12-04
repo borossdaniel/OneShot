@@ -50,10 +50,50 @@
 @media (max-width: 560px) { .ubars { grid-template-columns: repeat(45, minmax(0, 1fr)); } .ubars i:nth-child(-n+45) { display: none; } .bars-l .l90 { display: none; } .bars-l .l45 { display: inline; } }
 .tip { position: fixed; z-index: 70; pointer-events: none; background: var(--ink); color: var(--paper); font: 12.5px/1.45 var(--font-body); padding: 8px 10px; border-radius: 10px; opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s; max-width: 220px; }
 .tip.on { opacity: 1; transform: none; }
-.st-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 20px; }
-@media (min-width: 900px) { .st-foot { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.st-foot .card p { font-size: 14.5px; }
-.note-h { margin: 14px 2px 0; font-size: 13.5px; color: var(--muted); }
+/* Under the bars: what the colours mean, in place */
+.ulegend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 14px 2px 0; font-size: 13.5px; color: var(--muted); align-items: center; }
+.ulegend span { display: inline-flex; align-items: center; gap: 7px; }
+.ulegend i { width: 10px; height: 14px; border-radius: 2px; background: var(--line-2); }
+.ulegend i.ok { background: var(--pass); opacity: .85; } .ulegend i.part { background: #f2c14e; } .ulegend i.bad { background: #ff5a5a; }
+.ulegend .hn { flex-basis: 100%; color: var(--faint); font-size: 13px; }
+@media (min-width: 900px) { .ulegend .hn { flex-basis: auto; margin-left: auto; } }
+/* How it's checked: the real probe, drawn. Frankfurt on the left, a line to each component with its live time. */
+.probe { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px clamp(32px, 5vw, 72px); margin-top: clamp(40px, 5vw, 64px); padding: clamp(32px, 4vw, 48px) 0 0; border-top: 1px solid var(--line); align-items: center; }
+@media (min-width: 1040px) { .probe { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); } }
+.probe h2 { font-size: clamp(24px, 2.6vw, 34px); letter-spacing: -0.025em; line-height: 1.12; }
+.probe p { color: var(--muted); margin: 12px 0 0; max-width: 34em; }
+.pmap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+@media (min-width: 700px) { .pmap { grid-template-columns: auto minmax(0, 1fr); align-items: center; } }
+.hub { display: flex; align-items: center; gap: 12px; border: 1px solid var(--line-2); border-radius: 16px; padding: 14px 16px; background: var(--raise); width: fit-content; position: relative; z-index: 1; }
+.hub .ico { width: 38px; height: 38px; font-size: 18px; color: var(--signal-text); }
+.hub b { display: block; font-weight: 600; }
+.hub small { display: block; font: 12.5px var(--font-mono); color: var(--faint); margin-top: 2px; }
+.legs { list-style: none; margin: 0; padding: 10px 0 0 22px; position: relative; display: grid; gap: 10px; }
+.legs::before { content: ""; position: absolute; left: 22px; top: 0; bottom: 26px; width: 2px; background: var(--line-2); }
+@media (min-width: 700px) {
+  .legs { padding: 0 0 0 28px; }
+  .legs::before { left: 28px; top: 26px; bottom: 26px; }
+  .legs::after { content: ""; position: absolute; left: 0; top: 50%; width: 28px; height: 2px; background: var(--line-2); }
+}
+.legs li { display: grid; grid-template-columns: 22px minmax(0, 1fr); align-items: center; position: relative; }
+@media (min-width: 700px) { .legs li { grid-template-columns: minmax(36px, 1fr) auto; } }
+.leg { height: 2px; background: var(--line-2); position: relative; overflow: visible; transition: background .3s; }
+.leg i { position: absolute; top: -3px; left: 0; width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: 0; }
+.legs li.up .leg { background: color-mix(in srgb, var(--pass) 55%, var(--line-2)); color: var(--pass); }
+.legs li.degraded .leg { background: #f2c14e; color: #f2c14e; }
+.legs li.down .leg { background: #ff5a5a; color: #ff5a5a; background-image: repeating-linear-gradient(90deg, transparent 0 6px, var(--raise) 6px 10px); }
+@media (prefers-reduced-motion: no-preference) { .legs li.go .leg i { animation: hop .7s var(--ease) both; } @keyframes hop { 0% { left: 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { left: calc(100% - 8px); opacity: 0; } } }
+.tgt { display: flex; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; background: var(--raise); min-width: 0; }
+.tgt b { display: block; font-weight: 600; font-size: 14.5px; }
+.tgt small { display: block; font: 12px var(--font-mono); color: var(--faint); overflow-wrap: anywhere; }
+.tgt .lms { margin-left: auto; font: 600 14px var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 14px; }
+.tgt .lms small { display: inline; font-weight: 400; margin-left: 2px; }
+@media (min-width: 700px) { .tgt { min-width: 300px; } }
+/* Something wrong: one calm line */
+.helpline { display: flex; align-items: flex-start; gap: 12px; margin-top: clamp(32px, 4vw, 48px); padding: 14px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--raise); font-size: 14.5px; color: var(--muted); }
+.helpline .i { color: var(--signal-text); flex: none; margin-top: 3px; }
+.helpline b { color: var(--ink); font-weight: 600; }
+.helpline p { margin: 0; }
 .skel { display: inline-block; width: 56px; height: 14px; border-radius: 6px; background: linear-gradient(90deg, var(--wash), var(--line-2), var(--wash)); background-size: 200% 100%; }
 @media (prefers-reduced-motion: no-preference) { .skel { animation: sk 1.2s linear infinite; } @keyframes sk { to { background-position: -200% 0; } } }
 </style>
@@ -77,13 +117,25 @@
     <div class="comp" data-id="facts"><div class="c-name"><span class="ico">{{i:database}}</span><div><b>Facts feed</b><small>qurren.com/facts.json, used by every install</small></div></div><div class="c-live"><span class="pill-s">…</span><span class="ms"><span class="skel"></span></span></div><div><div class="ubars"></div><div class="bars-l"><span class="l90">90 days ago</span><span class="l45">45 days ago</span><span class="u"></span><span>Today</span></div></div></div>
     <div class="comp" data-id="site"><div class="c-name"><span class="ico">{{i:globe}}</span><div><b>Website</b><small>www.qurren.com</small></div></div><div class="c-live"><span class="pill-s">…</span><span class="ms"><span class="skel"></span></span></div><div><div class="ubars"></div><div class="bars-l"><span class="l90">90 days ago</span><span class="l45">45 days ago</span><span class="u"></span><span>Today</span></div></div></div>
   </div>
-  <p class="note-h" id="histNote">Bars: one per day, from checks every 5 minutes. Grey means no checks stored for that day yet.</p>
+  <div class="ulegend"><span><i class="ok"></i>Up: 99.5% of the day's checks or more</span><span><i class="part"></i>Degraded: 95 to 99.5%</span><span><i class="bad"></i>Down: below 95%</span><span><i></i>No checks stored</span><span class="hn" id="histNote">One bar per day, from a round of checks every 5 minutes.</span></div>
 
-  <div class="st-foot">
-    <div class="card" data-r><h3><span class="ico">{{i:timer}}</span>How it's checked</h3><p>A function in Frankfurt calls each component and times the full answer. Slower than 2.5 s counts as degraded; an error or 8 s timeout counts as down. Live results refresh every 30 seconds.</p></div>
-    <div class="card" data-r style="--i:1"><h3><span class="ico">{{i:history}}</span>Uptime history</h3><p>Every 5 minutes a scheduled job stores one round of checks. Each bar is the share of a day's checks that passed. Days with no stored checks are grey, not counted as up.</p></div>
-    <div class="card" data-r style="--i:2"><h3><span class="ico">{{i:mail}}</span>Something wrong?</h3><p>If you see errors this page doesn't, tell us at <a href="mailto:__COMPANY_EMAIL__?subject=Status">__COMPANY_EMAIL__</a> with the time and the request ID. Security issues: <a href="/trust#disclosure">security@qurren.com</a>.</p></div>
-  </div>
+  <section class="probe" aria-labelledby="probeT">
+    <div>
+      <h2 id="probeT" data-r>How it's checked</h2>
+      <p data-r style="--i:1">Every 30 seconds a function in <span id="region2">Frankfurt</span> calls each component and times the full answer. Slower than 2.5 s counts as degraded; an error or an 8-second timeout counts as down. Every 5 minutes one round is stored for the history above.</p>
+    </div>
+    <div class="pmap" data-r style="--i:2">
+      <div class="hub"><span class="ico">{{i:map-pin}}</span><div><b id="region3">Frankfurt</b><small>fra1 · every 30 s</small></div></div>
+      <ol class="legs" id="legs" aria-label="Live response times">
+        <li data-id="api"><span class="leg"><i></i></span><span class="tgt"><span><b>API</b><small>api.qurren.com/v1</small></span><span class="lms"><span class="skel"></span></span></span></li>
+        <li data-id="app"><span class="leg"><i></i></span><span class="tgt"><span><b>Dashboard and docs</b><small>api.qurren.com/docs</small></span><span class="lms"><span class="skel"></span></span></span></li>
+        <li data-id="facts"><span class="leg"><i></i></span><span class="tgt"><span><b>Facts feed</b><small>qurren.com/facts.json</small></span><span class="lms"><span class="skel"></span></span></span></li>
+        <li data-id="site"><span class="leg"><i></i></span><span class="tgt"><span><b>Website</b><small>www.qurren.com</small></span><span class="lms"><span class="skel"></span></span></span></li>
+      </ol>
+    </div>
+  </section>
+
+  <div class="helpline">{{i:mail}}<p><b>Seeing errors this page doesn't show?</b> Email <a href="mailto:__COMPANY_EMAIL__?subject=Status">__COMPANY_EMAIL__</a> with the time and the <code>x-request-id</code> from the response; every API response carries one. Security issues: <a href="/trust#disclosure">security@qurren.com</a>.</p></div>
 </div>
 <section class="tight" aria-hidden="true" style="padding-block:clamp(24px,4vw,48px)"></section>
 <div class="tip" id="tip" role="tooltip"></div>
@@ -115,12 +167,19 @@
       checkedAt = new Date(j.checkedAt);
       $('orb').className = 'orb ' + j.overall;
       $('stateT').textContent = TITLE[j.overall];
-      $('region').textContent = j.region === 'fra1' ? 'Frankfurt' : j.region;
+      const city = j.region === 'fra1' ? 'Frankfurt' : j.region;
+      $('region').textContent = city; $('region2').textContent = city; $('region3').textContent = city;
       for (const c of j.components) {
         const row = document.querySelector(`.comp[data-id="${c.id}"]`);
         if (!row) continue;
         (samples[c.id] ||= []).push(c.ms);
         if (samples[c.id].length > 20) samples[c.id].shift();
+        const leg = document.querySelector(`#legs li[data-id="${c.id}"]`);
+        if (leg) {
+          leg.className = c.status;
+          void leg.offsetWidth; leg.classList.add('go');
+          leg.querySelector('.lms').innerHTML = c.status === 'down' && !c.code ? c.error : `${c.ms}<small>ms</small>`;
+        }
         row.querySelector('.c-live').innerHTML = `<span class="pill-s ${c.status}"><i></i>${LABEL[c.status]}</span><span class="ms">${c.status === 'down' && !c.code ? c.error : c.ms + '<small>ms</small>'}</span>${spark(samples[c.id])}`;
       }
     } catch {
@@ -153,7 +212,7 @@
     });
     const since = h.since && new Date(h.since) > new Date(days[0]) ? ` since ${new Date(h.since).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : ', 90 days';
     $('uptime90').textContent = n ? `${((up / n) * 100).toFixed(2)}% uptime${since}` : 'Uptime history starts with the first stored checks';
-    if (!n) $('histNote').textContent = 'Uptime history: checks are stored every 5 minutes once the scheduled job runs; days before that show grey. Live checks above work now.';
+    if (!n) $('histNote').textContent = 'History starts with the first stored round of checks; days before that are grey. The live checks work now.';
   }
 
   // Tooltip for the bars
@@ -179,7 +238,7 @@
     fg.style.strokeDashoffset = String(113.1 * (1 - left / EVERY));
     if (checkedAt) {
       const s = Math.round((Date.now() - checkedAt) / 1000);
-      $('ago').textContent = s < 5 ? 'just now' : `${s} s ago`;
+      $('ago').textContent = s < 5 ? 'just now' : s < 90 ? `${s} s ago` : s < 5400 ? `${Math.round(s / 60)} min ago` : `${Math.round(s / 3600)} h ago`;
     }
   }, 1000);
   $('now').addEventListener('click', () => check(true));

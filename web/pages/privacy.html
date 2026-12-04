@@ -1,23 +1,31 @@
-<!-- {"title": "Privacy", "desc": "Qurren sets no cookies and has no tracking and no accounts. What the website, the repo check and the tools do with data."} -->
+<!-- {"title": "Privacy", "desc": "How qurren.com and the free Qurren tools handle data: no cookies, cookieless page-view counts, short-lived host logs, no code sent by the tools, opt-in sharing. The hosted API has its own notice."} -->
 <h1>Privacy</h1>
-<p class="lead">Last updated 2 December 2026.</p>
+<p class="lead">Last updated 4 December 2026. This notice covers the website qurren.com and the free, open-source tools. The hosted API at api.qurren.com, with its accounts, API keys, usage and billing, has <a href="__APP_URL__/privacy">its own privacy notice</a>.</p>
 
 <div class="short">
   <strong>Short version</strong>
   <ul>
-    <li>No cookies, no analytics, no tracking, no accounts, no ads.</li>
-    <li>The tools (CLI, MCP server, plugin, GitHub Action) never send your code. They share nothing unless you opt in to sharing anonymous corrections.</li>
+    <li>This website sets no cookies and shows no ads. Our host keeps request logs for an hour, and page views are counted without cookies.</li>
+    <li>The tools (CLI, MCP server, plugin, GitHub Action) never send your code. They share nothing unless you turn on anonymous sharing.</li>
     <li>The repo check downloads a <em>public</em> repo, checks it and deletes it straight away.</li>
-    <li>Our host keeps short-lived server logs, like every website.</li>
+    <li>If you write to us through the contact form, we keep what you send so we can answer.</li>
+    <li>Accounts and API keys live on the hosted API: see <a href="__APP_URL__/privacy">its privacy notice</a>.</li>
   </ul>
 </div>
 
 <h2>Who is responsible</h2>
-<p>Qurren is a product of <strong>Findwell</strong> (trading as Artixles), Van Vollenhovenstraat 3-213, 3016 BE Rotterdam, the Netherlands, KvK 92838812. Findwell is the controller for the personal data described here. For any privacy question or request, email <a href="mailto:hello@artixles.com">hello@artixles.com</a>. Full company details are on the <a href="/imprint">imprint</a>.</p>
+<p>Qurren is a product of <strong>__COMPANY_NAME__</strong>, __COMPANY_ADDRESS__, KvK __COMPANY_KVK__. __COMPANY_NAME__ is the controller for the personal data described here. For any privacy question or request, email <a href="mailto:__COMPANY_EMAIL__">__COMPANY_EMAIL__</a>. Security issues go to <a href="mailto:security@qurren.com">security@qurren.com</a>. Full company details are on the <a href="/imprint">imprint</a>.</p>
 
-<h2>This website</h2>
+<h2>Hosting and server logs</h2>
 <p>The site runs on <a href="https://vercel.com/legal/privacy-policy">Vercel</a> (Vercel Inc., USA), which processes data for us as our hosting provider. For each request, Vercel records technical data: your IP address, the address requested, the time and your browser's user agent. We use this only to deliver the site and keep it secure (legal basis: legitimate interest, GDPR Art. 6(1)(f)). The request logs we can see are kept for <strong>1 hour</strong>. Vercel may keep limited security and infrastructure logs longer, under its own privacy notice. Vercel is certified under the EU-US Data Privacy Framework, which covers the transfer to the US. We don't combine logs with other data, and we don't use them to identify visitors.</p>
-<p>Fonts and everything else on the page are served from this site. Your browser doesn't contact Google or any other third party when you visit.</p>
+<p>Fonts and everything else on the page are served from this site. Your browser doesn't contact Google or any other third party when you visit. The status page and the status dot in the footer only check our own services; they record nothing about you.</p>
+
+<h2>Page-view statistics</h2>
+<p>We count page views with <a href="https://vercel.com/docs/analytics/privacy-policy">Vercel Web Analytics</a> to see which pages people read. It sets no cookies and stores nothing in your browser. For each page view it records the page address, the referring site, the approximate location derived from the request (country, region, city), the browser, operating system and device type, and the time. Visitors are told apart only by a hash of the request that is discarded after 24 hours, so a visit can't be linked to you, to other days or to other websites. Legal basis: legitimate interest (GDPR Art. 6(1)(f)).</p>
+
+<h2>Contact form and calls</h2>
+<p>When you send the form on <a href="/contact-sales">Contact sales</a>, we store your name, work email, company, expected volume and message in our database in Frankfurt, Germany (Neon, through Vercel), and may forward it to our inbox through our email provider, Resend. We don't store your IP address. We use it only to answer you (legal basis: steps before a contract, GDPR Art. 6(1)(b), or legitimate interest). We delete an enquiry within 24 months of our last contact, or sooner if you ask.</p>
+<p>"Book a call" opens Calendly, which then handles your booking under <a href="https://calendly.com/legal/privacy-notice">its own privacy notice</a>.</p>
 
 <h2>The repo check</h2>
 <p>When you paste a repo, our server fetches that <strong>public</strong> GitHub repository from GitHub. It keeps only the files the check reads (code, package files, workflows, Dockerfiles), checks them and deletes them in the same request. To compare versions, it looks up the package names it found on the npm registry, PyPI and <a href="https://deps.dev">deps.dev</a> (run by Google). Only package names are sent, never code. Nothing from the repo is stored.</p>
@@ -26,21 +34,24 @@
 <h2>README badges</h2>
 <p>A badge is an image of a public repo's check result. Browsers cache it for up to 1 hour and our host for up to 6 hours, with an older copy possibly shown for up to 24 more hours while it refreshes. On GitHub, README images load through GitHub's own image proxy, so we don't see who views a README.</p>
 
-<h2>The tools</h2>
+<h2>The free tools</h2>
 <p>The npm package <code>qurren</code>, the MCP server, the Claude Code plugin and the GitHub Action run on your machine or in your CI. They send no telemetry and no code. To get today's facts, they read public sources:</p>
 <ul>
   <li><code>qurren.com/facts.json</code>, or its fallback address <code>oneshot-tawny.vercel.app</code> (the same Vercel project). These requests are logged like any request to this site.</li>
   <li>The npm registry, PyPI, <a href="https://endoflife.date">endoflife.date</a> and GitHub's public API.</li>
   <li><a href="https://deps.dev">deps.dev</a> (run by Google), when you ask about a package. Only the package name is sent.</li>
 </ul>
-<p>You can turn off the request to our site with <code>QURREN_FACTS_URL=off</code>.</p>
+<p>You can turn off the request to our site with <code>QURREN_FACTS_URL=off</code>. If you connect the tools to a team with <code>npx qurren setup --key</code>, your agents call the hosted API at api.qurren.com instead, and <a href="__APP_URL__/privacy">the API's privacy notice</a> applies to those calls.</p>
 
 <h2>Opt-in sharing of corrections</h2>
 <p>The tools keep a local log on your machine (<code>~/.qurren/events.jsonl</code>) for <code>qurren stats</code>. It isn't sent anywhere unless you turn sharing on with <code>qurren share on</code>, answer yes in <code>qurren init</code>, or set <code>QURREN_SHARE=1</code> (legal basis: your consent, GDPR Art. 6(1)(a); you can withdraw it any time with <code>qurren share off</code>).</p>
 <p>With sharing on, each note contains: the kind of value (package, model, GitHub Action or runtime), its public name, the version written, the current version, whether it was found or fixed, which Qurren tool and agent saw it, Qurren's version, the day, and a random ID for your machine that is created on your machine and hashed before sending. It never contains code, file paths, repo or project names, private package names, team rules or your IP address; the IP address of the request is used only to limit request rates and isn't stored. Shared notes are stored in a Postgres database in Frankfurt, Germany (Neon, through Vercel) and published on <a href="/data">/data</a> as open data (CC BY 4.0), with the machine ID replaced by another hash. Because the notes can't be linked to you, we usually can't find "your" notes to delete them; if you can show us your machine ID (in <code>~/.qurren/config.json</code>), we will.</p>
 
-<h2>Field study of public repos</h2>
-<p>We scan public GitHub repositories that contain agent instruction files (such as CLAUDE.md) with the same check. Each repo is cloned, scanned and deleted; we keep only counts, never repo names or code.</p>
+<h2>Studies of public repos</h2>
+<p>We scan public GitHub repositories with the same check, for the field study on <a href="/data">/data</a> and for <a href="/reports/ai-companies-ship-retired-models">reports</a>. Each repo is cloned, scanned and deleted. We publish only totals, never repo names, company names or code.</p>
+
+<h2>The hosted API</h2>
+<p>Sign-in, organisations, API keys, usage, billing and the dashboard at api.qurren.com are covered by <a href="__APP_URL__/privacy">the API's privacy notice</a>, which also lists its sub-processors, and by <a href="__APP_URL__/terms">the API terms</a>.</p>
 
 <h2>Your rights</h2>
-<p>Under the GDPR you can ask for access to, correction of or deletion of personal data about you, and you can object to its use. Apart from the host's short-lived logs, we hold no personal data. Write to <a href="mailto:hello@artixles.com">hello@artixles.com</a>. You can also complain to the Dutch data protection authority (<a href="https://autoriteitpersoonsgegevens.nl">Autoriteit Persoonsgegevens</a>) or the one in your own country.</p>
+<p>Under the GDPR you can ask for access to, correction of or deletion of personal data about you, and you can object to its use. On this website, the only personal data we hold are the host's short-lived logs and enquiries you send us. Write to <a href="mailto:__COMPANY_EMAIL__">__COMPANY_EMAIL__</a>. You can also complain to the Dutch data protection authority (<a href="https://autoriteitpersoonsgegevens.nl">Autoriteit Persoonsgegevens</a>) or the one in your own country.</p>

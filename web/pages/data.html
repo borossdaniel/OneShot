@@ -1,72 +1,160 @@
-<!-- {"title": "What coding agents get wrong", "desc": "Open data on the outdated model names, GitHub Actions, runtimes and package versions that AI coding agents write. Public repos, opt-in Qurren users and our benchmark. CC BY 4.0."} -->
+<!-- {"title": "What coding agents get wrong", "desc": "Open data on the outdated model names, GitHub Actions, runtimes and package versions that AI coding agents write. Public repos, opt-in Qurren users and our benchmark, each source labelled with its date. CC BY 4.0.", "wide": true} -->
 <style>
-main { max-width: 860px; }
-.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 20px 0; }
-.stats div { border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; background: var(--wash); }
-.stats b { display: block; font: 800 34px/1 "Archivo", system-ui, sans-serif; letter-spacing: -0.02em; }
-.stats div:first-child b { color: var(--signal); }
+/* /data: the title across the width, then one band per source: what it is on the left, its numbers on the right. */
+.dt { padding-block: clamp(40px, 6vw, 88px) clamp(64px, 8vw, 120px); }
+.dt-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px clamp(32px, 5vw, 80px); align-items: end; padding-bottom: clamp(28px, 4vw, 48px); border-bottom: 1px solid var(--line); }
+@media (min-width: 1040px) { .dt-head { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+.dt-head h1 { font-size: clamp(44px, 6.4vw, 96px); margin: 0 0 18px; max-width: 11em; }
+.dt-head .lead { color: var(--muted); font-size: clamp(17px, 1.5vw, 20px); line-height: 1.55; max-width: 40em; margin: 0; }
+.dt-get { border: 1px solid var(--line); border-radius: 18px; padding: 20px 22px; background: var(--raise); }
+.dt-get strong { display: block; font: 600 13px var(--font-mono); color: var(--faint); margin-bottom: 12px; }
+.dt-get p { margin: 12px 0 0; font-size: 14.5px; color: var(--muted); }
+.dl { display: flex; flex-wrap: wrap; gap: 8px; }
+.dl a { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line-2); border-radius: 999px; padding: 7px 12px; text-decoration: none; color: var(--ink); font: 500 13.5px var(--font-mono); transition: border-color .15s; }
+.dl a:hover { border-color: var(--signal); }
+.dt-sec { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px clamp(32px, 5vw, 80px); padding-block: clamp(36px, 5vw, 64px); border-bottom: 1px solid var(--line); }
+.dt-sec:last-child { border-bottom: 0; padding-bottom: 0; }
+@media (min-width: 1040px) { .dt-sec { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } .dt-sec > .dt-text { position: sticky; top: 96px; align-self: start; } }
+.src { display: inline-flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font: 600 12.5px var(--font-mono); color: var(--signal-text); margin-bottom: 12px; }
+.src span { color: var(--faint); font-weight: 500; }
+.dt-text h2 { font-size: clamp(24px, 2.6vw, 34px); letter-spacing: -0.025em; line-height: 1.12; margin: 0; }
+.dt-text p, .dt-text li { color: color-mix(in srgb, var(--ink) 82%, var(--muted)); font-size: 16px; line-height: 1.6; }
+.dt-text p { margin: 12px 0 0; }
+.dt-text ul { margin: 12px 0 0; padding-left: 18px; }
+.dt-text li { margin-top: 6px; }
+.dt-text .fine { font-size: 14px; color: var(--faint); }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.stats div { border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; background: var(--raise); }
+.stats b { display: block; font: 700 clamp(28px, 3vw, 38px)/1 var(--font-display); letter-spacing: -0.03em; color: var(--ink); }
+.stats div:first-child b { color: var(--signal-text); }
 .stats span { display: block; margin-top: 8px; color: var(--muted); font-size: 14px; line-height: 1.4; }
-.src { display: inline-block; font: 600 11px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--signal); border: 1px solid var(--line); border-radius: 999px; padding: 4px 9px; margin-bottom: 6px; }
-.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; margin: 14px 0; }
-table { width: 100%; border-collapse: collapse; min-width: 560px; font-size: 14.5px; }
-th, td { text-align: left; padding: 10px 14px; border-top: 1px solid var(--line); vertical-align: top; }
-th { border-top: 0; color: var(--muted); font-weight: 500; font-size: 13px; }
-td code { white-space: nowrap; }
+@media (max-width: 620px) { .stats { grid-template-columns: minmax(0, 1fr); } }
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; margin-top: 12px; background: var(--raise); }
+.tbl table { width: 100%; border-collapse: collapse; min-width: 520px; font-size: 14.5px; }
+.tbl th, .tbl td { text-align: left; padding: 10px 14px; border-top: 1px solid var(--line); vertical-align: top; }
+.tbl th { border-top: 0; color: var(--faint); font: 600 12.5px var(--font-mono); }
+.tbl td code { white-space: nowrap; font-size: 13.5px; }
 .bar { display: flex; align-items: center; gap: 8px; }
 .bar i { display: block; height: 7px; border-radius: 9px; background: var(--signal); }
-.bar span { font: 13px "IBM Plex Mono", monospace; color: var(--muted); white-space: nowrap; }
-.tag { font: 600 10.5px "IBM Plex Mono", monospace; padding: 2px 6px; border-radius: 5px; margin-left: 6px; background: #ff4f1f; color: #160700; }
-.empty { border: 1px dashed var(--line); border-radius: 14px; padding: 16px 18px; color: var(--muted); }
-.dl { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
-.dl a { border: 1px solid var(--line); border-radius: 999px; padding: 9px 14px; text-decoration: none; color: var(--fg); font: 500 14px "IBM Plex Mono", monospace; }
-.dl a:hover { border-color: var(--signal); }
-@media (max-width: 620px) { .stats { grid-template-columns: 1fr; } }
+.bar span { font: 13px var(--font-mono); color: var(--muted); white-space: nowrap; }
+.tag { font: 600 10.5px var(--font-mono); padding: 2px 6px; border-radius: 5px; margin-left: 6px; background: var(--signal); color: #160700; }
+.empty { border: 1px dashed var(--line-2); border-radius: 14px; padding: 16px 18px; color: var(--muted); margin-top: 12px; }
+.dt-data h3 { font: 600 13px var(--font-mono); color: var(--faint); margin: 22px 0 0; }
+.arms { display: grid; gap: 4px; }
+.arm { display: grid; grid-template-columns: minmax(0, 1fr) 72px; gap: 6px 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.arm:first-child { border-top: 0; padding-top: 0; }
+.arm .l { font-size: 15.5px; color: var(--ink); }
+.arm .l small { display: block; color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+.arm .n { font: 600 15px var(--font-mono); text-align: right; color: var(--ink); }
+.arm .t { grid-column: 1 / -1; height: 8px; border-radius: 99px; background: var(--wash); overflow: hidden; }
+.arm .t b { display: block; height: 100%; width: calc(var(--v) * 1%); border-radius: inherit; background: color-mix(in srgb, var(--ink) 65%, var(--paper)); }
+.arm.q .t b { background: var(--signal); }
+.shared { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.shared div { border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; background: var(--raise); }
+.shared h3 { margin: 0 0 8px; font: 600 13px var(--font-mono); color: var(--faint); }
+.shared ul { margin: 0; padding-left: 18px; }
+.shared li { font-size: 14.5px; line-height: 1.5; margin-top: 4px; color: color-mix(in srgb, var(--ink) 82%, var(--muted)); }
+.shared .no h3 { color: var(--signal-text); }
+.cmds { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.cmds div { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; background: var(--raise); font-size: 14px; color: var(--muted); }
+.cmds code { font-size: 12.5px; }
+.cmds code:first-child { display: block; font-size: 13px; color: var(--ink); margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: none; border: 0; padding: 0; }
+@media (max-width: 720px) { .shared, .cmds { grid-template-columns: minmax(0, 1fr); } }
 </style>
 
-<h1>What coding agents get wrong</h1>
-<p class="lead">Open data on the outdated values AI coding agents write: model names, GitHub Actions, runtimes and package versions. It comes from three sources, each labelled, and it's free to use (CC BY 4.0).</p>
+<div class="wrap dt">
+  <header class="dt-head">
+    <div>
+      <h1>What coding agents get wrong</h1>
+      <p class="lead">Open data on the outdated values AI coding agents write: model names, GitHub Actions, runtimes and package versions. It comes from three sources, each labelled with where it's from and when, and it's free to use under CC BY 4.0.</p>
+    </div>
+    <div class="dt-get">
+      <strong>Download</strong>
+      <div class="dl">
+        <a href="/dataset.csv">{{i:download}} dataset.csv</a>
+        <a href="/dataset.json">{{i:download}} dataset.json</a>
+        <a href="/field.json">{{i:download}} field.json</a>
+        <a href="/api/data">{{i:activity}} live summary</a>
+      </div>
+      <p>Licence: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Please credit "Qurren, qurren.com". Library and SDK teams can use it freely, or <a href="https://github.com/borossdaniel/Qurren/issues">ask us</a> about your package.</p>
+    </div>
+  </header>
 
-<h2><span class="src">Source 1 · public repos</span><br>In code written with agents</h2>
-<p id="fieldIntro">Loading…</p>
-<div class="stats" id="fieldStats"></div>
-<div class="tbl"><table><thead><tr><th>What's written</th><th>Current</th><th>Repos</th></tr></thead><tbody id="fieldRows"></tbody></table></div>
-<p class="lead" id="fieldNote"></p>
+  <section class="dt-sec" aria-labelledby="s1">
+    <div class="dt-text">
+      <div class="src">Source 1 · public repos <span id="s1date"></span></div>
+      <h2 id="s1">In code written with agents</h2>
+      <p id="fieldIntro"></p>
+      <p class="fine" id="fieldNote"></p>
+      <p>For a scan of 47 companies that build AI coding products, see the report <a href="/reports/ai-companies-ship-retired-models">1 in 5 ships an AI model that's already retired</a>.</p>
+    </div>
+    <div class="dt-data">
+      <div class="stats" id="fieldStats"></div>
+      <div class="tbl"><table><thead><tr><th>What's written</th><th>Current</th><th>Repos</th></tr></thead><tbody id="fieldRows"></tbody></table></div>
+    </div>
+  </section>
 
-<h2><span class="src">Source 2 · Qurren users, opt-in</span><br>What Qurren catches and fixes</h2>
-<p>When people turn on sharing (<code>npx qurren share on</code>), Qurren sends an anonymous note each time it finds an outdated value in their project, and again when the agent fixes it. A value is listed here once it has been seen on at least <span id="minM">3</span> different machines, so no single machine can put anything on this page.</p>
-<div id="liveBox"><div class="empty">Loading live numbers…</div></div>
+  <section class="dt-sec" aria-labelledby="s2">
+    <div class="dt-text">
+      <div class="src">Source 2 · Qurren users, opt-in <span>live</span></div>
+      <h2 id="s2">What Qurren catches and fixes</h2>
+      <p>When people turn on sharing (<code>npx qurren share on</code>), Qurren sends an anonymous note each time it finds an outdated value in their project, and again when the agent fixes it.</p>
+      <p>A value is listed once it has been seen on at least <span id="minM">3</span> different machines, so no single machine can put anything on this page.</p>
+    </div>
+    <div class="dt-data" id="liveBox"><div class="empty">Loading live numbers…</div></div>
+  </section>
 
-<h2><span class="src">Source 3 · our benchmark</span><br>The same agent, with and without Qurren</h2>
-<p>Claude Code (Sonnet), 6 everyday tasks, 10 runs each, every run checked by a real test. With no help it wrote current values in <b>17 of 60</b> runs. With "always use the newest versions" in CLAUDE.md, <b>54 of 60</b>. With Qurren, <b>60 of 60</b>, 31% faster and at 33% lower agent cost than looking things up (cost is what Claude Code itself spent; Qurren is free). <a href="/#proof">See the runs</a> · <a href="https://github.com/borossdaniel/Qurren/tree/main/results/live-v2">all 180 transcripts</a>.</p>
+  <section class="dt-sec" aria-labelledby="s3">
+    <div class="dt-text">
+      <div class="src">Source 3 · our benchmark <span>26 Nov 2026</span></div>
+      <h2 id="s3">The same agent, with and without help</h2>
+      <p>Claude Code (Sonnet), 6 everyday tasks such as "use the newest Claude model" or "write a Node.js Dockerfile", 10 runs each, every run checked by a test that runs the code.</p>
+      <p>With Qurren the median run was 31% faster and 33% cheaper in agent cost than with the CLAUDE.md line. Qurren itself is free.</p>
+      <p class="fine">This run used an early release (0.2, then called OneShot). Newer measurements with 0.6.0 are on the <a href="/#proof">home page</a>. All 180 transcripts: <a href="https://github.com/borossdaniel/Qurren/tree/main/results/live-v2">results/live-v2</a>.</p>
+    </div>
+    <div class="dt-data">
+      <div class="arms">
+        <div class="arm"><span class="l">No help<small>a plain request in an empty folder</small></span><span class="n">17/60</span><span class="t"><b style="--v:28.3"></b></span></div>
+        <div class="arm"><span class="l">"Always use the newest versions" in CLAUDE.md<small>one line of instructions</small></span><span class="n">54/60</span><span class="t"><b style="--v:90"></b></span></div>
+        <div class="arm q"><span class="l">With Qurren<small>current facts before the agent writes them</small></span><span class="n">60/60</span><span class="t"><b style="--v:100"></b></span></div>
+      </div>
+      <p class="fine" style="margin-top:10px">Runs that wrote current values and passed the test.</p>
+    </div>
+  </section>
 
-<h2>Download</h2>
-<div class="dl">
-  <a href="/dataset.csv">dataset.csv</a>
-  <a href="/dataset.json">dataset.json</a>
-  <a href="/field.json">field.json (public repos)</a>
-  <a href="/api/data">live summary (JSON)</a>
+  <section class="dt-sec" aria-labelledby="s4">
+    <div class="dt-text">
+      <div class="src">Sharing <span>only if you turn it on</span></div>
+      <h2 id="s4">What exactly is shared</h2>
+      <p>Names that don't match a public pattern are dropped on your machine before anything is sent, and the server checks again. Details are in the <a href="/privacy">privacy notice</a>.</p>
+    </div>
+    <div class="dt-data">
+      <div class="shared">
+        <div><h3>Each note has</h3><ul><li>The kind of value: package, model, GitHub Action or runtime</li><li>Its public name, the version written and the current version</li><li>Whether it was found or fixed</li><li>Which Qurren tool and which agent saw it</li><li>Qurren's version and the day</li><li>A random machine ID that can't be traced back to you</li></ul></div>
+        <div class="no"><h3>Never</h3><ul><li>Code or file paths</li><li>Repo or project names</li><li>Private package names</li><li>Team rules</li><li>IP addresses</li></ul></div>
+      </div>
+      <div class="cmds" style="margin-top:10px">
+        <div><code>npx qurren share preview</code>Prints exactly what would be sent.</div>
+        <div><code>npx qurren share on</code>Or <code>off</code>; or <code>QURREN_SHARE=1</code> / <code>0</code>.</div>
+        <div><code>npx qurren stats</code>What Qurren fixed on your machine, sharing or not.</div>
+      </div>
+    </div>
+  </section>
 </div>
-<p>License: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Please credit "Qurren, qurren.com". Library and SDK teams: if you want to know how agents use your package, the dataset is yours to use, or <a href="https://github.com/borossdaniel/Qurren/issues">ask us</a>.</p>
-
-<h2>What exactly is shared</h2>
-<p>Only if you turn sharing on. Each note has: the kind of value (package, model, GitHub Action or runtime), its public name, the version that was written, the current version, whether it was found or fixed, which Qurren tool saw it (CLI, MCP, Claude Code hook, GitHub Action), which agent ran it (for example claude-code or cursor), Qurren's version, the day, and a random ID for the machine that can't be traced back to you.</p>
-<p><b>Never</b>: code, file paths, repo or project names, private package names, team rules, or IP addresses. Names that don't match a public pattern are dropped on your machine before anything is sent, and the server checks again.</p>
-<ul>
-  <li><code>npx qurren share preview</code> prints exactly what would be sent.</li>
-  <li><code>npx qurren share on</code> / <code>off</code>, or the environment variable <code>QURREN_SHARE=1</code> / <code>0</code>.</li>
-  <li><code>npx qurren stats</code> shows what Qurren fixed on your machine, sharing or not.</li>
-</ul>
-<p>Details are in the <a href="/privacy">privacy notice</a>.</p>
 
 <script>
+(() => {
 const $ = (id) => document.getElementById(id);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const short = (v) => String(v).replace(/^node-version:?\s*/, 'Node ');
+const day = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 function stat(box, b, t) { const d = el('div'); d.append(el('b', null, b), el('span', null, t)); box.append(d); }
-function barCell(n, pct, max, label) { const td = el('td'); const w = el('div', 'bar'); const i = el('i'); i.style.width = `${Math.max(4, (110 * pct) / (max || 1))}px`; w.append(i, el('span', null, label)); td.append(w); return td; }
+function barCell(pct, max, label) { const td = el('td'); const w = el('div', 'bar'); const i = el('i'); i.style.width = `${Math.max(4, (64 * pct) / (max || 1))}px`; w.append(i, el('span', null, label)); td.append(w); return td; }
 
-fetch('/field.json').then((r) => r.json()).then((F) => {
-  $('fieldIntro').textContent = `We scanned ${F.repos} public GitHub repos that have a CLAUDE.md file (instructions for Claude Code) on ${F.scannedAt}, with the same check Qurren runs in your project.`;
+const F = __FIELD_JSON__;
+if (F && F.repos) {
+  $('s1date').textContent = `${F.repos} repos · scanned ${day(F.scannedAt)}`;
+  $('fieldIntro').textContent = `We scanned ${F.repos} public GitHub repos that have a CLAUDE.md file (instructions for Claude Code) on ${day(F.scannedAt)}, with the same check Qurren runs in your project.`;
   const s = $('fieldStats');
   stat(s, `${Math.round(F.withAnything.pct)}%`, 'have at least one outdated model name, GitHub Action or runtime');
   stat(s, `${Math.round(F.retiredModel.pct)}%`, `call an AI model that is already retired (${F.retiredModel.repos} repos): those requests fail`);
@@ -76,11 +164,13 @@ fetch('/field.json').then((r) => r.json()).then((F) => {
     const tr = el('tr');
     const a = el('td'); a.append(el('code', null, short(t.found))); if (t.retired) a.append(el('span', 'tag', 'retired')); else if (t.retiring) a.append(el('span', 'tag', 'retiring'));
     const b = el('td'); b.append(el('code', null, short(t.current)));
-    tr.append(a, b, barCell(t.repos, t.pct, max, `${t.repos} · ${t.pct}%`));
+    tr.append(a, b, barCell(t.pct, max, `${t.repos} · ${t.pct}%`));
     $('fieldRows').append(tr);
   }
-  $('fieldNote').textContent = `${F.note} Not every line was written by an agent, but these are repos where people work with one. Method and script: scripts/field-scan.mjs in the repo.`;
-}).catch(() => { $('fieldIntro').textContent = 'The field study could not be loaded.'; });
+  $('fieldNote').textContent = `${F.note} Not every line was written by an agent, but these are repos where people work with one. "Current" is as of the scan date. Method and script: scripts/field-scan.mjs in the repo.`;
+} else {
+  $('fieldIntro').textContent = 'The field study could not be loaded.';
+}
 
 fetch('/api/data').then((r) => r.json()).then((L) => {
   const box = $('liveBox'); box.textContent = '';
@@ -93,22 +183,24 @@ fetch('/api/data').then((r) => r.json()).then((L) => {
   stat(s, L.totals.fixed.toLocaleString('en'), `outdated values fixed by agents after Qurren flagged them (${L.totals.fixedThisWeek.toLocaleString('en')} this week)`);
   stat(s, L.totals.found.toLocaleString('en'), `outdated values found, ${L.totals.retiredCaught.toLocaleString('en')} of them retired or retiring AI models`);
   stat(s, L.totals.machines.toLocaleString('en'), 'machines sharing');
-  if (!L.items.length) { box.append(el('div', 'empty', `No value has been seen on ${L.minMachines} machines yet.`)); return; }
-  const wrap = el('div', 'tbl'); const t = el('table');
-  t.innerHTML = '<thead><tr><th>Value</th><th>Agents wrote</th><th>Current</th><th>Machines</th><th>Fixed on</th></tr></thead>';
-  const tb = el('tbody'); const max = Math.max(...L.items.map((i) => i.machines));
-  for (const it of L.items.slice(0, 40)) {
-    const tr = el('tr');
-    const n = el('td'); n.append(el('code', null, it.name)); if (it.retired) n.append(el('span', 'tag', 'retired'));
-    const w = el('td'); w.append(el('code', null, it.kind === 'model' ? it.wroteMost : `${it.wroteMost}`));
-    const c = el('td'); c.append(el('code', null, it.current || ''));
-    if (it.daysSinceCurrent != null) c.append(el('div', null, `new for ${it.daysSinceCurrent} days`));
-    tr.append(n, w, c, barCell(it.machines, it.machines, max, String(it.machines)), el('td', null, String(it.fixedOn)));
-    tb.append(tr);
+  if (!L.items.length) box.append(el('div', 'empty', `No single value has been seen on ${L.minMachines} machines yet, so none is listed.`));
+  else {
+    const wrap = el('div', 'tbl'); const t = el('table');
+    t.innerHTML = '<thead><tr><th>Value</th><th>Agents wrote</th><th>Current</th><th>Machines</th><th>Fixed on</th></tr></thead>';
+    const tb = el('tbody'); const max = Math.max(...L.items.map((i) => i.machines));
+    for (const it of L.items.slice(0, 40)) {
+      const tr = el('tr');
+      const n = el('td'); n.append(el('code', null, it.name)); if (it.retired) n.append(el('span', 'tag', 'retired'));
+      const w = el('td'); w.append(el('code', null, String(it.wroteMost)));
+      const c = el('td'); c.append(el('code', null, it.current || ''));
+      if (it.daysSinceCurrent != null) c.append(el('div', null, `new for ${it.daysSinceCurrent} days`));
+      tr.append(n, w, c, barCell(it.machines, max, String(it.machines)), el('td', null, String(it.fixedOn)));
+      tb.append(tr);
+    }
+    t.append(tb); wrap.append(t); box.append(wrap);
   }
-  t.append(tb); wrap.append(t); box.append(wrap);
   if (L.agents.length) {
-    box.append(el('h3', null, 'How well it works per agent'));
+    box.append(el('h3', null, 'Per agent'));
     const w2 = el('div', 'tbl'); const t2 = el('table');
     t2.innerHTML = '<thead><tr><th>Agent</th><th>Machines</th><th>Fixed after a flag</th><th>Followed version advice</th><th>Tools it uses</th><th>Tool errors</th></tr></thead>';
     const b2 = el('tbody');
@@ -121,5 +213,6 @@ fetch('/api/data').then((r) => r.json()).then((L) => {
     }
     t2.append(b2); w2.append(t2); box.append(w2);
   }
-}).catch(() => { $('liveBox').textContent = 'Live numbers are unavailable right now.'; });
+}).catch(() => { $('liveBox').textContent = ''; $('liveBox').append(el('div', 'empty', 'Live numbers are unavailable right now.')); });
+})();
 </script>

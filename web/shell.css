@@ -101,20 +101,44 @@ section.tight { padding-block: clamp(56px, 7vw, 104px); }
 .ft-bottom a { color: var(--faint); }
 .ft-bottom a:hover { color: var(--ink); }
 
-/* Prose: the small pages (privacy, terms, imprint, data, 404) on the same look */
-.prose { --fg: var(--ink); max-width: 760px; padding-block: clamp(40px, 6vw, 88px) clamp(64px, 8vw, 120px); }
-.prose h1 { font-size: clamp(40px, 6vw, 72px); margin: 0 0 14px; }
-.prose h2 { font-size: clamp(22px, 2.4vw, 28px); letter-spacing: -0.02em; margin: 44px 0 10px; line-height: 1.2; }
-.prose p, .prose li { color: color-mix(in srgb, var(--ink) 82%, var(--muted)); }
-.prose .lead { color: var(--muted); font-size: 18px; }
-.prose .short, .prose .facts { border: 1px solid var(--line); border-radius: 16px; padding: 18px 22px; margin: 24px 0; background: var(--raise); }
-.prose .short ul { margin: 0; padding-left: 20px; }
-.prose .facts { display: grid; grid-template-columns: minmax(0, 220px) 1fr; gap: 10px 20px; }
-.prose .facts dt { color: var(--muted); }
-.prose .facts dd { margin: 0; }
-@media (max-width: 520px) { .prose .facts { grid-template-columns: 1fr; gap: 2px; } .prose .facts dd { margin-bottom: 12px; } }
-.prose table { border-collapse: collapse; width: 100%; }
-.prose .btn { margin-top: 16px; }
+/* Doc: the text pages (privacy, terms, imprint, 404) on the full grid. The title and intro run across the width
+   (a summary card sits on the right when there is one); the text keeps a readable ~72ch column with a sticky
+   table of contents on its left on wide screens. */
+.doc { padding-block: clamp(40px, 6vw, 88px) clamp(64px, 8vw, 120px); }
+.doc-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 clamp(32px, 5vw, 80px); align-items: end; padding-bottom: clamp(28px, 4vw, 48px); border-bottom: 1px solid var(--line); }
+@media (min-width: 1040px) { .doc-head.has-aside { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } .doc-head.has-aside > .short { grid-column: 2; align-self: end; margin: 0; } }
+.doc-head > * { grid-column: 1; }
+.doc h1 { font-size: clamp(44px, 6.4vw, 96px); margin: 0 0 18px; max-width: 12em; }
+.doc .lead { color: var(--muted); font-size: clamp(17px, 1.5vw, 20px); line-height: 1.55; max-width: 44em; margin: 0; }
+.doc .short { border: 1px solid var(--line); border-radius: 18px; padding: 20px 22px; margin: 28px 0 0; background: var(--raise); }
+.doc .short strong { display: block; font: 600 13px var(--font-mono); color: var(--faint); margin-bottom: 10px; }
+.doc .short ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; }
+.doc .short li { font-size: 15px; line-height: 1.5; }
+.doc .short li::marker { color: var(--signal-text); }
+.doc-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 clamp(40px, 5vw, 88px); margin-top: clamp(8px, 2vw, 20px); }
+@media (min-width: 1040px) { .doc-grid.has-toc { grid-template-columns: 220px minmax(0, 72ch); } }
+.doc-toc { display: none; }
+@media (min-width: 1040px) {
+  .doc-toc { display: block; position: sticky; top: 96px; align-self: start; padding-top: 44px; }
+  .doc-toc b { display: block; font: 600 12.5px var(--font-mono); color: var(--faint); margin-bottom: 12px; }
+  .doc-toc ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line); }
+  .doc-toc a { display: block; padding: 6px 0 6px 16px; margin-left: -1px; border-left: 1px solid transparent; color: var(--muted); text-decoration: none; font-size: 14px; line-height: 1.35; transition: color .15s, border-color .15s; }
+  .doc-toc a:hover { color: var(--ink); }
+  .doc-toc a.on { color: var(--ink); border-left-color: var(--signal); }
+}
+.doc-body { min-width: 0; max-width: 72ch; }
+.doc-body h2 { font-size: clamp(22px, 2.4vw, 28px); letter-spacing: -0.02em; margin: 44px 0 10px; line-height: 1.2; scroll-margin-top: 96px; }
+.doc-body h3 { font-size: 18px; margin: 26px 0 6px; }
+.doc p, .doc li { color: color-mix(in srgb, var(--ink) 82%, var(--muted)); }
+.doc-body li { margin-top: 6px; }
+.doc table { border-collapse: collapse; width: 100%; }
+.doc .btn { margin-top: 24px; }
+.kv { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: clamp(28px, 4vw, 44px); }
+.kv div { border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; background: var(--raise); }
+.kv dt { font: 600 12.5px var(--font-mono); color: var(--faint); margin-bottom: 8px; }
+.kv dd { margin: 0; color: var(--ink); line-height: 1.5; }
+@media (min-width: 640px) { .kv { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1040px) { .kv { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 @media print {
   .nav, .mnav, .sitefoot, .no-print { display: none !important; }
