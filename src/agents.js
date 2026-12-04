@@ -16,7 +16,7 @@ const CLAUDE_ALLOWED_TOOLS = [
   'Bash(mkdir *)', 'Bash(pwd)', 'Bash(curl *)',
 ];
 
-// Benchmark runs never write to the user's Qurren log or share events with the public dataset.
+// Benchmark runs never write to the user's Qurren log or share events.
 // QURREN_HOME points any Qurren install the machine has (for example a user plugin) at a throwaway folder.
 export const BENCH_ENV = { QURREN_SHARE: 'off', QURREN_LOG: 'off', QURREN_HOME: join(tmpdir(), 'qurren-bench-home') };
 

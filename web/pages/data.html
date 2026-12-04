@@ -71,10 +71,8 @@
     <div class="dt-get">
       <strong>Download</strong>
       <div class="dl">
-        <a href="/dataset.csv">{{i:download}} dataset.csv</a>
-        <a href="/dataset.json">{{i:download}} dataset.json</a>
         <a href="/field.json">{{i:download}} field.json</a>
-        <a href="/api/data">{{i:activity}} live summary</a>
+        <a href="/api/data">{{i:activity}} live totals</a>
       </div>
       <p>Licence: the research data on this page and these downloads are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Please credit "Qurren, qurren.com". Library and SDK teams can use it freely, or <a href="https://github.com/borossdaniel/Qurren/issues">ask us</a> about your package.</p>
       <p>Not included: the live facts feed (<code>/facts.json</code>) that Qurren's tools read. It is free through our tools and for your own projects, under <a href="/terms#facts-feed">its own terms</a>.</p>
@@ -100,7 +98,7 @@
       <div class="src">Source 2 · Qurren users, opt-in <span>live</span></div>
       <h2 id="s2">What Qurren catches and fixes</h2>
       <p>When people turn on sharing (<code>npx qurren share on</code>), Qurren sends an anonymous note each time it finds an outdated value in their project, and again when the agent fixes it.</p>
-      <p>A value is listed once it has been seen on at least <span id="minM">3</span> different machines, so no single machine can put anything on this page.</p>
+      <p>Only the totals are published. The detail per package, model or Action stays private; mistakes reported on at least 3 different machines go into the package advice every Qurren user gets.</p>
     </div>
     <div class="dt-data" id="liveBox"><div class="empty">Loading live numbers…</div></div>
   </section>
@@ -175,45 +173,14 @@ if (F && F.repos) {
 
 fetch('/api/data').then((r) => r.json()).then((L) => {
   const box = $('liveBox'); box.textContent = '';
-  $('minM').textContent = L.minMachines || 3;
   if (!L.live || !L.totals.machines) {
-    box.append(el('div', 'empty', 'Sharing has just opened, so there are no shared numbers yet. They appear here as soon as enough machines report the same value.'));
+    box.append(el('div', 'empty', 'Sharing has just opened, so there are no shared numbers yet. They appear here as soon as machines report.'));
     return;
   }
   const s = el('div', 'stats'); box.append(s);
   stat(s, L.totals.fixed.toLocaleString('en'), `outdated values fixed by agents after Qurren flagged them (${L.totals.fixedThisWeek.toLocaleString('en')} this week)`);
   stat(s, L.totals.found.toLocaleString('en'), `outdated values found, ${L.totals.retiredCaught.toLocaleString('en')} of them retired or retiring AI models`);
-  stat(s, L.totals.machines.toLocaleString('en'), 'machines sharing');
-  if (!L.items.length) box.append(el('div', 'empty', `No single value has been seen on ${L.minMachines} machines yet, so none is listed.`));
-  else {
-    const wrap = el('div', 'tbl'); const t = el('table');
-    t.innerHTML = '<thead><tr><th>Value</th><th>Agents wrote</th><th>Current</th><th>Machines</th><th>Fixed on</th></tr></thead>';
-    const tb = el('tbody'); const max = Math.max(...L.items.map((i) => i.machines));
-    for (const it of L.items.slice(0, 40)) {
-      const tr = el('tr');
-      const n = el('td'); n.append(el('code', null, it.name)); if (it.retired) n.append(el('span', 'tag', 'retired'));
-      const w = el('td'); w.append(el('code', null, String(it.wroteMost)));
-      const c = el('td'); c.append(el('code', null, it.current || ''));
-      if (it.daysSinceCurrent != null) c.append(el('div', null, `new for ${it.daysSinceCurrent} days`));
-      tr.append(n, w, c, barCell(it.machines, max, String(it.machines)), el('td', null, String(it.fixedOn)));
-      tb.append(tr);
-    }
-    t.append(tb); wrap.append(t); box.append(wrap);
-  }
-  if (L.agents.length) {
-    box.append(el('h3', null, 'Per agent'));
-    const w2 = el('div', 'tbl'); const t2 = el('table');
-    t2.innerHTML = '<thead><tr><th>Agent</th><th>Machines</th><th>Fixed after a flag</th><th>Followed version advice</th><th>Tools it uses</th><th>Tool errors</th></tr></thead>';
-    const b2 = el('tbody');
-    for (const a of L.agents) {
-      const tr = el('tr');
-      tr.append(el('td', null, a.agent), el('td', null, String(a.machines)), el('td', null, String(a.fixed)),
-        el('td', null, a.followedRate != null ? `${a.followedRate}% of ${a.lookups} lookups` : '–'),
-        el('td', null, Object.keys(a.toolDays || {}).join(', ') || '–'), el('td', null, String(a.errors)));
-      b2.append(tr);
-    }
-    t2.append(b2); w2.append(t2); box.append(w2);
-  }
+  stat(s, L.totals.machines.toLocaleString('en'), 'machines sharing, last 90 days');
 }).catch(() => { $('liveBox').textContent = ''; $('liveBox').append(el('div', 'empty', 'Live numbers are unavailable right now.')); });
 })();
 </script>

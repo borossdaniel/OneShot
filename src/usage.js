@@ -8,7 +8,7 @@
 // its public name, the version written, the current version, whether it was later fixed, which
 // Qurren tool saw it, which agent ran it, Qurren's version and the day. Never code, file paths,
 // repo or project names, private package names or team rules. `qurren share preview`
-// prints exactly what would be sent. All shared data is public: qurren.com/data.
+// prints exactly what would be sent. Totals are public at qurren.com/data; the detail stays private.
 
 import './env.js';
 import { createHash, randomUUID } from 'node:crypto';

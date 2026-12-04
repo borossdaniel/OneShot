@@ -42,8 +42,8 @@ Usage (for your project):
   qurren doctor [--measure [--model=X]]               What your Claude Code setup loads into every session,
                                                       its token cost and what you never use (read-only)
   qurren stats [--days=30|--all] [--json]             What Qurren fixed on this machine (local log only)
-  qurren share on|off|status|preview|ask              Opt in to share anonymous corrections with the public
-                                                      dataset at qurren.com/data (off by default;
+  qurren share on|off|status|preview|ask              Opt in to share anonymous corrections with Qurren;
+                                                      totals are public at qurren.com/data (off by default;
                                                       'ask' asks once, y/N, and keeps it off without a terminal)
   qurren mcp                                          Run the MCP server (stdio)
   qurren hook                                         Claude Code Stop hook (reads hook JSON on stdin)
@@ -317,10 +317,11 @@ async function cmdVerify(args) {
 
 // ---------- sharing ----------
 
-const SHARE_TEXT = `Share anonymous corrections to build the public data on which versions AI agents get wrong?
+const SHARE_TEXT = `Share anonymous corrections so Qurren learns which versions AI agents get wrong?
 Sent: the package, model, GitHub Action or runtime, the version written, the current one, whether it
 was fixed, which agent, Qurren's version and the day. Never code, file paths, repo or project names,
-private packages or team rules. All shared data is public at qurren.com/data.`;
+private packages or team rules. Totals are public at qurren.com/data; mistakes seen on 3+ machines
+improve every agent's package advice.`;
 
 async function askShare() {
   const { createInterface } = await import('node:readline/promises');

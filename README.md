@@ -145,7 +145,7 @@ npx -y qurren@latest setup --remove          # undo
 
 ```bash
 npx qurren stats          # what Qurren found and what your agent fixed, on this machine
-npx qurren share on       # opt in: add anonymous corrections to the public dataset
+npx qurren share on       # opt in: share anonymous corrections (totals are public)
 npx qurren share preview  # exactly what would be sent
 ```
 
@@ -153,7 +153,7 @@ Qurren keeps a small local log (`~/.qurren/events.jsonl`) so `stats` can show, f
 
 With sharing on, each note says what kind of value it was (package, model, GitHub Action or runtime), its public name, the version written, the current one, whether it was found or fixed, which Qurren tool and which agent saw it, Qurren's version and the day. It never includes code, file paths, repo or project names, private package names or team rules, and names that don't match a public pattern are dropped before sending. Turn it off with `share off` or `QURREN_SHARE=0`. In the GitHub Action it is off unless you add `share: true`.
 
-Everything shared is public at [qurren.com/data](https://www.qurren.com/data) (research data, CC BY 4.0), next to a field study of public repos with a CLAUDE.md (`scripts/field-scan.mjs`): in the scan of 1 Dec 2026, 66% of 200 such repos had an outdated model name, GitHub Action or runtime, and 21 of them (10.5%) called a retired AI model. The scan reruns every week; the latest numbers are on that page. Mistakes that 3 or more machines report go back into `check_package`, so every agent is warned about them.
+The totals are public at [qurren.com/data](https://www.qurren.com/data) (research data, CC BY 4.0); the per-package detail stays private. Next to them is a field study of public repos with a CLAUDE.md (`scripts/field-scan.mjs`): in the scan of 1 Dec 2026, 66% of 200 such repos had an outdated model name, GitHub Action or runtime, and 21 of them (10.5%) called a retired AI model. The scan reruns every week; the latest numbers are on that page. Mistakes that 3 or more machines report go back into `check_package`, so every agent is warned about them.
 
 ## Team rules
 

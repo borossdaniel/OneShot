@@ -9,7 +9,8 @@
 // Checks:
 //  1. Providers' deprecation pages: model names mentioned there that data/retirements.json lacks.
 //  2. Newest models in the official SDK lists (via the hosted facts) vs data/models.json.
-//  3. Shared data (qurren.com/api/data), the error-driven part:
+//  3. Shared data (qurren.com/api/data?detail=1, private: needs SHARED_DATA_SECRET in the environment;
+//     without it this part is skipped with a note), the error-driven part:
 //     - packages agents keep getting wrong with no "known agent mistake" note yet,
 //     - values flagged on many machines but never fixed (likely a false positive or intended),
 //     - agents with tool errors or that rarely follow version advice (instructions to tune).
@@ -22,8 +23,8 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => JSON.parse(readFileSync(join(root, 'data', f), 'utf8'));
 const SITE = process.env.ONESHOT_SITE || 'https://www.qurren.com';
-const get = async (url, as = 'json') => {
-  const r = await fetch(url, { headers: { 'user-agent': 'oneshot-watch' }, signal: AbortSignal.timeout(20_000) });
+const get = async (url, as = 'json', extra = {}) => {
+  const r = await fetch(url, { headers: { 'user-agent': 'oneshot-watch', ...extra }, signal: AbortSignal.timeout(20_000) });
   if (!r.ok) throw new Error(`${url} answered ${r.status}`);
   return as === 'json' ? r.json() : r.text();
 };
@@ -127,13 +128,17 @@ async function main() {
     const m = issue?.body?.match(MARK);
     if (m) seen = JSON.parse(Buffer.from(m[1], 'base64').toString('utf8'));
   }
-  const [hosted, shared] = await Promise.all([get(`${SITE}/facts.json`).catch(() => null), get(`${SITE}/api/data`).catch(() => null)]);
+  const secret = process.env.SHARED_DATA_SECRET;
+  const [hosted, shared] = await Promise.all([
+    get(`${SITE}/facts.json`).catch(() => null),
+    secret ? get(`${SITE}/api/data?detail=1`, 'json', { authorization: `Bearer ${secret}` }).catch(() => null) : null,
+  ]);
   const models = read('models.json');
   const current = new Set(Object.values(hosted?.models?.providers || models.providers || {}).flatMap((p) => [...(p.newest || []), ...(p.alsoCurrent || [])]));
   const dep = await deprecationProposals(read('retirements.json'), undefined, seen, current);
   const items = [...dep.items, ...modelProposals(models, hosted), ...sharedProposals(shared)];
   if (args.includes('--json')) return console.log(JSON.stringify({ items, seen: dep.seen }, null, 2));
-  const md = toMarkdown(items) + (seen ? '' : '\n\nFirst run: the deprecation pages are remembered now; changes show up from the next run.');
+  const md = toMarkdown(items) + (secret ? '' : '\n\nShared data skipped: set SHARED_DATA_SECRET to include it.') + (seen ? '' : '\n\nFirst run: the deprecation pages are remembered now; changes show up from the next run.');
   if (!args.includes('--issue')) return console.log(md);
   const body = `${md}\n\n<sub>Written by scripts/watch.mjs (daily GitHub Action).</sub>\n<!-- oneshot-watch-seen:${Buffer.from(JSON.stringify(dep.seen)).toString('base64')} -->`;
   if (issue) execFileSync('gh', ['issue', 'edit', String(issue.number), '-R', repo, '--body', body], { stdio: 'inherit' });

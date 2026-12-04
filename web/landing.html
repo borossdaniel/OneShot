@@ -1080,7 +1080,7 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
         <span class="cmd-line"><code>npx qurren share on</code><button type="button" class="copy" data-copy="npx qurren share on">Copy</button></span>
         <ul>
           <li>Only public names and versions, such as "zod 3 written, 4 is current". No code, file paths or repo names.</li>
-          <li>Your machine is a random ID, hashed again in the public dataset.</li>
+          <li>Your machine is a random ID. Only totals are published.</li>
           <li><code>npx qurren share preview</code> prints exactly what would be sent. <code>share off</code> stops it.</li>
         </ul>
       </div>
@@ -1094,7 +1094,7 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
           <div><div class="n" id="lvFound">&nbsp;</div><div class="lbl">outdated values reported in the last 90 days</div></div>
           <div><div class="n" id="lvFixed">&nbsp;</div><div class="lbl" id="lvFixedLbl">fixed by agents after Qurren flagged them</div></div>
         </div>
-        <p class="stamp" id="lvStamp">Live from <a href="/data">the open data page</a>. A value is published once 3 different machines report it.</p>
+        <p class="stamp" id="lvStamp">Live totals from <a href="/data">/data</a>. Mistakes reported on 3 or more machines improve every agent's package advice.</p>
       </div>
     </div>
   </div>
@@ -1107,7 +1107,7 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
     <div class="three">
       <div><h3>Every fact names its source</h3><p>Versions come from npm, PyPI and deps.dev, runtime dates from endoflife.date, Action versions from GitHub, model rules from Anthropic's and OpenAI's own docs. Each block says where it came from and the day it was checked, so an agent that doubts a value needs one fetch, not five.</p></div>
       <div><h3>Your code stays on your machine</h3><p>Qurren downloads public facts. It never uploads your code, paths or repo names. It keeps a local log so <code>qurren stats</code> can show what it fixed for you.</p></div>
-      <div><h3>Sharing is off unless you turn it on</h3><p>If you choose <code>qurren share on</code>, it sends anonymous notes like "zod 3 written, 4 is current": public names and versions only. Everything shared is public on <a href="/data">/data</a>. <a href="#share">Why it helps</a>.</p></div>
+      <div><h3>Sharing is off unless you turn it on</h3><p>If you choose <code>qurren share on</code>, it sends anonymous notes like "zod 3 written, 4 is current": public names and versions only. The totals are public on <a href="/data">/data</a>. <a href="#share">Why it helps</a>.</p></div>
     </div>
     <div class="switches" aria-label="Switches">
       <div><span>Package notes after an install</span><code>QURREN_NOTES=off</code></div>

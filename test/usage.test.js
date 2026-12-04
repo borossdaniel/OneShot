@@ -114,11 +114,11 @@ test('server: intake validates, de-duplicates, and the public numbers need 3 mac
   process.env.QURREN_EVENTS_FILE = join(mkdtempSync(join(tmpdir(), 'qurren-db-')), 'events.jsonl');
   const { default: events } = await import(join(out, 'events.js'));
   const { default: data } = await import(join(out, 'data.js'));
-  const call = async (h, method, body, url = '/api/x') => {
+  const call = async (h, method, body, url = '/api/x', headers = {}) => {
     let status = 0;
     let sent = '';
     const res = { setHeader() {}, status(s) { status = s; return this; }, send(b) { sent = b; return this; } };
-    await h({ method, url, body, headers: { 'x-forwarded-for': `10.0.0.${Math.floor(Math.random() * 200)}` } }, res);
+    await h({ method, url, body, headers: { 'x-forwarded-for': `10.0.0.${Math.floor(Math.random() * 200)}`, ...headers } }, res);
     return { status, json: (() => { try { return JSON.parse(sent); } catch { return sent; } })() };
   };
   const day = new Date().toISOString().slice(0, 10);
@@ -134,17 +134,31 @@ test('server: intake validates, de-duplicates, and the public numbers need 3 mac
   assert.ok(!rows.join('').includes('10.0.0.'), 'no IP stored');
   let s = await call(data, 'GET', null, '/api/data');
   assert.equal(s.json.totals.machines, 1);
-  assert.equal(s.json.items.length, 0, 'one machine is not enough to be listed');
+  assert.equal(s.json.items, undefined, 'the public endpoint has totals only');
   await post('b'.repeat(24), [ev()]);
   await post('c'.repeat(24), [ev({ found: '2' })]);
   s = await call(data, 'GET', null, '/api/data');
-  assert.equal(s.json.items[0].name, 'zod');
-  assert.equal(s.json.items[0].machines, 3);
-  assert.equal(s.json.items[0].fixedOn, 1);
-  assert.equal(s.json.items[0].wroteMost, '3');
-  const csv = await call(data, 'GET', null, '/api/data?format=csv');
-  assert.match(String(csv.json), /^# Qurren shared events\. License: CC BY 4\.0/);
-  assert.ok(!String(csv.json).includes('a'.repeat(24)), 'machine ids are re-hashed in the dataset');
+  assert.equal(s.json.totals.machines, 3);
+  assert.match(s.json.license, /^CC BY 4\.0/);
+  for (const k of ['items', 'agents', 'lookedUp']) assert.equal(s.json[k], undefined, `no ${k} in public data`);
+  assert.ok(!JSON.stringify(s.json).includes('zod'), 'no package names in public data');
+  // The detail and the raw dataset need the shared-data secret.
+  assert.equal((await call(data, 'GET', null, '/api/data?detail=1')).status, 401, 'no secret set: no detail');
+  process.env.SHARED_DATA_SECRET = 's3cret-for-tests';
+  try {
+    assert.equal((await call(data, 'GET', null, '/api/data?detail=1', { authorization: 'Bearer wrong' })).status, 401);
+    assert.equal((await call(data, 'GET', null, '/api/data?format=csv')).status, 401);
+    s = await call(data, 'GET', null, '/api/data?detail=1', { authorization: 'Bearer s3cret-for-tests' });
+    assert.equal(s.json.items[0].name, 'zod');
+    assert.equal(s.json.items[0].machines, 3);
+    assert.equal(s.json.items[0].fixedOn, 1);
+    assert.equal(s.json.items[0].wroteMost, '3');
+    const csv = await call(data, 'GET', null, '/api/data?format=csv', { authorization: 'Bearer s3cret-for-tests' });
+    assert.equal(csv.status, 200);
+    assert.ok(!String(csv.json).includes('a'.repeat(24)), 'machine ids are re-hashed in the dataset');
+  } finally {
+    delete process.env.SHARED_DATA_SECRET;
+  }
   delete process.env.QURREN_EVENTS_FILE;
 });
 
