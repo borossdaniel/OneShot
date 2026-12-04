@@ -5,6 +5,8 @@
 // Sources: endoflife.date (Node.js, Python), GitHub releases (Actions majors),
 // the official Anthropic and OpenAI SDK model lists (newest models), and the curated
 // retirement schedules in ./_data/retirements.json (from the providers' deprecation pages).
+//
+// Terms of use: www.qurren.com/terms#facts-feed (a terms field in the body and a Link header say so too).
 
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -20,6 +22,10 @@ const ACTIONS = [
   'pnpm/action-setup',
 ];
 const today = () => new Date().toISOString().slice(0, 10);
+export const FEED_TERMS = {
+  url: 'https://www.qurren.com/terms#facts-feed',
+  summary: "Free through Qurren's own tools and for your own projects, including at work. No reselling or redistributing the feed or a substantial part of it, and no building or powering a competing product or data service with it, without a written licence (hello@qurren.com).",
+};
 
 // The flywheel: package majors that Qurren users' agents keep getting wrong (opt-in shared data,
 // only values seen on 3+ machines) go back into every agent's check_package answer.
@@ -120,9 +126,10 @@ export default async function handler(req, res) {
   }
   models.checkedAt = today();
   const agentMistakes = await sharedMistakes().catch((e) => (errors.push(`shared: ${e.message}`), {}));
-  const body = { generatedAt: new Date().toISOString(), runtimes: rt, actions: acts, models, retirements: retire, agentMistakes, errors };
+  const body = { generatedAt: new Date().toISOString(), terms: FEED_TERMS, runtimes: rt, actions: acts, models, retirements: retire, agentMistakes, errors };
   res.setHeader('content-type', 'application/json; charset=utf-8');
   res.setHeader('access-control-allow-origin', '*');
+  res.setHeader('link', `<${FEED_TERMS.url}>; rel="terms-of-service"`);
   res.setHeader('cache-control', 'public, s-maxage=21600, stale-while-revalidate=86400');
   res.status(200).send(JSON.stringify(body));
 }

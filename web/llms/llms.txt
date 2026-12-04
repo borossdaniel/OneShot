@@ -16,7 +16,8 @@ Pricing for the API: __FREE_CALLS__ free calls every month per organisation, the
 
 - [Qurren for teams](https://www.qurren.com/teams): what the API does, pricing, measured results
 - [Integrations](https://www.qurren.com/integrations): setup for Claude Code, Cursor, Codex, Agent SDKs, LangChain and plain HTTP
-- [Open data](https://www.qurren.com/data): what coding agents get wrong, CC BY 4.0
+- [Research data](https://www.qurren.com/data): what coding agents get wrong, CC BY 4.0
+- [Facts feed terms](https://www.qurren.com/terms#facts-feed): www.qurren.com/facts.json is free through Qurren's tools and for your own projects; no reselling, redistribution or competing products without a licence
 - [Trust centre](https://www.qurren.com/trust): security, data handling, sub-processors
 - [Source on GitHub](https://github.com/borossdaniel/Qurren) and [npm package](https://www.npmjs.com/package/qurren)
 

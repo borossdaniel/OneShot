@@ -33,6 +33,8 @@ Useful commands:
 
 GitHub Action: add `- uses: borossdaniel/Qurren@v1` after `actions/checkout`.
 
+Facts feed: the tools read www.qurren.com/facts.json between releases. It is free through Qurren's tools and for your own projects, including at work; reselling or redistributing it, or using it to power a competing product or data service, needs a written licence (https://www.qurren.com/terms#facts-feed). Research data on https://www.qurren.com/data is CC BY 4.0.
+
 Privacy: the tools send no code. To compare versions they send dependency names to public registries (registry.npmjs.org, pypi.org, api.deps.dev); names from private registries configured in .npmrc, .yarnrc.yml or a private Python index are skipped. Sharing anonymous corrections is opt-in (`qurren share on`).
 
 ## MCP tools (local and hosted)

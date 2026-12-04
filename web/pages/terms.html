@@ -8,12 +8,13 @@
     <li>The tools are free and source-available under FSL-1.1-MIT; versions up to 0.7.0 are MIT.</li>
     <li>The website, repo check, badges, status page and <code>/facts.json</code> are free and provided as-is.</li>
     <li>Results are generated automatically; check important decisions against the official source.</li>
+    <li>The live facts feed is free through our tools and for your own projects; reselling it or powering a competing product needs a licence. Research data on /data is CC BY 4.0.</li>
     <li>The hosted API, its dashboard and billing follow <a href="__APP_URL__/terms">the API terms</a>.</li>
   </ul>
 </div>
 
 <h2>What these terms cover</h2>
-<p>The website qurren.com, the repo check, README badges, the status page, the reports and open data, and the hosted facts at <code>/facts.json</code>, all provided by __COMPANY_NAME__ (see the <a href="/imprint">imprint</a>). By using them you agree to these terms.</p>
+<p>The website qurren.com, the repo check, README badges, the status page, the reports and research data, and the facts feed at <code>/facts.json</code>, all provided by __COMPANY_NAME__ (see the <a href="/imprint">imprint</a>). By using them you agree to these terms.</p>
 
 <h2>The software</h2>
 <p>The Qurren code (npm package <code>qurren</code>, MCP server, Claude Code plugin and GitHub Action) is free and source-available under the <a href="https://github.com/borossdaniel/Qurren/blob/main/LICENSE">Functional Source License, FSL-1.1-MIT</a>, from version 0.7.1. You may use, read and modify it, including inside your company; you may not offer a competing commercial product built from it. Each version becomes MIT two years after its release. Versions up to and including 0.7.0 were released under the MIT licence and stay MIT. The licence that comes with each version governs your use of that version.</p>
@@ -27,8 +28,17 @@
 <h2>Results are not advice</h2>
 <p>Facts, checks, badges, reports and data are generated automatically from public sources. They can be incomplete, out of date or wrong, for example when a provider changes a retirement date. Check important decisions against the official source before you rely on them.</p>
 
-<h2>Open data</h2>
-<p>The data on <a href="/data">/data</a> and its downloads are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Please credit "Qurren, qurren.com".</p>
+<h2 id="facts-feed">The facts feed</h2>
+<p>The facts feed is the machine-readable file of current model names, retirement dates, GitHub Actions versions and runtimes at <code>www.qurren.com/facts.json</code> (and its fallback address), which Qurren's tools read so they stay current between releases.</p>
+<ul>
+  <li><strong>Free to use</strong> through Qurren's own tools (the CLI, MCP server, Claude Code plugin and GitHub Action) and directly in your own projects, including at work.</li>
+  <li><strong>Not allowed</strong> without a written licence: reselling or redistributing the feed or a substantial part of it, and using it to build or power a competing product or data service.</li>
+  <li>For a commercial licence, write to <a href="mailto:__COMPANY_EMAIL__">__COMPANY_EMAIL__</a>. Companies that want the same facts inside their products can also use <a href="/teams">the Qurren API</a>.</li>
+</ul>
+<p>The feed says so itself: a <code>terms</code> field in the JSON and a <code>Link</code> header point here. The facts are gathered from public sources, which keep their own terms; these terms cover our selection, structure and the feed as a service.</p>
+
+<h2>Research data</h2>
+<p>The research data is meant to be cited: the numbers and downloads on <a href="/data">/data</a> (the field study of public repos, the shared anonymous statistics and our benchmark results) and the totals in our <a href="/reports/ai-companies-ship-retired-models">reports</a>. It is licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: reuse it with credit to "Qurren, qurren.com". The live facts feed is not research data and follows the feed terms above.</p>
 
 <h2>Liability</h2>
 <p>To the extent the law allows, __COMPANY_NAME__ is not liable for any damage that results from using the website, its results or the tools, including lost revenue, downtime or data loss. Nothing in these terms limits liability that cannot be limited by law, such as for intent or gross negligence.</p>
