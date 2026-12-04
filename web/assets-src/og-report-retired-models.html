@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Share image for /reports/ai-companies-ship-retired-models. Render at 1200x630 into web/static/og-report-retired-models.png. -->
+<link rel="stylesheet" href="fonts-local.css">
+<style>
+html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#060606}
+body{font-family:"Instrument Sans",sans-serif;color:#f5f3ef;position:relative}
+.glow{position:absolute;right:-200px;top:-240px;width:760px;height:760px;border-radius:50%;background:radial-gradient(circle,rgba(255,79,31,.22),rgba(255,79,31,0) 65%)}
+.wrap{position:absolute;inset:56px 64px;display:flex;flex-direction:column;justify-content:space-between}
+.top{display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:14px;font:600 30px "IBM Plex Mono",monospace;letter-spacing:-.01em}
+.tag{font:600 18px "IBM Plex Mono",monospace;color:#c9c5bf;border:1px solid #2a2a2a;border-radius:999px;padding:8px 16px;background:#0e0e0e}
+.row{display:flex;gap:56px;align-items:center}
+h1{margin:0;font:800 66px/1.02 "Archivo",sans-serif;font-stretch:100%;letter-spacing:-.035em;width:600px}
+h1 span{color:#ff4f1f}
+.cells{display:grid;grid-template-columns:repeat(8,38px);gap:8px}
+.cells i{width:38px;height:38px;border-radius:7px;background:#141312;border:1px solid #2c2a27}
+.cells i.r{background:#ff4f1f;border-color:#ff4f1f}
+.cells i.s{background:#3a1a0d;border-color:#8a3415}
+.bottom{display:flex;align-items:center;gap:16px}
+.stat{font:500 22px "Instrument Sans",sans-serif;color:#c9c5bf}
+.stat strong{color:#f5f3ef;font-weight:600}
+.url{margin-left:auto;font:600 22px "IBM Plex Mono",monospace;color:#ff4f1f}
+</style></head><body>
+<div class="glow"></div>
+<div class="wrap">
+  <div class="top"><div class="logo"><img src="../brand/icon.svg" width="48" height="48" alt="">Qurren</div><div class="tag">Report · Dec 2026</div></div>
+  <div class="row">
+    <h1>1 in 5 AI coding companies ships an AI model that's <span>already retired.</span></h1>
+    <div class="cells" id="cells"></div>
+  </div>
+  <div class="bottom">
+    <div class="stat">One square per company: <strong>47</strong> companies, <strong>77</strong> public repos</div>
+    <div class="url">qurren.com</div>
+  </div>
+</div>
+<script>
+const c = document.getElementById('cells');
+for (let k = 0; k < 47; k++) { const i = document.createElement('i'); if (k < 10) i.className = 'r'; else if (k < 12) i.className = 's'; c.append(i); }
+</script>
+</body></html>

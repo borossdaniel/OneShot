@@ -54,7 +54,7 @@ const SHELL_JS = readFileSync(join(here, 'shell.js'), 'utf8').trim();
 // Who runs Qurren: the same details as the API app's lib/company.ts.
 const COMPANY = { name: 'Findwell', address: 'Van Vollenhovenstraat 3-213, 3016 BE Rotterdam, the Netherlands', kvk: '92838812', vat: 'NL004923839B69', email: 'hello@qurren.com' };
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-function shareTags({ title, desc, path, noindex, themeColor = '#ffffff' }) {
+function shareTags({ title, desc, path, noindex, themeColor = '#ffffff', og = '/og.png', ogAlt = 'Qurren: your agent, right the first time. The agent wrote claude-opus-4-8, checkout@v4 and node:24; Qurren gives it 5.5, v7 and 26.' }) {
   const url = SITE + path;
   return [
     noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">`,
@@ -63,14 +63,14 @@ function shareTags({ title, desc, path, noindex, themeColor = '#ffffff' }) {
     '<meta property="og:type" content="website">',
     '<meta property="og:site_name" content="Qurren">',
     `<meta property="og:url" content="${url}">`,
-    `<meta property="og:image" content="${SITE}/og.png">`,
+    `<meta property="og:image" content="${SITE}${og}">`,
     '<meta property="og:image:width" content="1200">',
     '<meta property="og:image:height" content="630">',
-    '<meta property="og:image:alt" content="Qurren: your agent, right the first time. The agent wrote claude-opus-4-8, checkout@v4 and node:24; Qurren gives it 5.5, v7 and 26.">',
+    `<meta property="og:image:alt" content="${esc(ogAlt)}">`,
     '<meta name="twitter:card" content="summary_large_image">',
     `<meta name="twitter:title" content="${esc(title)}">`,
     `<meta name="twitter:description" content="${esc(desc)}">`,
-    `<meta name="twitter:image" content="${SITE}/og.png">`,
+    `<meta name="twitter:image" content="${SITE}${og}">`,
     `<meta name="theme-color" content="#f8f6f1" media="(prefers-color-scheme: light)">`,
     `<meta name="theme-color" content="${themeColor === '#ffffff' ? '#0b0b0a' : themeColor}" media="(prefers-color-scheme: dark)">`,
     `<link rel="icon" href="${favicon}" type="image/svg+xml">`,
@@ -141,7 +141,7 @@ function footerHtml() {
       </div>
       <div class="ft-cols">
         ${col('Product', [['/', 'Open-source tool'], ['/teams', 'API for teams'], ['/integrations', 'Integrations'], [`${APP_URL}/docs`, 'API docs'], ['/changelog', 'Changelog'], ['/status', 'Status']])}
-        ${col('Company', [['/contact-sales', 'Contact sales'], ['/trust', 'Trust centre'], ['/trust#disclosure', 'Report a vulnerability'], ['/data', 'Open data'], ['https://github.com/borossdaniel/Qurren', 'GitHub']])}
+        ${col('Company', [['/contact-sales', 'Contact sales'], ['/trust', 'Trust centre'], ['/trust#disclosure', 'Report a vulnerability'], ['/data', 'Open data'], ['/reports/ai-companies-ship-retired-models', 'Report: retired AI models'], ['https://github.com/borossdaniel/Qurren', 'GitHub']])}
         ${col('Legal', [['/legal/dpa', 'DPA'], ['/privacy', 'Privacy (open source)'], [`${APP_URL}/privacy`, 'Privacy (API)'], ['/terms', 'Terms'], ['/imprint', 'Imprint']])}
       </div>
     </div>
@@ -273,7 +273,7 @@ function renderPage(file, dir, prose) {
 <head>
 ${head.replace('<title>Qurren</title>', `<title>${esc(t)}</title>`)}
 <meta name="description" content="${esc(meta.desc)}">
-${shareTags({ title: t, desc: meta.desc, path, noindex: meta.noindex, themeColor: THEME === 'dark' ? '#0b0b0a' : '#ffffff' })}
+${shareTags({ title: t, desc: meta.desc, path, noindex: meta.noindex, og: meta.og, ogAlt: meta.ogAlt, themeColor: THEME === 'dark' ? '#0b0b0a' : '#ffffff' })}
 <style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}
 ${SHELL_CSS}</style>
 </head>

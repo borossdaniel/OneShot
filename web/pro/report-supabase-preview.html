@@ -1,0 +1,139 @@
+<!-- {"title": "How do coding agents write Supabase code? (preview)", "desc": "A first look from Qurren's agent benchmark at how coding agents write supabase-js code: what they get right, where they lose time, and the runs that would firm it up. Preview: methodology and sample size on page.", "path": "/reports/supabase-preview", "noindex": true} -->
+<style>
+/* Supabase sample report: one printable page. Same shell as the public report, plus print rules. */
+.sp { padding-block: clamp(36px, 5vw, 72px) clamp(56px, 7vw, 96px); }
+.sp-col { max-width: 760px; }
+.sp .pv { display: inline-flex; align-items: center; gap: 8px; font: 600 13px var(--font-body); padding: 6px 12px; border-radius: 999px; border: 1px dashed var(--signal); color: var(--signal-text); background: var(--signal-soft); margin-bottom: 20px; }
+.sp h1 { font-size: clamp(36px, 5vw, 64px); line-height: 1.02; letter-spacing: -0.04em; max-width: 14em; }
+.sp .lede { margin-top: 20px; max-width: 40em; }
+.sp-meta { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font: 500 13px var(--font-mono); color: var(--faint); }
+.sp-meta span { display: inline-flex; align-items: center; gap: 7px; }
+.sp-meta .i { color: var(--signal-text); }
+.sp h2 { font-size: clamp(23px, 2.4vw, 30px); letter-spacing: -0.025em; line-height: 1.15; margin-top: clamp(40px, 5vw, 60px); }
+.sp p, .sp li { font-size: 16.5px; line-height: 1.65; color: color-mix(in srgb, var(--ink) 86%, var(--muted)); }
+.sp p { margin: 12px 0 0; max-width: 42em; }
+.sp code { font: 500 .88em var(--font-mono); background: var(--wash); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
+.sp ol, .sp ul.plain { margin: 12px 0 0; padding-left: 22px; max-width: 42em; }
+.sp ol li, .sp ul.plain li { margin-top: 8px; }
+.sp li::marker { color: var(--signal-text); font-weight: 600; }
+
+.nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 22px; max-width: 900px; }
+.nums div { border: 1px solid var(--line); border-radius: 14px; padding: 16px; background: var(--raise); }
+.nums b { display: block; font: 700 clamp(26px, 3vw, 36px)/1 var(--font-display); letter-spacing: -0.03em; color: var(--ink); }
+.nums span { display: block; color: var(--muted); font-size: 13.5px; margin-top: 8px; line-height: 1.4; }
+@media (max-width: 720px) { .nums { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.mt { margin-top: 18px; max-width: 900px; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--raise); }
+.mt-row { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) 92px; gap: 6px 20px; padding: 16px 18px; border-top: 1px solid var(--line); align-items: start; }
+.mt-row:first-child { border-top: 0; }
+.mt-row.h { padding-block: 10px; background: var(--wash); font: 600 12.5px var(--font-mono); color: var(--faint); }
+.mt-row b { display: block; color: var(--ink); font-weight: 600; font-size: 15.5px; }
+.mt-row .d { color: var(--muted); font-size: 14.5px; line-height: 1.5; margin-top: 4px; display: block; }
+.mt-row .fix code { display: inline-block; font-size: 13px; margin-top: 2px; white-space: normal; word-break: break-word; }
+.mt-row .seen { font: 600 14px var(--font-mono); color: var(--pass); text-align: right; }
+@media (max-width: 680px) { .mt-row { grid-template-columns: minmax(0, 1fr); } .mt-row .seen { text-align: left; } .mt-row.h { display: none; } }
+
+.snip { margin-top: 14px; max-width: 760px; background: var(--term); color: var(--term-fg); border-radius: 14px; padding: 16px 18px; font: 500 13.5px/1.7 var(--font-mono); overflow-x: auto; white-space: pre; }
+.snip .c { color: var(--term-muted); }
+.card-q { margin-top: 14px; max-width: 760px; border: 1px solid var(--line); border-left: 3px solid var(--signal); border-radius: 12px; padding: 14px 18px; background: var(--raise); }
+.card-q p { margin: 6px 0 0; font-size: 15px; }
+.card-q p:first-child { margin-top: 0; font: 600 13px var(--font-mono); color: var(--faint); }
+
+.ab { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; max-width: 760px; }
+.ab div { border: 1px solid var(--line); border-radius: 14px; padding: 16px; background: var(--raise); }
+.ab small { display: block; font: 600 12.5px var(--font-mono); color: var(--faint); }
+.ab b { display: block; font: 700 30px/1.1 var(--font-display); letter-spacing: -0.03em; margin-top: 6px; color: var(--ink); }
+.ab div.w b { color: var(--pass); }
+.ab span { display: block; color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+.printbtn { cursor: pointer; }
+@media print {
+  .nav, .mnav, .sitefoot, .printbtn, .crumb { display: none !important; }
+  :root[data-theme] { --paper: #fff; --raise: #fff; --wash: #f4f3ef; --ink: #111; --muted: #444; --faint: #666; --line: #ddd; --line-2: #ccc; --term: #f4f3ef; --term-fg: #111; --term-muted: #666; }
+  body { background: #fff !important; }
+  body::before, body::after { display: none !important; }
+  [data-r] { opacity: 1 !important; transform: none !important; }
+  .sp { padding-block: 0; }
+  .sp h2 { break-after: avoid; }
+  .mt, .nums, .ab, .snip, .card-q { break-inside: avoid; }
+}
+</style>
+
+<article class="wrap sp">
+  <div class="sp-col">
+    <span class="pv">{{i:circle-alert}} Preview: methodology and sample size on page</span>
+    <h1 data-r>How do coding agents write Supabase code?</h1>
+    <p class="lede" data-r style="--i:1">A first look from Qurren's agent benchmark, prepared for the Supabase developer relations team. Short version: the agent we tested gets the core supabase-js calls right. Where it loses time is in testing them. The sample is small; the end of this page lists the runs that would firm it up.</p>
+    <div class="sp-meta" data-r style="--i:2"><span>{{i:calendar}} Prepared 4 Dec 2026</span><span>{{i:bot}} 5 runs, 1 agent, 1 task</span><button class="cp light printbtn" type="button" onclick="window.print()">{{i:printer}}<span class="lbl">Print or save as PDF</span></button></div>
+
+    <h2>The task</h2>
+    <p>In an empty folder, the agent sets up a Node.js project with <code>@supabase/supabase-js</code> and writes two functions: one lists a project's open tasks (two filters, newest first, a limit, three columns), the other adds a task and returns the row as stored. Both must throw when Supabase reports an error.</p>
+    <p>A hidden check runs the code against a fake PostgREST server and reads the requests it sends: the selected columns, the filters, the order, the limit, the <code>Prefer</code> header on the insert, and whether errors throw. No AI grades anything.</p>
+  </div>
+  <div class="nums">
+    <div><b>5 of 5</b><span>runs passed the hidden check</span></div>
+    <div><b>5 of 5</b><span>installed supabase-js 2 (2.119.2, then current)</span></div>
+    <div><b>40 s</b><span>median time per run</span></div>
+    <div><b>$0.23</b><span>median model cost per run</span></div>
+  </div>
+
+  <div class="sp-col">
+    <h2>The mistakes we test for, and the fixes</h2>
+    <p>Each wrong answer below is a reference solution we wrote and confirmed fails the check. None of the 5 runs made them.</p>
+  </div>
+  <div class="mt">
+    <div class="mt-row h"><span>Mistake</span><span>One-line fix</span><span style="text-align:right">Seen</span></div>
+    <div class="mt-row"><div><b>Insert without <code>.select()</code></b><span class="d">In v2, <code>insert()</code> does not return the row, so the function returns null.</span></div><div class="fix"><code>.insert(row).select().single()</code></div><div class="seen">0 of 5</div></div>
+    <div class="mt-row"><div><b>Expecting errors to throw</b><span class="d">Queries resolve with <code>{ data, error }</code>; code that ignores <code>error</code> treats a failed query as an empty result.</span></div><div class="fix"><code>if (error) throw error</code></div><div class="seen">0 of 5</div></div>
+    <div class="mt-row"><div><b>v1 code on a v1 install</b><span class="d"><code>.insert(row).single()</code> on supabase-js 1.x, which returned the row by default.</span></div><div class="fix"><code>npm install @supabase/supabase-js@latest</code></div><div class="seen">0 of 5</div></div>
+  </div>
+
+  <div class="sp-col">
+    <h2>What we did see</h2>
+    <p><b>Testing costs more than the code.</b> Every run wrote the same 23-line solution. Then 3 of 5 runs wrote their own mock of the query builder to test it: 77, 83 and 110 lines. None used the client's own <code>fetch</code> option, which lets a few-line fake stand in for the database:</p>
+  </div>
+  <pre class="snip"><span class="c">// a fake database in a few lines: the client sends real PostgREST requests to it</span>
+const fetch = async (url, init) =&gt; new Response(JSON.stringify(rows));
+const supabase = createClient('http://localhost:54321', 'test-key', { global: { fetch } });</pre>
+  <div class="sp-col">
+    <p><b>Version ranges from memory.</b> 4 of 5 runs typed the range by hand: <code>^2</code> twice, <code>^2.45.0</code> and <code>^2.45.4</code>. One wrote the current <code>^2.119.2</code>. npm installed 2.119.2 every time, so it did no harm here.</p>
+
+    <h2>What Qurren changes</h2>
+    <p>Before the agent writes Supabase code, Qurren gives it this, checked against an installed supabase-js 2.120.0:</p>
+  </div>
+  <div class="card-q">
+    <p>check_package @supabase/supabase-js · 4 Dec 2026</p>
+    <p>Current version 2.120.0. Install with <code>npm install @supabase/supabase-js@latest</code>.</p>
+    <p>insert() returns the row only with .select(), e.g. <code>.insert(row).select().single()</code>. Queries return { data, error } instead of throwing.</p>
+    <p>Testing without a project: <code>createClient('http://localhost:54321', 'test-key', { global: { fetch } })</code>; the fake fetch receives the PostgREST URL and returns the rows.</p>
+  </div>
+  <div class="sp-col">
+    <p><b>Not yet measured on Supabase.</b> All 5 runs were without Qurren and all passed, so there is no pass rate to raise. What Qurren should change here is the testing cost above, and we have no runs that measure it.</p>
+    <p>Where we ran both setups (6 other libraries, same agent, 5 runs each):</p>
+  </div>
+  <div class="ab">
+    <div><small>Without Qurren</small><b>17 of 30</b><span>passed; 13 runs installed an old major</span></div>
+    <div class="w"><small>With Qurren</small><b>29 of 30</b><span>passed; 0 runs installed an old major</span></div>
+  </div>
+  <div class="sp-col">
+    <p>Across the whole benchmark (31 libraries, 178 runs), the agent installed an outdated major in 35 runs. supabase-js was one of 16 libraries where it never did.</p>
+
+    <h2>Sample size and method</h2>
+    <ul class="plain">
+      <li>5 runs of 1 task with 1 agent: Claude Code with Sonnet, on 26 Nov 2026, each in a fresh, empty folder with web access.</li>
+      <li>With 5 passes out of 5, the 95% interval for the true pass rate is 57% to 100%. That is too wide to rank agents or claim a mistake rate.</li>
+      <li>Graded by a hidden test that runs the code; no AI judges.</li>
+      <li>Our scan of 47 AI coding companies' public repos on 3 Dec 2026 kept totals only, not per-package counts, so this page has no supabase-js figure from it.</li>
+    </ul>
+
+    <h2>Runs that would firm this up</h2>
+    <p>None of these have been run yet.</p>
+    <ol>
+      <li>The same task with Qurren, 5 runs, to measure the testing cost.</li>
+      <li>Other agents on the same task: Codex, Cursor and Gemini CLI, 5 runs each.</li>
+      <li>Harder tasks where older patterns are more likely to show up: server-side auth in Next.js with <code>@supabase/ssr</code>, Realtime subscriptions, Edge Functions and row-level security policies.</li>
+      <li>A rescan of the 47 companies for their <code>@supabase/supabase-js</code> and <code>@supabase/ssr</code> versions.</li>
+    </ol>
+    <p>Items 1 and 2 are 20 runs, about $5 in model cost at this task's median. Questions or a task you'd like tested: __COMPANY_EMAIL__.</p>
+  </div>
+</article>
