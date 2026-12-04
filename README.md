@@ -257,7 +257,7 @@ Versions, runtimes and newest models: read live from the official sources, at mo
 
 ## Status
 
-- **Version:** 0.5. Live facts, retirement guard, GitHub Action, Claude Code plugin, MCP server, team rules, opt-in open data.
+- **Version:** 0.7. Live facts, retirement guard, GitHub Action, Claude Code plugin, MCP server, team rules, opt-in open data, package notes, `check_request`, repo health, `doctor`, and Qurren Team (`setup --key`).
 - **Agents:** the benchmark runs Claude Code (Sonnet). The MCP tools work in any MCP app; Codex and Gemini benchmark runs are next.
 - **Tasks:** 37 (31 libraries, 6 live facts).
 
