@@ -16,6 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - run: curl -fsS --max-time 30 -H "x-status-secret: $SECRET" "https://www.qurren.com/api/status?record=1"
+      - run: |
+          curl -fsS --max-time 30 -H "x-status-secret: $SECRET" "https://www.qurren.com/api/status?record=1"
         env:
           SECRET: ${{ secrets.STATUS_RECORD_SECRET }}
