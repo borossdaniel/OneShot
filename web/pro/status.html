@@ -68,21 +68,22 @@
 .hub .ico { width: 38px; height: 38px; font-size: 18px; color: var(--signal-text); }
 .hub b { display: block; font-weight: 600; }
 .hub small { display: block; font: 12.5px var(--font-mono); color: var(--faint); margin-top: 2px; }
-.legs { list-style: none; margin: 0; padding: 10px 0 0 22px; position: relative; display: grid; gap: 10px; }
-.legs::before { content: ""; position: absolute; left: 22px; top: 0; bottom: 26px; width: 2px; background: var(--line-2); }
-@media (min-width: 700px) {
-  .legs { padding: 0 0 0 28px; }
-  .legs::before { left: 28px; top: 26px; bottom: 26px; }
-  .legs::after { content: ""; position: absolute; left: 0; top: 50%; width: 28px; height: 2px; background: var(--line-2); }
-}
-.legs li { display: grid; grid-template-columns: 22px minmax(0, 1fr); align-items: center; position: relative; }
-@media (min-width: 700px) { .legs li { grid-template-columns: minmax(36px, 1fr) auto; } }
-.leg { height: 2px; background: var(--line-2); position: relative; overflow: visible; transition: background .3s; }
-.leg i { position: absolute; top: -3px; left: 0; width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: 0; }
-.legs li.up .leg { background: color-mix(in srgb, var(--pass) 55%, var(--line-2)); color: var(--pass); }
-.legs li.degraded .leg { background: #f2c14e; color: #f2c14e; }
-.legs li.down .leg { background: #ff5a5a; color: #ff5a5a; background-image: repeating-linear-gradient(90deg, transparent 0 6px, var(--raise) 6px 10px); }
-@media (prefers-reduced-motion: no-preference) { .legs li.go .leg i { animation: hop .7s var(--ease) both; } @keyframes hop { 0% { left: 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { left: calc(100% - 8px); opacity: 0; } } }
+.pmap { position: relative; }
+.legs { list-style: none; margin: 0; padding: 18px 0 0 0; position: relative; display: grid; gap: 10px; }
+@media (min-width: 700px) { .legs { padding: 0; } }
+.legs li { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; position: relative; }
+@media (min-width: 700px) { .legs li { grid-template-columns: minmax(72px, 1fr) auto; } }
+.leg { display: block; height: 2px; visibility: hidden; }
+/* One drawn line per component, from Frankfurt to its box; drawn by script from the real box positions so nothing overshoots. */
+.wires { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 0; }
+.wires path { fill: none; stroke: var(--line-2); stroke-width: 2; stroke-linecap: round; transition: stroke .3s; }
+.wires path.up { stroke: color-mix(in srgb, var(--pass) 55%, var(--line-2)); }
+.wires path.degraded { stroke: #f2c14e; }
+.wires path.down { stroke: #ff5a5a; stroke-dasharray: 6 5; }
+.wdot { position: absolute; left: 0; top: 0; width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: 0; pointer-events: none; z-index: 0; offset-rotate: 0deg; color: var(--pass); }
+.wdot.degraded { color: #f2c14e; } .wdot.down { color: #ff5a5a; }
+@media (prefers-reduced-motion: no-preference) { .wdot.go { animation: run .8s var(--ease) both; } @keyframes run { 0% { offset-distance: 0%; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } } }
+.legs .tgt { position: relative; z-index: 1; }
 .tgt { display: flex; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; background: var(--raise); min-width: 0; }
 .tgt b { display: block; font-weight: 600; font-size: 14.5px; }
 .tgt small { display: block; font: 12px var(--font-mono); color: var(--faint); overflow-wrap: anywhere; }
@@ -124,7 +125,8 @@
       <h2 id="probeT" data-r>How it's checked</h2>
       <p data-r style="--i:1">Every 30 seconds a function in <span id="region2">Frankfurt</span> calls each component and times the full answer. Slower than 2.5 s counts as degraded; an error or an 8-second timeout counts as down. Every 5 minutes one round is stored for the history above.</p>
     </div>
-    <div class="pmap" data-r style="--i:2">
+    <div class="pmap" id="pmap" data-r style="--i:2">
+      <svg class="wires" id="wires" aria-hidden="true"></svg>
       <div class="hub"><span class="ico">{{i:map-pin}}</span><div><b id="region3">Frankfurt</b><small>fra1 · every 30 s</small></div></div>
       <ol class="legs" id="legs" aria-label="Live response times">
         <li data-id="api"><span class="leg"><i></i></span><span class="tgt"><span><b>API</b><small>api.qurren.com/v1</small></span><span class="lms"><span class="skel"></span></span></span></li>
@@ -146,6 +148,47 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const EVERY = 30;
   const LABEL = { up: 'Operational', degraded: 'Degraded', down: 'Down' };
+
+  // "How it's checked": one line per component, measured from the real boxes so each line ends exactly at its box.
+  // Wide: smooth curves fanning out from Frankfurt's right edge. Narrow: Frankfurt on top, rounded elbows down the left.
+  const pmap = $('pmap'), wires = $('wires'), hub = pmap.querySelector('.hub');
+  const NS = 'http://www.w3.org/2000/svg';
+  const wireState = {};
+  const dots = {};
+  function drawWires() {
+    const P = pmap.getBoundingClientRect(), H = hub.getBoundingClientRect();
+    if (!P.width) return;
+    wires.setAttribute('viewBox', `0 0 ${P.width} ${P.height}`);
+    wires.textContent = '';
+    for (const li of pmap.querySelectorAll('#legs li')) {
+      const id = li.dataset.id, T = li.querySelector('.tgt').getBoundingClientRect();
+      const tx = T.left - P.left, ty = T.top + T.height / 2 - P.top;
+      let d;
+      if (H.right <= T.left - 24) {
+        const sx = H.right - P.left, sy = H.top + H.height / 2 - P.top, mx = sx + (tx - sx) / 2;
+        d = `M${sx} ${sy} C${mx} ${sy} ${mx} ${ty} ${tx} ${ty}`;
+      } else {
+        const sx = H.left - P.left + 22, sy = H.bottom - P.top, r = Math.min(12, (tx - sx) / 2);
+        d = `M${sx} ${sy} V${ty - r} Q${sx} ${ty} ${sx + r} ${ty} H${tx}`;
+      }
+      const path = document.createElementNS(NS, 'path');
+      path.setAttribute('d', d);
+      if (wireState[id]) path.setAttribute('class', wireState[id]);
+      wires.appendChild(path);
+      let dot = dots[id];
+      if (!dot) { dot = dots[id] = document.createElement('i'); dot.className = 'wdot'; pmap.appendChild(dot); }
+      dot.style.offsetPath = `path('${d}')`;
+    }
+  }
+  function wireStatus(id, status) {
+    wireState[id] = status;
+    drawWires();
+    const dot = dots[id];
+    if (dot && !reduce) { dot.className = 'wdot ' + status; void dot.offsetWidth; dot.classList.add('go'); }
+  }
+  new ResizeObserver(drawWires).observe(pmap);
+  document.fonts?.ready.then(drawWires);
+  drawWires();
   const TITLE = { up: 'All systems normal', degraded: 'Partly degraded', down: 'Outage in progress' };
   const samples = {};
   let checkedAt = null;
@@ -177,8 +220,8 @@
         const leg = document.querySelector(`#legs li[data-id="${c.id}"]`);
         if (leg) {
           leg.className = c.status;
-          void leg.offsetWidth; leg.classList.add('go');
           leg.querySelector('.lms').innerHTML = c.status === 'down' && !c.code ? c.error : `${c.ms}<small>ms</small>`;
+          wireStatus(c.id, c.status);
         }
         row.querySelector('.c-live').innerHTML = `<span class="pill-s ${c.status}"><i></i>${LABEL[c.status]}</span><span class="ms">${c.status === 'down' && !c.code ? c.error : c.ms + '<small>ms</small>'}</span>${spark(samples[c.id])}`;
       }
