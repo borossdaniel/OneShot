@@ -20,7 +20,11 @@ function repo({ remote = 'git@github.com:acme/app.git', workflows = {} } = {}) {
 }
 const SCHED = 'on:\n  schedule:\n    - cron: "0 3 * * 1"\njobs: {}\n';
 
-test('githubRepo reads the origin remote (ssh and https forms)', () => {
+test('githubRepo reads the origin remote (ssh and https forms)', (t) => {
+  // Inside GitHub Actions, a non-GitHub remote falls back to GITHUB_REPOSITORY; test the plain case here.
+  const saved = process.env.GITHUB_ACTIONS;
+  delete process.env.GITHUB_ACTIONS;
+  t.after(() => { if (saved !== undefined) process.env.GITHUB_ACTIONS = saved; });
   assert.equal(githubRepo(repo()), 'acme/app');
   assert.equal(githubRepo(repo({ remote: 'https://github.com/acme/web-app.git' })), 'acme/web-app');
   assert.equal(githubRepo(repo({ remote: 'https://gitlab.com/acme/x.git' })), null);
