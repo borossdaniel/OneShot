@@ -629,19 +629,15 @@ __FOOTER__
   })();
   (() => {
     const box = $('gridbg'); if (!box) return;
-    const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), cell = 48, sq = [];
-    let cols = 0, rows = 0;
-    const place = (r) => { r.setAttribute('x', Math.floor(Math.random() * cols) * cell + .5); r.setAttribute('y', Math.floor(Math.random() * rows) * cell + .5); };
-    const build = () => {
-      cols = Math.ceil(box.clientWidth / cell); rows = Math.ceil(box.clientHeight / cell);
-      svg.setAttribute('viewBox', `0 0 ${cols * cell} ${rows * cell}`); svg.setAttribute('preserveAspectRatio', 'xMidYMin slice'); svg.replaceChildren(); sq.length = 0;
-      for (let i = 0; i <= cols; i++) { const l = document.createElementNS(NS, 'line'); l.setAttribute('x1', i * cell); l.setAttribute('x2', i * cell); l.setAttribute('y1', 0); l.setAttribute('y2', rows * cell); svg.append(l); }
-      for (let j = 0; j <= rows; j++) { const l = document.createElementNS(NS, 'line'); l.setAttribute('y1', j * cell); l.setAttribute('y2', j * cell); l.setAttribute('x1', 0); l.setAttribute('x2', cols * cell); svg.append(l); }
-      for (let n = 0; n < 12; n++) { const r = document.createElementNS(NS, 'rect'); r.setAttribute('class', 'sq'); r.setAttribute('width', cell - 1); r.setAttribute('height', cell - 1); place(r); svg.append(r); sq.push(r); }
-    };
-    box.append(svg); build();
+    // Grid lines are the element's CSS background; only these few squares move (opacity on the compositor),
+    // and only while the hero is on screen.
+    const cell = 48, sq = [];
+    const place = (s) => { const cols = Math.max(1, Math.floor(box.clientWidth / cell)), rows = Math.max(1, Math.floor(box.clientHeight / cell)); s.style.transform = `translate(${Math.floor(Math.random() * cols) * cell + 1}px, ${Math.floor(Math.random() * rows) * cell + 1}px)`; };
+    for (let n = 0; n < 12; n++) { const s = document.createElement('i'); s.className = 'sq'; place(s); box.append(s); sq.push(s); }
     if (reduce) return;
-    let i = 0; setInterval(() => { const r = sq[i++ % sq.length]; if (r.classList.contains('on')) { r.classList.remove('on'); setTimeout(() => { place(r); r.classList.add('on'); }, 1700); } else r.classList.add('on'); }, 450);
+    let i = 0, seen = true;
+    if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(box);
+    setInterval(() => { if (!seen || document.hidden) return; const s = sq[i++ % sq.length]; if (s.classList.contains('on')) { s.classList.remove('on'); setTimeout(() => { place(s); s.classList.add('on'); }, 1500); } else s.classList.add('on'); }, 450);
   })();
 
   // Hero: an agent session using the API, step by step, on a loop (real engine output).

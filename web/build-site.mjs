@@ -13,9 +13,17 @@ mkdirSync(out, { recursive: true });
 
 const src = readFileSync(join(here, 'landing.html'), 'utf8');
 const cut = src.indexOf('</style>') + '</style>'.length;
+// Theme before first paint: the visitor's choice (localStorage) or the system setting; no flash of the wrong one.
+// Internal links: Speculation Rules prefetch on press (Chrome); shell.js prefetches on mouse hover everywhere.
+const THEME_HEAD = `<script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem('qurren-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.setAttribute('data-theme',t)})()</script>
+<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}}]},"eagerness":"conservative"}]}</script>`;
+// Fonts: the @font-face rules inline (no extra request before text can render), the two above-the-fold fonts preloaded.
+const FONTS_CSS = readFileSync(join(here, 'fonts', 'fonts.css'), 'utf8').replace(/\/\*[^*]*\*\/\n/g, '').trim();
 const head = src
   .slice(0, cut)
-  .replace(/<meta name="claude:viewport-fit-sides"[^>]*>\n?/, '');
+  .replace(/<meta name="claude:viewport-fit-sides"[^>]*>\n?/, '')
+  .replace('<meta charset="utf-8">', `<meta charset="utf-8">\n${THEME_HEAD}`)
+  .replace('<link rel="stylesheet" href="/fonts/fonts.css">', `<link rel="preload" href="/fonts/InstrumentSans-latin.woff2" as="font" type="font/woff2" crossorigin>\n<style>${FONTS_CSS}</style>`);
 const body = src.slice(cut);
 
 const title = 'Qurren: your AI agent, right the first time';
@@ -63,7 +71,8 @@ function shareTags({ title, desc, path, noindex, themeColor = '#ffffff' }) {
     `<meta name="twitter:title" content="${esc(title)}">`,
     `<meta name="twitter:description" content="${esc(desc)}">`,
     `<meta name="twitter:image" content="${SITE}/og.png">`,
-    `<meta name="theme-color" content="${themeColor}">`,
+    `<meta name="theme-color" content="#f8f6f1" media="(prefers-color-scheme: light)">`,
+    `<meta name="theme-color" content="${themeColor === '#ffffff' ? '#0b0b0a' : themeColor}" media="(prefers-color-scheme: dark)">`,
     `<link rel="icon" href="${favicon}" type="image/svg+xml">`,
     '<link rel="alternate icon" href="/favicon.ico" sizes="32x32">',
     '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
@@ -101,6 +110,7 @@ const MORE = [
   { href: '/contact-sales', label: 'Contact sales', icon: 'message-square-text' },
   { href: `${APP_URL}/sign-in`, label: 'Sign in', icon: 'key-round' },
 ];
+const THEME_BTN = `<button class="theme-btn" type="button" data-theme-toggle aria-label="Switch between light and dark">${icon('sun', 'i sun')}${icon('moon', 'i moon')}</button>`;
 function navHtml(active) {
   const cur = (h) => (h === active ? ' aria-current="page"' : '');
   return `<header class="nav shell-nav" id="nav">
@@ -110,6 +120,7 @@ function navHtml(active) {
 ${NAV.map((n) => `      <a class="hide-m" href="${n.href}"${cur(n.href)}>${n.label}</a>`).join('\n')}
       <a class="sales" href="/contact-sales"${cur('/contact-sales')}>Contact sales</a>
       <a class="pill" href="${APP_URL}/sign-up">Get an API key</a>
+      ${THEME_BTN}
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Menu">${icon('menu', 'i m')}${icon('x', 'i x')}</button>
     </nav>
   </div>
@@ -189,6 +200,7 @@ ${SHELL_CSS}</style>
 <body>
 ${body
   .replace('__FOOTER__', () => FOOTER)
+  .replace('__THEME_BTN__', () => THEME_BTN)
   .replaceAll('__MARK__', mark(30))
   .replaceAll('__APP_URL__', APP_URL)
   .replace(/__[A-Z0-9_]+__/g, (m) => PRICE[m] ?? m)

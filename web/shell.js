@@ -3,6 +3,44 @@
 // spotlight cards, magnetic buttons and the live status dot in the footer.
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Theme: the head script already applied the saved choice or the system setting. The toggle flips it, remembers
+  // it, and switches without every element animating its colours; until someone picks, it follows the system.
+  const root = document.documentElement;
+  const apply = (t) => {
+    root.classList.add('theme-swap');
+    root.setAttribute('data-theme', t);
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-swap')));
+  };
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-theme-toggle]');
+    if (!b) return;
+    const t = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    try { localStorage.setItem('qurren-theme', t); } catch {}
+    if (document.startViewTransition && !reduce) document.startViewTransition(() => apply(t)); else apply(t);
+  });
+  matchMedia('(prefers-color-scheme: light)').addEventListener('change', (e) => {
+    let saved = null;
+    try { saved = localStorage.getItem('qurren-theme'); } catch {}
+    if (!saved) apply(e.matches ? 'light' : 'dark');
+  });
+  // Prefetch internal pages: on mouse hover (after 80 ms, so passing over a link doesn't count) in every browser,
+  // and on touch where Speculation Rules don't cover it (they prefetch on press in Chrome). Each page once.
+  const done = new Set([location.pathname]);
+  const pre = (a) => {
+    if (!a || a.origin !== location.origin || a.pathname.startsWith('/api/') || done.has(a.pathname)) return;
+    done.add(a.pathname);
+    const l = document.createElement('link'); l.rel = 'prefetch'; l.href = a.pathname; document.head.append(l);
+  };
+  let hov;
+  document.addEventListener('pointerover', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const a = e.target.closest && e.target.closest('a[href]');
+    clearTimeout(hov);
+    if (a) hov = setTimeout(() => pre(a), 80);
+  }, { passive: true });
+  if (!(HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules'))) {
+    document.addEventListener('touchstart', (e) => pre(e.target.closest && e.target.closest('a[href]')), { passive: true });
+  }
   // The home page and /teams have their own script for the nav border, reveal, copy and magnetic buttons;
   // the new pages (<body data-shell="full">) get them from here.
   const full = document.body.dataset.shell === 'full';
@@ -30,14 +68,18 @@
   // Reveal once, top to bottom
   // Whatever is on screen at load shows at once (with its stagger); the rest as it scrolls in. A scroll
   // check backs up the observer, so nothing can stay hidden if the observer is slow or throttled.
-  let pending = full ? [...document.querySelectorAll('[data-r]')] : [];
+  // Home and /teams reveal with their own observer; the scroll sweep below backs them up on fast flings too.
+  let pending = [...document.querySelectorAll('[data-r]')];
   const reveal = (el) => { el.classList.add('in'); pending = pending.filter((p) => p !== el); };
   const sweep = () => {
     const vh = innerHeight;
     for (const el of [...pending]) { const r = el.getBoundingClientRect(); if (r.top < vh * 0.96 && r.bottom > 0) reveal(el); }
   };
-  if (reduce || !('IntersectionObserver' in window)) pending.forEach(reveal);
-  else {
+  if (full && (reduce || !('IntersectionObserver' in window))) pending.forEach(reveal);
+  else if (!full) {
+    let t = 0;
+    addEventListener('scroll', () => { if (!t) t = setTimeout(() => { t = 0; sweep(); }, 120); }, { passive: true });
+  } else {
     requestAnimationFrame(sweep);
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { reveal(e.target); io.unobserve(e.target); } }), { rootMargin: '0px 0px -4% 0px' });
     pending.forEach((r) => io.observe(r));

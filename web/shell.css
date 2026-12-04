@@ -81,6 +81,8 @@ section.tight { padding-block: clamp(56px, 7vw, 104px); }
 .ft-brand p { margin: 14px 0 18px; max-width: 26em; }
 .ft-cols { display: contents; }
 @media (max-width: 899px) { .ft-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; } }
+/* Phones: Product and Company side by side, Legal as one wrapped row underneath (no lone column). */
+@media (max-width: 899px) { .ft-cols .ft-col:nth-child(3) { grid-column: 1 / -1; } .ft-cols .ft-col:nth-child(3) ul { display: flex; flex-wrap: wrap; gap: 8px 18px; } }
 .ft-col h3 { font: 600 13.5px var(--font-body); color: var(--ink); letter-spacing: 0; margin: 0 0 12px; }
 .ft-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
 .ft-col a { color: var(--muted); text-decoration: none; transition: color .2s; display: inline-flex; align-items: center; gap: 6px; }
@@ -124,3 +126,74 @@ section.tight { padding-block: clamp(56px, 7vw, 104px); }
 
 /* Anchored sections clear the sticky nav */
 main [id] { scroll-margin-top: 80px; }
+
+/* ---------- Fonts: metric-matched local fallbacks, so the swap to the web fonts doesn't move text ---------- */
+@font-face { font-family: "Archivo Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Arial"); size-adjust: 108%; ascent-override: 81.3%; descent-override: 19.4%; line-gap-override: 0%; }
+@font-face { font-family: "Instrument Sans Fallback"; src: local("Arial"), local("ArialMT"); size-adjust: 103.64%; ascent-override: 93.59%; descent-override: 24.12%; line-gap-override: 0%; }
+@font-face { font-family: "Plex Mono Fallback"; src: local("Courier New"), local("CourierNewPSMT"); size-adjust: 99.98%; ascent-override: 102.52%; descent-override: 27.5%; line-gap-override: 0%; }
+:root {
+  --font-display: "Archivo", "Archivo Fallback", "Arial Black", system-ui, sans-serif;
+  --font-body: "Instrument Sans", "Instrument Sans Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", "Plex Mono Fallback", ui-monospace, Menlo, monospace;
+}
+
+/* ---------- Light theme: warm paper, a faint technical grid, side rails with crosshairs ----------
+   Same type, accent, logo and layout as the dark theme; code and product frames stay dark, as screenshots. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --paper: #f8f6f1; --raise: #fffdf9; --wash: #f1eee7; --ink: #1a1815; --muted: #615d56; --faint: #9a958b;
+  --line: #e3dfd6; --line-2: #d2ccc1; --art: #8f8a82; --bar: #cfc9bf; --logo: #1a1815;
+  --signal: #ff4f1f; --signal-text: #c2390f; --signal-soft: #fdece3; --pass: #1d7f4c;
+  --term: #151412; --term-2: #1c1a18; --term-fg: #ece9e4; --term-muted: #8f8a83; --term-line: #2a2724;
+  --grid: rgba(26, 24, 21, .06); --gridline: rgba(26, 24, 21, .035);
+  --frame-shadow: 0 0 0 1px rgba(26, 24, 21, .1), 0 18px 40px -28px rgba(40, 30, 20, .35);
+}
+:root[data-theme="light"] body { background-color: var(--paper); background-image: linear-gradient(var(--gridline) 1px, transparent 1px), linear-gradient(90deg, var(--gridline) 1px, transparent 1px); background-size: 32px 32px; }
+@media (min-width: 900px) {
+  :root[data-theme="light"] body::before { content: ""; position: fixed; z-index: -1; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); width: min(var(--max), calc(100% - 2 * var(--gut))); border-left: 1px solid var(--line); border-right: 1px solid var(--line); pointer-events: none; }
+  :root[data-theme="light"] :is(section.rule, section.big, .sitefoot, #numbers) { position: relative; }
+  :root[data-theme="light"] :is(section.rule, section.big, .sitefoot)::before,
+  :root[data-theme="light"] :is(section.rule, section.big, .sitefoot)::after { content: ""; position: absolute; top: -6px; width: 11px; height: 11px; color: var(--faint); background: linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat, linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat; pointer-events: none; }
+  :root[data-theme="light"] :is(section.rule, section.big, .sitefoot)::before { left: calc((100% - min(var(--max), 100% - 2 * var(--gut))) / 2 - 5px); }
+  :root[data-theme="light"] :is(section.rule, section.big, .sitefoot)::after { right: calc((100% - min(var(--max), 100% - 2 * var(--gut))) / 2 - 5px); }
+}
+:root[data-theme="light"] .badge.wip { color: #8a5a00; border-color: rgba(138, 90, 0, .35); }
+:root[data-theme="light"] .cl-tag.oss { color: var(--pass); }
+:root[data-theme="light"] .cl-tag.site { color: #5b4fd6; }
+
+/* ---------- Theme toggle ---------- */
+.theme-btn { width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--line-2); background: transparent; color: var(--ink); display: inline-grid; place-items: center; cursor: pointer; font-size: 17px; flex: none; padding: 0; }
+.theme-btn:hover { border-color: var(--ink); }
+.theme-btn:active { transform: scale(.92); }
+.theme-btn .sun, :root[data-theme="light"] .theme-btn .moon { display: block; }
+.theme-btn .moon, :root[data-theme="light"] .theme-btn .sun { display: none; }
+.theme-swap, .theme-swap *, .theme-swap *::before, .theme-swap *::after { transition: none !important; }
+
+/* ---------- Smoothness ---------- */
+/* Opaque nav instead of a live backdrop blur (the blur repainted on every scroll frame). */
+.nav, .mnav { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.nav { background: color-mix(in srgb, var(--paper) 96%, transparent); }
+.mnav { background: var(--paper); }
+/* Hover and press answer at once. */
+:is(a, button, summary, label, .btn, .cp, .copy, .pill, .sales-row, .trustrow a, .ft-col a, .ft-status, .tools button, .ctabs button, .seg button, .filters button, .pills button, .vol span, .toc a, .mnav a, .menu-btn, .theme-btn, .card, .fframe, .ctl details, .rlist li, .stage-n .node):not([data-r]) { transition-duration: 90ms !important; }
+/* Shorter, lighter entrances: no blur, a small move, a short stagger. */
+.js [data-r] { transform: translateY(8px); transition-duration: .4s; transition-delay: calc(var(--i, 0) * 45ms); }
+@media (prefers-reduced-motion: no-preference) {
+  .js .words .w { filter: none; transform: translateY(6px); transition-property: opacity, transform; transition-duration: .4s; transition-delay: calc(var(--k) * 35ms + 40ms); }
+}
+/* The light running around the hero frame repainted every frame: gone. */
+.beam { display: none; }
+/* The hero grid is CSS now (it was an SVG that rescaled and shifted while the frame grew). */
+.gridbg { background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 48px 48px; }
+.gridbg .sq { position: absolute; left: 0; top: 0; width: 47px; height: 47px; background: var(--signal); opacity: 0; transition: opacity 1.4s ease; }
+.gridbg .sq.on { opacity: .09; }
+/* Page to page: a short cross-fade where the browser supports it; the nav stays put. */
+@view-transition { navigation: auto; }
+.nav { view-transition-name: site-nav; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .16s; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+/* Fixed top offset: a % of the stage height moved the grid (a layout shift) whenever the session frame grew. */
+.gridbg { inset: -56px -10% 0; }
+/* Phones: the home nav keeps one line with the theme toggle ("For teams: API" shows as "API"). */
+.navlinks .api-link { white-space: nowrap; }
+@media (max-width: 440px) { .navlinks .hide-xs { display: none; } }
