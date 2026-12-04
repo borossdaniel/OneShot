@@ -705,7 +705,7 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
     <div class="hero-row">
       <div class="hero-copy">
         <p class="claim">33% lower agent cost, 29% faster, more often correct, measured on real coding tasks.</p>
-        <p class="lede">Coding agents write versions, model names and API patterns from memory. Qurren hands your agent <b>today's facts, checked against the official source</b>, while it works. Free and open source.</p>
+        <p class="lede">Coding agents write versions, model names and API patterns from memory. Qurren hands your agent <b>today's facts, checked against the official source</b>, while it works. Free and source-available.</p>
         <p class="basis">Per correct result, against an agent told to look things up on the web: $0.34 vs $0.51, 60 s vs 85 s, 18 of 18 vs 54 of 60 correct. Claude Code (Sonnet), 6 tasks. <a href="#numbers">See the runs</a></p>
       </div>
       <div class="hero-act">
@@ -1152,7 +1152,7 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
         <ul>
           <li>Package checks, notes and model rules over HTTPS, with sources and dates.</li>
           <li>__FREE_CALLS__ calls free every month, then __PRICE__ per call. No subscription.</li>
-          <li>The open-source tools stay free.</li>
+          <li>The source-available tools stay free.</li>
         </ul>
       </div>
       <div class="price"><div class="price-n">__PRICE__<small>per call, after __FREE_CALLS__ free calls a month</small></div><a class="outline" id="apiLink" href="__APP_URL__/sign-up">Get an API key <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a><a class="teams-more" href="/teams">See the API: endpoints, pricing, docs</a></div>
@@ -1169,7 +1169,8 @@ footer .credits { flex-basis: 100%; font-size: 13px; color: var(--faint); }
       <details><summary>Will it change my code?</summary><p>No. It tells your agent what is current, and the agent writes the code. <code>doctor</code> only reports. The GitHub Action adds notes to pull requests and fails the check only when something will break, such as a retired model.</p></details>
       <details><summary>Where do the facts come from, and how fresh are they?</summary><p>Versions, runtimes and newest models are read live from the official sources, at most 6 hours old. Model rules and retirement dates come from the providers' docs and deprecation pages, with the date they were checked on every line. If something looks wrong, open an issue on GitHub and it is fixed for everyone at once.</p></details>
       <details><summary>Does the extra context cost me tokens?</summary><p>A little. Package notes appear only after installing a package that has them, and the rest is a few short tool descriptions. In our benchmark, runs with Qurren were cheaper per correct result, not dearer. <code>qurren doctor</code> shows what every part of your setup costs, Qurren included.</p></details>
-      <details><summary>What does it cost?</summary><p>Nothing. Qurren is free and open source (MIT). The paid API is for companies that want the same facts inside their own products: __FREE_CALLS__ calls free every month, then __PRICE__ per call. <a href="/teams">See the API</a>.</p></details>
+      <details><summary>What does it cost?</summary><p>Nothing. Qurren is free and source-available (Fair Source, <a href="https://github.com/borossdaniel/Qurren/blob/main/LICENSE">FSL-1.1-MIT</a>; versions up to 0.7.0 are MIT). The paid API is for companies that want the same facts inside their own products: __FREE_CALLS__ calls free every month, then __PRICE__ per call. <a href="/teams">See the API</a>.</p></details>
+      <details><summary>Can I use Qurren at work?</summary><p>Yes, free, in any company and on any project. What you can't do is sell a competing product built from its code. Each version becomes MIT two years after its release.</p></details>
     </div>
   </div>
 </section>

@@ -1,4 +1,4 @@
-<!-- {"title": "Changelog", "desc": "What shipped in Qurren: webhook alerts, release 0.7.0 with Qurren Team, free monthly API calls, the API and its dashboard, the rename from OneShot, and every earlier release."} -->
+<!-- {"title": "Changelog", "desc": "What shipped in Qurren: a Fair Source licence from 0.7.1, webhook alerts, release 0.7.0 with Qurren Team, free monthly API calls, the API and its dashboard, the rename from OneShot, and every earlier release."} -->
 <style>
 /* Changelog: a date rail on the left that stays with you, entries on a vertical line, filters by product. */
 .cl-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px 64px; align-items: end; padding-block: clamp(48px, 7vw, 96px) clamp(28px, 3vw, 44px); }
@@ -55,12 +55,12 @@
     <div>
       <a class="crumb" href="/changelog">{{i:history}} Changelog</a>
       <h1 data-r>What shipped.</h1>
-      <p class="lede" data-r style="--i:1">Every release of the open-source tool, the API and the website, newest first. /v1 is stable: a breaking change gets six months' notice by email and in the response headers (<a href="__APP_URL__/docs/versioning">versioning policy</a>); there have been none.</p>
+      <p class="lede" data-r style="--i:1">Every release of the free tool, the API and the website, newest first. /v1 is stable: a breaking change gets six months' notice by email and in the response headers (<a href="__APP_URL__/docs/versioning">versioning policy</a>); there have been none.</p>
     </div>
     <div data-r style="--i:2">
       <div class="filters" id="filters" role="group" aria-label="Filter">
         <button type="button" aria-pressed="true" data-f="all">All <small id="nAll"></small></button>
-        <button type="button" aria-pressed="false" data-f="oss"><i style="background:#9fd49a"></i>Open source</button>
+        <button type="button" aria-pressed="false" data-f="oss"><i style="background:#9fd49a"></i>Free tool</button>
         <button type="button" aria-pressed="false" data-f="api"><i style="background:var(--signal)"></i>API</button>
         <button type="button" aria-pressed="false" data-f="site"><i style="background:#b6b0ff"></i>Website</button>
       </div>
@@ -79,10 +79,20 @@
       </div>
     </article>
 
+    <article class="ent" data-k="oss" data-r>
+      <div class="when"><b>4 Dec 2026</b>Licence</div>
+      <div class="body-e">
+        <div class="cl-tags"><span class="cl-tag oss"><i></i>Free tool</span><span class="cl-tag ver">from qurren 0.7.1</span></div>
+        <h2>Fair Source licence from 0.7.1</h2>
+        <p>From version 0.7.1 the free tool is under the Functional Source License (FSL-1.1-MIT): free to use, read and modify, including at work, but not for a competing commercial product. Each version becomes MIT two years after its release. Versions up to and including 0.7.0 stay MIT.</p>
+        <a class="cl-more" href="https://github.com/borossdaniel/Qurren/blob/main/LICENSE" target="_blank" rel="noopener">Read the licence {{i:arrow-right}}</a>
+      </div>
+    </article>
+
     <article class="ent major" data-k="oss" data-r>
       <div class="when"><b>3 Dec 2026</b>0.7.0</div>
       <div class="body-e">
-        <div class="cl-tags"><span class="cl-tag oss"><i></i>Open source</span><span class="cl-tag ver">qurren 0.7.0</span></div>
+        <div class="cl-tags"><span class="cl-tag oss"><i></i>Free tool</span><span class="cl-tag ver">qurren 0.7.0</span></div>
         <h2>Qurren Team: one command connects your agents to the hosted API</h2>
         <ul>
           <li>{{i:check}}<span><code>npx qurren setup --key</code> checks the key, keeps it only readable by you and switches Claude Code, Cursor and Codex to the hosted MCP server, so the team's usage shows in its dashboard.</span></li>
@@ -137,7 +147,7 @@
     <article class="ent major" data-k="oss" data-r>
       <div class="when"><b>3 Dec 2026</b>0.6.0</div>
       <div class="body-e">
-        <div class="cl-tags"><span class="cl-tag oss"><i></i>Open source</span><span class="cl-tag ver">qurren 0.6.0</span></div>
+        <div class="cl-tags"><span class="cl-tag oss"><i></i>Free tool</span><span class="cl-tag ver">qurren 0.6.0</span></div>
         <h2>OneShot is now Qurren, and 0.6.0 ships four measured features</h2>
         <p>The npm package is <code>qurren</code>, the website qurren.com and the repo borossdaniel/Qurren. <code>npx qurren setup</code> replaces old OneShot entries, with a backup of every file it edits; <code>oneshot-agent</code> keeps working and points here.</p>
         <ul>
@@ -167,7 +177,7 @@
     <article class="ent" data-k="oss" data-r>
       <div class="when"><b>2 Dec 2026</b>0.5.1 – 0.5.3</div>
       <div class="body-e">
-        <div class="cl-tags"><span class="cl-tag oss"><i></i>Open source</span><span class="cl-tag ver">0.5.3</span></div>
+        <div class="cl-tags"><span class="cl-tag oss"><i></i>Free tool</span><span class="cl-tag ver">0.5.3</span></div>
         <h2>One line sets up every agent on the machine</h2>
         <ul>
           <li>{{i:check}}<span><code>setup</code> adds Qurren to Claude Code, Codex and Cursor in one go, and asks once about sharing.</span></li>
@@ -180,7 +190,7 @@
     <article class="ent" data-k="oss" data-r>
       <div class="when"><b>1 Dec 2026</b>0.5.0</div>
       <div class="body-e">
-        <div class="cl-tags"><span class="cl-tag oss"><i></i>Open source</span><span class="cl-tag ver">0.5.0</span></div>
+        <div class="cl-tags"><span class="cl-tag oss"><i></i>Free tool</span><span class="cl-tag ver">0.5.0</span></div>
         <h2>Opt-in sharing, open data and a field study</h2>
         <p>Turn sharing on and Qurren sends anonymous notes about the outdated values it finds and fixes; mistakes seen on three or more machines flow back into the advice for everyone.</p>
         <ul>
@@ -194,7 +204,7 @@
     <article class="ent" data-k="oss" data-r>
       <div class="when"><b>27 Nov 2026</b>0.4.3</div>
       <div class="body-e">
-        <div class="cl-tags"><span class="cl-tag oss"><i></i>Open source</span><span class="cl-tag ver">0.4.3</span></div>
+        <div class="cl-tags"><span class="cl-tag oss"><i></i>Free tool</span><span class="cl-tag ver">0.4.3</span></div>
         <h2>Listed in the MCP Registry</h2>
         <ul>
           <li>{{i:check}}<span>Listed in the official MCP Registry and on GitHub Marketplace.</span></li>
@@ -206,7 +216,7 @@
     <article class="ent" data-k="oss" data-r>
       <div class="when"><b>26 Nov 2026</b>0.4.0</div>
       <div class="body-e">
-        <div class="cl-tags"><span class="cl-tag oss"><i></i>Open source</span><span class="cl-tag ver">0.4.0</span></div>
+        <div class="cl-tags"><span class="cl-tag oss"><i></i>Free tool</span><span class="cl-tag ver">0.4.0</span></div>
         <h2>Hosted facts, the Claude Code plugin and a GitHub Action</h2>
         <ul>
           <li>{{i:check}}<span>Facts refreshed on the server, so installs stay current without an update.</span></li>
@@ -219,7 +229,7 @@
     <article class="ent" data-k="oss" data-r>
       <div class="when"><b>26 Nov 2026</b>0.2.0</div>
       <div class="body-e">
-        <div class="cl-tags"><span class="cl-tag oss"><i></i>Open source</span><span class="cl-tag ver">0.2.0</span></div>
+        <div class="cl-tags"><span class="cl-tag oss"><i></i>Free tool</span><span class="cl-tag ver">0.2.0</span></div>
         <h2>First release</h2>
         <p>An MCP server and CLI that give coding agents the current version of a package before they install it, and today's model names, Actions and runtimes before they write them.</p>
       </div>

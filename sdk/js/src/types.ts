@@ -4,7 +4,7 @@
 export type FactTopic = "all" | "models" | "runtimes" | "github-actions" | "retirements";
 export type Ecosystem = "npm" | "pypi";
 
-/** The open-source engine that produced an answer. */
+/** The engine (the qurren package) that produced an answer. */
 export type Engine = { package: string; version: string };
 
 // ---------- GET /v1 ----------

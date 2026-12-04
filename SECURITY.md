@@ -11,7 +11,7 @@ Please don't open a public GitHub issue for a vulnerability.
 - qurren.com
 - api.qurren.com (API, dashboard, docs)
 - The hosted MCP server at api.qurren.com/mcp
-- The open-source `qurren` npm package, its MCP server, Claude Code plugin and GitHub Action (this repository)
+- The source-available `qurren` npm package, its MCP server, Claude Code plugin and GitHub Action (this repository)
 
 ## Please don't
 

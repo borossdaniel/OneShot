@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.7.1
+
+- Licence: FSL-1.1-MIT (Functional Source License, Fair Source) from 0.7.1; earlier versions remain MIT. Free to use, read and modify, including at work; not for a competing commercial product. Each version becomes MIT two years after its release.
 
 - Private package names stay on your machine: `check`, the check before "done" and `check_package` skip names whose scope maps to another registry in `.npmrc` / `.yarnrc.yml` (every npm name when the default registry is private), and Python names when the project or `pip.conf` uses a private index. `QURREN_PRIVATE=@acme,internal-lib,pypi:acme-core` adds more; `QURREN_REGISTRY` / `QURREN_PYPI` send lookups to your own registry instead.
 - `qurren --help` says what `check` covers (manifests, workflows, Dockerfiles, runtimes, model names in source, release versions).

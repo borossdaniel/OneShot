@@ -6,7 +6,7 @@ Agents write versions and model names from memory, and that memory is months or 
 
 ## Two ways to use it
 
-1. Free and open source (MIT), for developers: a CLI, a local MCP server, a Claude Code plugin and a GitHub Action. It runs on your machine and never sends your code.
+1. Free and source-available (Fair Source, FSL-1.1-MIT from 0.7.1; versions up to 0.7.0 are MIT), for developers: a CLI, a local MCP server, a Claude Code plugin and a GitHub Action. It runs on your machine and never sends your code.
 2. The Qurren API, for companies: REST endpoints and a hosted MCP server at api.qurren.com, with API keys, a team dashboard, usage, spend limits and webhook alerts before an AI model is retired or a runtime reaches end of life. __FREE_CALLS__ free calls every month per organisation, then __PRICE__ per call (excluding VAT). Hosted in Frankfurt.
 
 ## Free tool

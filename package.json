@@ -1,6 +1,6 @@
 {
   "name": "qurren",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "mcpName": "io.github.borossdaniel/qurren",
   "description": "Your AI coding agent, right the first time. Live facts for agents plus a check for every pull request: retired AI models, end-of-life runtimes, outdated GitHub Actions and packages.",
   "type": "module",
@@ -51,7 +51,7 @@
     "openai",
     "sdk"
   ],
-  "license": "MIT",
+  "license": "FSL-1.1-MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/borossdaniel/Qurren.git"

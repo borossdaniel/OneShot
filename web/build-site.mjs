@@ -29,7 +29,7 @@ const head = src
 const body = src.slice(cut);
 
 const title = 'Qurren: your AI agent, right the first time';
-const desc = 'Your AI coding agent, right the first time: 33% lower agent cost, 29% faster and more often correct than an agent that looks things up, measured on real coding tasks. Free and open source.';
+const desc = 'Your AI coding agent, right the first time: 33% lower agent cost, 29% faster and more often correct than an agent that looks things up, measured on real coding tasks. Free and source-available.';
 // The logo mark lives in one file (web/brand/mark.svg); see web/brand/README.md to swap it.
 const MARK_SVG = readFileSync(join(here, 'brand', 'mark.svg'), 'utf8').trim();
 // Next to the wordmark: mark-nav.svg (cropped to the ink, a touch heavier so it matches the letters' weight at 22-30 px).
@@ -100,7 +100,7 @@ const BOOK_CALL_URL = process.env.QURREN_BOOK_CALL_URL || 'https://calendly.com/
 
 // One nav for /teams and every new page. The home page keeps its own section links.
 const NAV = [
-  { href: '/', label: 'Open source', icon: 'terminal', note: 'CLI, MCP, Action' },
+  { href: '/', label: 'Free tool', icon: 'terminal', note: 'CLI, MCP, Action' },
   { href: '/teams', label: 'API', icon: 'zap', note: 'Pay per call' },
   { href: '/integrations', label: 'Integrations', icon: 'plug' },
   { href: `${APP_URL}/docs`, label: 'Docs', icon: 'book-open' },
@@ -138,13 +138,13 @@ function footerHtml() {
     <div class="ft-top">
       <div class="ft-brand">
         <a class="brand" href="/" aria-label="Qurren home">${mark(26)}Qurren</a>
-        <p>Today's model names, package versions, GitHub Actions and runtimes for AI coding agents. Free and open source for developers, a pay-per-call API for companies. Built and hosted in the EU.</p>
+        <p>Today's model names, package versions, GitHub Actions and runtimes for AI coding agents. Free and source-available for developers, a pay-per-call API for companies. Built and hosted in the EU.</p>
         <a class="ft-status" href="/status" data-s="unknown"><i></i><span>System status</span></a>
       </div>
       <div class="ft-cols">
-        ${col('Product', [['/', 'Open-source tool'], ['/teams', 'API for teams'], ['/integrations', 'Integrations'], [`${APP_URL}/docs`, 'API docs'], ['/changelog', 'Changelog'], ['/status', 'Status']])}
+        ${col('Product', [['/', 'Free tool'], ['/teams', 'API for teams'], ['/integrations', 'Integrations'], [`${APP_URL}/docs`, 'API docs'], ['/changelog', 'Changelog'], ['/status', 'Status']])}
         ${col('Company', [['/contact-sales', 'Contact sales'], ['/trust', 'Trust centre'], ['/trust#disclosure', 'Report a vulnerability'], ['/data', 'Open data'], ['/reports/ai-companies-ship-retired-models', 'Report: retired AI models'], ['https://github.com/borossdaniel/Qurren', 'GitHub']])}
-        ${col('Legal', [[`${APP_URL}/dpa`, 'DPA'], ['/privacy', 'Privacy (open source)'], [`${APP_URL}/privacy`, 'Privacy (API)'], ['/terms', 'Terms'], ['/imprint', 'Imprint']])}
+        ${col('Legal', [[`${APP_URL}/dpa`, 'DPA'], ['/privacy', 'Privacy (free tools)'], [`${APP_URL}/privacy`, 'Privacy (API)'], ['/terms', 'Terms'], ['/imprint', 'Imprint']])}
       </div>
     </div>
     <div class="ft-bottom">

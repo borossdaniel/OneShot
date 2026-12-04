@@ -231,6 +231,9 @@ Your code never leaves your machine, and nothing is shared by default. Qurren do
 
 **Which package names leave my machine?** To compare versions, `check`, the check before "done" and `check_package` send the **names** of your dependencies (never versions you pinned, code or file contents) to the public registries: `registry.npmjs.org`, `pypi.org` and `api.deps.dev`, plus `api.npmjs.org` for download counts when `QURREN_TRUST=on`. Names that come from a private registry are skipped and stay on your machine: scopes mapped to another registry in `.npmrc` or `.yarnrc.yml` (and every npm name when the default registry is private), and every Python name when the project or `pip.conf` uses a private index. Add more with `QURREN_PRIVATE=@acme,internal-lib,pypi:acme-core`. To check private packages too, point `QURREN_REGISTRY` (npm) or `QURREN_PYPI` at your own registry; lookups then go there instead. It keeps a local log for `qurren stats` (`QURREN_LOG=off` turns it off). Sharing anonymous corrections is opt-in: `qurren share on`. No account. The repo check on the website downloads a public repo to a temporary folder, checks it and deletes it.
 
+**Can I use Qurren at work?**
+Yes, free, in any company and on any project. What you can't do is sell a competing product built from its code. That is the one limit of the FSL-1.1-MIT licence, and each version becomes MIT two years after its release.
+
 **Does it only work with Claude?**
 No. The MCP tools work in Cursor, Windsurf, Codex, Claude Desktop and any other MCP app. The check before "done" (Stop hook) and package notes after an install (PostToolUse hook) are Claude Code only; other agents get the notes from `check_package`. The CLI and the GitHub Action work with any agent, or none. The benchmark numbers are from Claude Code with Sonnet.
 
@@ -261,7 +264,7 @@ Versions, runtimes and newest models: read live from the official sources, at mo
 - **Agents:** the benchmark runs Claude Code (Sonnet). The MCP tools work in any MCP app; Codex and Gemini benchmark runs are next.
 - **Tasks:** 37 (31 libraries, 6 live facts).
 
-MIT licensed.
+Licence: [FSL-1.1-MIT](LICENSE) (Functional Source License, a [Fair Source](https://fair.io) licence) from 0.7.1. Free to use, read and modify, including inside companies; the one thing you may not do is offer a competing commercial product built from its code. Each version becomes MIT two years after its release. Versions up to and including 0.7.0 were released under MIT and stay MIT. The API client SDKs in `sdk/` are MIT.
 
 ## The benchmark: can an agent use your library on the first try?
 

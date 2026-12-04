@@ -1,8 +1,8 @@
 # Qurren
 
-> Qurren gives AI coding agents today's facts before they write code: the newest AI model names and their retirement dates, current package versions with the install command, GitHub Actions majors, and Node.js/Python LTS with Docker images. Each value comes with its source and the date it was checked. A free, open-source tool (CLI, MCP server, Claude Code plugin, GitHub Action) for developers; a pay-per-call API and hosted MCP server for companies. Built and hosted in the EU (Frankfurt).
+> Qurren gives AI coding agents today's facts before they write code: the newest AI model names and their retirement dates, current package versions with the install command, GitHub Actions majors, and Node.js/Python LTS with Docker images. Each value comes with its source and the date it was checked. A free, source-available tool (CLI, MCP server, Claude Code plugin, GitHub Action) for developers; a pay-per-call API and hosted MCP server for companies. Built and hosted in the EU (Frankfurt).
 
-Pricing for the API: __FREE_CALLS__ free calls every month per organisation, then __PRICE__ per call (excluding VAT). No subscription or seats. The open-source tool is free (MIT).
+Pricing for the API: __FREE_CALLS__ free calls every month per organisation, then __PRICE__ per call (excluding VAT). No subscription or seats. The tool is free and source-available (Fair Source, FSL-1.1-MIT; free at work, not for a competing product; each version becomes MIT after two years; versions up to 0.7.0 are MIT).
 
 ## Use it
 

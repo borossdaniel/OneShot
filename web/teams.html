@@ -335,7 +335,7 @@ __NAV__
   <div class="wrap">
     <div class="split" data-r>
       <h2 id="hmmTitle">Hosted. Measured. <span class="m">Managed.</span></h2>
-      <p class="body">The open-source tool helps one developer's agent. The API is for every agent you run: inside your product, in your pipelines and on your team's machines, under one key.</p>
+      <p class="body">The free tool helps one developer's agent. The API is for every agent you run: inside your product, in your pipelines and on your team's machines, under one key.</p>
     </div>
     <div class="hmm-pillars">
       <div class="pillar" data-r style="--i:1"><div class="pw">{{i:cloud}}Hosted</div><ul>
@@ -490,7 +490,7 @@ __NAV__
       <li data-r><b>Model facts with an offline request check: 5/5 correct at $0.75</b> vs 4/5 at $2.11 per correct result with no help.</li>
     </ul>
     <p class="cav" data-r>Measured with Claude Code (Sonnet) on Qurren's own benchmark tasks with hidden tests, 3–10 runs per setup, Dec 2026. The agent could search the web in every setup. Your results will vary. No help: 10 runs per task, late Nov. Qurren 0.6.0: 3 runs per task, 2 Dec.</p>
-    <div class="links" data-r><a href="/#data">The leaderboard →</a><a href="/#data">How we test →</a><a href="/#trust">How the open-source tool works →</a></div>
+    <div class="links" data-r><a href="/#data">The leaderboard →</a><a href="/#data">How we test →</a><a href="/#trust">How the free tool works →</a></div>
   </div>
 </section>
 
@@ -498,18 +498,18 @@ __NAV__
   <div class="wrap">
     <div class="split" data-r>
       <h2 id="fvtTitle">Free tool or Team? <span class="m">Both use the same engine.</span></h2>
-      <p class="body">The open-source tool stays free. Team is for when agents run in your product, your pipelines or across a team, and someone has to see, prove and control it.</p>
+      <p class="body">The free, source-available tool stays free. Team is for when agents run in your product, your pipelines or across a team, and someone has to see, prove and control it.</p>
     </div>
     <div class="fvt" data-r style="--i:1">
       <table>
-        <thead><tr><th></th><th>Free<small>Open source, MIT</small></th><th class="team">Team<small>The API, hosted</small></th></tr></thead>
+        <thead><tr><th></th><th>Free<small>Source-available, FSL-1.1-MIT</small></th><th class="team">Team<small>The API, hosted</small></th></tr></thead>
         <tbody>
           <tr><th>Where it runs</th><td data-l="Free">On each machine, through npx</td><td class="team" data-l="Team">Hosted in Frankfurt: one URL for MCP and REST, no install</td></tr>
           <tr><th>Who it serves</th><td data-l="Free">One developer's agent</td><td class="team" data-l="Team">Every agent in your product, CI and team, under one key</td></tr>
           <tr><th>Visibility</th><td data-l="Free">Local stats on that machine</td><td class="team" data-l="Team">A dashboard: calls, catches and cost per key</td></tr>
           <tr><th>Proof</th><td data-l="Free">Our public benchmark</td><td class="team" data-l="Team">The Value page and "Measure my ROI" on your own tasks</td></tr>
           <tr><th>Control</th><td data-l="Free">Settings on each machine</td><td class="team" data-l="Team">Roles, two-factor sign-in, per-key and spend limits</td></tr>
-          <tr><th>Procurement</th><td data-l="Free">MIT licence</td><td class="team" data-l="Team">Monthly invoices, a DPA, sub-processors, status page</td></tr>
+          <tr><th>Procurement</th><td data-l="Free">FSL-1.1-MIT licence: free at work, MIT after two years</td><td class="team" data-l="Team">Monthly invoices, a DPA, sub-processors, status page</td></tr>
           <tr><th>Price</th><td data-l="Free">Free</td><td class="team" data-l="Team">__FREE_CALLS__ calls free every month, then __PRICE__ per call</td></tr>
         </tbody>
       </table>
@@ -589,7 +589,7 @@ __NAV__
   <div class="wrap faq">
     <div data-r><h2 id="tfaq">Questions teams ask first.</h2></div>
     <div data-r style="--i:1">
-      <details><summary>Is Qurren still free for developers?</summary><p>Yes. The open-source qurren (MIT) stays free: the CLI, the MCP server and the GitHub Action. The API is the hosted, metered version for companies that build products on agents.</p></details>
+      <details><summary>Is Qurren still free for developers?</summary><p>Yes. The source-available qurren (Fair Source, FSL-1.1-MIT) stays free, including at work: the CLI, the MCP server and the GitHub Action. The API is the hosted, metered version for companies that build products on agents.</p></details>
       <details><summary>What counts as a call?</summary><p>Every successful (200) answer from /v1/facts, /v1/packages or /v1/check. Invalid requests, refused calls (no key, rate limit, no card) and failures on our side are not counted. /v1/usage is free.</p></details>
       <details><summary>Do you keep the files I send to /v1/check?</summary><p>No. Files are written to a temporary folder for the check and deleted straight after. We store counts per key and hour, not the content of requests.</p></details>
       <details id="value-method"><summary>How is the saving estimated?</summary><p>We ran the same coding tasks with Claude Code (Sonnet), once telling the agent to look current versions up on the web and once with Qurren, and checked every result with a hidden test. Per correct task, Qurren cut the agent's own cost from $0.51 to $0.34 and its time from 85 s to 60 s (6 tasks; 60 runs looking things up, 18 with Qurren). In those runs the agent made 2 to 4 Qurren calls per task, about 2.6 on average; the calculator assumes 3, so it errs low. Our benchmark tasks were picked because each one touches a model, package, runtime or CI version; ordinary tasks often touch none, so only the share you set gets the saving. Saving per month = calls ÷ 3 × share × $0.17, converted at $1.0827 per euro; time = calls ÷ 3 × share × 25 s. The ratio divides the saving by the list price of all the calls (calls × __PRICE__), so the free calls don't inflate it. The default share of __VALUE_SHARE__% is an assumption: the opt-in statistics don't record checks that found nothing, and the repo scan on /data counts repos, not tasks. Against an agent with no help at all the gap is larger, but we don't use that here. Your agent, model and prices change the numbers. Raw runs are on <a href="https://github.com/borossdaniel/Qurren/tree/idea-ranking/results/release-v1" target="_blank" rel="noopener">GitHub</a>.</p></details>

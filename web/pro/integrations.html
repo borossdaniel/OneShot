@@ -67,11 +67,11 @@ pre .c { color: #7f796f; } pre .s { color: #9fd49a; } pre .k { color: #c9a0ff; }
     <div>
       <a class="crumb" href="/integrations">{{i:plug}} Integrations</a>
       <h1 data-r>Plug Qurren into the agent you already run.</h1>
-      <p class="lede" data-r style="--i:1">Seven setups, each one paste away. Run the open-source MCP server locally for free, point at the hosted MCP with an API key, or call the REST API from your own tools.</p>
+      <p class="lede" data-r style="--i:1">Seven setups, each one paste away. Run the free, source-available MCP server locally, point at the hosted MCP with an API key, or call the REST API from your own tools.</p>
     </div>
     <div class="seg" role="tablist" aria-label="How to connect" id="seg" data-r style="--i:2">
       <span class="thumb" id="thumb" aria-hidden="true"></span>
-      <button role="tab" aria-selected="true" data-mode="free">Free MCP<small>Local, open source</small></button>
+      <button role="tab" aria-selected="true" data-mode="free">Free MCP<small>Local, source-available</small></button>
       <button role="tab" aria-selected="false" data-mode="hosted">Hosted MCP<small>API key, no install</small><span class="badge new">New</span></button>
       <button role="tab" aria-selected="false" data-mode="rest">REST API<small>Your own tools</small></button>
     </div>
@@ -105,7 +105,7 @@ pre .c { color: #7f796f; } pre .s { color: #9fd49a; } pre .k { color: #c9a0ff; }
       <p class="body">Every way gives your agent the same answers: today's model names, package versions with the install command, GitHub Actions majors and runtimes, each with its source and the date it was checked.</p>
     </div>
     <div class="ways-grid">
-      <div class="card" data-r style="--i:1"><span class="ico">{{i:terminal}}</span><h3>Free MCP</h3><dl><dt>Runs</dt><dd>On your machine, via npx</dd><dt>Cost</dt><dd>Free, MIT licence</dd><dt>Key</dt><dd>None</dd><dt>Best for</dt><dd>Developers and coding agents on a laptop</dd></dl><a class="btn sm ghost" href="/">Open-source tool {{i:arrow-right}}</a></div>
+      <div class="card" data-r style="--i:1"><span class="ico">{{i:terminal}}</span><h3>Free MCP</h3><dl><dt>Runs</dt><dd>On your machine, via npx</dd><dt>Cost</dt><dd>Free, FSL-1.1-MIT licence</dd><dt>Key</dt><dd>None</dd><dt>Best for</dt><dd>Developers and coding agents on a laptop</dd></dl><a class="btn sm ghost" href="/">Free tool {{i:arrow-right}}</a></div>
       <div class="card pick" data-r style="--i:2"><span class="ico">{{i:cloud}}</span><h3>Hosted MCP <span class="badge new">New</span></h3><dl><dt>Runs</dt><dd>api.qurren.com/mcp, Frankfurt</dd><dt>Cost</dt><dd>__FREE_CALLS__ calls free every month, then __PRICE__ per call</dd><dt>Key</dt><dd>API key</dd><dt>Best for</dt><dd>Agents in the cloud, CI and products, with nothing to install</dd></dl><a class="btn sm" href="__APP_URL__/sign-up">Get an API key {{i:arrow-right}}</a></div>
       <div class="card" data-r style="--i:3"><span class="ico">{{i:code-xml}}</span><h3>REST API</h3><dl><dt>Runs</dt><dd>api.qurren.com/v1, Frankfurt</dd><dt>Cost</dt><dd>__FREE_CALLS__ calls free every month, then __PRICE__ per call</dd><dt>Key</dt><dd>API key</dd><dt>Best for</dt><dd>Your own tools, checks in CI, products built on agents</dd></dl><a class="btn sm ghost" href="__APP_URL__/docs">API docs {{i:arrow-right}}</a></div>
     </div>
@@ -188,7 +188,7 @@ pre .c { color: #7f796f; } pre .s { color: #9fd49a; } pre .k { color: #c9a0ff; }
     },
   };
   const NOTE = {
-    free: 'Free and open source. Nothing leaves your machine unless you turn on sharing.',
+    free: 'Free and source-available. Nothing leaves your machine unless you turn on sharing.',
     hosted: 'Hosted in Frankfurt. __FREE_CALLS__ calls free every month, then __PRICE__ per call.',
     rest: '__FREE_CALLS__ calls free every month, then __PRICE__ per call. <a href="__APP_URL__/docs">Docs</a>',
   };
