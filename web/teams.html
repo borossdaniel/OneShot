@@ -203,7 +203,7 @@
 /* Hosted, measured, managed: three pillars as one ruled band; then "Connect in 30 seconds" as three steps. */
 .hmm-pillars { display: grid; grid-template-columns: minmax(0, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-top: clamp(28px, 4vw, 48px); }
 @media (min-width: 900px) { .hmm-pillars { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.pillar { padding: 28px 28px 30px 0; display: grid; gap: 14px; align-content: start; }
+.pillar { padding: 28px 28px 30px 0; display: grid; gap: 14px; align-content: start; grid-template-rows: auto 1fr auto; }
 .pillar + .pillar { border-top: 1px solid var(--line); }
 @media (min-width: 900px) { .pillar { padding: 32px 32px 34px; } .pillar:first-child { padding-left: 0; } .pillar + .pillar { border-top: 0; border-left: 1px solid var(--line); } }
 .pillar .pw { display: flex; align-items: center; gap: 12px; font: 700 clamp(30px, 3.2vw, 44px)/1 var(--font-display); font-stretch: 108%; letter-spacing: -0.035em; }
@@ -212,7 +212,7 @@
 .pillar ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; color: var(--muted); font-size: 15.5px; }
 .pillar li { position: relative; padding-left: 18px; }
 .pillar li::before { content: ""; position: absolute; left: 0; top: .62em; width: 7px; height: 7px; border-radius: 2px; background: var(--signal); opacity: .8; }
-.pillar .proofl { justify-self: start; display: inline-flex; align-items: center; gap: 6px; font: 500 12.5px var(--font-mono); color: var(--ink); text-decoration: none; border: 1px solid var(--line-2); border-radius: 999px; padding: 6px 11px; transition: border-color .2s, transform .2s var(--ease); }
+.pillar .proofl { justify-self: start; align-self: end; display: inline-flex; align-items: center; gap: 6px; font: 500 12.5px var(--font-mono); color: var(--ink); text-decoration: none; border: 1px solid var(--line-2); border-radius: 999px; padding: 6px 11px; transition: border-color .2s, transform .2s var(--ease); }
 .pillar .proofl:hover { border-color: var(--signal); transform: translateY(-1px); }
 .connect-t { font-size: clamp(22px, 2.2vw, 28px); letter-spacing: -0.02em; margin: clamp(40px, 5vw, 64px) 0 0; }
 .connect { margin-top: 18px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
@@ -338,7 +338,7 @@ __NAV__
         <li>Frankfurt, with a status page and 600 calls a minute per key</li></ul>
         <a class="proofl" href="__APP_URL__/docs/mcp">api.qurren.com/mcp {{i:arrow-up-right}}</a></div>
       <div class="pillar" data-r style="--i:2"><div class="pw">{{i:gauge}}Measured</div><ul>
-        <li>The Value dashboard: what Qurren caught and what it saved</li>
+        <li>The Value dashboard: what Qurren caught and what it would have cost</li>
         <li>"Measure my ROI": a fair test on your own tasks, with a 5% holdout</li>
         <li>Pass rate, cost and time per task, with 95% intervals</li></ul>
         <a class="proofl" href="__APP_URL__/docs/value">How we measure {{i:arrow-up-right}}</a></div>
@@ -364,7 +364,7 @@ __NAV__
       <div class="cstep" data-r style="--i:3"><span class="sn"><i>3</i>See the dashboard</span>
         <ul class="dlist">
           <li>Calls, cost and what Qurren caught, per key</li>
-          <li>The Value page: saved cost and time, measured</li>
+          <li>The Value page: cost and time, counted, measured or estimated</li>
           <li>Members, roles, limits and invoices</li>
         </ul>
         <a class="btn sm ghost" href="__APP_URL__/dashboard">Open the dashboard {{i:arrow-right}}</a>
@@ -530,7 +530,7 @@ __NAV__
         </div>
         <div class="calc-val" aria-live="polite">
           <div class="vcard"><span>Estimated agent cost avoided, every month</span><b id="vSave">__CALC_SAVE__</b><em id="vX">≈__CALC_X__× what you pay</em></div>
-          <div class="vcard time"><span>Agent time saved</span><b id="vHours">≈__CALC_HOURS__ h</b><span>a month, at 25 s per task</span></div>
+          <div class="vcard time"><span>Agent time avoided (estimate)</span><b id="vHours">≈__CALC_HOURS__ h</b><span>a month, at 25 s per task</span></div>
         </div>
         <div class="calc-out">
           <div><span>Every month</span><b id="cMonth">__CALC_MONTH__</b></div>
@@ -538,7 +538,7 @@ __NAV__
           <div><span>Per 1,000 calls</span><b>__PRICE_1K__</b></div>
         </div>
         <p class="foot">Excl. VAT. Invoiced on the 1st, for the month before. Set a monthly limit any time.</p>
-        <p class="cav">Estimate from our benchmark against agents that look things up on the web (Claude Code, Sonnet): $__VALUE_USD__ of agent cost and __VALUE_S__ s saved per task, about __VALUE_CALLS__ Qurren calls per task, $__VALUE_FX__ = €1. Your results will vary. <a href="#value-method" id="vHow">How we estimate</a></p>
+        <p class="cav">Estimate from our benchmark against agents that look things up on the web (Claude Code, Sonnet): $__VALUE_USD__ of agent cost and __VALUE_S__ s less per task, about __VALUE_CALLS__ Qurren calls per task, $__VALUE_FX__ = €1. Your results will vary. <a href="#value-method" id="vHow">How we estimate</a></p>
       </div>
       <div class="fframe ptable" data-r style="--i:2">
         <table>
