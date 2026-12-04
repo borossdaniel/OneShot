@@ -1,0 +1,27 @@
+# Qurren
+
+> Qurren gives AI coding agents today's facts before they write code: the newest AI model names and their retirement dates, current package versions with the install command, GitHub Actions majors, and Node.js/Python LTS with Docker images. Each value comes with its source and the date it was checked. A free, open-source tool (CLI, MCP server, Claude Code plugin, GitHub Action) for developers; a pay-per-call API and hosted MCP server for companies. Built and hosted in the EU (Frankfurt).
+
+Pricing for the API: __FREE_CALLS__ free calls every month per organisation, then __PRICE__ per call (excluding VAT). No subscription or seats. The open-source tool is free (MIT).
+
+## Use it
+
+- [Install the free tool](https://www.qurren.com/#install): `npx -y qurren@latest setup` adds Qurren to Claude Code, Codex and Cursor on this machine
+- [Hosted MCP server](__APP_URL__/docs/mcp): https://api.qurren.com/mcp, streamable HTTP, `Authorization: Bearer qk_…`
+- [API docs](__APP_URL__/docs): quickstart, authentication, endpoints, errors, rate limits
+- [OpenAPI spec](__APP_URL__/openapi.json): GET /v1/facts, GET /v1/packages/{name}, POST /v1/check, POST /v1/requests/check, GET /v1/usage
+- [Get an API key](__APP_URL__/sign-up)
+
+## Learn more
+
+- [Qurren for teams](https://www.qurren.com/teams): what the API does, pricing, measured results
+- [Integrations](https://www.qurren.com/integrations): setup for Claude Code, Cursor, Codex, Agent SDKs, LangChain and plain HTTP
+- [Open data](https://www.qurren.com/data): what coding agents get wrong, CC BY 4.0
+- [Trust centre](https://www.qurren.com/trust): security, data handling, sub-processors
+- [Source on GitHub](https://github.com/borossdaniel/Qurren) and [npm package](https://www.npmjs.com/package/qurren)
+
+## Optional
+
+- [Full text for agents](https://www.qurren.com/llms-full.txt)
+- [Changelog](https://www.qurren.com/changelog)
+- [Status](https://www.qurren.com/status)

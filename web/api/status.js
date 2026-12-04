@@ -3,8 +3,11 @@
 //   ?lite=1     overall state only (the footer dot)
 //   ?history=1  90 days of daily uptime per component, from the database
 //   ?record=1   also store this round (at most once every 4 minutes). A GitHub Action
-//               (.github/workflows/status.yml) calls it every 5 minutes; that is the uptime history.
+//               (.github/workflows/status.yml, scheduled every 5 minutes; GitHub may run it late or skip it)
+//               calls it; that is the uptime history. When STATUS_RECORD_SECRET is set, only a request with
+//               the header x-status-secret equal to it is stored, so nobody else can add rounds.
 // Responses are cached at the edge for 30 s, so page views never hammer the checked services.
+import { timingSafeEqual } from 'node:crypto';
 import { neon } from '@neondatabase/serverless';
 
 export const TARGETS = [
@@ -68,6 +71,13 @@ async function history() {
   return { since: first[0]?.first || null, days: rows };
 }
 
+const mayRecord = (req) => {
+  const want = process.env.STATUS_RECORD_SECRET;
+  if (!want) return true;
+  const got = String(req.headers?.['x-status-secret'] || '');
+  return got.length === want.length && timingSafeEqual(Buffer.from(got), Buffer.from(want));
+};
+
 export default async function handler(req, res) {
   res.setHeader('content-type', 'application/json; charset=utf-8');
   const q = req.query || {};
@@ -86,6 +96,7 @@ export default async function handler(req, res) {
   let recorded = false;
   if (q.record) {
     res.setHeader('cache-control', 'no-store');
+    if (!mayRecord(req)) return res.status(401).send(JSON.stringify({ error: 'unauthorized', message: 'Storing a round needs the x-status-secret header.' }));
     try {
       recorded = await record(components);
     } catch (err) {

@@ -10,6 +10,7 @@ import { loadHosted, scanProjectFacts } from './livefacts.js';
 import { loadRules, packageProblems } from './rules.js';
 import { cardLines, cardOf, formatCard } from './cards.js';
 import { describeTrust, packageTrust, releaseVersionFacts, scheduledWorkflowFacts } from './repohealth.js';
+import { privateNames } from './privatenames.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const REGISTRY = () => (process.env.QURREN_REGISTRY || 'https://registry.npmjs.org').replace(/\/$/, '');
@@ -122,7 +123,9 @@ async function fieldLine(system, name) {
 }
 
 /** What Qurren knows about one package: latest version, install command, agent notes, board stats. */
-export async function adviseOne(name, system = 'npm') {
+export async function adviseOne(name, system = 'npm', { dir = process.cwd() } = {}) {
+  const local = privateNames(dir)(system, name);
+  if (local) return { package: name, system, exists: null, private: true, advice: `"${name}" was not looked up: ${local}. Qurren sends no private package names to public registries; set QURREN_REGISTRY${system === 'pypi' ? ' or QURREN_PYPI' : ''} to your own registry to check it there.` };
   if (system === 'pypi') {
     const latest = await latestPyPI(name);
     if (!latest) return { package: name, system, exists: false, advice: `"${name}" is not on PyPI. Check the name: agents sometimes invent package names.` };
@@ -240,7 +243,10 @@ export async function checkProject(dir = process.cwd(), { workflows = true } = {
     ...Object.entries(npmDeps).map(([name, range]) => ({ name, range, system: 'npm', declared: declaredMajor(range) })),
     ...Object.entries(pyDeps).map(([name, range]) => ({ name, range, system: 'pypi', declared: declaredMajorPy(range) })),
   ];
+  const local = privateNames(dir);
   await Promise.all(jobs.map(async ({ name, range, system, declared }) => {
+    const why = local(system, name);
+    if (why) return skipped.push({ name, range, system, reason: `not looked up: ${why}` });
     if (declared == null) return skipped.push({ name, range, system, reason: system === 'pypi' ? 'no upper version limit' : 'range not comparable' });
     let latest;
     try {

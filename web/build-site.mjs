@@ -142,7 +142,7 @@ function footerHtml() {
       <div class="ft-cols">
         ${col('Product', [['/', 'Open-source tool'], ['/teams', 'API for teams'], ['/integrations', 'Integrations'], [`${APP_URL}/docs`, 'API docs'], ['/changelog', 'Changelog'], ['/status', 'Status']])}
         ${col('Company', [['/contact-sales', 'Contact sales'], ['/trust', 'Trust centre'], ['/trust#disclosure', 'Report a vulnerability'], ['/data', 'Open data'], ['/reports/ai-companies-ship-retired-models', 'Report: retired AI models'], ['https://github.com/borossdaniel/Qurren', 'GitHub']])}
-        ${col('Legal', [['/legal/dpa', 'DPA'], ['/privacy', 'Privacy (open source)'], [`${APP_URL}/privacy`, 'Privacy (API)'], ['/terms', 'Terms'], ['/imprint', 'Imprint']])}
+        ${col('Legal', [[`${APP_URL}/dpa`, 'DPA'], ['/privacy', 'Privacy (open source)'], [`${APP_URL}/privacy`, 'Privacy (API)'], ['/terms', 'Terms'], ['/imprint', 'Imprint']])}
       </div>
     </div>
     <div class="ft-bottom">
@@ -318,6 +318,8 @@ ${FOOTER}
 }
 for (const f of readdirSync(join(here, 'pages'))) renderPage(f, 'pages', true);
 for (const f of readdirSync(join(here, 'pro'))) renderPage(f, 'pro', false);
+// llms.txt (a map of the site for AI agents) and llms-full.txt (the facts an agent needs), prices filled in.
+for (const f of ['llms.txt', 'llms-full.txt']) writeFileSync(join(out, f), fill(readFileSync(join(here, 'llms', f), 'utf8')).replace(/\{\{i:[a-z0-9-]+\}\}/g, ''));
 // Responsible disclosure (RFC 9116), linked from /trust.
 mkdirSync(join(out, '.well-known'), { recursive: true });
 const securityTxt = `Contact: mailto:security@qurren.com
@@ -358,7 +360,8 @@ writeFileSync(join(out, 'vercel.json'), JSON.stringify({
   cleanUrls: true,
   // Functions run in Frankfurt, next to the database (Neon, Frankfurt); the trust centre says so.
   regions: ['fra1'],
-  redirects: oldDomainRedirects,
+  // One DPA, on the API's site.
+  redirects: [{ source: '/legal/dpa', destination: `${APP_URL}/dpa`, permanent: true }, ...oldDomainRedirects],
   rewrites: [
     { source: '/facts.json', destination: '/api/facts' },
     { source: '/badge/:owner/:file', destination: '/api/badge?repo=:owner/:file' },

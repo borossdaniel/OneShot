@@ -118,12 +118,12 @@
     <div class="comp" data-id="facts"><div class="c-name"><span class="ico">{{i:database}}</span><div><b>Facts feed</b><small>qurren.com/facts.json, used by every install</small></div></div><div class="c-live"><span class="pill-s">…</span><span class="ms"><span class="skel"></span></span></div><div><div class="ubars"></div><div class="bars-l"><span class="l90">90 days ago</span><span class="l45">45 days ago</span><span class="u"></span><span>Today</span></div></div></div>
     <div class="comp" data-id="site"><div class="c-name"><span class="ico">{{i:globe}}</span><div><b>Website</b><small>www.qurren.com</small></div></div><div class="c-live"><span class="pill-s">…</span><span class="ms"><span class="skel"></span></span></div><div><div class="ubars"></div><div class="bars-l"><span class="l90">90 days ago</span><span class="l45">45 days ago</span><span class="u"></span><span>Today</span></div></div></div>
   </div>
-  <div class="ulegend"><span><i class="ok"></i>Up: 99.5% of the day's checks or more</span><span><i class="part"></i>Degraded: 95 to 99.5%</span><span><i class="bad"></i>Down: below 95%</span><span><i></i>No checks stored</span><span class="hn" id="histNote">One bar per day, from a round of checks every 5 minutes.</span></div>
+  <div class="ulegend"><span><i class="ok"></i>Up: 99.5% of the day's checks or more</span><span><i class="part"></i>Degraded: 95 to 99.5%</span><span><i class="bad"></i>Down: below 95%</span><span><i></i>No checks stored</span><span class="hn" id="histNote">One bar per day. Uptime counts stored rounds only; hover a bar for how many were stored.</span></div>
 
   <section class="probe" aria-labelledby="probeT">
     <div>
       <h2 id="probeT" data-r>How it's checked</h2>
-      <p data-r style="--i:1">Every 30 seconds a function in <span id="region2">Frankfurt</span> calls each component and times the full answer. Slower than 2.5 s counts as degraded; an error or an 8-second timeout counts as down. Every 5 minutes one round is stored for the history above.</p>
+      <p data-r style="--i:1">Every 30 seconds a function in <span id="region2">Frankfurt</span> calls each component and times the full answer. Slower than 2.5 s counts as degraded; an error or an 8-second timeout counts as down. A scheduled GitHub Actions job also stores a round for the history above. It is set to every 5 minutes, but GitHub runs scheduled jobs late or skips them when busy, so some days have few rounds.</p>
     </div>
     <div class="pmap" id="pmap" data-r style="--i:2">
       <svg class="wires" id="wires" aria-hidden="true"></svg>
@@ -249,12 +249,13 @@
         cu += r.up; cn += r.n; up += r.up; n += r.n;
         const pct = (r.up / r.n) * 100;
         const cls = pct >= 99.5 ? 'ok' : pct >= 95 ? 'part' : 'bad';
-        return `<i class="${cls}" data-d="${d}" data-t="${pct.toFixed(2)}% up · ${r.n} checks · ${r.ms} ms avg"></i>`;
+        return `<i class="${cls}" data-d="${d}" data-t="${r.up} of ${r.n} stored ${r.n === 1 ? 'round' : 'rounds'} up · ${r.ms} ms avg"></i>`;
       }).join('');
-      row.querySelector('.bars-l .u').textContent = cn ? `${((cu / cn) * 100).toFixed(2)}% uptime` : '';
+      row.querySelector('.bars-l .u').textContent = cn ? `${((cu / cn) * 100).toFixed(cn < 100 ? 0 : 2)}% of ${cn.toLocaleString('en')} ${cn === 1 ? 'round' : 'rounds'}` : '';
     });
     const since = h.since && new Date(h.since) > new Date(days[0]) ? ` since ${new Date(h.since).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : ', 90 days';
-    $('uptime90').textContent = n ? `${((up / n) * 100).toFixed(2)}% uptime${since}` : 'Uptime history starts with the first stored checks';
+    const rounds = Math.round(n / document.querySelectorAll('.comp').length);
+    $('uptime90').textContent = n ? `${((up / n) * 100).toFixed(n < 400 ? 0 : 2)}% up in ${rounds.toLocaleString('en')} stored ${rounds === 1 ? 'round' : 'rounds'}${since}` : 'Uptime history starts with the first stored round';
     if (!n) $('histNote').textContent = 'History starts with the first stored round of checks; days before that are grey. The live checks work now.';
   }
 

@@ -22,8 +22,7 @@
     "action.yml",
     "bin",
     "data",
-    "src",
-    "tasks"
+    "src"
   ],
   "scripts": {
     "test": "node --test test/*.test.js",

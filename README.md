@@ -1,8 +1,8 @@
 # Qurren
 
-[![Qurren](https://www.qurren.com/badge/borossdaniel/Qurren.svg)](https://www.qurren.com/#check=borossdaniel/Qurren) [![npm](https://img.shields.io/npm/v/qurren)](https://www.npmjs.com/package/qurren)
+[![Qurren](https://www.qurren.com/badge/borossdaniel/Qurren.svg)](https://www.qurren.com/#check=borossdaniel/Qurren) [![Tests](https://github.com/borossdaniel/Qurren/actions/workflows/test.yml/badge.svg)](https://github.com/borossdaniel/Qurren/actions/workflows/test.yml) [![npm](https://img.shields.io/npm/v/qurren)](https://www.npmjs.com/package/qurren)
 
-**Your agent, right the first time.** 33% lower agent cost, 29% faster and more often correct than an agent told to look things up, measured on real coding tasks. AI coding agents write last year's versions from memory; Qurren gives them today's.
+**Your agent, right the first time.** Per correct result, 33% lower agent cost and 29% faster than an agent told to look things up, and right 18 of 18 times against 90% (Claude Code with Sonnet, Qurren 0.6.0, Dec 2026). AI coding agents write last year's versions from memory; Qurren gives them today's.
 
 > **Renamed from OneShot.** Until 0.6.0 this was OneShot, published on npm as `oneshot-agent`. Switching takes one line: `npx -y qurren@latest setup` replaces the old `oneshot` entries in Claude Code, Codex and Cursor with `qurren` ones (with a backup of every file it edits), and `npx -y qurren init` does the same for a project's `.mcp.json`, hooks and CLAUDE.md line. Old `ONESHOT_*` settings, `.oneshot.json` team rules and the `~/.oneshot` folder keep working.
 
@@ -12,7 +12,7 @@ npx -y qurren@latest setup
 ```
 **GitHub Action:** add `- uses: borossdaniel/Qurren@v1` after `actions/checkout` ([full workflow](#on-every-pull-request-github-action)). Codex, Cursor and other agents: [Install](#install).
 
-Agents write model names, GitHub Actions versions, Docker images and runtime versions from memory, and those go stale fast. We measured it with Claude Code (Sonnet) on 6 everyday tasks (newest Claude and OpenAI model, Node and Python CI, Node and Python Dockerfiles), 10 runs per task per setup, each run checked by a real test:
+Agents write model names, GitHub Actions versions, Docker images and runtime versions from memory, and those go stale fast. We first measured it in November 2026 with Claude Code (Sonnet) and an early release (0.2, then called OneShot) on 6 everyday tasks (newest Claude and OpenAI model, Node and Python CI, Node and Python Dockerfiles), 10 runs per task per setup, each run checked by a real test:
 
 | Setup | Wrote current values | Median time per run | Median agent cost per run (Claude Code's own usage) |
 |---|---|---|---|
@@ -22,20 +22,21 @@ Agents write model names, GitHub Actions versions, Docker images and runtime ver
 
 Cost is what the coding agent itself spent on the run. Qurren is free.
 
-Without help, agents wrote `claude-opus-4-8` (10 of 10 runs), `actions/checkout@v4` (20 of 20), `node:24-alpine` and `python:3.13-slim`. Told to "use the newest", they searched the web: right 54 of 60 times, but the Claude model was still wrong 4 of 10 times. With Qurren they asked once and were right every time, **31% faster and at 33% lower agent cost than telling the agent to look things up**, and no slower or more expensive than giving it no help at all. All 180 runs and transcripts are in `results/live-v2/`.
+Without help, agents wrote `claude-opus-4-8` (10 of 10 runs), `actions/checkout@v4` (20 of 20), `node:24-alpine` and `python:3.13-slim`. Told to "use the newest", they searched the web: right 54 of 60 times, but the Claude model was still wrong 4 of 10 times. With Qurren they asked once and were right every time. All 180 runs and transcripts are in `results/live-v2/`. Re-measured with 0.6.0 on the same six tasks: **33% lower agent cost and 29% faster per correct result than telling the agent to look things up** ($0.51 → $0.34, 85 s → 60 s), with 18 of 18 correct.
 
 **Try it without installing anything:** paste a public GitHub repo at [qurren.com](https://www.qurren.com/#check), or see the Action on a [demo repo](https://github.com/borossdaniel/oneshot-demo).
 
-## New in 0.6.0, and what each part measured
+## What's in Qurren 0.7, and what each part measured
 
 | Feature | What it does | Measured |
 |---|---|---|
 | Package notes | After the agent installs one of 32 packages with a recent breaking change, two or three short lines with the working pattern and the official source | 6 tasks × 3 runs vs 0.5.3: 18/18 correct on both, **−28% cost per correct result** ($0.46 vs $0.64), −18% time; AI SDK −53%, marked −46% |
 | Model facts + `check_request` | Price, limits and documented 400 rules for current Claude and GPT models; offline check of a request body | Claude task: **5/5** at $0.75 per correct result (no help 4/5 at $2.11). OpenAI task: **3/3** (no help **0/3**: every run sent `temperature`) |
 | Repo health | Stopped scheduled workflows and release version mismatches | 200 public repos: **8/8** stopped workflows and **2/2** version mismatches flagged, no false alarms |
+| Qurren Team (0.7.0) | `npx qurren setup --key` points Claude Code, Cursor and Codex at the hosted API, so a team's usage shows in its dashboard | Not a benchmark feature; see [For teams](#for-teams) |
 | `qurren doctor` | What your Claude Code setup loads every session and what it costs | Named the one plugin behind the overhead; turning it off removed **70–100%** of the extra tokens. It shows the cost; it is not a dollar saving (a task got 16% cheaper) |
 
-This release, re-checked on the six everyday tasks above (3 runs each): **18 of 18** correct at $0.34 and 60 s per correct result, against $0.51 and 85 s (90% correct) for telling the agent to look things up.
+Release 0.6.0, re-checked on the six everyday tasks above (3 runs each): **18 of 18** correct at $0.34 and 60 s per correct result, against $0.51 and 85 s (90% correct) for telling the agent to look things up.
 
 Package trust (downloads, age, maintainers in `check_package`) is off by default: in our runs agents read the caution and installed the tiny package anyway. `QURREN_TRUST=on` turns it on.
 
@@ -226,13 +227,15 @@ For npm packages, `@latest` already knows the answer, so one line in CLAUDE.md f
 ## FAQ
 
 **Does it track me or send my code anywhere?**
-Your code never leaves your machine, and nothing is shared by default. Qurren downloads public facts: package versions (npm, PyPI, deps.dev), runtime dates (endoflife.date), Action versions (GitHub) and model lists (Anthropic and OpenAI SDKs), plus our hosted copy of those at `qurren.com/facts.json` (set `QURREN_FACTS_URL=off` to skip it). It keeps a local log for `qurren stats` (`QURREN_LOG=off` turns it off). Sharing anonymous corrections is opt-in: `qurren share on`. No account. The repo check on the website downloads a public repo to a temporary folder, checks it and deletes it.
+Your code never leaves your machine, and nothing is shared by default. Qurren downloads public facts: runtime dates (endoflife.date), Action versions (GitHub) and model lists (Anthropic and OpenAI SDKs), plus our hosted copy of those at `qurren.com/facts.json` (set `QURREN_FACTS_URL=off` to skip it).
+
+**Which package names leave my machine?** To compare versions, `check`, the check before "done" and `check_package` send the **names** of your dependencies (never versions you pinned, code or file contents) to the public registries: `registry.npmjs.org`, `pypi.org` and `api.deps.dev`, plus `api.npmjs.org` for download counts when `QURREN_TRUST=on`. Names that come from a private registry are skipped and stay on your machine: scopes mapped to another registry in `.npmrc` or `.yarnrc.yml` (and every npm name when the default registry is private), and every Python name when the project or `pip.conf` uses a private index. Add more with `QURREN_PRIVATE=@acme,internal-lib,pypi:acme-core`. To check private packages too, point `QURREN_REGISTRY` (npm) or `QURREN_PYPI` at your own registry; lookups then go there instead. It keeps a local log for `qurren stats` (`QURREN_LOG=off` turns it off). Sharing anonymous corrections is opt-in: `qurren share on`. No account. The repo check on the website downloads a public repo to a temporary folder, checks it and deletes it.
 
 **Does it only work with Claude?**
 No. The MCP tools work in Cursor, Windsurf, Codex, Claude Desktop and any other MCP app. The check before "done" (Stop hook) and package notes after an install (PostToolUse hook) are Claude Code only; other agents get the notes from `check_package`. The CLI and the GitHub Action work with any agent, or none. The benchmark numbers are from Claude Code with Sonnet.
 
 **Why not just tell my agent to use the newest versions?**
-It helps, but the agent then has to look everything up itself: in our runs it was right 54 of 60 times. Qurren answers in one call: 60 of 60 right, 31% faster and at 33% lower agent cost per run.
+It helps, but the agent then has to look everything up itself: in our runs it was right 54 of 60 times. Qurren answers in one call: right every time, and per correct result 33% lower agent cost and 29% faster than an agent told to look things up (0.6.0, Dec 2026).
 
 **Will it change my code?**
 No. It tells your agent what is current; the agent writes the code. The Action only annotates pull requests. It fails when something will break (a retired model, an end-of-life runtime); `strict: true` also fails on older versions.

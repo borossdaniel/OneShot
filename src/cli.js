@@ -17,8 +17,11 @@ const HELP = `qurren ${VERSION}: your AI agent, right the first time
 Usage (for your project):
   qurren check [package...] [--pypi]                  Current version + known agent mistakes for packages
                                                       (npm by default; --pypi or pypi:<name> for Python);
-                                                      with no names, check this project's package.json,
-                                                      requirements.txt and pyproject.toml
+                                                      with no names, check this project: package.json,
+                                                      requirements.txt and pyproject.toml, GitHub workflows
+                                                      (Actions versions, stopped schedules), Dockerfiles and
+                                                      runtimes, AI model names in source, release versions.
+                                                      Private-registry names are never sent (QURREN_PRIVATE)
   qurren setup [--yes] [--dry-run]                    Add Qurren to every agent found on this machine
                                                       (Claude Code, Codex, Cursor); shows the plan and
                                                       asks first; safe to run twice

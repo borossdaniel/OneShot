@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Private package names stay on your machine: `check`, the check before "done" and `check_package` skip names whose scope maps to another registry in `.npmrc` / `.yarnrc.yml` (every npm name when the default registry is private), and Python names when the project or `pip.conf` uses a private index. `QURREN_PRIVATE=@acme,internal-lib,pypi:acme-core` adds more; `QURREN_REGISTRY` / `QURREN_PYPI` send lookups to your own registry instead.
+- `qurren --help` says what `check` covers (manifests, workflows, Dockerfiles, runtimes, model names in source, release versions).
+- The npm package no longer ships the benchmark tasks (`tasks/`); they stay in the repo for `qurren run` and `verify-tasks`.
+- CI: tests on every push and pull request; releases publish to npm from GitHub Actions with provenance.
+
 ## 0.7.0
 
 ### Qurren Team

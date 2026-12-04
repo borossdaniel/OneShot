@@ -34,10 +34,11 @@
 <h2>The free tools</h2>
 <p>The npm package <code>qurren</code>, the MCP server, the Claude Code plugin and the GitHub Action run on your machine or in your CI. They send no telemetry and no code. To get today's facts, they read public sources:</p>
 <ul>
-  <li><code>qurren.com/facts.json</code>, or its fallback address <code>oneshot-tawny.vercel.app</code> (the same Vercel project). These requests are logged like any request to this site.</li>
+  <li><code>qurren.com/facts.json</code>, or a fallback address on our hosting provider that serves the same file. These requests are logged like any request to this site.</li>
   <li>The npm registry, PyPI, <a href="https://endoflife.date">endoflife.date</a> and GitHub's public API.</li>
   <li><a href="https://deps.dev">deps.dev</a> (run by Google), when you ask about a package. Only the package name is sent.</li>
 </ul>
+<p><strong>Which package names are sent:</strong> to compare versions, <code>check</code>, the check before "done" and <code>check_package</code> send the <em>names</em> of your dependencies (never code or file contents) to <code>registry.npmjs.org</code>, <code>pypi.org</code> and <code>api.deps.dev</code>, and to <code>api.npmjs.org</code> for download counts if you turn on <code>QURREN_TRUST</code>. Names from a private registry stay on your machine: scopes mapped to another registry in <code>.npmrc</code> or <code>.yarnrc.yml</code> (every npm name if the default registry is private), and every Python name if the project or <code>pip.conf</code> uses a private index. Add more with <code>QURREN_PRIVATE</code>, or point <code>QURREN_REGISTRY</code> / <code>QURREN_PYPI</code> at your own registry so lookups go there instead.</p>
 <p>You can turn off the request to our site with <code>QURREN_FACTS_URL=off</code>. If you connect the tools to a team with <code>npx qurren setup --key</code>, your agents call the hosted API at api.qurren.com instead, and <a href="__APP_URL__/privacy">the API's privacy notice</a> applies to those calls.</p>
 
 <h2>Opt-in sharing of corrections</h2>
@@ -48,7 +49,7 @@
 <p>We scan public GitHub repositories with the same check, for the field study on <a href="/data">/data</a> and for <a href="/reports/ai-companies-ship-retired-models">reports</a>. Each repo is cloned, scanned and deleted. We publish only totals, never repo names, company names or code.</p>
 
 <h2>The hosted API</h2>
-<p>Sign-in, organisations, API keys, usage, billing and the dashboard at api.qurren.com are covered by <a href="__APP_URL__/privacy">the API's privacy notice</a>, which also lists its sub-processors, and by <a href="__APP_URL__/terms">the API terms</a>.</p>
+<p>Sign-in, organisations, API keys, usage, billing and the dashboard at api.qurren.com are covered by <a href="__APP_URL__/privacy">the API's privacy notice</a>, which also lists its sub-processors, by <a href="__APP_URL__/terms">the API terms</a> and, for customers, by the <a href="__APP_URL__/dpa">data processing agreement</a>.</p>
 
 <h2>Your rights</h2>
 <p>Under the GDPR you can ask for access to, correction of or deletion of personal data about you, and you can object to its use. On this website, the only personal data we hold are the host's short-lived logs and enquiries you send us. Write to <a href="mailto:__COMPANY_EMAIL__">__COMPANY_EMAIL__</a>. You can also complain to the Dutch data protection authority (<a href="https://autoriteitpersoonsgegevens.nl">Autoriteit Persoonsgegevens</a>) or the one in your own country.</p>
